@@ -325,27 +325,27 @@ function gipfel(m,mobile,F){const{pin,clr,amt,cell,selected,bad,warn,nemesis,i}=
 /* Beschriftung am Mast: Code im Bereichston, Wert hell */
 function schild(pin,x,y,w,h,name,wert,gross,clr,F){g.globalAlpha=1;g.fillStyle=F.dunkel;g.globalAlpha=.86;g.fillRect(x-w/2,y-h/2,w,h);g.globalAlpha=.9;g.fillStyle=clr;const d=x-pin[0];if(Math.abs(d)>8)for(let k=1;k<6;k++)g.fillRect(pin[0]+(d-Math.sign(d)*w/2)*k/6-.6,pin[1]-9+(y+h/2-pin[1]+9)*k/6-.6,1.2,1.2);
  g.textBaseline='middle';g.textAlign='left';g.globalAlpha=1;
- if(gross){g.font='500 11px "JetBrains Mono",monospace';g.fillStyle=clr;const b=g.measureText(name+' ').width,c=g.measureText(wert).width,x0=x-(b+c)/2;g.fillText(name,x0,y+.5);g.font='600 11px "JetBrains Mono",monospace';g.fillStyle=F.hell;g.fillText(wert,x0+b,y+.5)}
- else{g.font='600 10px "JetBrains Mono",monospace';g.textAlign='center';g.fillStyle=F.hell;g.fillText(wert,x,y+.5)}
+ if(gross){g.font='500 11px "JetBrains Mono",Zeichen,monospace';g.fillStyle=clr;const b=g.measureText(name+' ').width,c=g.measureText(wert).width,x0=x-(b+c)/2;g.fillText(name,x0,y+.5);g.font='600 11px "JetBrains Mono",Zeichen,monospace';g.fillStyle=F.hell;g.fillText(wert,x0+b,y+.5)}
+ else{g.font='600 10px "JetBrains Mono",Zeichen,monospace';g.textAlign='center';g.fillStyle=F.hell;g.fillText(wert,x,y+.5)}
  for(let k=0;k<w-2;k+=4){g.globalAlpha=.75;g.fillStyle=clr;g.fillRect(x-w/2+1+k,y+h/2,1.3,1.3)}g.globalAlpha=1}
 /* Codefeld am Hang: Anzahl, Minuten, Alarmstufe, darunter binär. Großer Punkt gleich Eins. */
 function tafelchen(p,side,x,y,w,h,c,m,clr,F){const xx=x-w/2,yy=y-h/2;g.globalAlpha=.85;g.fillStyle=F.dunkel;g.fillRect(xx,yy,w,h);
  const l=Math.hypot(side-p[0],y-p[1]),n=Math.round(l/5);g.fillStyle=m.clr;g.globalAlpha=.8;for(let k=1;k<=n;k++)g.fillRect(p[0]+(side-p[0])*k/n-.6,p[1]+(y-p[1])*k/n-.6,1.2,1.2);
- const min=prev()?c.info.m:Math.round(c.hours*60);g.textBaseline='middle';g.textAlign='left';g.font='500 11px "JetBrains Mono",monospace';g.globalAlpha=1;g.fillStyle=m.clr;g.fillText(two(c.i+1)+'.'+two(c.j+1)+' / '+two(c.visible),xx+5,yy+8);
+ const min=prev()?c.info.m:Math.round(c.hours*60);g.textBaseline='middle';g.textAlign='left';g.font='500 11px "JetBrains Mono",Zeichen,monospace';g.globalAlpha=1;g.fillStyle=m.clr;g.fillText(two(c.i+1)+'.'+two(c.j+1)+' / '+two(c.visible),xx+5,yy+8);
  g.fillStyle=clr;g.globalAlpha=.92;g.fillText(prev()?two(c.info.m)+'m '+nums(c.info.rate)+'x':two(min)+'m '+(c.alarm?'!!'+c.alarm:'//00'),xx+5,yy+21);
  const bits=Math.round(c.visible).toString(2).padStart(6,'0')+min.toString(2).padStart(10,'0');for(let i=0;i<bits.length;i++){const e=bits[i]==='1',r=e?1.55:.6;g.globalAlpha=e?1:.7;g.beginPath();g.arc(xx+7+i*(w-13)/(bits.length-1),yy+34,r,0,TAU2);g.fill()}
  g.globalAlpha=1}
 /* Vordere Kante: Nummer und Beginn jedes Zeitabschnitts, rot bei Engpass */
 function vorn(j,mobile,compact,F){const p=project(j+.5,6.5,0);p[1]=Math.min(p[1],H-9);if(p[0]<14||p[0]>W-14||mode==='supply')return;const e=periods[j],heiss=e.over&&!prev(),dat=span>364?e.a.slice(5,7)+'/'+e.a.slice(2,4):date(e.a).slice(0,5),br=Math.abs(project(1,6.5,0)[0]-project(0,6.5,0)[0]);
  if(br<34&&j%2)return;if(sperren().some(q=>Math.abs(q[0]-p[0])<q[2]/2+20&&Math.abs(q[1]-p[1])<q[3]/2+6))return;
- g.textAlign='center';g.textBaseline='middle';g.font='500 '+(compact?10:11)+'px "JetBrains Mono",monospace';const s=br>66?two(j+1)+' '+dat:br>34?dat:two(j+1),w=g.measureText(s).width+8;g.globalAlpha=.8;g.fillStyle=F.dunkel;g.fillRect(p[0]-w/2,p[1]-7,w,14);g.globalAlpha=heiss?1:.85;g.fillStyle=heiss?F.rot:F.a;g.fillText(s,p[0],p[1]+.5);g.globalAlpha=1}
+ g.textAlign='center';g.textBaseline='middle';g.font='500 '+(compact?10:11)+'px "JetBrains Mono",Zeichen,monospace';const s=br>66?two(j+1)+' '+dat:br>34?dat:two(j+1),w=g.measureText(s).width+8;g.globalAlpha=.8;g.fillStyle=F.dunkel;g.fillRect(p[0]-w/2,p[1]-7,w,14);g.globalAlpha=heiss?1:.85;g.fillStyle=heiss?F.rot:F.a;g.fillText(s,p[0],p[1]+.5);g.globalAlpha=1}
 /* Leerer Zeitraum: Scheibe der hyperbolischen Ebene als ruhendes Siegel */
 let scheibe=null;
 function leer(F,c){const px=W/2,py=H*(W<760?.60:.51),s=clamp(Math.min(W*.25,H*.205),58,150);scheibe=scheibe||M.pflasterung(7,3,420).map(([a,b])=>M.geodaete(a,b,Math.max(3,Math.round(Math.hypot(a[0]-b[0],a[1]-b[1])*34))));
  g.globalAlpha=.9;g.fillStyle=F.dunkel;g.beginPath();g.arc(px,py,s*1.06,0,TAU2);g.fill();g.fillStyle=c;
  for(const L of scheibe)for(let k=0;k<L.length;k++){const[x,y]=L[k],r=Math.hypot(x,y);if(Math.abs(y)<.16&&Math.abs(x)<.46)continue;const q=k?.6:1.15;g.globalAlpha=(k?.55:.95)*(1-.55*r);g.fillRect(px+x*s*.94-q,py+y*s*.94-q,2*q,2*q)}
  for(let k=0;k<120;k++){const w=TAU2*k/120,q=k%10?.7:1.5;g.globalAlpha=k%10?.7:1;g.fillRect(px+C(w)*s*1.03-q,py+S(w)*s*1.03-q,2*q,2*q)}
- const cap=mode==='elite'?'EL':mode==='enemy'?'NM':mode==='danger'?'AL':mode==='supply'?'RS':'FR';g.globalAlpha=1;g.fillStyle=F.hell;g.font='600 15px "JetBrains Mono",monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(cap+' / '+(briefing[mode]||'00'),px,py)}
+ const cap=mode==='elite'?'EL':mode==='enemy'?'NM':mode==='danger'?'AL':mode==='supply'?'RS':'FR';g.globalAlpha=1;g.fillStyle=F.hell;g.font='600 15px "JetBrains Mono",Zeichen,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(cap+' / '+(briefing[mode]||'00'),px,py)}
 const tinte=c=>{const F=Look.f;return c.elite?F.gold:mode==='enemy'&&c.visible?F.rot:mode==='danger'&&c.alarm?(c.alarm===2?F.rot:F.gold):mode==='supply'?(c.p.over?F.rot:F.frei):teams[c.i]};
 /* ==================== Verankerung der fünf Strukturpunkte, in allen Looks ====================
    Zweite Ebene im Gelände, jede Figur zeigt, was die Linse später auflöst. Beim Zeigen auf einen Strukturpunkt tritt das Gelände zurück und die Figur hervor, auch wo ein Berg sie verdeckt.
@@ -413,7 +413,7 @@ function map(){
    g.globalAlpha=alpha;if(fill){g.fillStyle=fill;g.closePath();g.fill()}
    if(lw){g.strokeStyle=col;g.lineWidth=lw;g.stroke()}
  };
- function txt(str,x,y,clr,sz=10,align='center',a=1){g.fillStyle=clr;g.font='500 '+sz+'px "JetBrains Mono",monospace';g.textAlign=align;g.textBaseline='middle';g.globalAlpha=a;g.fillText(str,x,y)}
+ function txt(str,x,y,clr,sz=10,align='center',a=1){g.fillStyle=clr;g.font='500 '+sz+'px "JetBrains Mono",Zeichen,monospace';g.textAlign=align;g.textBaseline='middle';g.globalAlpha=a;g.fillText(str,x,y)}
  function dot(x,y,c,alpha=1,d=1){g.globalAlpha=alpha;g.fillStyle=c;g.fillRect(x,y,d,d)}
  function ring(x,y,r,clr,alpha=1,lw=1,ry=r,a=0,b=TAU2){
   g.beginPath();g.ellipse(x,y,r,ry,0,a,b);g.strokeStyle=clr;g.lineWidth=lw;g.globalAlpha=alpha;g.stroke()
@@ -744,7 +744,7 @@ function paint(ms){
     cx.fillStyle=n===0?Look.f.puls:r.clr;cx.globalAlpha=.9-n*.21;if(arkan){cx.beginPath();cx.arc(x,y,1.5-n*.2,0,TAU2);cx.fill()}else cx.fillRect(x-1,y-1,2.4,2.4)
   }
  }
- cx.font='9px "JetBrains Mono", monospace';
+ cx.font='9px "JetBrains Mono",Zeichen, monospace';
  for(const c of columns){
   const y=c.y-(t*(6+c.v*10)+120*c.v)%100;
   if(arkan){/* Arkanregen: jede Ziffer eine Punktgröße */if(W<760)continue;for(let k=0;k<c.code.length;k++){const r=.5+.13*(+c.code[k]||0);cx.globalAlpha=.34*(1-k/9);cx.fillStyle=Look.f.regen;cx.fillRect(c.x-r,y+k*7-r,2*r,2*r)}continue}
@@ -763,7 +763,7 @@ function paint(ms){
    const f=fixed?.4:(ms/5600)%1;
    for(const [x,y,s,clr,i] of ghost){
     const l=1-Math.min(1,Math.abs((i+f)%1-.5)*8);
-    cx.fillStyle=clr;cx.font=s+'px "JetBrains Mono",monospace';cx.globalAlpha=.35+l*.65;
+    cx.fillStyle=clr;cx.font=s+'px "JetBrains Mono",Zeichen,monospace';cx.globalAlpha=.35+l*.65;
     cx.fillText(l>.62?'#':l>.25?'x':'+',x,y)
    }
  }

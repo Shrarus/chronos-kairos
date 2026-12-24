@@ -64,7 +64,7 @@ Für deinen eigenen Plan legst du am besten eine eigene Kopie dieses Projekts an
 | OpenRouter (Modelle vieler Firmen) | ja, mit Guthaben | ja |
 | Eigener Rechner (Ollama, LM Studio) | keiner | nein |
 
-- **Kosten.** Du zahlst direkt beim Anbieter, nach Verbrauch. Ein Abo der Claude- oder ChatGPT-App enthält das nicht. Die App schätzt die Kosten je Frage, zählt den Verbrauch auf diesem Gerät und hört bei deiner Monatsgrenze auf.
+- **Kosten.** Du zahlst direkt beim Anbieter, nach Verbrauch. Ein Abo der Claude- oder ChatGPT-App enthält das nicht. Ausnahme: Das Programm für Windows und Linux kann dein Claude-Abo über Claude Code benutzen. Die App schätzt die Kosten je Frage, zählt den Verbrauch auf diesem Gerät und hört bei deiner Monatsgrenze auf.
 - **Was gesendet wird.** Deine Frage und der Plan, oder der Teil davon, den du wählst, gehen an den Anbieter, den du eingestellt hast, und nur, wenn du etwas abschickst. Bei der kostenlosen Nutzung von Gemini darf Google Eingaben zum Verbessern seiner Produkte verwenden. Websuchen laufen getrennt und enthalten nur neutrale Fragen ohne deinen Plan.
 - **Ohne Schlüssel.** Die App bereitet einen Text vor, den du in irgendein KI-Gespräch einfügst. Die Antwort fügst du wieder ein und prüfst dieselbe Art von Vorschlag.
 
@@ -127,4 +127,4 @@ Aktuelle Fassungen von Chrome, Edge, Firefox und Safari, am Handy Safari ab iOS 
 
 ## Lizenz
 
-Lizenz: noch nicht gewählt. Bis dahin gilt das übliche Urheberrecht: Du darfst den Code ansehen und auf GitHub forken, alles andere braucht eine Erlaubnis. Die Schriften in `fonts/` stehen unter der SIL Open Font License, siehe [fonts/OFL.txt](fonts/OFL.txt).
+Lizenz: noch nicht gewählt. Bis dahin gilt das übliche Urheberrecht: Du darfst den Code ansehen und auf GitHub forken, alles andere braucht eine Erlaubnis. Die Schriften in `fonts/`, außer den eigenen Sinnbildern in `kairos-zeichen.woff2`, stehen unter der SIL Open Font License, siehe [fonts/OFL.txt](fonts/OFL.txt).

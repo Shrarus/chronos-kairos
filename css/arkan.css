@@ -5,7 +5,7 @@
  --ground:#000;--bg:#030008;--soft:#0b0418;--soft2:#1a0a38;--ink:#ece4ff;--mut:#a99bd0;--line:#241244;--line2:#48288c;--act:#b57aff;--actink:#12002e;--red:#ff2e88;--warn:#ff62a5;--good:#9db4ff;
  --beruf:#7d86ff;--studium:#b9beff;--sicht:#9152ff;--geld:#c88fff;--projekt:#d548dc;--leben:#f5cdff;
  --m-beruf:#7d86ff;--m-studium:#b9beff;--m-sicht:#9152ff;--m-geld:#c88fff;--m-projekt:#d548dc;--m-leben:#f5cdff;
- --fd:'Chakra Petch',system-ui,sans-serif;--ft:'IBM Plex Sans',system-ui,sans-serif;--fm:'JetBrains Mono',monospace;--fl:'Martian Mono','JetBrains Mono',monospace;
+ --fd:'Chakra Petch',Zeichen,system-ui,sans-serif;--ft:'IBM Plex Sans',Zeichen,system-ui,sans-serif;--fm:'JetBrains Mono',Zeichen,monospace;--fl:'Martian Mono','JetBrains Mono',Zeichen,monospace;
  --bf:var(--act);--bd:color-mix(in srgb,var(--act) 17%,#000);--mu:var(--mu-neutral);--mk:var(--mu-neutral);--mz:var(--mu-tri);--rain:.9;--halo:none
 }
 :root[data-look=arkan] :is([style*="beruf"],[data-axis^="p0-"],[data-axis="r0"]){--bf:var(--beruf);--bd:color-mix(in srgb,var(--beruf) 20%,#000);--mu:var(--mu0);--mk:var(--mk0);--mz:var(--mz0)}
@@ -29,7 +29,7 @@
 :root[data-look=arkan] :is(#tabs,#sub) button:focus-visible{outline-offset:-3px}
 
 /* ---------- Schrift ---------- */
-:root[data-look=arkan] #view h2{font:800 27px/1.12 'Big Shoulders Display',var(--fd);letter-spacing:.035em;text-transform:uppercase;color:#f6efff}
+:root[data-look=arkan] #view h2{font:800 27px/1.12 'Big Shoulders Display',Zeichen,var(--fd);letter-spacing:.035em;text-transform:uppercase;color:#f6efff}
 :root[data-look=arkan] #view h2 span{font:500 14px/1.3 var(--fm);letter-spacing:-.02em;text-transform:none;color:var(--mut)}
 :root[data-look=arkan] #view h3{font:600 17px/1.3 var(--fd);letter-spacing:.01em}
 :root[data-look=arkan] :is(.kz,.kzn .kz,.hz-kz,.ms-zk) b{font-family:var(--fd)}
@@ -261,7 +261,7 @@
 :root[data-look=arkan] dialog{border:1px solid var(--line2);background:linear-gradient(transparent 40px,#040109e8 72px),var(--mu-siegel) calc(100% + 96px) -104px no-repeat,#040109;box-shadow:0 0 0 6px #000,0 0 0 7px var(--line)}
 :root[data-look=arkan] dialog::backdrop{background:#000000c4;backdrop-filter:blur(2px)}
 :root[data-look=arkan] :is(#cfgh,#edh,.bk,.warDialog form){border-bottom:0;background:var(--mu-perl) 0 100% repeat-x,linear-gradient(90deg,#0b0418 40%,transparent);padding-bottom:16px}
-:root[data-look=arkan] :is(#cfgh,#edh,.bk h2,.warDialog h2){font:800 25px/1.15 'Big Shoulders Display',var(--fd);letter-spacing:.04em;text-transform:uppercase;color:#f6efff}
+:root[data-look=arkan] :is(#cfgh,#edh,.bk h2,.warDialog h2){font:800 25px/1.15 'Big Shoulders Display',Zeichen,var(--fd);letter-spacing:.04em;text-transform:uppercase;color:#f6efff}
 
 /* ---------- Schlachtfeld ---------- */
 :root[data-look=arkan] .atWar main.w{background:none}

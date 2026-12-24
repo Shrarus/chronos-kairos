@@ -58,7 +58,7 @@ const nurHier=()=>/^(localhost|127\.|\[::1\])/.test(location.hostname);
 /* ==================== Weiteres Gerät verbinden: QR-Code zeigen ==================== */
 let Z=null;/* {ki,look,code,bis,paket,link,qr,fehler,blatt} */
 const rest=()=>Math.max(0,Z.bis-Math.floor(Date.now()/1000));
-const kiNamen=()=>{const hat=KI.stand().hat||{};return Object.keys(hat).filter(k=>hat[k]&&k!=='lokal').map(k=>KI.ANB[k]?.name||k).join(', ')};
+const kiNamen=()=>{const hat=KI.stand().hat||{};return Object.keys(hat).filter(k=>hat[k]&&k!=='lokal'&&k!=='abo').map(k=>KI.ANB[k]?.name||k).join(', ')};
 async function erzeuge(){
  const z=Z;Object.assign(z,{paket:'',qr:null,fehler:'',code:codeNeu(),bis:Math.floor(Date.now()/1000)+FRIST});const lauf=z.lauf={};z.blatt?.set(zeigHtml());
  try{
