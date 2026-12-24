@@ -94,7 +94,7 @@ return{verteile,vorrat,rechne,termin,std,stdH,vz,EPS,get art(){return art},set a
 /*@@bild@@*/
 {
 const M=Mathe,W=Wasser,{h,fN,fE,fD,fDk,pl}=P,{TAU,clamp,mix,weich}=M,EPS=W.EPS,{std,stdH,vz}=W;
-const SCHRIFT='"JetBrains Mono",monospace';
+const SCHRIFT='"JetBrains Mono",Zeichen,monospace';
 const mengen=R=>R.art==='geld'?{f:n=>fE(n),k:n=>fN(n,0),e:'€'}:{f:stdH,k:std,e:'h'};
 const kurz=(t,n)=>{if(t.length<=n)return t;const s=t.slice(0,n-1),i=s.lastIndexOf(' ');return(i>n*.55?s.slice(0,i):s).replace(/[\s,:;(–-]+$/,'')+'…'};
 /* Füllhöhe eines Kreises, sodass der Flächenanteil stimmt: 0 leer, 1 voll. Ergebnis −1 (Boden) bis 1 (Rand oben) */

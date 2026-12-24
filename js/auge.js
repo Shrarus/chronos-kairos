@@ -102,7 +102,7 @@ function render(){
  function line(ps,color=a,alpha=.4,width=1){c.beginPath();for(const [x,y] of ps)c.lineTo(x,y);c.strokeStyle=color;c.lineWidth=width;c.globalAlpha=alpha;c.stroke()}
  function arc(rad,color,alpha,width=1,start=0,end=TAU){c.beginPath();c.arc(0,0,rad,start,end);c.strokeStyle=color;c.lineWidth=width;c.globalAlpha=alpha;c.stroke()}
  function pol(rad,p){return [rad*Math.cos(p),rad*Math.sin(p)]}
- function label(text,x,y,col,opacity,sz=10){c.font=sz+'px "JetBrains Mono",monospace';c.textAlign='center';c.textBaseline='middle';c.globalAlpha=opacity;c.fillStyle=col;c.fillText(text,x,y)}
+ function label(text,x,y,col,opacity,sz=10){c.font=sz+'px "JetBrains Mono",Zeichen,monospace';c.textAlign='center';c.textBaseline='middle';c.globalAlpha=opacity;c.fillStyle=col;c.fillText(text,x,y)}
  const glow=c.createRadialGradient(0,0,10,0,0,176);glow.addColorStop(0,F.augeGlut[0]);glow.addColorStop(.64,F.augeGlut[1]);glow.addColorStop(1,F.augeGlut[2]);c.globalAlpha=.83;c.fillStyle=glow;c.fillRect(-180,-180,360,360);
  for(let i=0;i<6;i++){
    const j=i%3,dir=i<3?-1:1,ang=(i<3?Math.PI:0)+dir*(j-1)*.84,clr=hues[i],p=pol(153,ang),q=pol(171,ang),z=(j-1)*dy*(h<360?.46:.60),m=dir*dx,lit=i===active||elFocus(i);
@@ -187,7 +187,7 @@ function render(){
   /* ASCII-Raster mit geschwungenem Lid und mechanischer, gegenläufiger Blende */
  const blink=1-.93*Math.pow(Math.max(0,Math.cos(t*.56+2.6)),105),shift=5*Math.sin(t*.43)*Math.sin(t*.9),pupil=10+1.4*Math.sin(t*1.32);
  const step=scale<.72?4.2:3.38,sy=step*1.5;
- c.textAlign='center';c.textBaseline='middle';c.font='600 '+(step*1.66)+'px "JetBrains Mono", monospace';
+ c.textAlign='center';c.textBaseline='middle';c.font='600 '+(step*1.66)+'px "JetBrains Mono",Zeichen, monospace';
  for(let j=-Math.ceil(59/sy);j<=59/sy;j++){
   for(let i=-Math.floor(113/step);i<=113/step;i++){
    const X=i*step,Y=j*sy,frac=Math.abs(X)/113,H=blink*51*(1-Math.pow(frac,1.63)),edge=H-Math.abs(Y),R=Math.hypot(X-shift,Y),th=Math.atan2(Y,X-shift);
@@ -285,7 +285,7 @@ function arkan(){
  /* 9 Siegel der sechs Bereiche auf langsamer Bahn */
  med.forEach((e,i)=>{const lit=an(i),col=hues[i]||F.a;c.globalAlpha=1;c.fillStyle='#000';c.beginPath();c.arc(e[0],e[1],14.5,0,TAU);c.fill();
   c.strokeStyle=col;c.globalAlpha=lit?1:.7;c.setLineDash([.1,2.9]);c.lineCap='round';c.lineWidth=1.3;c.beginPath();c.arc(e[0],e[1],14.5,0,TAU);c.stroke();c.globalAlpha=1;Staub.zeichne(c,nameVon(i),e[0],e[1],lit?8.6:7.6,lit?F.hell:col,F.hell,voll?1.15:1.6)});
- if(voll){c.font='500 11px "JetBrains Mono",monospace';c.textAlign='center';c.textBaseline='middle';
+ if(voll){c.font='500 11px "JetBrains Mono",Zeichen,monospace';c.textAlign='center';c.textBaseline='middle';
   for(let i=0;i<6;i++){const a=winkel(i),d=i<3?-1:1,j=i%3;c.globalAlpha=1;c.fillStyle=an(i)?F.hell:hues[i]||F.a;c.fillText('0'+(i+1),d*Math.min(dx-9,Math.abs(171*cos(a))+(j===1?13:9)),171*sin(a)+(j===2?12:-11))}
   for(const[b,x0,x1,y,f,lit]of texte){const br=abs(x1-x0);if(br<64)continue;c.fillStyle=f;for(let k=0;k<8;k++){c.globalAlpha=lit?1:b[k]==='1'?.85:.38;c.fillText(b[k],x0+(x1-x0)*(.33+.66*k/7),y)}}}
  c.globalAlpha=1}
