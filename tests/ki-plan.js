@@ -28,8 +28,11 @@ T.run(async()=>{
  const nr2=await ev(()=>{const vor=KiPlan.nr('g2');P.save([P.neu({t:'Neu dazu',p:'e1',e:'2027-09-20'})].concat([['s5',{...P.it('s5'),p:'e2',e:'2027-10-10'}]]),'');const id=P.items().find(x=>x.t==='Neu dazu').id,n=KiPlan.nr(id);const r={gleich:KiPlan.nr('g2')===vor,neu:+n.slice(1)>P.items().length-1};P.doUndo();r.weg=KiPlan.id(n);return r});
  ok('Nummern bleiben, wenn sich der Plan ändert',nr2.gleich&&nr2.neu&&nr2.weg==='',nr2);
 
+ /* Die Zugangsdaten gelten nur noch für diese Sitzung: Die Nummern ziehen mit um und bleiben nach dem Neuladen dieselben */
+ {const e=await ev(()=>{const vor=KiPlan.nr('s5'),d=Object.getOwnPropertyDescriptor(Store,'cred');Object.defineProperty(Store,'cred',{configurable:true,get:()=>({keep:false})});P.patch('g2',{ord:1},'');const da=KiPlan.nr('s5'),lies=o=>JSON.parse(o.getItem('kairos2-ki-nr')||'null'),r={vor,da,gleich:JSON.stringify(lies(sessionStorage))===JSON.stringify(lies(localStorage)),platz:lies(sessionStorage)?.p.indexOf('s5')+1};Object.defineProperty(Store,'cred',d);P.doUndo();r.zur=KiPlan.nr('s5');return r});ok('Nummern ziehen mit in den Speicher der Sitzung',e.gleich&&e.vor===e.da&&e.vor===e.zur&&e.vor==='P'+e.platz,e)}
+
  /* ---------- Daten lesen ---------- */
- for(const[w,s]of[['2027-10-05','5.10.2027'],['5.10.2027','5.10.2027'],['05.10.27','5.10.2027'],['2027/10/5','5.10.2027'],['5. Oktober 2027','5.10.2027'],['Di, 5.10.2027','5.10.2027'],['2027-10-05T00:00:00Z','5.10.2027']]){const r=await f('#s1','ende',w);ok('Datum '+w,r.gueltig&&r.nachher===s,r)}
+ for(const[w,s]of[['2027-10-05','5.10.2027'],['5.10.2027','5.10.2027'],['05.10.27','5.10.2027'],['2027/10/5','5.10.2027'],['5. Oktober 2027','5.10.2027'],['Di, 5.10.2027','5.10.2027'],['2027-10-05T00:00:00Z','5.10.2027'],['2027-10-05 (Dienstag)','5.10.2027'],['5 Okt 2027','5.10.2027']]){const r=await f('#s1','ende',w);ok('Datum '+w,r.gueltig&&r.nachher===s,r)}
  for(const w of['03/02/2027','2027-02-30','bald','2027-10','31.12.2042','2020-01-01','5.10.'])ok('kein Datum: '+w,!(await f('#s1','ende',w)).gueltig);
  {const r=await f('#s1','ende','2027-09-01');ok('Termin in der Vergangenheit abgelehnt',!r.gueltig&&/vorbei/.test(r.fehler),r)}
  {const r=await f('#s1','ende','2027-12-15');ok('Termin nach der Etappe abgelehnt, mit Hinweis zur Reparatur',!r.gueltig&&/Grundlagen.*31\.10\.2027/.test(r.fehler)&&/verlängere/.test(r.fehler),r)}
@@ -38,7 +41,7 @@ T.run(async()=>{
   const q=await z({aendern:[{nr:'#s4',felder:[{feld:'fest',wert:'nein'},{feld:'ende',wert:'2027-11-09'}],grund:''}]});ok('fester Termin samt Freigabe geht',q[0].gueltig&&/9\.11\.2027/.test(q[0].nachher),q)}
 
  /* ---------- Zahlen lesen ---------- */
- for(const[w,s]of[['2-3 h','2,5 h'],['2 bis 3 Stunden','2,5 h'],['ca. 3','3 h'],['1,5 h','1,5 h'],['1.5','1,5 h'],['90 min','1,5 h'],['30-60 min','0,75 h'],['1:30','1,5 h'],['1.200','1.200 h'],[7,'7 h']]){const r=await f('#s1','stunden',w);ok('Stunden '+w,r.gueltig&&r.nachher.startsWith(s),r)}
+ for(const[w,s]of[['2-3 h','2,5 h'],['2 bis 3 Stunden','2,5 h'],['ca. 3','3 h'],['1,5 h','1,5 h'],['1.5','1,5 h'],['90 min','1,5 h'],['30-60 min','0,75 h'],['1:30','1,5 h'],['1 h 30 min','1,5 h'],['1h30','1,5 h'],['1 Std. 15 Min.','1,25 h'],['1.200','1.200 h'],[7,'7 h']]){const r=await f('#s1','stunden',w);ok('Stunden '+w,r.gueltig&&r.nachher.startsWith(s),r)}
  for(const w of['viel','-3','9000','3 Tage','<b>4</b>'])ok('keine Stunden: '+w,!(await f('#s1','stunden',w)).gueltig,await f('#s1','stunden',w));
  {const r=await f('#s1','stunden','12');ok('bester und schlechtester Fall wandern mit',/8 h/.test(r.nachher)&&/18 h/.test(r.nachher),r)}
  {const r=await f('#s1','stunden_gut','7');ok('guter Fall über der Schätzung abgelehnt',!r.gueltig,r)}
@@ -112,6 +115,18 @@ T.run(async()=>{
  {const b=await ev(()=>{$v({aendern:[{nr:'#s6',felder:[{feld:'ende',wert:'2027-09-24'}]}]});const b=KiPlan.bilanz(V);return b.zahlen.find(z=>z.id==='ueber')});ok('Überfälliges neu geplant ist besser',b.nach===0&&b.besser===true,b)}
  {const b=await ev(()=>{$v({aendern:[{nr:'#s2',felder:[{feld:'ende',wert:'2027-09-25'}]}]});return KiPlan.bilanz(V).warnungen});ok('warnt, wenn der Vorgänger später endet',b.some(x=>/wartet auf „Skript lesen“/.test(x)),b)}
 
+ /* Eigene Stunden je Wochentag, Urlaub und Feiertage: Die Bilanz verspricht genau das, was die Auslastung danach zeigt */
+ {const e=await ev(()=>{const St=P.mod.strategie,r={};P.save([['o/std',{w1:2.25,w2:1.75,w3:3,w5:0,w6:.75,ft:1,'f2027-09-20':'2027-10-03|0.5|Urlaub'}],['s5',{...P.it('s5'),e:'2027-12-10',h:60}]],'');
+   for(const wert of[17,6]){const v=$v({stunden_je_woche:wert}),b=KiPlan.bilanz(v);KiPlan.uebernimm(v);const l=St.lastJetzt(),z=St.zeitraeume('w',b.wochen.length);r[wert]=b.wochen.map((w,i)=>[w.nach,w.frei,Math.round(St.imZr(l.ges,z[i])*10)/10,Math.round((l.kum[z[i].b+1]-l.kum[z[i].a])*10)/10]);P.doUndo()}P.doUndo();return r});
+  for(const w of[17,6])ok('Bilanz bei eigenen Wochentagen, '+w+' h',e[w].length>5&&e[w].every(([a,b,c,d])=>Math.abs(a-c)<.11&&Math.abs(b-d)<.11),e[w])}
+ {const r=await z({verschieben:[{nr:'#e1',unter:'#g2',grund:''}]}),q=await ev(()=>{P.patch('g2',{e:'2027-10-12'},'');const x=$z({verschieben:[{nr:'#e1',unter:'#g2',grund:''}]})[0];P.patch('e1',{e:''},'');const y=$z({verschieben:[{nr:'#e1',unter:'#g2',grund:''}]})[0];P.doUndo();P.doUndo();return[x,y]});ok('umhängen unter eine frühere Frist',r[0].gueltig&&!q[0].gueltig&&/12\.10\.2027/.test(q[0].fehler),q[0]);ok('umhängen warnt vor dem, was darunter später endet',q[1].gueltig&&/1 Eintrag darunter endet erst nach der Frist von „Gartenhaus“ \(12\.10\.2027\)/.test(q[1].warnung),q[1])}
+ {const r=await f('#e1','stunden_schlecht','9');ok('auch der schlechte Fall gehört an die Schritte',!r.gueltig&&/Schritte/.test(r.fehler),r)}
+
+ /* ---------- Zweimal übernommen ---------- */
+ {const e=await ev(()=>{const v=$v({aendern:[{nr:'#s5',felder:[{feld:'notiz',wert:'Eimer leihen'},{feld:'kosten',wert:'40'}]}],teilen:[{nr:'#s2',teile:[{titel:'Blatt 1'},{titel:'Blatt 2'}]}]});P.patch('s2',{h:0},'');const w=$v({teilen:[{nr:'#s2',teile:[{titel:'Blatt 1'},{titel:'Blatt 2'}]}]}),r={};
+   KiPlan.uebernimm(v,[1]);KiPlan.uebernimm(v,[1]);r.n=P.it('s5').n;KiPlan.uebernimm(w);const t=P.items().find(x=>x.t==='Blatt 2').id;P.patch(t,{st:'fertig'},'');r.nochmal=KiPlan.uebernimm(w);r.st=P.it(t).st;while(P.undo.length&&P.it('s5').n!=='Beton bestellen'||P.it('s2').h!==8)P.doUndo();return r});
+  ok('Notiz steht nur einmal da',e.n==='Beton bestellen\n\nEimer leihen',e);ok('geteilt wird nur einmal, Fertiges bleibt fertig',e.nochmal.gut===0&&/schon geteilt/.test(e.nochmal.ausgelassen[0]?.grund)&&e.st==='fertig',e)}
+
  /* ---------- Inzwischen geändert ---------- */
  {const e=await ev(()=>{const r={},neu=()=>JSON.parse(JSON.stringify($v({aendern:[{nr:'#s1',felder:[{feld:'ende',wert:'2027-10-05'}]},{nr:'#s2',felder:[{feld:'stunden',wert:'4'}]},{nr:'#s5',felder:[{feld:'notiz',wert:'Eimer leihen'}]},{nr:'#s6',felder:[{feld:'status',wert:'geparkt'}]}]})));let v=neu();
    P.patch('s1',{e:'2027-10-02'},'');P.patch('s2',{st:'fertig'},'');P.save([['s6',null]],'');P.patch('s5',{n:'Beton bestellt'},'');const u=KiPlan.uebernimm(v,[1,2,3,4]);r.u=u;r.n=P.it('s5').n;P.doUndo();P.doUndo();P.doUndo();P.doUndo();P.doUndo();r.zur=P.it('s1').e+P.it('s2').st+!!P.it('s6');return r});
@@ -139,9 +154,13 @@ T.run(async()=>{
    ab:'{"titel":"Neu","aendern":[{"nr":"P4","felder":[{"feld":"stunden","wert":"5"}],"grund":"mitten im Sa',
    klammern:'Ich nutze {Platzhalter} und {"a":1}. {"aendern":[{"nr":"P4","felder":[{"feld":"stunden","wert":"5"}]}]}',
    innen:'{"titel":"Der "beste" Plan","aendern":[{"nr":"P4","felder":[{"feld":"stunden","wert":"5"}],"grund":"Zeile\numbrochen"}]}',
+   huelle:'{"vorschlag":{"titel":"Neu","ändern":[{"nr":"P4","felder":[{"feld":"stunden","wert":"5"}]}]}}',
+   maus:'Gern.\n\njson\nCode kopieren\n{"titel":"Neu","aendern":[{"nr":"P4","felder":[{"feld":"stunden","wert":"5"}]}]}\n\nPasst das?',
+   riss1:'{"aendern":[{"nr":"P4","felder":[{"feld":"stunden","wert":"',riss2:'{"aendern":[{"nr":"P4","felder":[{"feld":"stunden","wert":"1',riss3:'{"aendern":[{"nr":"P4","felder":[{"feld":"stunden","wert":1',riss4:'{"werte":[{"messziel":"M1","datum":"2027-09-13","wert":"4',riss5:'{"titel":"x","neu":[{"nr":"N1","unter":"P1","titel":"Neu","stunden":"2"}],"stunden_je_woche":1',
    nichts:'Nur Text ohne Vorschlag.',boese:'{"__proto__":{"x":1},"neu":[]}'};
   return Object.fromEntries(Object.entries(l).map(([k,t])=>{const r=KiPlan.ausText(t);return[k,{n:r.vorschlaege.length,g:r.vorschlaege[0]?.zeilen.filter(z=>z.gueltig).length,nach:r.vorschlaege[0]?.zeilen[0]?.nachher,text:r.text,h:r.vorschlaege[0]?.hinweise,warum:r.vorschlaege[0]?.zeilen[0]?.warum}]}))});
- for(const k of['zaun','typo','locker','ab','klammern','innen'])ok('Antwort lesen: '+k,aus[k].n===1&&aus[k].g===1&&/^5 h/.test(aus[k].nach),aus[k]);
+ for(const k of['zaun','typo','locker','ab','klammern','innen','huelle','maus'])ok('Antwort lesen: '+k,aus[k].n===1&&aus[k].g===1&&/^5 h/.test(aus[k].nach),aus[k]);
+ for(const k of['riss1','riss2','riss3','riss4'])ok('Mitten im Wert abgerissen: nichts davon gilt, '+k,aus[k].n===1&&aus[k].g===0&&/abgeschnitten/.test(aus[k].h[0]),aus[k]);ok('Abgerissene Stunden je Woche zählen nicht',aus.riss5.g===1&&/^2 h/.test(aus.riss5.nach),aus.riss5);ok('Beschriftung des Kastens fällt weg',aus.maus.text==='Gern.\n\nPasst das?',aus.maus);
  ok('Text um den Block bleibt, der Zaun nicht',aus.zaun.text==='Gern.\n\nViel Erfolg.'&&/Platzhalter/.test(aus.klammern.text),aus.zaun);ok('abgeschnittene Antwort wird genannt',/abgeschnitten/.test(aus.ab.h[0]),aus.ab);ok('ohne Vorschlag nur Text',aus.nichts.n===0&&aus.nichts.text==='Nur Text ohne Vorschlag.'&&aus.boese.n===0,aus.nichts);
  {const e=await ev(()=>{const a=performance.now();KiPlan.ausText('{'.repeat(2e5));KiPlan.ausText('{"a":['.repeat(5e4));KiPlan.ausText('"“'.repeat(1e5)+'{"neu":[{"titel":"'+'„'.repeat(1e5));return performance.now()-a});ok('bösartig langer Text bremst nicht',e<1500,e)}
  {const e=await ev(()=>{const t=KiPlan.handText('optimieren');return[t.length,/```json/.test(t),/<plan>/.test(t),/P1 Ziel/.test(t),/plan_lesen in die/.test(KiPlan.handText('pruefen'))]});ok('Text zum Kopieren mit Form und Plan',e[1]&&e[2]&&e[3]&&!e[4],e)}

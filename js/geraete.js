@@ -51,7 +51,8 @@ async function entpacke(text,code){
 /* Was mitkommt: Zugang zu GitHub, auf Wunsch die KI, Look und Einstellungen dieses Geräts */
 const look=()=>{try{return JSON.parse(localStorage.getItem('kairos2-look'))||{}}catch(_){return{}}};
 const inhalt=o=>({g:Store.exportiere(),...(o.ki&&kiDa()?{k:KI.exportiere()}:{}),...(o.look?{l:{look:document.documentElement.dataset.look,mv:look().mv!==false},f:Object.fromEntries(Object.entries(S.fn).filter(([k])=>P.FN[k.split('.')[0]]?.local))}:{})});
-const adresse=()=>location.href.split(/[?#]/)[0].replace(/index\.html$/,'');
+/* Im Programm hat die Seite keine Adresse, die ein anderes Gerät kennt. Dort führt der Link zur Fassung im Netz. */
+const adresse=()=>Programm.art?Programm.seite:location.href.split(/[?#]/)[0].replace(/index\.html$/,'');
 const nurHier=()=>/^(localhost|127\.|\[::1\])/.test(location.hostname);
 
 /* ==================== Weiteres Gerät verbinden: QR-Code zeigen ==================== */
@@ -80,7 +81,8 @@ function zeigHtml(){
   <div class="gr-mit">${kiDa()&&kiNamen()?h`<label class="chk"><input type="checkbox" data-chg="gr.mit" value="ki"${z.ki?h` checked`:''}><span>Zugang zur KI mitgeben (${kiNamen()})<small>Der Schlüssel liegt dann auch auf dem anderen Gerät. Anfragen von dort zahlst du über dasselbe Konto.</small></span></label>`:''}
   <label class="chk"><input type="checkbox" data-chg="gr.mit" value="look"${z.look?h` checked`:''}><span>Look und Einstellungen mitgeben</span></label></div>
   <details data-auf="gr-ohne"${G.handy||z.paket&&!z.link?h` open`:P.auf('gr-ohne')}><summary>Ohne Kamera, oder vom Handy zum Rechner</summary>${ohne}</details>
-  <details data-auf="gr-iph"${P.auf('gr-iph')}><summary>Das andere Gerät ist ein iPhone oder iPad</summary><p>Die Kamera öffnet den Link in Safari. Eine App auf dem Home-Bildschirm hat dort einen eigenen Speicher und bekommt davon nichts mit. Willst du die App benutzen, füge Kairos zuerst zum Home-Bildschirm hinzu und verbinde dann die App. Den Weg zeigt dir die Seite am iPhone, wenn du das Bild gescannt hast.</p></details>`}
+  <details data-auf="gr-iph"${P.auf('gr-iph')}><summary>Das andere Gerät ist ein iPhone oder iPad</summary><p>Die Kamera öffnet den Link in Safari. Eine App auf dem Home-Bildschirm hat dort einen eigenen Speicher und bekommt davon nichts mit. Willst du die App benutzen, füge Kairos zuerst zum Home-Bildschirm hinzu und verbinde dann die App. Den Weg zeigt dir die Seite am iPhone, wenn du das Bild gescannt hast.</p></details>
+  <details data-auf="gr-and"${P.auf('gr-and')}><summary>Das andere Gerät ist ein Android-Handy mit der App</summary><p>Die Kamera öffnet den Link im Browser. Tippe dort auf „In der App öffnen“ und gib den Code in der App ein.</p></details>`}
 const restText=()=>{const r=rest();return r>60?`gilt noch ${Math.ceil(r/60)} Minuten`:`gilt noch ${r} Sekunden`};
 function verbinden(){
  if(!Store.cred)return github();
@@ -119,8 +121,10 @@ function annahmeHtml(){
   ${a.z.eigen&&a.z.fern?wahl(anzahl(),a.z.fern):a.z.eigen?h`<p class="mut">Deine ${viele(anzahl())} von diesem Gerät kommen dazu.</p>`:''}${behalten(true)}
   <p class="bad" role="alert" data-fehler></p><div class="row"><button type="submit" class="b pri">Verbinden</button><button type="button" class="b" data-act="blatt.zu">Abbrechen</button></div></form>`;
  const safari=a.link&&G.apfel&&!alsApp();
+ /* Die Kamera öffnet immer den Browser. Mit package geht das Paket nur an unsere App, ohne sie führt der Link zum Herunterladen. */
+ const app=a.link&&G.android&&!Programm.art?'intent://koppeln/'+lies(a.text).t+'#Intent;scheme=kairos;package=io.github.shrarus.kairos;S.browser_fallback_url='+encodeURIComponent(Programm.laden)+';end':'';
  return h`${a.fehler?h`<p class="bad mb" role="alert">${a.fehler}</p>`:''}${safari?h`<div class="gr-hin mb"><p><b>Willst du Kairos als App auf dem Home-Bildschirm?</b> Die App hat einen eigenen Speicher und bekommt nicht mit, was du hier im Browser verbindest. Geh so vor, oder beginne bei Schritt 3, wenn du die App schon hast:</p>
-   <ol class="gr-weg">${apfelWeg()}<li>Komm hierher zurück und kopiere das Paket. <button type="button" class="b klein" data-act="gr.kopie">Paket kopieren</button></li><li>Öffne die App, dort „Speicher“ und „Von einem anderen Gerät übernehmen“. Füge das Paket ein und tippe den Code ab.</li></ol></div><p class="mb"><b>Oder benutze Kairos hier im Browser:</b></p>`:''}
+   <ol class="gr-weg">${apfelWeg()}<li>Komm hierher zurück und kopiere das Paket. <button type="button" class="b klein" data-act="gr.kopie">Paket kopieren</button></li><li>Öffne die App, dort „Speicher“ und „Von einem anderen Gerät übernehmen“. Füge das Paket ein und tippe den Code ab.</li></ol></div><p class="mb"><b>Oder benutze Kairos hier im Browser:</b></p>`:app?h`<div class="gr-hin mb"><p><b>Hast du Kairos als Android-App installiert?</b> Die App hat einen eigenen Speicher und bekommt nicht mit, was du hier im Browser verbindest.</p><div class="row"><a class="b" href="${app}">In der App öffnen</a></div></div>`:''}
   <form data-sub="gr.auf" class="gr-form" autocomplete="off">${a.link?'':h`<p>Am anderen Gerät öffnest du „Speicher“ und „Weiteres Gerät verbinden“. Dort findest du unter „Ohne Kamera“ das Paket.</p><label class="fe"><span>Paket</span><textarea class="f gr-paket" name="paket" rows="3" autofocus spellcheck="false" autocapitalize="none" placeholder="Hier einfügen"></textarea></label>`}
   <label class="fe"><span>Code vom anderen Gerät</span><input class="f gr-codefeld" name="code" maxlength="14"${a.link&&!safari?h` autofocus`:''} autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCDE-FGHJK"></label>
   <p class="bad" role="alert" data-fehler></p><div class="row"><button type="submit" class="b pri">Weiter</button><button type="button" class="b" data-act="blatt.zu">Abbrechen</button></div></form>`}
@@ -140,7 +144,7 @@ sub('gr.nimm',f=>arbeite(f,'Verbindet',async()=>{
  const d=a.inhalt;if(d.k&&kiDa())try{KI.importiere(d.k);if(!keep)for(const[x,k]of Object.entries(d.k.schluessel||{}))KI.schluessel(x,k,{merken:false})}catch(e){console.warn('KI:',e.message)}
  if(d.l&&typeof d.l==='object')try{localStorage.setItem('kairos2-look',JSON.stringify({look:['arkan','nacht','stadt'].includes(d.l.look)?d.l.look:'arkan',mv:d.l.mv!==false}))}catch(_){}
  if(d.f&&typeof d.f==='object')P.setFn(Object.fromEntries(Object.entries(d.f).filter(([k,v])=>P.FN[k.split('.')[0]]?.local&&['number','boolean','string'].includes(typeof v)&&String(v).length<60)));
- sessionStorage.setItem('kairos2-meldung',`Verbunden mit ${a.z.owner}/${a.z.repo}`);schuetze();location.reload()}));
+ try{sessionStorage.setItem('kairos2-meldung',`Verbunden mit ${a.z.owner}/${a.z.repo}`)}catch(_){}schuetze();location.reload()}));
 
 /* ==================== Mit GitHub verbinden ==================== */
 let V=null;/* {z: geprüfter Zugang, nur, fertig, blatt} */
@@ -178,6 +182,7 @@ act('gr.inst',async()=>{const e=ruf;if(!e)return;ruf=null;e.prompt();await e.use
 const apfelWeg=()=>h`<li>${G.safari?h`Tippe in Safari auf „Teilen“, das Quadrat mit dem Pfeil. ${G.ipad?'Es sitzt oben rechts.':'Siehst du es nicht, tippe zuerst auf die drei Punkte.'}`:'Tippe im Menü des Browsers auf „Teilen“.'}</li><li>Wähle „Zum Home-Bildschirm“. Lass „Als Web-App öffnen“ eingeschaltet, falls es dort steht, und tippe auf „Hinzufügen“.</li>`;
 const eigenerSpeicher=()=>anzahl()&&!Store.cred?h`<p class="gr-hin">Die App hat einen eigenen Speicher, der zuerst leer ist. Dein Plan hier zieht nicht von selbst um. Verbinde ihn vorher mit GitHub, oder lade eine Sicherung herunter und in der App wieder hoch.</p>`:h`<p class="mut">Die App hat einen eigenen Speicher, der zuerst leer ist. ${Store.cred?'Verbinde sie danach über „Weiteres Gerät verbinden“, wie ein neues Gerät.':'Installiere sie zuerst, und richte dann dort alles ein.'}</p>`;
 function appHtml(){
+ if(Programm.art)return P.mod.programm?.html()||'';/* steht in js/programm.js */
  const offline=U.serviceWorker?.controller?h`<p class="mut">Das Programm liegt auf diesem Gerät und startet auch ohne Netz.</p>`:'';
  if(alsApp())return h`<p>Kairos läuft hier schon als App.</p>${offline}`;
  if(location.protocol==='file:')return h`<p>Diese Seite ist als Datei geöffnet. Installieren lässt sie sich nur von einer Webadresse aus.</p>`;
@@ -200,21 +205,22 @@ act('gr.schutz',()=>schuetze(true));
 let gefragt=false;P.hook('saved','',()=>{if(!gefragt&&!Store.inProbe&&(!Store.cred||Store.cred.keep)){gefragt=true;schuetze()}});
 
 /* ==================== Dialog „Speicher“ ==================== */
-/* Fehler, die nur ein anderer Zugang behebt. Solange er nicht stimmt, ergibt ein weiteres Gerät keinen Sinn. */
+/* Fehler, die nur ein anderer Zugang behebt. Solange er nicht stimmt, ergibt ein weiteres Gerät keinen Sinn.
+   Den neuen Schlüssel kann aber ein anderes Gerät schon haben, und eine App auf dem iPhone kommt nur über das Paket daran. */
 const zuFehler=()=>Store.mode==='fehler'&&['schluessel','recht','repo','name','oeffentlich'].includes(Store.art);
 const wege=c=>`https://github.com/${c.owner}/${c.repo}`;
 function woHtml(){
  const c=Store.cred,n=anzahl(),m=Store.mode,a=Store.art;
- if(!c)return h`<p><b>${n?`${viele(n)}, nur in diesem Browser auf diesem Gerät.`:'Der Plan ist noch leer.'}</b> ${n?'Andere Geräte sehen davon nichts. Löschst du die Browserdaten, ist der Plan weg.':'Was du einträgst, liegt zuerst nur in diesem Browser auf diesem Gerät.'}${G.safari&&!alsApp()?' Safari löscht die Daten einer Seite auch von selbst, wenn du sie eine Woche lang nicht benutzt.':''}</p>
-  ${m==='fehler'?h`<p class="bad">${Store.msg}</p>`:''}${sicher===true?h`<p class="mut">Der Browser hat zugesagt, die Daten nicht von selbst zu löschen.</p>`:sicher===false&&n?h`<button type="button" class="b klein" data-act="gr.schutz">Vor dem Löschen schützen</button>`:''}`;
+ if(!c)return h`<p><b>${n?`${viele(n)}, nur ${Programm.art?'':'in diesem Browser '}auf diesem Gerät.`:'Der Plan ist noch leer.'}</b> ${n?Programm.art?'Andere Geräte sehen davon nichts. Lade ab und zu eine Sicherung herunter, oder verbinde den Plan mit GitHub.':'Andere Geräte sehen davon nichts. Löschst du die Browserdaten, ist der Plan weg.':Programm.art?'Was du einträgst, liegt zuerst nur auf diesem Gerät.':'Was du einträgst, liegt zuerst nur in diesem Browser auf diesem Gerät.'}${G.safari&&!alsApp()?' Safari löscht die Daten einer Seite auch von selbst, wenn du sie eine Woche lang nicht benutzt.':''}</p>
+  ${m==='fehler'?h`<p class="bad">${Store.msg}</p>`:''}${Programm.art?'':sicher===true?h`<p class="mut">Der Browser hat zugesagt, die Daten nicht von selbst zu löschen.</p>`:sicher===false&&n?h`<button type="button" class="b klein" data-act="gr.schutz">Vor dem Löschen schützen</button>`:''}`;
  return h`<p><b>${viele(n)} auf diesem Gerät und in deinem privaten Repository <span class="gr-n">${c.owner}/${c.repo}</span>.</b> ${m==='offline'?'Gerade ohne Verbindung. Änderungen liegen auf diesem Gerät und gehen später von selbst zu GitHub.':m==='sendet'?'Wird gerade abgeglichen.':m==='ok'&&Store.zeit?`Zuletzt abgeglichen um ${uhr(Store.zeit)}.`:''}${c.keep?'':' Nach dem Schließen bleibt auf diesem Gerät nichts zurück.'}</p>
-  ${m==='fehler'?h`<p class="bad" role="alert">${Store.msg}</p>`:''}<div class="row">${zuFehler()?h`<button type="button" class="b pri" data-act="gr.github">Neuen Schlüssel eintragen</button>`:''}${a==='kaputt'?h`<button type="button" class="b pri" data-act="gr.ersetze">Durch den Plan dieses Geräts ersetzen</button>${raus(wege(c)+'/commits/HEAD/plan.json','Frühere Fassungen auf GitHub','b')}`:''}${a==='neuer'?h`<button type="button" class="b pri" data-act="gr.laden">Seite neu laden</button>`:''}<button type="button" class="b" data-act="gr.jetzt"${m==='sendet'?h` disabled`:''}>Jetzt abgleichen</button></div>`}
-const geraeteHtml=()=>Store.cred?h`<p>Jedes Gerät, das mit demselben Repository verbunden ist, zeigt denselben Plan.</p>${zuFehler()?'':h`<div class="row"><button type="button" class="b pri" data-act="gr.zeig">Weiteres Gerät verbinden</button><button type="button" class="b" data-act="gr.github">Zugang ändern</button></div>`}`
+  ${m==='fehler'?h`<p class="bad" role="alert">${Store.msg}</p>`:''}<div class="row">${zuFehler()?h`<button type="button" class="b pri" data-act="gr.github">Neuen Schlüssel eintragen</button>`:''}${a==='kaputt'?h`<button type="button" class="b pri" data-act="gr.ersetze">Durch den Plan dieses Geräts ersetzen</button>${raus(wege(c)+'/commits/HEAD/plan.json','Frühere Fassungen auf GitHub','b')}`:''}${a==='neuer'?Programm.art?raus(Programm.laden,'Neue Fassung holen','b pri'):h`<button type="button" class="b pri" data-act="gr.laden">Seite neu laden</button>`:''}<button type="button" class="b" data-act="gr.jetzt"${m==='sendet'?h` disabled`:''}>Jetzt abgleichen</button></div>`}
+const geraeteHtml=()=>Store.cred?h`<p>Jedes Gerät, das mit demselben Repository verbunden ist, zeigt denselben Plan.</p><div class="row">${zuFehler()?h`<button type="button" class="b" data-act="gr.nehmen">Von einem anderen Gerät übernehmen</button>`:h`<button type="button" class="b pri" data-act="gr.zeig">Weiteres Gerät verbinden</button><button type="button" class="b" data-act="gr.github">Zugang ändern</button>`}</div>`
  :h`<p>Damit du überall denselben Plan hast, kommt er in ein privates Repository in deinem eigenen GitHub-Konto. Das kostet nichts, und du richtest es einmal in vier Schritten ein.</p><div class="row"><button type="button" class="b pri" data-act="gr.github">Mit GitHub verbinden</button><button type="button" class="b" data-act="gr.nehmen">Von einem anderen Gerät übernehmen</button></div>`;
 const wegHtml=()=>h`<p>${Store.cred?'Löscht Plan und Schlüssel hier. Auf GitHub und auf anderen Geräten bleibt alles erhalten.':'Löscht den Plan hier. Er liegt sonst nirgends. Lade vorher eine Sicherung herunter, wenn du ihn behalten willst.'}</p>`;
 /* Nur die veränderlichen Teile neu zeichnen. Die Knöpfe der Sicherung stehen fest in index.html, andere Teile des Programms drücken sie. */
 function teile(){
- if(!$('#cfg').open)return;const z=P.fokus($('#cfg'));
+ if(!$('#cfg').open)return;if(Programm.art)$('#c-i-h').textContent='Programm';const z=P.fokus($('#cfg'));
  for(const[id,f]of[['#c-wo',woHtml],['#c-geraete',geraeteHtml],['#c-app',appHtml],['#c-wegt',wegHtml]])set($(id),f());
  const m=P.slots('speicher').filter(Boolean);set($('#c-mehr'),m.length?h`<h3>Mehr</h3>${m}`:'');$('#c-save').disabled=!anzahl();$('#c-weg').hidden=!Store.cred&&!anzahl();z()}
 /* Meldungen stehen bei dem Teil, zu dem sie gehören */
@@ -249,7 +255,7 @@ function hinweis(){
  set(d,h`<span>Neue Fassung bereit</span><button type="button" class="b klein pri" data-act="gr.wechsel">Neu laden</button><button type="button" class="zu" data-act="gr.spaeter" aria-label="Später"></button>`);document.body.append(d)}
 act('gr.spaeter',b=>b.closest('.gr-neu').remove());
 act('gr.wechsel',()=>{wechsel=true;if(!reg?.waiting)return location.reload();reg.waiting.postMessage('wechsel');setTimeout(()=>location.reload(),4000)});
-if('serviceWorker'in U&&location.protocol!=='file:'){
+if('serviceWorker'in U&&location.protocol!=='file:'&&!Programm.art){
  const alt=!!U.serviceWorker.controller;/* Beim allerersten Besuch gibt es nichts zu melden */
  U.serviceWorker.addEventListener('controllerchange',()=>{if(wechsel)location.reload();else if(alt)hinweis();teile()});
  addEventListener('load',async()=>{
@@ -264,7 +270,7 @@ if('serviceWorker'in U&&location.protocol!=='file:'){
 const paket=ausAdresse();
 addEventListener('hashchange',()=>{const t=ausAdresse();if(t)annehmen(t)});
 addEventListener('DOMContentLoaded',()=>{
- const m=sessionStorage.getItem('kairos2-meldung');if(m){sessionStorage.removeItem('kairos2-meldung');toast(m)}
+ try{const m=sessionStorage.getItem('kairos2-meldung');if(m){sessionStorage.removeItem('kairos2-meldung');toast(m)}}catch(_){}
  if(paket)annehmen(paket)});
 P.cmd({name:'Weiteres Gerät verbinden',run:verbinden});P.cmd({name:'Kairos als App installieren',run:()=>oeffne('installieren')});
 /* wartet: Ein Paket kam mit der Adresse, dann hat es Vorrang vor der Begrüßung */

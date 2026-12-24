@@ -42,7 +42,7 @@ Behind the map are ordinary views for day, week, plan, forecast, measured goals 
 
 ## Try it
 
-https://OWNER.github.io/chronos-kairos/
+https://shrarus.github.io/chronos-kairos/
 
 Choose "Beispiel ansehen" to look around in an invented plan. Nothing is saved. "Leer beginnen" starts your own plan, which stays in this browser until you connect something.
 
@@ -119,7 +119,7 @@ Current Chrome, Edge, Firefox and Safari, on phones Safari from iOS 16.4 and Chr
 ## Known limits
 
 - The interface is German only, and the six areas of life are fixed.
-- Views by year cover 2027 to 2031.
+- The choice of years follows the plan: from the first date to at least four years from today. Dates more than ten years back or fifteen ahead stay in the plan but do not stretch any view.
 - One plan per browser. There are no shared plans for several people.
 - Reminders come only while the app is open. For reliable ones, export the calendar file.
 - There is no live connection to a calendar, only a link per step and a file for everything.

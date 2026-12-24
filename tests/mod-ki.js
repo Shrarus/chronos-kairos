@@ -10,12 +10,32 @@ const auf=async(o={})=>{S.zurueck();const t=await T.auf({w:1440,h:1000,plan:D.pl
  t.frag=async q=>{await p.fill('#ki-t',q);await p.press('#ki-t','Control+Enter')};
  t.fertig=()=>t.bis('Antwort fertig',()=>document.querySelector('.ki-lauf').hidden);
  t.text=s=>p.evaluate(s=>document.querySelector(s)?.innerText||'',s);
- t.nr=n=>p.evaluate(n=>P.open().filter(x=>x.e&&x.h&&!x.fix).sort((a,b)=>a.e.localeCompare(b.e)).slice(0,n).map(x=>({id:x.id,nr:KiPlan.nr(x.id),e:x.e,t:x.t})),n);
+ t.nr=n=>p.evaluate(n=>P.open().filter(x=>x.e&&x.h&&!x.fix).sort((a,b)=>a.e.localeCompare(b.e)).slice(0,n).map(x=>({id:x.id,nr:KiPlan.nr(x.id),e:x.e,t:x.t,vs:x.vs||0})),n);
  return t};
 /* Letzte Nachricht der Person, wie sie beim Anbieter ankommt */
-const letzte=()=>S.fragen.at(-1)?.letzte||'';
+const letzte=()=>S.fragen.at(-1)?.letzte||'',J=JSON.stringify;
 
 T.teile({
+/* Der Plan ändert sich an anderer Stelle, während ein Vorschlag offen ist */
+veraltet:async()=>{
+ const t=await auf({w:390,h:844,touch:true}),p=t.p,l=(await t.nr(40)).filter(x=>!x.vs).slice(0,3),z=()=>p.evaluate(()=>[...document.querySelectorAll('.kv-z')].map(e=>[e.querySelector('input')?.checked,e.querySelector('input')?.disabled,e.querySelector('.kv-no')?.textContent||''])),knopf=()=>p.evaluate(()=>{const b=document.querySelector('[data-act="kv.nimm"]');return[b.textContent,b.disabled]});
+ S.antworte([{text:'Hier.',rufe:[{name:'plan_aendern',ein:{...LEER,titel:'Mehr Luft',aendern:l.map((x,i)=>({nr:x.nr,felder:[{feld:'ende',wert:'2027-10-'+(20+i)}],grund:'Luft'}))}}]}]);await t.frag('Verschiebe drei Schritte.');await t.fertig();
+ ok('drei Änderungen gewählt',(await knopf())[0].startsWith('3 '),await knopf());
+ await p.evaluate(({a,b})=>{P.patch(a,{e:'2027-10-02'},'Termin');P.patch(b,{st:'fertig'},'Erledigt')},{a:l[0].id,b:l[1].id});await p.clock.runFor(500);let q=await z();
+ ok('Was nicht mehr geht, verliert den Haken und nennt den Grund',q.filter(r=>!r[0]&&r[1]).length===2&&q.some(r=>/inzwischen geändert \(jetzt 2\.10\.2027\)/.test(r[2]))&&q.some(r=>/inzwischen fertig/.test(r[2])),q);ok('Der Knopf zählt nur, was geht',J(await knopf())==='["1 Änderung übernehmen",false]',await knopf());
+ await p.evaluate(()=>P.doUndo());await p.clock.runFor(400);q=await z();ok('Zurückgenommen: der Haken ist wieder da',q.filter(r=>r[0]&&!r[1]).length===2&&(await knopf())[0].startsWith('2 '),[q,await knopf()]);
+ await p.evaluate(a=>P.patch(a,{st:'fertig'},'Erledigt'),l[1].id);await p.clock.runFor(400);await p.tap('[data-act="kv.nimm"]');await p.clock.runFor(500);
+ ok('Übernommen wird der Rest, das Ausgelassene steht dabei',/1 Änderung übernommen, 2 ausgelassen/.test(await t.text('.kv-ok'))&&await p.evaluate(({a,b,c})=>P.it(a).e==='2027-10-02'&&P.it(b).st==='fertig'&&P.it(c).e==='2027-10-22',{a:l[0].id,b:l[1].id,c:l[2].id}),await t.text('.kv-ok'));
+ S.antworte([{text:'Gut.'}]);await t.frag('Weiter.');await t.fertig();ok('Die KI erfährt, was nicht ging',/Ging nicht: 1 \(.*2 \(/.test(letzte()),/<entscheidungen>[^]*/.exec(letzte())?.[0]);
+ /* Alles veraltet: nichts zu übernehmen, und der Knopf sagt es */
+ S.antworte([{text:'Hier.',rufe:[{name:'plan_aendern',ein:{...LEER,titel:'Noch einer',aendern:[{nr:l[2].nr,felder:[{feld:'ende',wert:'2027-11-20'}],grund:''}]}}]}]);await t.frag('Noch einmal.');await t.fertig();await p.evaluate(c=>P.patch(c,{e:'2027-11-02'},'Termin'),l[2].id);await p.clock.runFor(500);ok('Alles veraltet: Knopf gesperrt',await p.evaluate(()=>[...document.querySelectorAll('[data-act="kv.nimm"]')].at(-1).disabled));
+ S.ruhe(t)},
+
+/* Die geschätzten Kosten wachsen mit der Gründlichkeit, denn auch das Nachdenken wird bezahlt */
+kosten:async()=>{
+ const t=await auf(),p=t.p,k=async s=>{await p.evaluate(s=>KI.waehle({stufe:s}),s);await p.clock.runFor(400);return p.evaluate(()=>[document.querySelector('.ki-gr').textContent,KI.schaetze({zeichen:0,aus:1e4}).kosten])},l=[];
+ for(const s of['low','medium','high','xhigh'])l.push((await k(s))[0]);const z=l.map(x=>+(/(\d+)\sUS-Cent/.exec(x)?.[1]||0));ok('Schätzung steigt mit der Stufe',z.every((n,i)=>!i||n>z[i-1])&&z[3]>=20,l);S.ruhe(t)},
+
 /* Vom leeren Plan bis zur zweiten Frage */
 weg:async()=>{
  const t=await auf({w:360,h:740,touch:true,plan:'leer',lager:{}}),p=t.p;
@@ -105,6 +125,7 @@ fremd:async()=>{
  await t.frag('Zeig her');await t.fertig();
  const e=await p.evaluate(()=>{const l=document.querySelector('.ki-log');return{b:window.boese,el:l.querySelectorAll('img,script,svg,iframe').length,a:[...l.querySelectorAll('a')].map(a=>a.getAttribute('href')+a.rel),ref:[...l.querySelectorAll('.ki-ref')].map(b=>b.textContent),t:l.innerText}});
  ok('nichts ausgeführt',e.b===undefined&&!e.el,e);ok('nur sichere Links',e.a.length===1&&e.a[0].startsWith('https://example.org/a')&&e.a[0].includes('noopener'),e.a);
+ ok('hinter dem Link steht, wohin er führt',e.t.includes('gut (example.org)'),e.t.slice(0,200));
  ok('Titel und Nummer werden ein Knopf',e.ref.length===1&&e.ref[0]===x.t&&!e.t.includes('['+x.nr+']')&&!e.t.includes('P99999'),e.ref);
  ok('ungültige Zeile gesperrt',await p.evaluate(()=>document.querySelectorAll('.kv-z.nein .kl:disabled').length===1&&/Geht nicht/.test(document.querySelector('.kv-z.nein').innerText)));
  await p.click('.ki-ref');await p.clock.runFor(300);ok('Knopf öffnet den Eintrag',await p.evaluate(()=>!!document.querySelector('dialog[open]')))},
@@ -130,6 +151,7 @@ web:async()=>{
  await t.frag('Und jetzt mit Suche');await t.bis('Suchfrage steht im Dialog',()=>/Volksläufen/.test(document.querySelector('dialog[open] textarea')?.value||''));
  await p.fill('dialog[open] textarea','Welche Anmeldefristen haben Volksläufe 2027 üblicherweise?');await p.click('dialog[open] [type=submit]');await t.fertig();
  const q=S.fragen.find(f=>f.suche);ok('geänderte Frage geht hinaus, der Plan nicht',!!q&&q.letzte.includes('üblicherweise')&&!q.letzte.includes('<plan>')&&!q.system.includes('<plan>')&&q.verlauf.length===1,q?.letzte);
+ ok('Quellen stehen offen da, mit Adresse',await p.evaluate(()=>{const e=[...document.querySelectorAll('.ki-log a')].find(a=>a.href==='https://example.org/lauf');return e.getBoundingClientRect().height>5&&e.closest('li').textContent==='Laufkalender (example.org)'}));
  ok('Quelle steht da',await p.evaluate(()=>[...document.querySelectorAll('.ki-log a')].some(a=>a.href==='https://example.org/lauf'&&a.rel.includes('noopener'))));ok('Antwort danach',(await t.text('.ki-log')).includes('vier Wochen vorher an'));
  S.antworte([ruf('Welche Strecken sind 2027 für Volksläufe geplant?'),{text:'Gut, dann ohne.'}]);const n=S.fragen.filter(f=>f.suche).length;await t.frag('Noch eine');await t.bis('zweite Frage',()=>!!document.querySelector('dialog[open] textarea'));await p.keyboard.press('Escape');await t.fertig();
  ok('abgelehnt heißt nicht gesucht',S.fragen.filter(f=>f.suche).length===n&&(await t.text('.ki-log')).includes('Ohne Websuche weiter')&&(await t.text('.ki-log')).includes('dann ohne'));
@@ -159,11 +181,39 @@ einstieg:async()=>{
  const r=await p.evaluate(i=>({tab:!!document.querySelector('[data-nav="ki"]'),karte:document.querySelector('#kiZ')?.offsetParent!=null,neben:!document.querySelector('#ki-neben').hidden,linse:!!document.querySelector('[data-act="ki.linse"]'),akt:P.aktionen(P.it(i)).some(a=>a.id==='ki')}),x.id);
  ok('ausgeschaltet keine Spur',!Object.values(r).some(Boolean),r)},
 
+/* „Noch einmal“ stellt die Frage wirklich noch einmal, auch nach einer halben oder abgelehnten Antwort */
+nochmal:async()=>{
+ const t=await auf(),p=t.p,log=()=>t.text('.ki-log');
+ for(const[n,s]of[['Abriss',{text:'Ein halber Satz, der noch weitergehen sollte und dann abbricht, ohne Ende.',ende:'abriss'}],['abgelehnt',{text:'',ende:'abgelehnt'}],['leer',{text:''}]]){
+  S.antworte([s,{text:'Jetzt klappt es.',nutzung:{ein:1000,lesen:600,aus:50}}]);await t.frag('Frage zu '+n);await t.fertig();await t.bis(n+': Knopf',()=>!!document.querySelector('.ki-fe [data-act="ki.noch"]'));
+  await p.click('.ki-fe [data-act="ki.noch"]');await t.fertig();const x=S.fragen.at(-1);
+  ok(n+': dieselbe Frage geht noch einmal hinaus',!S.offen()&&x.letzte.includes('Frage zu '+n)&&!x.verlauf.some(v=>/halber Satz/.test(v.text||'')),[S.offen(),x.letzte.slice(-80)]);
+  ok(n+': nur die neue Antwort steht da',(await log()).includes('Jetzt klappt es.')&&!/halber Satz|Es fehlt eine Frage/.test(await log()),await log());await p.click('[data-act="ki.neu"]');await p.clock.runFor(300)}
+ ok('Gelesenes zählt nur einmal',await p.evaluate(()=>JSON.parse(localStorage['kairos2-ki-verlauf'])[0].i.at(-1).ein===1000));ok('Regeln des Anbieters',!S.fehler.length,S.fehler);
+ /* Seite mitten in der Antwort neu geladen */
+ S.antworte([{text:'Kommt nie an.',warte:4000}]);await t.frag('Mittendrin');await p.clock.runFor(200);await p.reload();await p.clock.runFor(1500);S.ruhe(t);
+ ok('nach dem Neuladen fehlt sichtbar etwas',/Mittendrin/.test(await log())&&/Hier fehlt die Antwort/.test(await log()),await log());
+ S.antworte([{text:'Beim zweiten Mal.'}]);await p.click('.ki-fe [data-act="ki.noch"]');await t.fertig();ok('und lässt sich nachholen',/Beim zweiten Mal/.test(await log())&&!/Hier fehlt/.test(await log()),await log())},
+
+/* Ein Gespräch in zwei Fenstern, und der Beispielplan mitten in einer Antwort */
+fenster:async()=>{
+ const t=await auf({jetzt:null}),p=t.p,q=await t.c.newPage(),bis=(p,x)=>p.waitForFunction(x=>document.querySelector('.ki-log')?.innerText.includes(x),x,{timeout:9000}).then(()=>p.waitForTimeout(200)),frag=async(p,x)=>{await p.bringToFront();await p.fill('#ki-t',x);await p.press('#ki-t','Control+Enter')};
+ S.antworte([{text:'Eins.'},{text:'Zwei.'},{text:'Drei.'}]);await frag(p,'A');await bis(p,'Eins.');await q.goto(t.url+'#ki');await bis(q,'Eins.');
+ await frag(q,'B');await bis(q,'Zwei.');await bis(p,'Zwei.');await frag(p,'C');await bis(p,'Drei.');
+ const da=()=>p.evaluate(()=>JSON.parse(localStorage['kairos2-ki-verlauf']).map(g=>g.i.filter(x=>x.a==='du'||x.a==='ki').map(x=>x.t).join(' ')));
+ ok('keine Frage geht verloren',JSON.stringify(await da())==='["A Eins. B Zwei. C Drei."]',await da());await q.close();
+ S.antworte([{text:'Zu spät.',warte:900}]);await frag(p,'D');await p.waitForTimeout(200);await p.evaluate(()=>Store.probe(Beispiel.plan()));await p.waitForTimeout(1200);
+ ok('Beispielplan hält die Antwort an',await p.evaluate(()=>!document.querySelector('.ki-log')?.innerText.includes('Zu spät.')));ok('Beispiel kommt nicht ins Gerät',(await da()).length===1&&!(await da())[0].includes('Zu spät.'),await da());
+ await p.evaluate(()=>{Store.probe(null);P.go('heute')});await p.waitForTimeout(300);await p.evaluate(()=>P.go('ki'));await bis(p,'Hier fehlt die Antwort');ok('eigenes Gespräch ist wieder da',(await t.text('.ki-log')).includes('Drei.'));S.ruhe(t)},
+
 /* Vergessen räumt alles weg, Einstellung „nicht merken“ gilt sofort */
 merken:async()=>{
  const t=await auf(),p=t.p;S.antworte([{text:'Eins.'},{text:'Zwei.'}]);await t.frag('Erste');await t.fertig();ok('gemerkt',await p.evaluate(()=>localStorage['kairos2-ki-verlauf']?.includes('Eins.')));ok('ohne Schlüssel',await p.evaluate(k=>!localStorage['kairos2-ki-verlauf'].includes(k),S.SCHLUESSEL.claude));
  ok('nicht im Plan',await p.evaluate(()=>!(localStorage['kairos2-daten']||'').includes('Eins.')));
- await p.click('[data-act="ki.neu"]');await p.clock.runFor(300);await t.frag('Zweite');await t.fertig();ok('zwei Gespräche',await p.evaluate(()=>document.querySelectorAll('.ki-rand .ki-ge').length===2));
+ await p.click('[data-act="ki.neu"]');await p.clock.runFor(300);await t.frag('Zweite');await t.fertig();
+ /* Gemerkt ist sofort, die Randspalte zeichnet erst einen Augenblick später neu */
+ ok('beide sofort auf dem Gerät',await p.evaluate(()=>JSON.parse(localStorage['kairos2-ki-verlauf']).map(g=>g.i.findLast(x=>x.a==='ki')?.t).join()==='Zwei.,Eins.'),await p.evaluate(()=>localStorage['kairos2-ki-verlauf'].slice(0,300)));
+ await t.bis('zwei Gespräche',()=>document.querySelectorAll('.ki-rand .ki-ge').length===2);
  await p.click('.ki-rand li:not(.an) .ki-ge');await p.clock.runFor(400);ok('zurück zum ersten',(await t.text('.ki-log')).includes('Eins.'));
  await p.click('.ki-rand li.an .zu');await p.clock.runFor(300);ok('eines gelöscht',await p.evaluate(()=>JSON.parse(localStorage['kairos2-ki-verlauf']).length===1));
  await p.evaluate(()=>Store.forget());ok('Vergessen löscht Gespräche',await p.evaluate(()=>!localStorage['kairos2-ki-verlauf']))}

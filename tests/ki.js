@@ -94,6 +94,13 @@ async anbieter(){
  /* Suche bei selbst eingetragenen Modellen: Der Anbieter entscheidet. OpenRouter sucht für fremde Modelle fest mit Exa. */
  x=await t.p.evaluate(()=>[['claude','claude-neu-9'],['openai','gpt-neu'],['gemini','gemini-neu'],['openrouter','google/gemini-neu'],['lokal','neu:1b']].map(([anb,modell])=>{KI.waehle({anb,modell});const s=KI.stand().suche;KI.waehle({modell:''});return s}));ok('stand().suche bei eigenen Modellen',J(x)==='[true,true,false,true,false]',x);
  for(const[m,e]of[['google/gemini-helium','exa'],['beispiel/klein-1','exa'],['anthropic/claude-sonnet-5.6',undefined]]){await t.waehle({anb:'openrouter',modell:m});S.antworte([{text:'Gefunden.',quellen:Q}]);x=await t.frage({verlauf:[{rolle:'du',text:'x'}],suche:2});const w=S.fragen.at(-1).leib.tools[0].parameters;ok('openrouter: Suche mit '+m,x.r?.quellen.length===2&&w.engine===e&&w.max_uses===2,[x,w])}
+ ok('openrouter: Zahl der Suchen ist begrenzt',S.fragen.at(-1).leib.max_tool_calls===2,S.fragen.at(-1).leib);S.antworte([{text:'Ohne.'}]);await t.frage({verlauf:[{rolle:'du',text:'x'}],werkzeuge:true});ok('openrouter: ohne Suche keine Grenze',!('max_tool_calls'in S.fragen.at(-1).leib));
+ /* Nach einem Vorschlag kommt sofort die nächste Nachricht: Mistral und manche lokale Modelle verlangen dazwischen eine Antwort des Modells */
+ for(const[anb,modell]of[['openrouter','mistralai/mistral-5-flash'],['lokal','qwen:8b'],['openrouter','anthropic/claude-sonnet-5.6'],['claude','']]){await t.waehle({anb,modell});S.antworte([{text:'Hier.',rufe:[{name:'suche',ein:{q:'x'}},{name:'lesen',ein:{id:'y'}}]},{text:'Weiter.'}]);
+  const v=[{rolle:'du',text:'x'}];x=await t.frage({verlauf:v,werkzeuge:true});const l=x.r?.rufe||[];v.push(x.r?.eintrag,{rolle:'werkzeug',antworten:l.map(r=>({id:r.id,name:r.name,text:'da'}))},{rolle:'du',text:'Kürzer bitte'});x=await t.frage({verlauf:v,werkzeuge:true});
+  const n=S.fragen.at(-1).leib.messages,vor=n.at(-2),streng=anb==='lokal'||/^mistral/.test(modell);ok((modell||anb)+': nach dem Vorschlag weiter',x.r?.text==='Weiter.'&&(!streng||vor.role==='assistant'&&vor.content.length>5&&!vor.tool_calls),[x,n]);
+  if(modell.startsWith('mistralai/'))ok('Mistral: Kennungen aus neun Zeichen, Paare passen',n.filter(m=>m.tool_call_id).length===2&&J(n.flatMap(m=>(m.tool_calls||[]).map(r=>r.id)))===J(n.filter(m=>m.tool_call_id).map(m=>m.tool_call_id))&&n.every(m=>!m.tool_call_id||/^[A-Za-z0-9]{9}$/.test(m.tool_call_id)),n)}
+ t.sauber('Reihenfolge');await t.waehle({anb:'lokal',modell:''});
  await t.waehle({anb:'openrouter',modell:''});await t.waehle({anb:'claude'});
  /* Schema zu groß: ohne strengen Modus noch einmal, der Rest bleibt, und das merkt sich die Sitzung */
  S.fragen.length=0;S.antworte([{fehler:'komplex'},{text:'Geht.'},{text:'Auch.'}]);const g=[{rolle:'du',text:'x'}],zu=()=>S.fragen.map(f=>[f.leib.tools.some(t=>t.strict),f.stufe]);x=await t.frage({verlauf:g,werkzeuge:true});await t.frage({verlauf:g,werkzeuge:true});ok('claude: zu großes Schema',x.r?.text==='Geht.'&&J(zu())==='[[true,"medium"],[false,"medium"],[false,"medium"]]',zu());
@@ -121,7 +128,7 @@ async wechsel(){
 
 async fehler(){
  const t=await auf('claude'),frei=()=>t.p.evaluate(()=>{warten.length=0});let alleTexte='';
- const ART={anfrage:'anfrage',schluessel:'schluessel',guthaben:'guthaben',limit:'guthaben',rechte:'schluessel',land:'schluessel',modell:'modell',gross:'anfrage',lang:'anfrage',viel:'viel',ueberlastet:'ueberlastet',defekt:'ueberlastet',suche:'anfrage',frist:'modell',wache:'anfrage',daten:'modell',wege:'modell',komplex:'anfrage',cors:'schluessel',tag:'viel',bezahlt:'guthaben',werkzeug:'modell'};
+ const ART={anfrage:'anfrage',schluessel:'schluessel',guthaben:'guthaben',limit:'guthaben',rechte:'schluessel',land:'schluessel',modell:'modell',gross:'anfrage',lang:'anfrage',viel:'viel',ueberlastet:'ueberlastet',defekt:'ueberlastet',suche:'anfrage',frist:'modell',wache:'anfrage',daten:'modell',wege:'modell',komplex:'anfrage',cors:'schluessel',tag:'viel',bezahlt:'guthaben',werkzeug:'modell',organisation:'schluessel'};
  for(const a of ALLE){await t.waehle({anb:a,modell:a==='lokal'?'qwen:8b':''});
   for(const f of S.FEHLER[a]){const nochmal=['viel','ueberlastet','defekt'].includes(f),zwei=['anfrage','wege','komplex'].includes(f);S.fragen.length=0;await frei();
    const art=a==='gemini'&&f==='land'?'guthaben':ART[f];S.antworte(Array(3).fill({fehler:f}));const x=await t.frage('Hallo');alleTexte+=J(x);

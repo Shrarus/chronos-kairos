@@ -27,6 +27,8 @@ fn({id:'messnotiz',gr:G,name:'Notiz zum Tageswert',text:'Halte zu einem Tag fest
 
 /* ==================== Rechnen ==================== */
 const AUTO=[{id:'auto-d',per:'d',t:'Schritte heute',au:'faellig',ty:'n',auto:true},{id:'auto-w',per:'w',t:'Schritte der Woche',au:'faellig',ty:'n',auto:true},{id:'auto-h',per:'w',t:'Stunden der Woche',au:'stunden',ty:'n',un:'h',auto:true},{id:'auto-m',per:'m',t:'Schritte im Monat',au:'faellig',ty:'n',auto:true}];
+/* Ohne Einträge gibt es nichts, was von selbst zählt, auch keine Wochenstunden */
+const autos=per=>on('autoziele')&&P.items().length?AUTO.filter(m=>m.per===per):[];
 const eigene=()=>memo('ms-l',()=>recs('m/').filter(m=>m.t&&Object.hasOwn(NAME,m.per)&&(m.per!=='g'||on('gesamtziele'))).map(m=>({...m,so:+m.so||1})).sort((a,b)=>(a.ord||0)-(b.ord||0)||a.t.localeCompare(b.t,'de')));
 const ziel=id=>eigene().find(m=>m.id===id)||AUTO.find(m=>m.id===id);
 const bereich=m=>m.g&&it(m.g)?area(it(m.g)):Object.hasOwn(AREA,m.b||'')?m.b:'leben';
@@ -107,7 +109,7 @@ function staerke(m){return memo('ms-st'+m.id,()=>{
 const quote=(m,n)=>{const a=reihe(m).filter(p=>p.ok!==null),l=a.slice(-n),v=a.slice(-2*n,-n);return l.length?{pc:P.sum(l,p=>p.ok)/l.length*100,n:l.length,vor:v.length>=n/2?P.sum(v,p=>p.ok)/v.length*100:null}:null};
 
 /* Ziele, die in Leiste und Listen für diesen Tag zählen */
-const fuer=(per,d=today())=>[...(on('autoziele')?AUTO.filter(m=>m.per===per):[]),...eigene().filter(m=>m.per===per&&m.st!=='aus')].map(m=>({m,s:stand(m,d)})).filter(({m,s})=>m.auto?s.so>0:!s.frei||wert(m,d)==='s'&&m.per!=='d');
+const fuer=(per,d=today())=>[...(autos(per)),...eigene().filter(m=>m.per===per&&m.st!=='aus')].map(m=>({m,s:stand(m,d)})).filter(({m,s})=>m.auto?s.so>0:!s.frei||wert(m,d)==='s'&&m.per!=='d');
 const zaehl=l=>{const z=l.filter(x=>!x.s.lim);return{n:z.length,ok:z.filter(x=>x.s.ok).length,pc:z.length?P.sum(z,x=>x.s.pc)/z.length:0,zuviel:l.filter(x=>x.s.zuviel).length}};
 P.provide('messListe','messziele',(per,d)=>fuer(per,d).map(({m,s})=>({id:m.id,t:m.t,per,auto:!!m.auto,area:m.auto?'':bereich(m),color:farbe(m),ist:s.ist,soll:s.so,pc:s.pc,ok:s.ok,limit:s.lim,hinten:s.hinten,text:stText(m,s),serie:m.auto?0:serie(m).n})));
 P.provide('messTage','messziele',(id,von,bis)=>{const m=ziel(id);if(!m||m.auto)return[];const r=[];for(let t=von;t<=bis;t=addD(t,1)){const v=wert(m,t);r.push({d:t,v:v==='s'||!gilt(m,t)?null:v===null?0:v})}return r});
@@ -157,7 +159,7 @@ P.view({id:'messziele',fn:'messziele',gr:'messen',name:'Messziele',html(){
  const alle=eigene(),aus=alle.filter(m=>m.st==='aus'),p=rec('o/pause');
  return h`<div class="kopf"><h2>Messziele</h2><div class="row"><button type="button" class="b pri" data-act="ms.neu">Neues Messziel</button>${on('messvorschlag')?h`<button type="button" class="b" data-act="ms.vor">Vorschläge</button>`:''}${on('pause')?h`<button type="button" class="b" data-act="ms.pause">${pausiert(today())?'Pause ändern':'Pause planen'}</button>`:''}</div>
  <p class="mut">Was du regelmäßig tust, bringt die großen Ziele voran. Lege fest, was du am Tag, in der Woche oder im Monat schaffen willst, oder bis zu einem Datum.${on('pause')&&p?.von?h` <b>Pause vom ${fD(p.von)} bis ${fD(p.bis)||'auf Weiteres'}.</b>`:''}</p></div>
- ${gesternK()}${['d','w','m',...(on('gesamtziele')?['g']:[])].map(per=>{const l=[...(on('autoziele')?AUTO.filter(m=>m.per===per&&stand(m).so>0):[]),...alle.filter(m=>m.per===per&&m.st!=='aus')];return h`<h3 class="ms-h">${LANG[per]}</h3>${l.length?l.map(m=>zeile(m,stand(m))):h`<p class="mut mb">Noch keins. <button type="button" class="lnk" data-act="ms.neu" data-per="${per}">Festlegen</button></p>`}`})}
+ ${gesternK()}${['d','w','m',...(on('gesamtziele')?['g']:[])].map(per=>{const l=[...(autos(per).filter(m=>stand(m).so>0)),...alle.filter(m=>m.per===per&&m.st!=='aus')];return h`<h3 class="ms-h">${LANG[per]}</h3>${l.length?l.map(m=>zeile(m,stand(m))):h`<p class="mut mb">Noch keins. <button type="button" class="lnk" data-act="ms.neu" data-per="${per}">Festlegen</button></p>`}`})}
  ${aus.length?h`<details class="mt" data-auf="ms-aus"${P.auf('ms-aus')}><summary>Stillgelegt (${aus.length})</summary>${aus.map(m=>h`<div class="r"><span class="rt">${m.t}</span><button type="button" class="b klein" data-act="ms.an" data-id="${m.id}">Wieder aufnehmen</button></div>`)}</details>`:''}`}});
 act('ms.an',b=>put('m/'+b.dataset.id,{st:null},'Wieder aufgenommen'));
 

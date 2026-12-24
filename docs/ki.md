@@ -54,15 +54,20 @@ Objects without fixed names switch strict mode off for that tool.
 
 ## Providers
 
-**Claude**: Messages API, `anthropic-version: 2026-10-21`, `anthropic-dangerous-direct-browser-access`. Web search `web_search_20260318` with `allowed_callers:['direct']`, so no code container. `pause_turn` is continued up to five times. Opus, Sonnet and Fable use `fallbacks:"default"` (beta `server-side-fallback-2026-07-01`): another model answers when the first one declines; each attempt has its own price. Opus and Fable need 30 days of data retention in the account.
+**Claude**: Messages API, `anthropic-version: 2026-10-21`, `anthropic-dangerous-direct-browser-access`. Web search `web_search_20260318` with `allowed_callers:['direct']`, so no code container. `pause_turn` is continued up to five times. Opus, Sonnet and Fable use `fallbacks:"default"` (beta `server-side-fallback-2026-07-01`): another model answers when the first one declines; each attempt has its own price. Opus and Fable need 30 days of data retention in the account. Keys must belong to a workspace: a key scoped to the whole organisation needs the extra header `anthropic-workspace-id`, which the app does not send. The steps on the connection page and the error message say so.
 
 **OpenAI**: Responses API with `store:false`; reasoning is sent back encrypted. `max_tool_calls` limits searches.
 
 **Gemini**: `generateContent`, not the newer Interactions API, because that one stores requests by default. Web search is off on purpose: Google's terms ask apps that show grounded answers to display its search suggestions (`searchEntryPoint.renderedContent`), ready-made HTML that the page's security rules exclude.
 
-**OpenRouter**: Chat Completions, `provider.data_collection:'deny'` always, search with the server tool `openrouter:web_search`. Claude and GPT models use their own search, all others are pinned to `engine:'exa'`. OpenRouter's default already picks Exa for Gemini; the pin makes sure that Google's own search, with the duty above, is never used. No title or referer header. Cost comes from the answer (`usage.cost`). Prices of models chosen by hand come from the model list.
+**OpenRouter**: Chat Completions, `provider.data_collection:'deny'` always, search with the server tool `openrouter:web_search`. Claude and GPT models use their own search, all others are pinned to `engine:'exa'`. OpenRouter's default already picks Exa for Gemini; the pin makes sure that Google's own search, with the duty above, is never used. `max_uses` only reaches Anthropic's own search, so the number of searches is also capped with the top-level `max_tool_calls` (default there: 30). No title or referer header. Mistral models want an assistant message between a tool result and the next user message, and call ids of exactly nine letters or digits; both are arranged when the request is built. Cost comes from the answer (`usage.cost`). Prices of models chosen by hand come from the model list.
 
-**Own computer**: any OpenAI-compatible server on `http://localhost` or `http://127.0.0.1` (the page's security policy allows nothing else). Same device only, no web search, key optional. The server must allow the page's origin (Ollama: `OLLAMA_ORIGINS`, LM Studio: "Enable CORS"). Opened as a file, the page has no origin of its own (`Origin: null`), so only `OLLAMA_ORIGINS=*` helps; that admits every website, and the message says so. Chrome, Edge and Firefox ask for permission to reach the device; Safari blocks http://localhost from an https page.
+**Own computer**: any OpenAI-compatible server on `http://localhost` or `http://127.0.0.1` (the page's security policy allows nothing else). Same device only, no web search, key optional. The model must be loaded with a long enough context (32,000 tokens at least, 64,000 is better): Ollama starts with about 4,000 on small graphics cards and then silently cuts the plan. The assistant message between tool result and user message is sent here too, because some chat templates insist on it. The server must allow the page's origin (Ollama: `OLLAMA_ORIGINS`, LM Studio: "Enable CORS"). Opened as a file, the page has no origin of its own (`Origin: null`), so only `OLLAMA_ORIGINS=*` helps; that admits every website, and the message says so. Chrome, Edge and Firefox ask for permission to reach the device; Safari blocks http://localhost from an https page.
+
+## Room for the answer
+
+Thinking counts towards the output limit everywhere, so the limit is `max` (default 16,000) plus room for the chosen effort. Only what is really written is billed. OpenRouter can refuse a request with 402 when the balance does not cover the whole limit.
+The cost shown before sending assumes 1,500 to 16,000 output tokens depending on the effort. These numbers are guesses until they are compared with real answers.
 
 ## Not verified
 
@@ -70,6 +75,7 @@ Objects without fixed names switch strict mode off for that tool.
 - OpenAI: which effort levels GPT-6.2 Sol accepts, and the exact list of keywords strict mode refuses.
 - Gemini: browser access (CORS) for `generateContent`, the REST name `parametersJsonSchema`, the key prefixes `AIza` and `AQ.`.
 - Wording of two rare messages, taken from general knowledge: Gemini's daily free quota (`PerDay`, `limit: 0`) and Anthropic accounts that forbid browser requests.
+- Mistral: the nine-character rule for call ids comes from its error messages, not from a documentation page.
 - OpenRouter: the price of a web search (only used when an answer has no `usage.cost`).
 - Token estimates before sending use characters (2.6 per token for Claude, 3.2 for the others).
 

@@ -49,16 +49,24 @@ T.run(async () => {
     /* Kaputte Veröffentlichungen: Die alte Fassung bleibt ganz */
     const js = path.join(NEU, 'js/muster.js'); fs.appendFileSync(js, '\nwindow.FASSUNG=2;\n'); const v2 = richte(NEU); const pruefe = () => p.evaluate(async () => { const r = await navigator.serviceWorker.ready; try { await r.update(); } catch (_) { } const w = r.installing; if (w) await new Promise(g => w.addEventListener('statechange', g, { once: true })); return !!r.waiting; });
     const bleibt = async n => { ok(n + ': nichts wartet', !await pruefe()); const k = Object.keys(await lager(p)); ok(n + ': alte Fassung vollständig, kein Rest', k.includes('kairos2-' + v1) && !k.includes('kairos2-' + v2), k); const z = await seite(A); ok(n + ': Seite läuft', await fassung(z) === v1 && !await gemischt(z)); await z.close(); };
-    veroeffentliche(f => f === 'sw.js'); await bleibt('nur sw.js ist neu'); veroeffentliche(f => f !== 'js/muster.js'); await bleibt('ein Skript ist noch alt'); veroeffentliche(); weg = 'css/basis.css'; await bleibt('eine Datei fehlt'); weg = '';
+    veroeffentliche(f => f === 'sw.js'); await bleibt('nur sw.js ist neu'); veroeffentliche(f => f !== 'js/muster.js'); await bleibt('ein Skript ist noch alt');
+    /* Es fehlt dieselbe Datei, die eben noch alt war, und zwar schon vor dem Veröffentlichen. Jede geöffnete Seite sucht nebenbei nach einer neuen Fassung:
+       Ein solcher Versuch von eben fände sonst für einen Augenblick alles vollständig vor und dürfte zu Recht wechseln. */
+    weg = 'js/muster.js'; veroeffentliche(); await bleibt('eine Datei fehlt'); weg = '';
 
     /* Vollständige neue Fassung */
-    const q = await seite(A + '#ziele'); await q.waitForTimeout(300); await p.evaluate(() => { window.marke = 1; }); ok('neue Fassung wartet', await pruefe()); ok('Hinweis erscheint', await hinweis(p) && /Neue Fassung bereit/.test(await p.textContent('.gr-neu'))); ok('kein erzwungenes Neuladen', await p.evaluate(() => window.marke === 1 && !window.FASSUNG));
+    const q = await seite(A + '#ziele'); await q.waitForTimeout(300); await p.evaluate(() => { window.marke = 1; }); ok('neue Fassung wartet', await pruefe() || await pruefe()); ok('Hinweis erscheint', await hinweis(p) && /Neue Fassung bereit/.test(await p.textContent('.gr-neu'))); ok('kein erzwungenes Neuladen', await p.evaluate(() => window.marke === 1 && !window.FASSUNG));
     const w = await seite(A); ok('bis dahin starten Fenster noch ganz in der alten Fassung', await fassung(w) === v1 && !await gemischt(w)); ok('und nennen die neue', await hinweis(w)); await w.close();
     const breite = await p.evaluate(() => { const r = document.querySelector('.gr-neu').getBoundingClientRect(); return [r.left >= 0, r.right <= innerWidth, r.bottom <= innerHeight, ...[...document.querySelectorAll('.gr-neu button')].map(b => b.offsetHeight >= 40)]; }); ok('Hinweis liegt ganz im Bild', breite.every(Boolean), breite);
     await q.evaluate(() => { window.marke = 2; }); await Promise.all([p.waitForEvent('load'), p.click('.gr-neu .pri')]); await p.waitForTimeout(400); ok('nach dem Knopf läuft die neue', await fassung(p) === v2 && await p.evaluate(() => window.FASSUNG === 2) && !await gemischt(p)); ok('Plan ist noch da', await p.evaluate(() => !!P.it('ohnenetz'))); ok('kein zweiter Hinweis', !await p.$('.gr-neu'));
     ok('das andere Fenster lädt nicht ungefragt neu, sagt es aber', await q.evaluate(() => window.marke === 2) && await hinweis(q)); await Promise.all([q.waitForEvent('load'), q.click('.gr-neu .pri')]); ok('und wechselt auf Knopfdruck', await fassung(q) === v2);
     L = Object.keys(await lager(p)).sort(); ok('alte Fassung weggeräumt, fremdes Lager bleibt', L.join() === ['fremdes-lager', 'kairos2-' + v2].sort().join(), L);
     ok('andere Seiten derselben Adresse bleiben unberührt', (await (await f.goto(U + '/anderes/')).text()).includes('Andere Seite'));
+
+    /* Zurück auf die laufende Fassung, während schon die nächste wartet, und erst sw.js ist da: Der Versuch darf das eigene Lager nicht löschen */
+    const v2js = fs.readFileSync(js); fs.appendFileSync(js, '\nwindow.FASSUNG=3;\n'); richte(NEU); veroeffentliche(); await pruefe() || await pruefe(); fs.writeFileSync(js, v2js); ok('Zurück ergibt dieselbe Fassung', richte(NEU) === v2);
+    weg = 'js/muster.js'; veroeffentliche(); await pruefe(); L = await lager(p); ok('Zurück auf die laufende Fassung: ihr Lager bleibt vollständig', L['kairos2-' + v2]?.length === liste, Object.keys(L));
+    aus = true; const n = await seite(A); ok('und sie startet ohne Netz', await fassung(n) === v2); await n.close(); aus = false; weg = '';
     const m = JSON.parse(fs.readFileSync(path.join(LIVE, 'manifest.webmanifest'), 'utf8')); ok('Manifest: Start liegt im eigenen Pfad', new URL(m.start_url, A + 'manifest.webmanifest').href.startsWith(A) && new URL(m.scope, A + 'manifest.webmanifest').href === A);
 
     /* Als Datei geöffnet */

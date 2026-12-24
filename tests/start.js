@@ -34,7 +34,7 @@ T.run(async()=>{
  /* ---------- Beenden ---------- */
  await p.evaluate(()=>{P.patch(P.open()[0].id,{st:'fertig'},'Erledigt');P.S.a='geld';P.S.v='heute';location.hash='heute'});await ruhe(p,200);await p.click('[data-act="anf.ende"]');await ruhe(p,500);
  ok('Beenden führt zur Auswahl',await da(p,'#anfang[open]')&&await p.evaluate(()=>P.S.v)==='schlachtfeld');
- const rest=await p.evaluate(()=>{P.mod.start.ende();return{n:P.items().length,x:P.recs('').length,u:P.undo.length+P.redo.length,a:P.S.a,cap:P.cap,probe:Store.inProbe}});ok('danach ist der eigene Plan leer',!rest.n&&!rest.x&&!rest.u&&!rest.a&&rest.cap===13&&!rest.probe,rest);ok('keine Reste',!/bsp-|"kairos2-beispiel"/.test(await lager(p)));
+ const rest=await p.evaluate(()=>{P.mod.start.ende();return{n:P.items().length,x:P.recs('').length,u:P.undo.length+P.redo.length,a:P.S.a,cap:P.cap,probe:Store.inProbe}});ok('danach ist der eigene Plan leer',!rest.n&&!rest.x&&!rest.u&&!rest.a&&rest.cap===10&&!rest.probe,rest);ok('keine Reste',!/bsp-|"kairos2-beispiel"/.test(await lager(p)));
  await p.click('#undo',{force:true}).catch(()=>{});await ruhe(p,200);ok('Rückgängig holt nichts aus dem Beispiel',await p.evaluate(()=>P.items().length)===0);
  /* ---------- Erstes Ziel ---------- */
  await p.reload();await ruhe(p,900);ok('leer beginnt es wieder mit der Auswahl',await da(p,'#anfang[open]'));

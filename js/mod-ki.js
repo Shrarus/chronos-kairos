@@ -56,6 +56,8 @@ function binde(t){
   for(const[l,e]of PAAR){const w=l+x.t+e;if(!v.toLowerCase().endsWith(w.toLowerCase()))continue;r+=v.slice(0,v.length-w.length)+'\u0001'+m[1]+'\u0001';a=m.index+m[0].length;break}}
  return r+t.slice(a)}
 const verweis=n=>{const x=gemeint(n);return!x?.t?'':n[0]==='M'?h`<b>${kurz(x.t,90)}</b>`:h`<button type="button" class="ki-ref" data-ed="${x.id}">${kurz(x.t,90)}</button>`};
+/* Hinter dem Namen eines Links steht, wohin er führt. Sonst könnte ein fremder Text sein Ziel verstecken. */
+const wirt=(u,t)=>{let o='';try{o=new URL(u).hostname.replace(/^www\./,'')}catch(_){}return!o||t.toLowerCase().startsWith(o)?'':h` <small class="mut">(${kurz(o,60)})</small>`};
 const zeile=t=>stuecke(binde(t.replace(/\u0001/g,'')));
 function stuecke(t){
  const r=[];let a=0;
@@ -66,7 +68,7 @@ function stuecke(t){
   if(m[1]!=null)r.push(h`<code>${m[1]}</code>`);
   else if(m[2]!=null)r.push(h`<b>${stuecke(m[2])}</b>`);
   else if(m[3]!=null)r.push(verweis(m[3]));
-  else if(m[6]!=null)r.push(P.link(m[6],m[5]));
+  else if(m[6]!=null)r.push(P.link(m[6],m[5]),wirt(m[6],m[5]))
   else if(m[7]!=null){const u=m[7].replace(/[.,;:!?]+$/,'');r.push(P.link(u,kurz(u.replace(/^https?:\/\/(www\.)?/,''),60)),m[7].slice(u.length))}
   else r.push(h`<em>${m[8]}</em>`)}
  r.push(t.slice(a));return r}
@@ -117,10 +119,15 @@ function schreibe(l){
  while(J.length>1&&n>MAX_Z)n-=J.pop().length;
  for(;J.length;J.pop())try{lager().setItem(ORT,'['+J.join()+']');return}catch(_){}
  try{lager().removeItem(ORT)}catch(_){}}
-function sichere(g){if(!g.i.length)return;g.z=Date.now();const l=merkt()?lade():gespraeche();schreibe([g,...l.filter(x=>x.id!==g.id)])}
+/* Ein Gespräch über den eigenen Plan und eines über den Beispielplan kommen nie in dieselbe Liste */
+function sichere(g){if(!g.i.length||!!g.probe!==!!Store.inProbe)return;g.z=Date.now();const l=merkt()?lade():gespraeche();schreibe([g,...l.filter(x=>x.id!==g.id)])}
+/* Wurde die Seite mitten in einer Antwort geschlossen, steht im gemerkten Gespräch nur die Frage. Dann gibt es einen Knopf für den zweiten Versuch. */
+const ergaenzt=g=>{const x=g.i.at(-1);if(x?.a==='du'||g.v.at(-1)?.rolle==='werkzeug'&&['tat','re'].includes(x?.a)&&x.t!=='Angehalten.')g.i.push({a:'fe',art:'',t:'Hier fehlt die Antwort. Vielleicht wurde die Seite geschlossen, bevor sie da war.'});return g};
 /* Gespräche über den Beispielplan enden mit ihm */
-const jetzt=()=>{if(G&&!L&&!!G.probe!==!!Store.inProbe){G=null;liste=null}if(!G){const l=gespraeche()[0];G=l&&S.kiG===l.id?l:neuesG()}return G};
-function wechsle(g){G=g;S.kiG=g.id;keep();E.value='';wachse();alles();umfangNeu();later()}
+const jetzt=()=>{if(G&&!L&&!!G.probe!==!!Store.inProbe){G=null;liste=null}if(!G){const l=gespraeche()[0];G=l&&S.kiG===l.id?ergaenzt(l):neuesG()}return G};
+/* Dasselbe Gespräch kann in zwei Fenstern offen sein. Was im anderen dazukam, gilt auch hier, sonst überschriebe die nächste Frage es. */
+addEventListener('storage',e=>{if(e.key!==ORT||L||!merkt())return;liste=null;const g=G&&gespraeche().find(x=>x.id===G.id);if(g&&g.z>G.z){G=g;if(sichtbar())alles()}if(S.v==='ki')later()});
+function wechsle(g){G=ergaenzt(g);S.kiG=g.id;keep();E.value='';wachse();alles();umfangNeu();later()}
 const neu=()=>{if(L){toast('Die Antwort läuft noch. Halte sie zuerst an.');return false}if(jetzt().i.length)wechsle(neuesG());return true};
 
 /* ==================== Bühne ==================== */
@@ -138,7 +145,7 @@ const sichtbar=()=>W.isConnected;
 
 /* ---------- Anzeige ---------- */
 const kopfzeile=m=>h`<span class="ki-p" aria-hidden="true"></span>${m}`;
-const zitat=x=>h`<a class="lnk" href="${x.url}" target="_blank" rel="noopener noreferrer">${kurz(x.titel||x.url,90)}</a>`;
+const zitat=x=>h`<a class="lnk" href="${x.url}" target="_blank" rel="noopener noreferrer">${kurz(x.titel||x.url,90)}</a>${wirt(x.url,x.titel||'')}`;
 const quellen=l=>(l||[]).filter(q=>P.okUrl(q?.url)&&/^https?:/i.test(q.url)).slice(0,12);
 const FEHL={
  schluessel:[['ki.verb','Schlüssel prüfen']],guthaben:[['ki.verb','Zur Verbindung'],['ki.noch','Noch einmal']],grenze:[['ki.verb','Grenze ändern']],modell:[['ki.verb','Modell wählen']],
@@ -147,7 +154,7 @@ const TEIL={
  du:x=>h`<h3 class="ki-frage${x.t.length>160?' lang':''}">${kopfzeile(x.t)}</h3>${x.dabei?h`<p class="ki-klein">${x.dabei}</p>`:''}`,
  ki:x=>h`<div class="ki-tx">${textHtml(x.t)}</div>${x.ab?h`<p class="ki-klein">Angehalten. Was bis dahin da war, bleibt stehen.</p>`:''}${quellen(x.q).length?h`<details class="ki-q"><summary>${pl(quellen(x.q).length,'Quelle','Quellen')}</summary><ul>${quellen(x.q).map(q=>h`<li>${zitat(q)}</li>`)}</ul></details>`:''}`,
  tat:x=>h`<p class="ki-tat">${x.t}</p>`,
- re:x=>h`<div class="ki-tat"><p>${x.nein?'Nicht gesucht':'Im Web gesucht'}: ${kurz(x.frage,240)}</p>${quellen(x.q).length?h`<details class="ki-q"><summary>${pl(quellen(x.q).length,'gelesene Seite','gelesene Seiten')}</summary><ul>${quellen(x.q).map(q=>h`<li>${zitat(q)}</li>`)}</ul></details>`:''}</div>`,
+ re:x=>h`<div class="ki-tat"><p>${x.nein?'Nicht gesucht':'Im Web gesucht'}: ${kurz(x.frage,240)}</p>${quellen(x.q).length?h`<details class="ki-q" open><summary>${pl(quellen(x.q).length,'gelesene Seite','gelesene Seiten')}</summary><ul>${quellen(x.q).map(q=>h`<li>${zitat(q)}</li>`)}</ul></details>`:''}</div>`,
  an:(x,n)=>h`<p class="ki-tat"><button type="button" class="b klein" data-act="ki.geh" data-n="${n}">${x.o.text||x.o.name||'Ansehen'}</button></p>`,
  fe:(x,n)=>h`<div class="ki-fe" role="alert"><p>${x.t}</p>${G.i.slice(n+1).every(y=>y.a==='nu')?h`<div class="row">${(FEHL[x.art]||[['ki.noch','Noch einmal']]).map(([a,t],i)=>h`<button type="button" class="b klein${i?'':' pri'}" data-act="${a}">${t}</button>`)}${x.art==='schluessel'&&on('ki-hand')?h`<button type="button" class="lnk" data-act="ki.hand" data-w="1">Ohne Schlüssel weiter</button>`:''}</div>`:''}</div>`,
  nu:x=>opt('ki.preis')?h`<p class="ki-klein ki-nu">${[x.m,x.ein&&token(x.ein)+' Token gelesen',x.aus&&token(x.aus)+' geschrieben',geld(x.k)].filter(Boolean).join(', ')}</p>`:h``,
@@ -233,7 +240,7 @@ async function lauf(g){
    if(n>=RUNDEN){dazu(g,{a:'fe',art:'runden',t:`Nach ${RUNDEN} Runden angehalten, damit es nicht endlos weitergeht.`});break}
    L.text=L.info='';L.stand='denkt';
    const r=await KI.frag({system:KiPlan.system('gespraech'),verlauf:g.v,werkzeuge:werkzeuge(g),suche:0,signal:ac.signal,onText:t=>{L.text=t;takt()},onStand});
-   g.v.push(r.eintrag);K.ein+=(r.nutzung?.ein||0)+(r.nutzung?.cacheLesen||0);K.aus+=r.nutzung?.aus||0;if(r.nutzung?.kosten==null)weiss=false;else K.k+=r.nutzung.kosten;
+   g.v.push(r.eintrag);K.ein+=r.nutzung?.ein||0;K.aus+=r.nutzung?.aus||0;if(r.nutzung?.kosten==null)weiss=false;else K.k+=r.nutzung.kosten;
    L.text='';$('.ki-tx',LAUF).replaceChildren();L.da='';
    if(r.text?.trim())dazu(g,{a:'ki',t:r.text,q:quellen(r.quellen)});
    if(r.ende==='abgelehnt'){dazu(g,{a:'fe',art:'anfrage',t:r.grund||'Die KI hat diese Anfrage abgelehnt. Formuliere sie anders.'});break}
@@ -276,6 +283,8 @@ const letzteFrage=()=>[...jetzt().i].reverse().find(x=>x.a==='du');
 act('ki.halt',()=>L?.ab.abort());
 act('ki.noch',()=>{
  const g=jetzt();if(L)return;if(g.i.at(-1)?.a==='nu')g.i.pop();if(g.i.at(-1)?.a==='fe')g.i.pop();
+ /* Eine halbe oder abgelehnte Antwort macht dem neuen Versuch Platz, sonst stünde sie im Verlauf vor der Frage */
+ const v=g.v.at(-1);if(v?.rolle==='ki'&&!v.rufe?.length){g.v.pop();if(g.i.at(-1)?.a==='ki')g.i.pop()}
  if(!direkt()&&letzteFrage()){const t=letzteFrage().t;alles();handLos(t);return}
  alles();lauf(g)});
 act('ki.weiter',()=>sende('Mach bitte weiter.'));
@@ -311,9 +320,11 @@ function groesse(){
   const b=stand(g),kopf=KiPlan.system('gespraech').length+JSON.stringify(KiPlan.WERKZEUGE).length,alt=P.sum(g.v,x=>x.text?.length||JSON.stringify(x.antworten||x.rufe||'').length);
   mass={k,n:kopf+alt+(alt&&summe(b)===g.ph?0:b.length)}}
  return mass.n}
-/* m: anderes Modell als das gewählte, für die Preise in der Auswahl */
+/* Auch das Nachdenken wird bezahlt. Geschätzt für eine Antwort mit Vorschlag, je Gründlichkeit.
+   m: anderes Modell als das gewählte, für die Preise in der Auswahl */
+const AUS={low:1500,medium:3e3,high:6e3,xhigh:1e4,max:16e3};
 function schaetzung(m){
- const s=KI.schaetze({zeichen:groesse(),aus:1200});
+ const s=KI.schaetze({zeichen:groesse(),aus:AUS[KI.stand().stufe]||AUS.medium});
  return{n:s.ein,k:!m||m.id===KI.stand().modell?s.kosten:s.ein/1e6*m.ein+s.aus/1e6*m.aus}}
 let mitNr=0;
 function umfangNeu(){
@@ -338,7 +349,7 @@ function leer(){
  const e=document.createElement('div');e.className='ki-leer';const l=auftraege(),erst=l[0],d=direkt(),s=KI.stand();
  set(e,h`${d?'':h`<div class="ki-wege"><h3>${s.bereit?'Du arbeitest gerade mit Kopieren':'Noch ist keine KI verbunden. Es gibt zwei Wege'}</h3>
  ${on('ki-hand')?h`<div class="ki-weg1"><h4>Mit deinem Claude- oder ChatGPT-Abo</h4><p>Wähle unten einen Auftrag, füge den kopierten Text dort ein und hole die Antwort zurück. Das kostet nichts extra.</p></div>`:''}
- <div class="ki-weg1"><h4>${s.bereit?'Direkt senden':'Direkt hier, mit eigenem Schlüssel'}</h4><p>${s.bereit?'Dein Schlüssel ist hinterlegt.':'Schneller, und die KI kann im Plan nachlesen. Der Anbieter rechnet nach Verbrauch ab, meist wenige Cent je Frage.'}</p>${s.bereit?h`<button type="button" class="b klein" data-act="ki.hand" data-w="0">Wieder direkt senden</button>`:h`<button type="button" class="b klein" data-act="ki.verb">KI verbinden</button>`}</div></div>`}
+ <div class="ki-weg1"><h4>${s.bereit?'Direkt senden':'Direkt hier, mit eigenem Schlüssel'}</h4><p>${s.bereit?'Dein Schlüssel ist hinterlegt.':'Schneller, und die KI kann im Plan nachlesen. Der Anbieter rechnet nach Verbrauch ab, meist einige Cent je Frage.'}</p>${s.bereit?h`<button type="button" class="b klein" data-act="ki.hand" data-w="0">Wieder direkt senden</button>`:h`<button type="button" class="b klein" data-act="ki.verb">KI verbinden</button>`}</div></div>`}
  ${erst?h`<button type="button" class="ki-erst" data-act="ki.auf" data-w="${erst.id}"><canvas data-siegel aria-hidden="true"></canvas><span><b>${erst.name}</b><span>${erst.text}</span></span></button>`:''}
  ${l.length>1?h`<div class="ki-auf">${l.slice(1,7).map(knopfA)}</div>`:''}${l.length>7?h`<details class="ki-me"><summary>${pl(l.length-7,'weiterer Auftrag','weitere Aufträge')}</summary><div class="ki-auf">${l.slice(7).map(knopfA)}</div></details>`:''}`);
  return e}
@@ -406,12 +417,20 @@ function zeileHtml(x,z,n,vor){
  const id=`kv-${n}-${z.i}`,offen=offenV(x);
  return h`<li class="kv-z${z.gueltig?'':' nein'}${an?' an':''}${gleich?' gleich':''}" style="${z.bereich?P.col(z.bereich):''}">${offen?h`<input type="checkbox" class="kl" id="${id}" data-chg="kv.w" data-n="${n}" data-i="${z.i}"${an?h` checked`:''}${z.gueltig&&P.rw?'':h` disabled`}>`:h`<span class="kv-st">${x.ue&&an&&!aus?h`<span class="kv-ja" role="img" aria-label="übernommen"></span>`:''}</span>`}
  <label class="kv-t"${offen?h` for="${id}"`:''}><b>${z.titel}</b>${z.art==='neu'?h`<small>${['Neues Ziel','Neue Etappe','Neuer Schritt'][z.ebene]||'Neu'}${z.ort?', in '+z.ort:''}</small>`:z.ort?h`<small>${z.ort}</small>`:''}</label><div class="kv-a">${wertHtml(z)}</div>
- ${z.warum||!z.gueltig||z.warnung||ab||aus?h`<div class="kv-y">${z.warum?h`<p>${z.warum}</p>`:''}${ab?h`<p class="mut">Braucht auch: ${ab.map(q=>`„${kurz(q.titel,50)}“`).join(', ')}.</p>`:''}${z.gueltig?'':h`<p class="kv-no"><b>Geht nicht:</b> ${z.fehler||'Diese Änderung passt nicht zum Plan.'}</p>`}${z.gueltig&&z.warnung?h`<p class="kv-no"><b>Achtung:</b> ${z.warnung}</p>`:''}${aus?h`<p class="kv-no"><b>Ausgelassen:</b> ${aus.grund}</p>`:''}</div>`:''}</li>`}
+ ${z.warum||!z.gueltig||z.warnung||ab||aus?h`<div class="kv-y">${z.warum?h`<p>${z.warum}</p>`:''}${ab?h`<p class="mut">Braucht auch: ${ab.map(q=>`„${kurz(q.titel,50)}“`).join(', ')}.</p>`:''}${z.gueltig||aus?'':h`<p class="kv-no"><b>Geht nicht:</b> ${z.fehler||'Diese Änderung passt nicht zum Plan.'}</p>`}${z.gueltig&&z.warnung?h`<p class="kv-no"><b>Achtung:</b> ${z.warnung}</p>`:''}${aus?h`<p class="kv-no"><b>Ausgelassen:</b> ${aus.grund}</p>`:''}</div>`:''}</li>`}
 const knopfT=n=>n===1?'1 Änderung übernehmen':`${n} Änderungen übernehmen`;
 /* Rückgängig geht nur, solange dieser Schritt noch im Stapel liegt */
 const stapel=new WeakMap(),kannZurueck=x=>stapel.has(x)&&P.undo.at(-1)===stapel.get(x);
+/* Ein offener Vorschlag kann veralten, während die Person anderswo weiterarbeitet. Was nicht mehr geht, verliert seinen Haken und nennt den Grund.
+   Wird die Änderung am Plan zurückgenommen, kommt beides wieder. alt: 1 veraltet, 2 war dabei gewählt */
+const GEPRUEFT=new WeakMap();
+function frisch(x){
+ if(!offenV(x)||GEPRUEFT.get(x)===P.rev+today())return;GEPRUEFT.set(x,P.rev+today());
+ try{for(const z of x.V.zeilen)if(z.alt){z.gueltig=true;z.fehler='';if(z.alt===2&&!x.w.includes(z.i))x.w.push(z.i);delete z.alt}
+  const m=KiPlan.hinfaellig(x.V);for(const z of x.V.zeilen)if(m.has(z.i)){z.gueltig=false;z.fehler=m.get(z.i);z.alt=x.w.includes(z.i)?2:1}
+  x.w=x.w.filter(i=>!m.has(i)).sort((a,b)=>a-b)}catch(e){console.error('Vorschlag prüfen:',e)}}
 function vorHtml(x,n){
- const V=x.V,offen=offenV(x),g=gruppen(V),viele=V.zeilen.length>12,gut=V.zeilen.filter(z=>z.gueltig).length;
+ frisch(x);const V=x.V,offen=offenV(x),g=gruppen(V),viele=V.zeilen.length>12,gut=V.zeilen.filter(z=>z.gueltig).length;
  const kopf=h`<div class="kv-ko"><h4>${V.titel}</h4>${V.grund&&!x.ue?h`<p>${V.grund}</p>`:''}</div>`;
  const listeH=h`${g.map((q,i)=>{const w=q.l.filter(z=>x.w.includes(z.i)).length,k=q.l.filter(z=>z.gueltig).length,eins=g.length===1&&!viele;
   const zl=h`<ul>${q.l.map((z,j)=>zeileHtml(x,z,n,q.l[j-1]))}</ul>`,name=h`<span class="pt" aria-hidden="true"></span><b>${q.t}</b>${q.neu?h`<span class="mk">neues Ziel</span>`:''}`;
@@ -442,7 +461,7 @@ act('kv.alle',b=>{const n=b.dataset.n,x=hol(n);x.w=b.dataset.w?x.V.zeilen.filter
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.kv;if(!k)return;const n=k.split('|')[0],i=+k.split('|')[1],x=hol(n);if(!x?.V)return;const s=new Set(x.auf||(x.V.zeilen.length>12?[0]:gruppen(x.V).map((_,j)=>j)));e.target.open?s.add(i):s.delete(i);x.auf=[...s]},true);
 act('kv.nimm',b=>{
  const n=b.dataset.n,x=hol(n);if(!x||!offenV(x)||!x.w.length)return;const vor=P.undo.at(-1);let r;
- try{r=KiPlan.uebernimm(x.V,x.w)}catch(e){console.error('Übernehmen:',e);toast('Das ließ sich nicht übernehmen. Am Plan hat sich nichts geändert.');return}
+ try{r=KiPlan.uebernimm(x.V,[...x.w,...x.V.zeilen.filter(z=>z.alt===2).map(z=>z.i)])}catch(e){console.error('Übernehmen:',e);toast('Das ließ sich nicht übernehmen. Am Plan hat sich nichts geändert.');return}
  if(!r.gut){toast(r.ausgelassen?.[0]?.grund||'Daran lässt sich nichts mehr ändern.');neuTeil(n);return}
  x.ue={n:r.gut,ids:(r.ids||[]).filter(i=>!i.includes('/')),aus:r.ausgelassen||[],z:Date.now(),text:r.text||''};delete x.zur;delete x.gem;if(P.undo.at(-1)!==vor)stapel.set(x,P.undo.at(-1));
  neuTeil(n);merke(n,'gut');sage(`${pl(r.gut,'Änderung','Änderungen')} übernommen.`);zeigeTeil(n)});
@@ -594,8 +613,8 @@ P.cmd({fn:'ki',name:'KI: neues Gespräch',run:()=>{if(neu())oeffne({von:'suche'}
 P.cmd({fn:'ki',name:'KI verbinden oder Modell wechseln',run:()=>P.go('ki-verbindung')});
 P.hook('start','ki',()=>{for(const a of KiPlan.auftraege)P.cmd({fn:'ki',name:'KI: '+a.name,run:()=>{if(!neu())return;zeige();starte(a.id)}})});
 P.key('i','ki','KI fragen',()=>oeffne({von:'taste'}));
-/* Ausgeschaltet bleibt auch auf der Karte nichts übrig */
-P.hook('draw','',()=>{const b=$('#kiZ');if(b)b.hidden=!on('ki');if(!on('ki')||P.VIEW[S.v]?.gr==='ki'&&S.v!=='ki')nebenZu()});
+/* Ausgeschaltet bleibt auch auf der Karte nichts übrig. Wer den Beispielplan öffnet oder beendet, hält eine laufende Antwort damit an: Sie gehört zum anderen Plan. */
+P.hook('draw','',()=>{if(L&&!!L.g.probe!==!!Store.inProbe)L.ab.abort();const b=$('#kiZ');if(b)b.hidden=!on('ki');if(!on('ki')||P.VIEW[S.v]?.gr==='ki'&&S.v!=='ki')nebenZu()});
 P.hook('start','',()=>{const o=['ki','auswertung','ki-verbindung'];P.NAV.ki.v.sort((a,b)=>o.indexOf(a)-o.indexOf(b))});
 KI.melde(()=>{if(S.v==='ki-verbindung')later();else if(sichtbar()&&!L){umfangNeu();kopfNeu();if(!G?.i.length)alles()}});
 
@@ -603,7 +622,7 @@ KI.melde(()=>{if(S.v==='ki-verbindung')later();else if(sichtbar()&&!L){umfangNeu
 /* Angesehen wird VB.a. Benutzt wird der Anbieter erst, wenn sein Schlüssel da ist, bis dahin bleibt der alte in Kraft.
    Ein Schlüssel in Arbeit steht nur im Eingabefeld und in VB.k, nie in der Seite selbst. */
 const WEG={
- claude:[['Konto','Öffne die Seite und melde dich an. Hast du dort noch kein Konto, lege eines an.'],['Guthaben','Lade unter „Billing“ ein Guthaben auf. 5 $ reichen für den Anfang lange.'],['Schlüssel','Tippe auf „Create key“, nenne ihn zum Beispiel Planer und kopiere ihn gleich. Er wird nur einmal gezeigt.']],
+ claude:[['Konto','Öffne die Seite und melde dich an. Hast du dort noch kein Konto, lege eines an.'],['Guthaben','Lade unter „Billing“ ein Guthaben auf. 5 $ reichen für den Anfang lange.'],['Schlüssel','Tippe auf „Create key“, bei einer Zwischenfrage auf „Somewhere else“. Nenne ihn zum Beispiel Planer und wähle unter „Scope“ einen Workspace, nicht „Organization“. Kopiere ihn gleich, er wird nur einmal gezeigt.']],
  openai:[['Konto','Öffne die Seite und melde dich an. Dein ChatGPT-Konto gilt auch hier.'],['Guthaben','Lade unter „Billing“ ein Guthaben auf. 5 $ reichen für den Anfang lange.'],['Schlüssel','Tippe auf „Create new secret key“, nenne ihn zum Beispiel Planer und kopiere ihn gleich. Er wird nur einmal gezeigt.']],
  gemini:[['Konto','Öffne die Seite und melde dich mit deinem Google-Konto an.'],['Schlüssel','Tippe auf „API-Schlüssel erstellen“ und kopiere ihn.']],
  openrouter:[['Konto','Öffne die Seite und melde dich an.'],['Guthaben','Lade unter „Credits“ ein Guthaben auf.'],['Schlüssel','Tippe auf „Create key“, nenne ihn zum Beispiel Planer, setze dort gleich ein Limit und kopiere ihn.']]};

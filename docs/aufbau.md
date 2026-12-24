@@ -102,7 +102,7 @@ Unbekannte Felder und Schlüssel bleiben erhalten. Eine ältere Fassung der App 
 
 | Schlüssel | Inhalt |
 |---|---|
-| `kairos2-daten` | `{d: Plan, b: letzter gemeinsamer Stand mit GitHub}` |
+| `kairos2-daten` | `{d: Plan, a: was im letzten gemeinsamen Stand mit GitHub anders war}`. Gleicht der Plan diesem Stand, steht dort `b: 1`, ohne gemeinsamen Stand `b: null`. `w`: Kennung einer Datei, deren Ankunft noch offen ist |
 | `kairos2-zugang` | Zugang zu GitHub |
 | `kairos2-ui`, `kairos2-look` | aufgeklappte Teile, gewählte Ansicht, Look |
 | `kairos2-ki`, `kairos2-ki-nutzung`, `kairos2-ki-verlauf`, `kairos2-ki-nr` | Schlüssel und Einstellungen der KI, Verbrauch, Gespräche, kurze Nummern der Einträge |
@@ -112,7 +112,9 @@ Unbekannte Felder und Schlüssel bleiben erhalten. Eine ältere Fassung der App 
 
 ## Abgleich zwischen Geräten
 
-`Store` kennt drei Stände: den auf dem Gerät, den bei GitHub und den letzten gemeinsamen. Verglichen wird je Feld. Was nur auf einer Seite geändert wurde, gilt. Haben beide Seiten dasselbe Feld geändert, gilt das Gerät, das gerade abgleicht. Minuten (`t/…`) werden addiert, damit zwei Geräte am selben Tag keine Zeit verlieren. Beim Schreiben nennt die App die Fassung, die sie gelesen hat. Ist GitHub inzwischen weiter, liest sie neu und versucht es noch einmal.
+`Store` kennt drei Stände: den auf dem Gerät, den bei GitHub und den letzten gemeinsamen. Verglichen wird je Feld. Was nur auf einer Seite geändert wurde, gilt. Haben beide Seiten dasselbe Feld geändert, gilt das Gerät, das gerade abgleicht. Haben beide an derselben leeren Stelle einen Tagebuchtext oder eine Notiz begonnen, bleiben beide Texte. Minuten (`t/…`) werden addiert, damit zwei Geräte am selben Tag keine Zeit verlieren. Beim Schreiben nennt die App die Fassung, die sie gelesen hat. Ist GitHub inzwischen weiter, liest sie neu und versucht es noch einmal. Bleibt die Antwort aus, merkt sie sich die Kennung der gesendeten Datei und fragt beim nächsten Abgleich nach, ob sie angekommen ist. Sonst zählten dieselben Minuten doppelt.
+
+„Rückgängig“ nimmt nur die Felder zurück, die der Schritt geändert hat, und der Editor speichert nur, was darin geändert wurde. Was inzwischen von einem anderen Gerät kam, bleibt in beiden Fällen stehen.
 
 In ein öffentliches Repository schreibt die App nicht.
 
@@ -150,7 +152,7 @@ P.save([[x.id, {...x, st: 'geparkt'}], P.neu({t: 'Nachfragen', p: ziel.id})], 'U
 
 Ein Fehler in einem Anschluss landet in der Konsole und hält den Rest nicht auf. Ist eine Funktion ausgeschaltet, ruhen alle ihre Anschlüsse, ihre Daten bleiben erhalten.
 
-**Tage und Zahlen.** `P.today()`, `P.addD(tag, n)`, `P.diffD(a, b)`, `P.fD(tag)`, `P.fN(zahl)`, `P.pl(n, 'Schritt', 'Schritte')`. Nie `new Date('2027-10-01')`, das meint Mitternacht in London.
+**Tage und Zahlen.** `P.today()`, `P.addD(tag, n)`, `P.diffD(a, b)`, `P.fD(tag)`, `P.fN(zahl)`, `P.pl(n, 'Schritt', 'Schritte')`. `P.spanne()` nennt den ersten und letzten Tag, den Ansichten nach Jahren zeigen, `P.YRS` die Jahre dazwischen. Nie `new Date('2027-10-01')`, das meint Mitternacht in London.
 
 ## Eine Funktion ergänzen
 

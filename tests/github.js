@@ -38,7 +38,7 @@ class GitHub {
       this.commit(Buffer.from(d.content, 'base64')); return J(200, { content: { sha: sha(R.datei) } });
     }
     if (p === 'git/blobs') return R.leer ? J(409, { message: 'Git Repository is empty.' }) : J(201, { sha: '0' });
-    if (p.startsWith('git/blobs/')) return J(200, { content: R.datei.toString('base64') });
+    if (p.startsWith('git/blobs/')) { const c = R.commits.find(c => sha(c.b) === p.slice(10)); return c ? J(200, { content: c.b.toString('base64') }) : J(404, { message: 'Not Found' }); }
     if (p === 'commits') return R.leer ? J(409, { message: 'Git Repository is empty.' }) : J(200, R.commits.map(({ sha, commit }) => ({ sha, commit })));
     return J(404, { message: 'Not Found' });
   }

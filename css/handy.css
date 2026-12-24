@@ -3,7 +3,7 @@
 html{touch-action:manipulation;-webkit-tap-highlight-color:color-mix(in srgb,var(--act) 24%,transparent);-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
 :root[data-look] #tabs #hn-mehr{display:none}
 /* Kopf der Zeichenerklärung bleibt beim Rollen stehen und braucht deshalb einen dichten Grund */
-:root[data-look] .warDialog form{background-color:var(--soft)}
+:root[data-look] .warDialog form{background-color:var(--ground)!important;z-index:1}
 :root[data-look] .warDialog form button{min-width:44px;min-height:44px;font-size:23px}
 :root[data-look] #hn-mehr{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-width='1.7'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E")}
 #topo,#linse,#stage canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -103,9 +103,18 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:color-mix(in srgb,var
  :root[data-look] :is(.b,.f,.zu,summary,.seg .b,.ms-tg){min-height:42px}
  :root[data-look] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){font-size:16px!important}
  .bk .zu,.lt-zu{min-width:44px}
- :is(.ti,.hz-vs,.hz-tx){position:relative}
+ /* Größer als zu sehen: Die Fläche ragt über das Zeichen hinaus, die Zeilen bleiben so dicht wie sie sind.
+    In Liste, Kalender und Kacheln füllt der Titel schon die ganze Zeile (basis.css), dort bleibt er ohne eigenen Bezug. */
+ :is(.ti,.hz-vs,.hz-tx):where(:not(.rt>.ti:is(.bd-kz *,.bd-lz *,.bd-rl *),.bd-qk .ti)){position:relative}
  :is(.ti,.hz-vs,.hz-tx)::after{content:"";position:absolute;inset:-9px -3px}
  button.lnk:not(p *){min-height:40px;min-width:40px}
+ p button.lnk,.tg,label.ck{position:relative}
+ p button.lnk::after{content:"";position:absolute;inset:-8px -2px}
+ :is(.tg,label.ck)::after{content:"";position:absolute;inset:0 -4px}
+ .pwf{isolation:isolate}
+ .pp::after{content:"";position:absolute;z-index:-1;inset:-3px}
+ #tab th button{min-width:40px}
+ #anf-leiste .b{min-height:40px}
  :root[data-look] label.chk{min-height:42px}
  :root[data-look] #sub button,.rb-fn,#leiste .ms-zb,#next button{min-height:42px}
  #theatre :is(#signalZ,#cameraZ) :is(#backZ,#nextZ){min-width:40px;min-height:40px}

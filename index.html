@@ -9,19 +9,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kairos"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
 <!-- stile -->
-<link rel="stylesheet" href="css/schrift.css?v=7711107078">
-<link rel="stylesheet" href="css/basis.css?v=7711107078">
-<link rel="stylesheet" href="css/linsen.css?v=7711107078">
-<link rel="stylesheet" href="css/karte-v2.css?v=7711107078">
-<link rel="stylesheet" href="css/arkan.css?v=7711107078">
-<link rel="stylesheet" href="css/linse-bruch.css?v=7711107078">
-<link rel="stylesheet" href="css/linse-visier.css?v=7711107078">
-<link rel="stylesheet" href="css/linse-gefuege.css?v=7711107078">
-<link rel="stylesheet" href="css/linse-chronik.css?v=7711107078">
-<link rel="stylesheet" href="css/mod-ki.css?v=7711107078">
-<link rel="stylesheet" href="css/start.css?v=7711107078">
-<link rel="stylesheet" href="css/geraete.css?v=7711107078">
-<link rel="stylesheet" href="css/handy.css?v=7711107078">
+<link rel="stylesheet" href="css/schrift.css?v=9e69e169a7">
+<link rel="stylesheet" href="css/basis.css?v=9e69e169a7">
+<link rel="stylesheet" href="css/linsen.css?v=9e69e169a7">
+<link rel="stylesheet" href="css/karte-v2.css?v=9e69e169a7">
+<link rel="stylesheet" href="css/arkan.css?v=9e69e169a7">
+<link rel="stylesheet" href="css/linse-bruch.css?v=9e69e169a7">
+<link rel="stylesheet" href="css/linse-visier.css?v=9e69e169a7">
+<link rel="stylesheet" href="css/linse-gefuege.css?v=9e69e169a7">
+<link rel="stylesheet" href="css/linse-chronik.css?v=9e69e169a7">
+<link rel="stylesheet" href="css/mod-ki.css?v=9e69e169a7">
+<link rel="stylesheet" href="css/start.css?v=9e69e169a7">
+<link rel="stylesheet" href="css/geraete.css?v=9e69e169a7">
+<link rel="stylesheet" href="css/handy.css?v=9e69e169a7">
 <!-- /stile -->
 </head><body>
 <canvas id="rain" aria-hidden="true"></canvas><div id="scan" aria-hidden="true"></div>
@@ -98,23 +98,61 @@
 <div id="schwebend"></div><dialog id="keyDialog" class="warDialog" aria-labelledby="keyTitle">
  <form method="dialog"><h2 id="keyTitle">⌖ Zeichenschlüssel</h2><button aria-label="Schließen">×</button></form>
  <div class="warbody">
- <h3>00 / Schlachtfeld</h3>
- <p>Wähle ein Siegel, einen Mast, ein Codefeld oder eine Zahl in der Matrix. So öffnest du die zugehörigen Schritte. Ein Tipp auf den aktiven Modus zeigt die Auswahl als Liste. Mit ×, Σ oder Esc löst du die Auswahl. Du startest mit 52 Wochen in 13 Abschnitten. 12W zeigt einzelne Wochen, 7T einzelne Tage. Der Reiter Heute bleibt dein Tagesplan.</p>
- <p>Im Code 02.06 bezeichnet 02 den Bereich und 06 den sechsten Zeitabschnitt. Die Zahl nach dem Schrägstrich zeigt am Mast den Wert, im kleinen Block die Zahl der Schritte. Die nächste Zeile zeigt Minuten und Alarmstufe. Die senkrechten Striche codieren die Anzahl und Minuten binär. Bögen führen zum nächsten belegten Abschnitt desselben Bereichs. Sie geben keine Abhängigkeiten vor.</p>
- <h3>Oculus</h3>
- <p>01 Beruf · 02 Abschlüsse · 03 Sichtbarkeit · 04 Geld · 05 Eigene Projekte · 06 Leben</p>
- <p>Ein Tipp ins Auge vergrößert es. Die großen Zahlen außen zählen offene Schritte im gesamten Plan. Daneben stehen, je nach Platz, offene und aktive Schritte in Binärform, Zielzahl und geschätzte Stunden. Die zwanzig Balken zeigen Fristen von Q1/2027 bis Q4/2031. Der Ring folgt dem Fortschritt, die Bögen dem Rückstand relativ zum größten Bereich. Σ zählt aktive Schritte, Ω Ziele und Δ Fristen in den nächsten sieben Tagen.</p>
- <h3>⌬ FR / Front</h3><p>Von links nach rechts läuft die Zeit. Jede farbige Spur gehört zu einem Bereich. Höhe zeigt geschätzte Stunden je Abschnitt, relativ zur höchsten Erhebung. Die Wurzelskala hält kleine Spitzen sichtbar. Der Wert hinter dem Schrägstrich bei den Kamerawinkeln zeigt das Maximum. Das Grundrauschen im Gelände dient der Orientierung. Nur markierte Gipfel tragen Daten. Punkte ohne Schätzung bleiben markiert. Jeder Schritt liegt auf seinem Plantag, sonst auf der Frist. Die erste aktuelle Spalte nimmt Rückstände auf. Schritte ohne Datum liegen unter ∅. Die Matrix zeigt gerundete Werte, die letzte Zeile die verbleibenden Stunden. 1J und 5J umfassen 52 und 260 Wochen.</p>
- <p>Ziehe zum Drehen, am Handy waagerecht. Zwei Finger vergrößern und verschieben. Am PC verschiebst du die Karte mit Umschalt und Ziehen. Pfeiltasten bewegen die Auswahl, Esc löst sie. Die Datumsanzeige führt zurück zum aktuellen Zeitraum. ⌖ setzt die Kamera zurück. ⛶ vergrößert die Karte. Ein Eintrag in der Liste öffnet den gewohnten Editor.</p>
- <h3>△ AL / Alarm</h3><p>Rot (!!2) markiert überschrittene Fristen oder rechnerische Überlast. Die hellere Warnfarbe (!!1) markiert eine fällige Frist in den nächsten sieben Tagen oder einen verstrichenen Plantag. Eine Frist bleibt auch bei späterer Planung sichtbar. Der Alarm ordnet Schritte nach Frist ein, ersatzweise nach Plantag. Höhe entspricht der Anzahl der Warnfälle. Ein Schritt kann mehrere Gründe haben und zählt einmal. Ein Engpass ist eine Planungswarnung, kein Beleg für schlechte Leistung.</p>
- <h3>▤ RS / Reserve</h3><p>Die Karte zeigt den Stundenbedarf. Getrennte Anzeigen erlauben den Vergleich mit der Reserve in Stunden. Die vordere Kante vergleicht Bedarf und noch verfügbare Zeit pro Abschnitt für alle Spuren. Die Reserve ist das Zeitbudget abzüglich gebuchter Zeit und des offenen geschätzten Bedarfs. Bereits auf den Schritt gebuchte Minuten senken den Restbedarf. Nicht geschätzte Schritte zählen ohne Stunden. Vergangene Tage liefern keine freie Zeit.</p>
- <h3>✧ EL / Elite</h3><p>EL startet im Rückblick bis gestern. Die Zahl gibt die ausgezeichneten Sektorfenster an. Zwei Striche bedeuten fehlende Vergleichsdaten. Höhe zeigt das abgeschlossene Schätzvolumen je protokollierter Arbeitsstunde. Ein Zeitfenster erhält einen Stern ab zwei Abschlüssen mit Schätzung und Zeitprotokoll, mindestens 60 gebuchten Minuten und einem Verhältnis von mindestens 1,20. Zusätzlich muss es den persönlichen Vergleichswert der 182 Tage vor dem jeweiligen Abschnitt um 15 % übertreffen. Die Basisanzeige bezieht sich auf den stärksten Stern oder den letzten auswertbaren Abschnitt. Für den Vergleich sind mindestens drei auswertbare Abschlüsse und 120 Minuten erforderlich.</p>
- <p>Gewertet wird der Abschlusstag, auch wenn Arbeit vorher stattfand. Das ist eine Näherung anhand von Schätzungen. Der Plan erfasst keine belastbaren Leistungsdaten nach Uhrzeit. Ohne ausreichende Historie bleibt das Signal offen.</p>
- <h3>⟐ NM / Nemesis</h3><p>Eine rote Raute mit zwei Flanken kennzeichnet eine Nemesis. Ein offener Schritt wird markiert, wenn er mindestens zweimal verschoben wurde oder bei einer Schätzung ab 30 Minuten schon mindestens 150 % der geschätzten Zeit verbraucht hat. Höhe entspricht der Summe der gezählten Aufschübe ab zwei plus einem Punkt pro 50 % Mehraufwand, höchstens zehn Punkte je Merkmal und Schritt. Eine Verzögerung allein sagt nichts über deine Motivation aus.</p>
- <h3>Die fünf Strukturpunkte</h3><p>An den Flanken der Karte stehen vier Körper, der fünfte liegt fern am Horizont. Jeder öffnet eine Linse: dieselben Schritte, anders verbunden. Zeig am PC auf einen Strukturpunkt, um seine Figur im Gelände zu sehen, ein Klick öffnet ihn. In der Linse wählt ein Tipp einen Schritt, die Tafel daneben nennt den Grund. Escape oder „Karte“ führt zurück.</p><div id="linsenRegeln"></div>
- <h3>Der Horizont</h3><p>Jedes Licht auf dem fernen Grat ist ein erledigter Schritt aus dem gleich langen Zeitraum davor, links der älteste, rechts heute. Hell heißt rechtzeitig, rot heißt nach der Frist. Die Figur bei Chronik hängt zusammen, wenn das meiste rechtzeitig war, und zerfällt, wenn viel liegen blieb. Ohne Rückblick bleibt sie neutral.</p>
- <h3>Arkanregen</h3><p>Jeder Bereich hat ein eigenes Siegel und ein eigenes Punktmuster, im Gelände wie in den Linsen. Punktlinien am Hang liegen auf vollen Stunden. Im Auge zählen große Punkte als 1 und kleine als 0. Mit „Look“ wechselst du zwischen Arkanregen, Coderegen und Neonstadt.</p>
- <p>Zoom, Zeitraum und Auswahl ändern ausschließlich die Darstellung. Keine der Ebenen speichert Bewertungen oder verändert Termine.</p>
+ <h3>So bedienst du die Karte</h3>
+ <dl class="zs">
+ <dt>Antippen</dt><dd>Ein Siegel, ein Mast, ein Codefeld oder eine Zahl in der Matrix öffnet die zugehörigen Schritte. Ein Eintrag in der Liste öffnet den gewohnten Editor. Mit ×, Σ oder Esc löst du die Auswahl.</dd>
+ <dt>Ziehen</dt><dd>Dreht die Karte, am Handy waagerecht. Am PC verschiebst du sie mit Umschalt und Ziehen.</dd>
+ <dt>Zoom</dt><dd>Zwei Finger vergrößern und verschieben. − und + tun dasselbe in Stufen. ⌖ setzt die Kamera zurück, ⛶ vergrößert die Karte.</dd>
+ <dt>Zeitraum</dt><dd>7T zeigt einzelne Tage, 12W einzelne Wochen, 1J und 5J umfassen 52 und 260 Wochen. Du startest mit 52 Wochen in 13 Abschnitten. ‹ und › blättern, die Datumsanzeige führt zurück zum aktuellen Zeitraum.</dd>
+ <dt>Ebene</dt><dd>FR, AL, RS, EL und NM stellen je eine andere Frage an denselben Plan. Ein Tipp auf den aktiven Modus zeigt die Auswahl als Liste.</dd>
+ <dt>Linse</dt><dd>Fünf Strukturpunkte öffnen dieselben Schritte, anders verbunden. Escape oder „Karte“ führt zurück.</dd>
+ <dt>Tastatur</dt><dd>Pfeiltasten bewegen die Auswahl, Esc löst sie.</dd>
+ </dl>
+ <p>Zoom, Zeitraum und Auswahl ändern ausschließlich die Darstellung. Keine der Ebenen speichert Bewertungen oder verändert Termine. Der Reiter Heute bleibt dein Tagesplan.</p>
+ <h3>Was du auf der Karte siehst</h3>
+ <dl class="zs">
+ <dt>Lage</dt><dd>Von links nach rechts läuft die Zeit. Jede farbige Spur gehört zu einem Bereich.</dd>
+ <dt>Höhe</dt><dd>Geschätzte Stunden je Abschnitt, relativ zur höchsten Erhebung. Die Wurzelskala hält kleine Spitzen sichtbar. Der Wert hinter dem Schrägstrich bei den Kamerawinkeln zeigt das Maximum.</dd>
+ <dt>Gipfel</dt><dd>Nur markierte Gipfel tragen Daten. Das Grundrauschen im Gelände dient der Orientierung. Punkte ohne Schätzung bleiben markiert.</dd>
+ <dt>Tag</dt><dd>Jeder Schritt liegt auf seinem Plantag, sonst auf der Frist. Die erste aktuelle Spalte nimmt Rückstände auf. Schritte ohne Datum liegen unter ∅.</dd>
+ <dt>Bögen</dt><dd>Sie führen zum nächsten belegten Abschnitt desselben Bereichs und geben keine Abhängigkeiten vor.</dd>
+ <dt>Matrix</dt><dd>Gerundete Werte je Bereich und Abschnitt. Die letzte Zeile zeigt die verbleibenden Stunden.</dd>
+ <dt>02.06</dt><dd>02 bezeichnet den Bereich, 06 den sechsten Zeitabschnitt. Die Zahl nach dem Schrägstrich zeigt am Mast den Wert, im kleinen Block die Zahl der Schritte. Die nächste Zeile zeigt Minuten und Alarmstufe. Die senkrechten Striche codieren die Anzahl und Minuten binär.</dd>
+ </dl>
+ <h3>Die fünf Ebenen</h3>
+ <dl class="zs">
+ <dt>⌬ FR<br>Front</dt><dd>Wie viel Arbeit steht wann an? Höhe zeigt die geschätzten Stunden.</dd>
+ <dt>△ AL<br>Alarm</dt><dd>Wo wird es eng? Rot (!!2) markiert überschrittene Fristen oder rechnerische Überlast. Die hellere Warnfarbe (!!1) markiert eine fällige Frist in den nächsten sieben Tagen oder einen verstrichenen Plantag.
+  <details><summary>Genauer</summary><p>Höhe entspricht der Anzahl der Warnfälle. Ein Schritt kann mehrere Gründe haben und zählt einmal. Eine Frist bleibt auch bei späterer Planung sichtbar. Der Alarm ordnet Schritte nach Frist ein, ersatzweise nach Plantag. Ein Engpass ist eine Planungswarnung, kein Beleg für schlechte Leistung.</p></details></dd>
+ <dt>▤ RS<br>Reserve</dt><dd>Reichen die Stunden? Die Karte zeigt den Stundenbedarf. Die vordere Kante vergleicht Bedarf und noch verfügbare Zeit pro Abschnitt für alle Spuren.
+  <details><summary>Genauer</summary><p>Getrennte Anzeigen erlauben den Vergleich mit der Reserve in Stunden. Die Reserve ist das Zeitbudget abzüglich gebuchter Zeit und des offenen geschätzten Bedarfs. Bereits auf den Schritt gebuchte Minuten senken den Restbedarf. Nicht geschätzte Schritte zählen ohne Stunden. Vergangene Tage liefern keine freie Zeit.</p></details></dd>
+ <dt>✧ EL<br>Elite</dt><dd>Wann lief es besonders gut? EL startet im Rückblick bis gestern. Die Zahl gibt die ausgezeichneten Sektorfenster an, zwei Striche bedeuten fehlende Vergleichsdaten. Höhe zeigt das abgeschlossene Schätzvolumen je protokollierter Arbeitsstunde.
+  <details><summary>Genauer</summary><p>Ein Zeitfenster erhält einen Stern ab zwei Abschlüssen mit Schätzung und Zeitprotokoll, mindestens 60 gebuchten Minuten und einem Verhältnis von mindestens 1,20. Zusätzlich muss es den persönlichen Vergleichswert der 182 Tage vor dem jeweiligen Abschnitt um 15 % übertreffen. Für den Vergleich sind mindestens drei auswertbare Abschlüsse und 120 Minuten erforderlich. Die Basisanzeige bezieht sich auf den stärksten Stern oder den letzten auswertbaren Abschnitt.</p>
+  <p>Gewertet wird der Abschlusstag, auch wenn Arbeit vorher stattfand. Das ist eine Näherung anhand von Schätzungen. Der Plan erfasst keine belastbaren Leistungsdaten nach Uhrzeit. Ohne ausreichende Historie bleibt das Signal offen.</p></details></dd>
+ <dt>⟐ NM<br>Nemesis</dt><dd>Was schiebst du auf? Eine rote Raute mit zwei Flanken markiert einen offenen Schritt, der mindestens zweimal verschoben wurde oder bei einer Schätzung ab 30 Minuten schon mindestens 150 % der geschätzten Zeit verbraucht hat.
+  <details><summary>Genauer</summary><p>Höhe entspricht der Summe der gezählten Aufschübe ab zwei plus einem Punkt pro 50 % Mehraufwand, höchstens zehn Punkte je Merkmal und Schritt. Eine Verzögerung allein sagt nichts über deine Motivation aus.</p></details></dd>
+ </dl>
+ <h3>Das Auge</h3>
+ <dl class="zs">
+ <dt>Antippen</dt><dd>Ein Tipp ins Auge vergrößert es.</dd>
+ <dt>Zahlen außen</dt><dd>Die großen zählen offene Schritte im gesamten Plan. Daneben stehen, je nach Platz, offene und aktive Schritte in Binärform, Zielzahl und geschätzte Stunden.</dd>
+ <dt>Bereiche</dt><dd>01 Beruf, 02 Abschlüsse, 03 Sichtbarkeit, 04 Geld, 05 Eigene Projekte, 06 Leben</dd>
+ <dt>Balken</dt><dd>Zwanzig Balken zeigen die Fristen der nächsten fünf Jahre, je Quartal einen. Der erste ist das laufende Quartal und zählt Überfälliges mit.</dd>
+ <dt>Ring, Bögen</dt><dd>Der Ring folgt dem Fortschritt, die Bögen dem Rückstand relativ zum größten Bereich.</dd>
+ <dt>Σ Ω Δ</dt><dd>Σ zählt aktive Schritte, Ω Ziele und Δ Fristen in den nächsten sieben Tagen.</dd>
+ </dl>
+ <h3>Die fünf Linsen</h3><p>An den Flanken der Karte stehen vier Körper, der fünfte liegt fern am Horizont. Zeig am PC auf einen Strukturpunkt, um seine Figur im Gelände zu sehen, ein Klick öffnet ihn. In der Linse wählt ein Tipp einen Schritt, die Tafel daneben nennt den Grund.</p><div id="linsenRegeln" class="zs"></div>
+ <h3>Der Horizont</h3>
+ <dl class="zs">
+ <dt>Lichter</dt><dd>Jedes Licht auf dem fernen Grat ist ein erledigter Schritt aus dem gleich langen Zeitraum davor, links der älteste, rechts heute.</dd>
+ <dt>Farbe</dt><dd>Hell heißt rechtzeitig, rot heißt nach der Frist.</dd>
+ <dt>Figur</dt><dd>Die Figur bei Chronik hängt zusammen, wenn das meiste rechtzeitig war, und zerfällt, wenn viel liegen blieb. Ohne Rückblick bleibt sie neutral.</dd>
+ </dl>
+ <h3>Looks</h3>
+ <dl class="zs">
+ <dt>Wechseln</dt><dd>Mit „Look“ wechselst du zwischen Arkanregen, Coderegen und Neonstadt.</dd>
+ <dt>Arkanregen</dt><dd>Jeder Bereich hat ein eigenes Siegel und ein eigenes Punktmuster, im Gelände wie in den Linsen. Punktlinien am Hang liegen auf vollen Stunden. Im Auge zählen große Punkte als 1 und kleine als 0.</dd>
+ </dl>
  </div>
 </dialog>
 
@@ -148,38 +186,39 @@
 <section id="c-weg" aria-labelledby="c-w-h"><h3 id="c-w-h">Dieses Gerät</h3><div id="c-wegt"></div><div class="row"><button class="b bad" type="button" id="c-out">Von diesem Gerät entfernen</button></div></section>
 </div></dialog>
 <!-- skripte -->
-<script src="js/look.js?v=7711107078"></script>
-<script src="js/store.js?v=7711107078"></script>
-<script src="js/ki.js?v=7711107078"></script>
-<script src="js/kern.js?v=7711107078"></script>
-<script src="js/dia.js?v=7711107078"></script>
-<script src="js/app.js?v=7711107078"></script>
-<script src="js/optionen.js?v=7711107078"></script>
-<script src="js/mod-messen.js?v=7711107078"></script>
-<script src="js/mod-minmax.js?v=7711107078"></script>
-<script src="js/mod-strategie.js?v=7711107078"></script>
-<script src="js/mod-heute.js?v=7711107078"></script>
-<script src="js/mod-rueckblick.js?v=7711107078"></script>
-<script src="js/mod-bedienung.js?v=7711107078"></script>
-<script src="js/mod-daten.js?v=7711107078"></script>
-<script src="js/mod-auslastung.js?v=7711107078"></script>
-<script src="js/mod-google.js?v=7711107078"></script>
-<script src="js/ki-plan.js?v=7711107078"></script>
-<script src="js/mod-ki.js?v=7711107078"></script>
-<script src="js/mod-auswertung.js?v=7711107078"></script>
-<script src="js/mathe.js?v=7711107078"></script>
-<script src="js/muster.js?v=7711107078"></script>
-<script src="js/auge.js?v=7711107078"></script>
-<script src="js/karte.js?v=7711107078"></script>
-<script src="js/linsen.js?v=7711107078"></script>
-<script src="js/linse-bruch.js?v=7711107078"></script>
-<script src="js/linse-wasser.js?v=7711107078"></script>
-<script src="js/linse-visier.js?v=7711107078"></script>
-<script src="js/linse-gefuege.js?v=7711107078"></script>
-<script src="js/linse-chronik.js?v=7711107078"></script>
-<script src="js/qr.js?v=7711107078"></script>
-<script src="js/geraete.js?v=7711107078"></script>
-<script src="js/beispiel.js?v=7711107078"></script>
-<script src="js/start.js?v=7711107078"></script>
+<script src="js/look.js?v=9e69e169a7"></script>
+<script src="js/store.js?v=9e69e169a7"></script>
+<script src="js/programm.js?v=9e69e169a7"></script>
+<script src="js/ki.js?v=9e69e169a7"></script>
+<script src="js/kern.js?v=9e69e169a7"></script>
+<script src="js/dia.js?v=9e69e169a7"></script>
+<script src="js/app.js?v=9e69e169a7"></script>
+<script src="js/optionen.js?v=9e69e169a7"></script>
+<script src="js/mod-messen.js?v=9e69e169a7"></script>
+<script src="js/mod-minmax.js?v=9e69e169a7"></script>
+<script src="js/mod-strategie.js?v=9e69e169a7"></script>
+<script src="js/mod-heute.js?v=9e69e169a7"></script>
+<script src="js/mod-rueckblick.js?v=9e69e169a7"></script>
+<script src="js/mod-bedienung.js?v=9e69e169a7"></script>
+<script src="js/mod-daten.js?v=9e69e169a7"></script>
+<script src="js/mod-auslastung.js?v=9e69e169a7"></script>
+<script src="js/mod-google.js?v=9e69e169a7"></script>
+<script src="js/ki-plan.js?v=9e69e169a7"></script>
+<script src="js/mod-ki.js?v=9e69e169a7"></script>
+<script src="js/mod-auswertung.js?v=9e69e169a7"></script>
+<script src="js/mathe.js?v=9e69e169a7"></script>
+<script src="js/muster.js?v=9e69e169a7"></script>
+<script src="js/auge.js?v=9e69e169a7"></script>
+<script src="js/karte.js?v=9e69e169a7"></script>
+<script src="js/linsen.js?v=9e69e169a7"></script>
+<script src="js/linse-bruch.js?v=9e69e169a7"></script>
+<script src="js/linse-wasser.js?v=9e69e169a7"></script>
+<script src="js/linse-visier.js?v=9e69e169a7"></script>
+<script src="js/linse-gefuege.js?v=9e69e169a7"></script>
+<script src="js/linse-chronik.js?v=9e69e169a7"></script>
+<script src="js/qr.js?v=9e69e169a7"></script>
+<script src="js/geraete.js?v=9e69e169a7"></script>
+<script src="js/beispiel.js?v=9e69e169a7"></script>
+<script src="js/start.js?v=9e69e169a7"></script>
 <!-- /skripte -->
 </body></html>

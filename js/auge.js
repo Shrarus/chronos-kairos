@@ -45,6 +45,8 @@ return{stand,c,rand,innen}})();
 const $=s=>document.querySelector(s),field=$('#field'),iris=$('#iris'),orbit=$('#orbit'),ctx=iris.getContext('2d'),
       groups=Array.from(document.querySelectorAll('.sector')),pad=(n,k=2)=>String(n).padStart(k,'0');
 let counts=[],hues=[],progress=0,active=-1,t=0,w=0,h=0,unit=1,visible=false,raf=0,last=0;
+/* Zwanzig Quartale, das erste ist das laufende. Überfälliges zählt dort mit. */
+const qNr=d=>+d.slice(0,4)*4+Math.floor((+d.slice(5,7)-1)/3),qName=(i,s)=>{const n=q0+i;return'Q'+(n%4+1)+s+Math.floor(n/4)};let q0=0;
 function update(){
  const L=P.steps(),O=L.filter(x=>x.st!=='fertig'),T=P.today(),end=P.addD(T,7),G=P.kids('').filter(x=>!P.parked(x));
  const hours=a=>P.fN(P.sum(a,x=>+x.h||0),1)+' h';
@@ -53,10 +55,10 @@ function update(){
  out('#totSteps',pad(L.length,3));out('#totGoals',pad(G.length));out('#totOpen',pad(O.length,3));out('#totDone',pad(L.length-O.length,3));out('#totHours',hours(O));
  out('#delta',pad(O.filter(x=>x.e>=T&&x.e<end).length));out('#ratio',Math.round(progress*100)+' %');
  const late=O.filter(P.late).length;out('#totLate',pad(late));$('#totLate').classList.toggle('alert',late>0);
- let high=1;
+ let high=1;q0=qNr(T);
  counts=groups.map(el=>{
    const k=el.dataset.sector,l=L.filter(x=>P.area(x)===k),o=l.filter(x=>x.st!=='fertig'),q=Array(20).fill(0);
-   for(const x of o)if(x.e){const n=(Number(x.e.slice(0,4))-2027)*4+Math.floor((Number(x.e.slice(5,7))-1)/3);if(n>=0&&n<20)q[n]++}
+   for(const x of o)if(x.e){const n=Math.max(0,qNr(x.e)-q0);if(n<20)q[n]++}
    high=Math.max(high,...q);el.querySelector('strong').textContent=P.AREA[k];
    const num=el.querySelector('.snum'),sub=document.createElement('span');sub.textContent=' / '+pad(l.length);num.replaceChildren(pad(o.length),sub);
    const goals=G.filter(x=>P.area(x)===k).length;el.querySelector('.sdata').textContent=pad(goals)+' / '+hours(o);
@@ -65,7 +67,7 @@ function update(){
  });
  groups.forEach((el,j)=>{
    const plot=el.querySelector('.splot');plot.replaceChildren(...counts[j].q.map((v,i)=>{
-    const bit=document.createElement('span');bit.style.setProperty('--size',(v/high*100)+'%');bit.title='Q'+(i%4+1)+' / '+(2027+Math.floor(i/4))+' · '+v+' offen';if(v)bit.className='filled';return bit
+    const bit=document.createElement('span');bit.style.setProperty('--size',(v/high*100)+'%');bit.title=qName(i,' / ')+' · '+v+' offen';if(v)bit.className='filled';return bit
    }));
  });
  phase=-1;field.hidden=P.S.v!=='schlachtfeld';document.body.classList.toggle('atWar',!field.hidden);size();run();
@@ -89,7 +91,7 @@ function render(){
  if(phase!==index&&counts.length){
    phase=index;groups.forEach((g,i)=>{
     const bits=g.querySelectorAll('.splot span');g.querySelector('.cursor')?.classList.remove('cursor');bits[phase]?.classList.add('cursor');
-    const q=counts[i].q[phase];g.querySelector('.sphase').textContent='Q'+(phase%4+1)+'/'+(27+Math.floor(phase/4))+' > '+pad(q);
+    const q=counts[i].q[phase];g.querySelector('.sphase').textContent=qName(phase,'/').replace('/20','/')+' > '+pad(q);
    })
  }
  if(Look.id==='arkan'){arkan();return}

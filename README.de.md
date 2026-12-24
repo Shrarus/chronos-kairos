@@ -42,7 +42,7 @@ Hinter der Karte liegen gewöhnliche Ansichten für Tag, Woche, Plan, Prognose, 
 
 ## Ausprobieren
 
-https://OWNER.github.io/chronos-kairos/
+https://shrarus.github.io/chronos-kairos/
 
 Mit „Beispiel ansehen“ schaust du dich in einem erfundenen Plan um. Davon wird nichts gespeichert. „Leer beginnen“ startet deinen eigenen Plan. Er bleibt in diesem Browser, bis du etwas verbindest.
 
@@ -119,7 +119,7 @@ Aktuelle Fassungen von Chrome, Edge, Firefox und Safari, am Handy Safari ab iOS 
 ## Bekannte Grenzen
 
 - Die Oberfläche gibt es nur auf Deutsch, und die sechs Lebensbereiche stehen fest.
-- Ansichten nach Jahren reichen von 2027 bis 2031.
+- Die Auswahl der Jahre folgt dem Plan: vom ersten Termin bis mindestens vier Jahre nach heute. Termine, die mehr als zehn Jahre zurück oder fünfzehn voraus liegen, bleiben im Plan, strecken aber keine Ansicht.
 - Ein Plan je Browser. Gemeinsame Pläne für mehrere Menschen gibt es nicht.
 - Erinnerungen kommen nur, solange die App offen ist. Verlässlicher ist die Kalenderdatei.
 - Es gibt keine laufende Verbindung zu einem Kalender, nur einen Link je Schritt und eine Datei für alles.

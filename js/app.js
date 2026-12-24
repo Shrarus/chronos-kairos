@@ -4,7 +4,7 @@
 const{$,$$,h,set,S,keep,AREA,ST,YRS,FELD,MON,p2,today,okD,D,iso,addM,fD,fDk,num,fN,it,kids,par,anc,dep,root,area,desc,prog,parked,done,eff,late,save,patch,neu,on,fn,view,act,chg,inp,sub,later,toast,sheet,input,rein,col,dis,box,tit,badges,due}=P;
 
 /* ==================== Filter ==================== */
-const ySpan=y=>y?[y==='2027'?'2026-12-01':y+'-01-01',y+'-12-31']:['2026-12-01','2031-12-31'];
+const ySpan=P.spanne;
 let vis=new Set();
 const hit=(x,q)=>!q||!!P.s.treffer(x,q);
 const inY=(x,y=S.y)=>{if(!y)return true;const[a,b]=ySpan(y);return!!(x.s||x.e)&&(x.s||x.e)<=b&&(x.e||x.s)>=a};
@@ -33,7 +33,7 @@ P.group('antrieb','Antrieb','Punkte, Abzeichen und Belohnungen.');
 P.group('ansicht','Ansichten','Verschiedene Blicke auf denselben Plan.');
 P.group('bedien','Bedienung','Schneller eingeben, finden und ordnen.');
 P.group('daten','Daten und Erinnerungen','Kalender, Obsidian, frühere Fassungen und Ausdruck.');
-fn({id:'v-zeitplan',gr:'ansicht',name:'Zeitplan',text:'Alle Ziele als Balken über fünf Jahre.',from:'Microsoft Project, TickTick',std:true,lean:true});
+fn({id:'v-zeitplan',gr:'ansicht',name:'Zeitplan',text:'Alle Ziele als Balken über die Jahre.',from:'Microsoft Project, TickTick',std:true,lean:true});
 fn({id:'v-tabelle',gr:'ansicht',name:'Tabelle',text:'Alle Einträge wie in Excel ändern, kopieren und einfügen.',from:'Notion, Excel',std:true,lean:true});
 fn({id:'v-monate',gr:'ansicht',name:'Monate',text:'Was in welchem Monat fällig ist, gegen deine Stunden gerechnet.',std:true,lean:true});
 fn({id:'v-board',gr:'ansicht',name:'Board',text:'Karten zwischen Offen, Läuft, Fertig und Geparkt verschieben.',from:'Trello, Notion',std:true});
@@ -41,12 +41,16 @@ fn({id:'v-board',gr:'ansicht',name:'Board',text:'Karten zwischen Offen, Läuft, 
 /* ==================== Grundansichten ==================== */
 view({id:'zeitplan',fn:'v-zeitplan',gr:'plan',name:'Zeitplan',filter:true,html(){
  filter();const[a,b]=ySpan(S.y),T=v=>D(v).getTime(),A=T(a),W=T(b)-A,pos=v=>Math.max(0,Math.min(100,(T(v)-A)/W*100));
- const marks=[];if(S.y){const n=S.y==='2027'?13:12;for(let i=0;i<n;i++){const v=addM(a,i);marks.push([pos(v),MON[+v.slice(5,7)-1].slice(0,innerWidth<760?1:3)])}}else YRS.forEach(y=>marks.push([pos(y+'-01-01'),y]));
+ let marks=[];if(S.y){for(let i=0;i<12;i++){const v=addM(a,i);marks.push([pos(v),MON[+v.slice(5,7)-1].slice(0,innerWidth<760?1:3)])}}else{/* Von rechts: Jahreszahlen, die sich berühren würden, bleiben weg */
+  const eng=innerWidth<760?14:5;let r=100+eng*.2;marks=YRS.map(y=>[pos(y+'-01-01'),y]).reverse().map(([p,y])=>{if(r-p<eng)return[p,''];r=p;return[p,y]}).reverse()}
  const t=today(),gl=h`${marks.map(m=>h`<span class="gl" style="left:${m[0]}%"></span>`)}${t>=a&&t<=b?h`<span class="now" style="left:${pos(t)}%"></span>`:''}`,inR=v=>v&&v>=a&&v<=b;
+ /* Hat ein Abschnitt selbst kein Datum, zählen die Termine darunter */
+ const drunter=id=>kids(id).filter(c=>vis.has(c.id)).flatMap(c=>c.e||!kids(c.id).length?[c]:[c,...drunter(c.id)]);
  const row=(x,d)=>{
-  const k=vk(x),s=x.s||(d<2&&kids(x.id).map(c=>c.s||c.e).filter(Boolean).sort()[0])||'',has=k.length>0,p=prog(x),pc=p.n?p.pc:done(x)?100:0;
-  const balken=s&&x.e&&s<=b&&x.e>=a&&s<x.e?h`<button class="bar" tabindex="-1" data-ed="${x.id}" aria-label="${x.t}" data-tip="${x.t}\n${fD(s)} bis ${fD(x.e)}" style="left:${pos(s)}%;width:${pos(x.e)-pos(s)}%"><i style="width:${pc}%"></i></button>`:'';
-  const pts=(has?kids(x.id).filter(c=>vis.has(c.id)):[x]).filter(c=>inR(c.e)).map(c=>h`<button class="dot${done(c)?' ok':''}${late(c)?' lt':''}" tabindex="-1" data-ed="${c.id}" aria-label="${c.t}" data-tip="${c.t}\n${fD(c.e)}" style="left:${pos(c.e)}%"></button>`);
+  const k=vk(x),has=k.length>0,dr=has?drunter(x.id):[],p=prog(x),pc=p.n?p.pc:done(x)?100:0;
+  const s=x.s||(d<2&&dr.map(c=>c.s||c.e).filter(Boolean).sort()[0])||'',e=x.e||(d<2&&dr.map(c=>c.e).filter(Boolean).sort().pop())||'';
+  const balken=s&&e&&s<=b&&e>=a&&s<e?h`<button class="bar" tabindex="-1" data-ed="${x.id}" aria-label="${x.t}" data-tip="${x.t}\n${fD(s)} bis ${fD(e)}" style="left:${pos(s)}%;width:${pos(e)-pos(s)}%"><i style="width:${pc}%"></i></button>`:'';
+  const pts=(has?dr:[x]).filter(c=>inR(c.e)).map(c=>h`<button class="dot${done(c)?' ok':''}${late(c)?' lt':''}" tabindex="-1" data-ed="${c.id}" aria-label="${c.t}" data-tip="${c.t}\n${fD(c.e)}" style="left:${pos(c.e)}%"></button>`);
   return h`<div class="tl d${d}${parked(x)?' park':''}${done(x)?' done':''}" style="${col(x)}"><div class="nm">${tog(x,has)}${tit(x,'zeitplan')}${!has&&d>0?box(x):p.n?h`<span class="cnt">${p.d}/${p.n}</span>`:''}</div><div class="trk">${gl}${balken}${pts}${P.slots('zeitplan',x,{pos,von:a,bis:b})}</div></div>${has&&S.open[x.id]?k.map(c=>row(c,Math.min(2,d+1))):''}`};
  const g=goals();if(!g.length)return nothing();
  return h`<div class="axis"><div></div><div class="trk">${marks.map(m=>h`<span style="left:${m[0]}%">${m[1]}</span>`)}</div></div>${jeBereich(g,x=>row(x,0))}<p class="mut mt">Balken: Zeitraum, gefüllt nach Fortschritt. Punkte: Termine darunter. Rote Linie: heute. Ein Klick öffnet den Eintrag.</p>`}});
@@ -81,12 +85,12 @@ act('tab.spalten',()=>{sheet({title:'Spalten der Tabelle',html:h`<p class="mut m
 chg('tab.sp',e=>{S.sp=e.checked?[...S.sp,e.value]:S.sp.filter(i=>i!==e.value);keep();later()});
 
 view({id:'monate',fn:'v-monate',gr:'plan',name:'Monate',filter:true,html(){
- const Y=S.y||YRS.find(y=>y===today().slice(0,4))||'2027';filter(false,Y);
- const ms=[];if(Y==='2027')ms.push('2026-12');for(let m=1;m<=12;m++)ms.push(Y+'-'+p2(m));const cap=P.cap,lim=cap*52/12;
+ /* Ohne Auswahl das laufende Jahr. Im November und Dezember das letzte Quartal und das nächste Jahr */
+ filter();const T=today(),J=+T.slice(0,4),ende=T.slice(5)>='11',ab=J+(ende?'-10-01':'-01-01'),[v0]=ySpan(),[von,bis]=S.y?ySpan(S.y):[ab>v0?ab:v0,J+ende+'-12-31'],j1=von.slice(0,4),j2=bis.slice(0,4),ms=[];for(let m=von;m<=bis;m=addM(m,1))ms.push(m.slice(0,7));const cap=P.cap,lim=cap*52/12;
  const all=[...vis].map(it).filter(x=>x&&x.p&&x.e&&!kids(x.id).length&&(S.p||!parked(x)));
- return h`<div class="cap"><h2>${Y}</h2><label class="row">Zeit für deine Ziele <input class="f" id="cap" data-k="cap" type="number" min="1" max="80" step="0.5" value="${cap}"${dis()}> Stunden pro Woche</label><span class="mut">Ausgangswert sind 13 Stunden, ändere ihn hier. Gezählt werden nur Schritte mit Schätzung.</span></div>${P.slots('monate-kopf',Y)}<div id="mon">${ms.map(m=>{
+ return h`<div class="cap"><h2>${j1===j2?j1:`${j1} und ${j2}`}</h2><label class="row">Zeit für deine Ziele <input class="f" id="cap" data-k="cap" type="number" min="1" max="80" step="0.5" value="${cap}"${dis()}> Stunden pro Woche</label><span class="mut">Ausgangswert sind 10 Stunden, ändere ihn hier. Gezählt werden nur Schritte mit Schätzung.</span></div>${P.slots('monate-kopf',ms)}<div id="mon">${ms.map(m=>{
   const l=all.filter(x=>x.e.startsWith(m)).sort((a,b)=>a.e.localeCompare(b.e)),H=P.sum(l.filter(x=>!parked(x)),x=>x.h),ov=H>lim;
-  return h`<section class="m"><div class="hd"><h3>${MON[+m.slice(5)-1]}${m==='2026-12'?' 2026':''}</h3><span class="due${ov?' late':''}">${H?fN(H)+' von '+Math.round(lim)+' h':''}</span></div>${H?h`<div class="ld${ov?' ov':''}"><i style="width:${Math.min(100,H/lim*100)}%"></i></div>`:''}${l.length?l.map(x=>h`<div class="r${done(x)?' done':''}" style="${col(x)}">${box(x)}<span class="pt" data-tip="${AREA[area(x)]}"></span>${tit(x,'knapp')}<span class="due${late(x)?' late':''}">${fDk(x.e)}</span></div>`):h`<p class="mut">Kein Termin</p>`}</section>`})}</div>`}});
+  return h`<section class="m"><div class="hd"><h3>${MON[+m.slice(5)-1]}${j1!==j2&&(m===ms[0]||m.endsWith('-01'))?' '+m.slice(0,4):''}</h3><span class="due${ov?' late':''}">${H?fN(H)+' von '+Math.round(lim)+' h':''}</span></div>${H?h`<div class="ld${ov?' ov':''}"><i style="width:${Math.min(100,H/lim*100)}%"></i></div>`:''}${l.length?l.map(x=>h`<div class="r${done(x)?' done':''}" style="${col(x)}">${box(x)}<span class="pt" data-tip="${AREA[area(x)]}"></span>${tit(x,'knapp')}<span class="due${late(x)?' late':''}">${fDk(x.e)}</span></div>`):h`<p class="mut">Kein Termin</p>`}</section>`})}</div>`}});
 
 view({id:'board',fn:'v-board',gr:'plan',name:'Board',filter:true,html(){
  filter(true);if(!P.items().length)return nothing();const l=[...vis].map(it).filter(x=>S.lv==='s'?x.p&&!kids(x.id).length:dep(x)===+S.lv).sort((a,b)=>(a.e||'9999').localeCompare(b.e||'9999'));
@@ -102,8 +106,10 @@ const start0=()=>{const n=NAVS();return n[0]?.l[0]||'ziele'};
 let zuletzt='';
 function fokus(){
  return P.fokus(document.activeElement?.closest('#tabs,#sub,#fx,#leiste,#view,#next,#schwebend'))}
+/* Die Auswahl der Jahre folgt dem Plan */
+function jahrWahl(){const f=$('#fy');ySpan();const l=YRS.join();if(f.dataset.j!==l){f.dataset.j=l;set(f,h`<option value="">Alle Jahre</option>${YRS.map(y=>h`<option>${y}</option>`)}`)}if(S.y&&P.loaded&&!YRS.includes(S.y))S.y='';f.value=S.y}
 function draw(){
- if(!gueltig(S.v))S.v=start0();
+ if(!gueltig(S.v))S.v=start0();jahrWahl();
  const ae=document.activeElement,box=$('#view'),inV=box.contains(ae),V=P.VIEW[S.v];
  if(inV&&zuletzt===S.v&&(ae.matches('.add input,#impt,textarea')&&ae.value&&ae.value!==ae.defaultValue||ae.matches('input.f')&&ae.value!==ae.defaultValue)){ae.addEventListener('blur',later,{once:true});head();return}
  if($('#imp')&&!$('#imp').hidden&&S.v==='tabelle'){head();return}
@@ -140,7 +146,7 @@ const SY={lokal:'nur hier',sendet:'speichert',ok:'gesichert',offline:'offline',f
 function status(){const s=$('#sync');s.textContent=SY[Store.mode];s.dataset.m=Store.mode;$('#mem').dataset.tip=SYL[Store.mode];$('#undo').disabled=!P.undo.length;const f=Store.mode==='fehler';$('#bant').textContent=f?Store.msg:'';$('#ban').hidden=!f||!Store.msg;}
 
 /* ==================== Eintrag bearbeiten ==================== */
-const F=['t','p','b','s','e','st','h','c','n'];let edId=null,xf=[];
+const F=['t','p','b','s','e','st','h','c','n'];let edId=null,xf=[],edAlt={};
 const sektionen=x=>{const m=new Map();for(const f of Object.values(FELD))if((!f.fn||on(f.fn))&&!f.versteckt&&(!f.nur||f.nur(x)))m.set(f.sec,[...(m.get(f.sec)||[]),f]);return m};
 /* Bis zu sechs Aktionen stehen offen da, mehr klappen zusammen */
 const aktBox=x=>{const l=P.aktionen(x),b=h`<div class="row">${l.map(a=>h`<button type="button" class="b klein" data-act="aktion" data-id="${x.id}" data-w="${a.id}">${a.name}</button>`)}</div>`;return l.length>6?h`<details class="sek" data-auf="ed-akt"${P.auf('ed-akt')}><summary>Aktionen <span class="mut">${l.length}</span></summary>${b}</details>`:l.length?b:''};
@@ -159,7 +165,7 @@ function openEd(id,pid='',vals){
  for(const e of $('#edf').elements)if(e.id!=='e-x')e.disabled=!P.rw;
  /* Am Handy klappt sonst beim bloßen Ansehen schon die Tastatur auf */
  const nurAn=!!x&&innerWidth<700;$('#edh').toggleAttribute('autofocus',nurAn);$('#e-t').toggleAttribute('autofocus',!nurAn);
- if(!$('#ed').open)$('#ed').showModal();$('#edf').scrollTop=0}
+ edAlt=formular();if(!$('#ed').open)$('#ed').showModal();$('#edf').scrollTop=0}
 P.openEd=openEd;
 /* Leerer Plan: der kurze Weg zum ersten Ziel (start.js), sonst das volle Formular */
 P.erstes=()=>P.items().length||!P.mod.start?.ziel?openEd(null):P.mod.start.ziel();P.act('erstes',()=>P.erstes());
@@ -172,16 +178,21 @@ $('#e-p').onchange=e=>$('#lb').hidden=!!e.target.value;
 $('#e-x').onclick=()=>$('#ed').close();
 /* Steckt ein ungültiges Feld in einem zugeklappten Abschnitt, geht er auf, sonst bliebe „Speichern“ stumm */
 document.addEventListener('invalid',e=>{for(let d=e.target.closest?.('details');d;d=d.parentElement?.closest('details'))d.open=true},true);
+const formular=()=>{
+ const g=f=>$('#e-'+f).value,p={t:g('t').trim(),p:g('p'),b:g('p')?'':g('b'),s:okD(g('s')),e:okD(g('e')),st:g('st'),h:num(g('h')),c:num(g('c')),n:g('n').trim()};
+ for(const f of xf){const i=$('#x-'+f.id);if(i)p[f.id]=f.type==='bool'?+i.checked:rein(f,i.value)}return p};
 $('#edf').onsubmit=ev=>{
- ev.preventDefault();const g=f=>$('#e-'+f).value,s=okD(g('s')),e=okD(g('e')),info=t=>{$('#e-info').textContent=t;$('#e-info').scrollIntoView({block:'center'})};
- if(s&&e&&s>e)return info('Der Beginn liegt nach dem Ende. Bitte ein Datum ändern.');
- const p={t:g('t').trim(),p:g('p'),b:g('p')?'':g('b'),s,e,st:g('st'),h:num(g('h')),c:num(g('c')),n:g('n').trim()};if(!p.t)return;
- for(const f of xf){const i=$('#x-'+f.id);if(i)p[f.id]=f.type==='bool'?+i.checked:rein(f,i.value)}
+ ev.preventDefault();const p=formular(),info=t=>{$('#e-info').textContent=t;$('#e-info').scrollIntoView({block:'center'})};if(!p.t)return;
+ /* Ein anderes Gerät kann den Eintrag löschen, während er hier offen ist. Das Getippte soll dann nicht verschwinden. */
+ if(edId&&!it(edId)){edId=null;$('#edh').textContent='Neuer Eintrag';$('#shift').hidden=$('#e-del').hidden=$('#e-sub').hidden=true;set($('#e-info2'),'');return info('Dieser Eintrag wurde inzwischen gelöscht. „Speichern“ legt ihn neu an, „Abbrechen“ lässt ihn weg.')}
+ if(!edId&&p.p&&!it(p.p)){p.p='';p.b=$('#e-b').value}
+ if(p.s&&p.e&&p.s>p.e)return info('Der Beginn liegt nach dem Ende. Bitte ein Datum ändern.');
  const fehler=P.hooks('pruefen').map(f=>f({id:edId||'',...p})).find(Boolean);if(fehler)return info(fehler);
- if(edId)patch(edId,p,'Gespeichert');else{if(p.p)S.open[p.p]=1;const o=it(p.p);if(o?.p)S.open[o.p]=1;save([neu(p)],'Angelegt')}
+ /* Nur was hier geändert wurde. Sonst überschriebe ein offenes Fenster, was inzwischen von einem anderen Gerät kam. */
+ if(edId)patch(edId,Object.fromEntries(Object.entries(p).filter(([k,v])=>v!==edAlt[k])),'Gespeichert');else{if(p.p)S.open[p.p]=1;const o=it(p.p);if(o?.p)S.open[o.p]=1;save([neu(p)],'Angelegt')}
  $('#ed').close()};
 $('#e-sub').onclick=()=>{const id=edId;$('#ed').close();openEd(null,id)};
-$('#e-del').onclick=e=>{const x=it(edId),d=desc(x);if(!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent=d.length?`Mit ${d.length} Unterpunkten löschen?`:'Wirklich löschen?';return}$('#ed').close();save([x,...d].map(y=>[y.id,null]),'Gelöscht')};
+$('#e-del').onclick=e=>{const x=it(edId);if(!x)return $('#ed').close();const d=desc(x);if(!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent=d.length?`Mit ${d.length} Unterpunkten löschen?`:'Wirklich löschen?';return}$('#ed').close();save([x,...d].map(y=>[y.id,null]),'Gelöscht')};
 $('#e-sh').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#e-shb').click()}};
 $('#e-shb').onclick=()=>{const n=Math.max(-120,Math.min(120,Math.trunc(+$('#e-sh').value||0))),x=it(edId);if(!n||!x)return;$('#ed').close();save([x,...desc(x)].filter(y=>!done(y)&&(y.s||y.e)).map(y=>[y.id,{...y,s:addM(y.s,n),e:addM(y.e,n)}]),`Um ${n} Monat${Math.abs(n)===1?'':'e'} verschoben`)};
 
@@ -276,14 +287,14 @@ const ro=new ResizeObserver(mass);ro.observe($('#oben'));ro.observe($('#leiste')
 P.restore=(d,was)=>{
  const ops=[];for(const id in d.items){const x=P.norm(id,d.items[id]),o=it(id);if(!o||JSON.stringify({...x,u:0})!==JSON.stringify({...o,u:0}))ops.push([id,x])}for(const x of P.items())if(!d.items[x.id])ops.push([x.id,null]);
  if(d.v!==1){for(const k in d.x)if(k.includes('/')&&JSON.stringify(d.x[k])!==JSON.stringify(P.rec(k)))ops.push([k,d.x[k]]);for(const r of P.recs(''))if(!d.x[r.key])ops.push([r.key,null])}
- if(d.cap!==P.cap)P.setCap(d.cap);if(!ops.length)return 0;save(ops,was,{raw:true});return ops.length};
+ if(d.cap!==P.cap)P.setCap(d.cap);if(!ops.length)return 0;save(ops,was,{raw:true,zeit:true});return ops.length};
 
 /* ==================== Start ==================== */
 P.start=()=>{
  const hv=location.hash.slice(1);
  set($('#fa'),h`<option value="">Alle Bereiche</option>${Object.entries(AREA).map(([k,t])=>h`<option value="${k}">${t}</option>`)}`);set($('#e-b'),Object.entries(AREA).map(([k,t])=>h`<option value="${k}">${t}</option>`));
- set($('#fy'),h`<option value="">Alle fünf Jahre</option>${YRS.map(y=>h`<option>${y}</option>`)}`);set($('#e-st'),Object.entries(ST).map(([k,t])=>h`<option value="${k}">${t}</option>`));
- $('#q').value=S.q;$('#fa').value=S.a;$('#fy').value=S.y;$('#fp').checked=S.p;
+set($('#e-st'),Object.entries(ST).map(([k,t])=>h`<option value="${k}">${t}</option>`));
+ $('#q').value=S.q;$('#fa').value=S.a;$('#fp').checked=S.p;
  P.rw=true;$('#new').disabled=false;P.take(Store.data);
  if(gueltig(hv))S.v=hv;else if(!gueltig(S.v)||!on('startseite'))S.v='schlachtfeld';
  Store.sub(d=>{if(d){P.take(d);later()}status()});P.emit('start');draw();

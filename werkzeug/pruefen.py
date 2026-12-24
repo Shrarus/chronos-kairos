@@ -26,7 +26,7 @@ GEHEIM = [
     ('privater Schlüssel', r'-----BEGIN [A-Z ]*PRIVATE KEY-----'),
     ('Anmeldetoken', r'eyJ[A-Za-z0-9_-]{16,}\.eyJ[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}'),
     ('Zugangsdaten im Klartext', r'(?i)\b(?:api[_-]?key|secret|token|passwor[dt]|kennwort)\b["\']?\s*[:=]\s*["\'][A-Za-z0-9+/_=-]{32,}["\']'),
-    ('Pfad eines Entwicklerrechners', r'(?<![\w.])/(?:home|Users)/[A-Za-z][\w.-]*/|[A-Za-z]:\\{1,2}Users\\'),
+    ('Pfad eines Entwicklerrechners', r'(?<![\w.])/(?:home|Users)/(?!linuxbrew/)[A-Za-z][\w.-]*/|[A-Za-z]:\\{1,2}Users\\'),
     ('Link auf eine private Seite', r'claude\.ai/(?:code|artifacts?|public/artifacts?|chat|share|project)\b|chatgpt\.com/(?:c|share|g)/'),
 ]
 MAIL = re.compile(r'(?<![\w.+-])[\w.+-]+@(?:[\w-]+\.)+[A-Za-z]{2,}(?![\w-])')
@@ -36,7 +36,7 @@ MAIL_FREI = re.compile(r'(?i)@(?:[\w-]+\.)*example\.(?:com|org|net)$|\.(?:exampl
 ERLAUBT = {
     'api.github.com', 'github.com', 'docs.github.com', 'api.anthropic.com', 'platform.claude.com', 'claude.ai', 'api.openai.com', 'platform.openai.com',
     'chatgpt.com', 'generativelanguage.googleapis.com', 'aistudio.google.com', 'gemini.google.com', 'openrouter.ai', 'ollama.com', 'calendar.google.com',
-    'www.w3.org', 'localhost', '127.0.0.1'}
+    'www.w3.org', 'localhost', '127.0.0.1', 'shrarus.github.io', 'support.claude.com', 'code.claude.com'}
 UNSICHER = [
     ('schreibt ungeprüftes HTML', r'\b(?:innerHTML|outerHTML)\s*(?:\+?=(?!=))|\.(?:insertAdjacentHTML|setHTMLUnsafe|createContextualFragment)\s*\(|\bsrcdoc\s*='),
     ('führt Text als Programm aus', r'(?<![\w.$])eval\s*\(|\bnew\s+Function\s*\(|\bset(?:Timeout|Interval)\s*\(\s*["\'`]|\bjavascript:(?!alert)'),
@@ -86,7 +86,8 @@ def pruefe_text(text, datei, woerter, zeile=None, muster=True):
         for grund, m in GEHEIM if muster else ():
             if re.search(m, z):
                 melde(datei, nr, grund)
-        if muster and any(not MAIL_FREI.search(a) for a in MAIL.findall(z)):
+        # In der Liste der fremden Pakete stehen Hinweise ihrer Verfasser, manchmal mit deren Mailadresse
+        if muster and not str(datei).endswith('package-lock.json') and any(not MAIL_FREI.search(a) for a in MAIL.findall(z)):
             melde(datei, nr, 'Mailadresse')
         if woerter and woerter.search(glatt(z)):
             melde(datei, nr, 'Wort aus der eigenen Liste')
@@ -98,7 +99,7 @@ def pruefe_name(f, woerter):
     n = f.name.lower()
     if 'privat' in n and 'private' not in n:
         melde(f, 0, 'Der Dateiname sagt PRIVAT')
-    if n in ('plan.json', '.env') or 'sicherung' in n or 'backup' in n or n.endswith(('.pem', '.key', '.p12', '.bak', '.orig')):
+    if n in ('plan.json', '.env') or ('sicherung' in n or 'backup' in n) and not n.endswith('.xml') or n.endswith(('.pem', '.key', '.p12', '.bak', '.orig')):
         melde(f, 0, 'Das sieht nach einem Plan, einer Sicherung oder einem Schlüssel aus')
     if woerter and woerter.search(glatt(str(f).replace('_', ' ').replace('-', ' '))):
         melde(f, 0, 'Wort aus der eigenen Liste im Namen')

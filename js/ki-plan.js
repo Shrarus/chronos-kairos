@@ -7,7 +7,9 @@
    op     die geprüfte Änderung mit echten Kennungen und den Werten von damals. Daran ist später zu erkennen, was sich inzwischen geändert hat. */
 const KiPlan=(()=>{
 const{S,AREA,ST,FN,GR,NAV,VIEW,FELD,WTL,it,kids,anc,desc,root,area,isLeaf,done,parked,late,prog,eff,rec,recs,on,opt,memo,today,okD,addD,diffD,montag,wtag,fD,fDk,fN,pl,sum,clamp,uid}=P;
-const ERSTER='2026-12-01',LETZTER='2031-12-31',MAX_ZEILEN=80,EBENE=['Ziel','Etappe','Schritt'];
+const MAX_ZEILEN=80,EBENE=['Ziel','Etappe','Schritt'];
+/* Grenzen für Termine: die Jahre des Plans, zurück mindestens zwölf Monate. Sie ändern sich nur mit dem Monat oder einem Eintrag in einem neuen Jahr, der Auftrag bleibt also gleich. */
+const ERSTER=()=>[P.spanne()[0],P.addM(today().slice(0,8)+'01',-12)].sort()[0],LETZTER=()=>P.spanne()[1];
 const St=()=>P.mod.strategie,Mess=()=>P.mod.messen;
 /* Fällt eine Rechnung aus, fehlt nur ihr Teil */
 const heil=(f,std)=>{try{const r=f();return r===undefined?std:r}catch(e){console.warn('KI-Plan:',e?.message||e);return std}};
@@ -30,15 +32,19 @@ const laenge=t=>Math.ceil(String(t||'').length/3.2);
 /* ==================== Kurze Nummern ==================== */
 /* P12 für Einträge, M3 für Messziele. Einmal vergeben, gilt eine Nummer auf diesem Gerät für immer. Neues kommt hinten dazu. */
 const NK='kairos2-ki-nr',leer=()=>({p:[],m:[],pi:new Map(),mi:new Map()});
-let NR=null,NP=null;
+let NR=null,NP=null,NO=null;
 const box=()=>Store.cred&&!Store.cred.keep?sessionStorage:localStorage;
 const les=()=>{const n=leer();try{const d=JSON.parse(box().getItem(NK)||'{}');for(const a of['p','m'])for(const id of liste(d[a]))if(typeof id==='string'){n[a].push(id);n[a+'i'].set(id,n[a].length)}}catch(_){}return n};
-const buch=()=>Store.inProbe?NP??=leer():(NP=null,NR??=les());
+const legNr=b=>{try{box().setItem(NK,JSON.stringify({p:b.p,m:b.m}))}catch(_){}};
+/* Wechselt der Speicher (nur diese Sitzung oder dauerhaft), ziehen die Nummern mit um. Nach dem Neuladen meinte P12 sonst etwas anderes als im Gespräch davor. */
+const buch=()=>{if(Store.inProbe)return NP??=leer();NP=null;const o=box();
+ if(NR&&NO!==o){const n=les();if(['p','m'].every(a=>n[a].length<=NR[a].length&&n[a].every((id,i)=>id===NR[a][i])))legNr(NR);else NR=n}
+ NO=o;return NR??=les()};
 function vergib(a,ids){let b=buch();if(ids.every(id=>b[a+'i'].has(id)))return b;
  /* Ein zweiter Reiter kann inzwischen Nummern vergeben haben */
  if(!Store.inProbe){const n=les();if(n[a].length>b[a].length||n.p.length>b.p.length)b=NR=n}
  for(const id of ids)if(!b[a+'i'].has(id)){b[a].push(id);b[a+'i'].set(id,b[a].length)}
- if(!Store.inProbe)try{box().setItem(NK,JSON.stringify({p:b.p,m:b.m}))}catch(_){}
+ if(!Store.inProbe)legNr(b);
  return b}
 const alleNr=()=>memo('kp-nr'+(Store.inProbe?'b':''),()=>{const r=[],geh=x=>{r.push(x.id);kids(x.id).forEach(geh)};kids('').forEach(geh);vergib('p',r);vergib('m',recs('m/').map(m=>m.id));return true});
 const nr=id=>{alleNr();const b=buch();return b.pi.has(id)?'P'+b.pi.get(id):b.mi.has(id)?'M'+b.mi.get(id):''};
@@ -57,15 +63,15 @@ function klartext(t,neu=null){
 /* Jeder Leser gibt {v} oder {fehler} zurück, dazu manchmal {hinweis}. Lieber nachfragen lassen als raten. */
 const LEER=/^(|-|–|leer|keine?r?s?|ohne|nichts|null|none|entfernen)$/i,MONATE=['jan','feb','mär','apr','mai','jun','jul','aug','sep','okt','nov','dez'];
 function tag(v){
- const t=zeile1(v,40);if(LEER.test(t))return{v:''};let m,j,mo,d;
+ const t=zeile1(v,40).replace(/ ?\([^()]{1,20}\)$/,'');if(LEER.test(t))return{v:''};let m,j,mo,d;
  if(/^heute$/i.test(t))return{v:today()};if(/^morgen$/i.test(t))return{v:addD(today(),1)};
  if(m=/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T ].*)?$/.exec(t))[,j,mo,d]=m;
  else if(m=/^(?:[a-z]{2,10}\.?,? )?(\d{1,2})\. ?(\d{1,2})\. ?(\d{4}|\d{2})$/i.exec(t))[,d,mo,j]=m;
- else if(m=/^(?:[a-z]{2,10}\.?,? )?(\d{1,2})\. ?([a-zä]{3,9})\.? (\d{4}|\d{2})$/i.exec(t)){[,d,,j]=m;mo=MONATE.indexOf(m[2].toLowerCase().replace('mae','mä').slice(0,3))+1}
+ else if(m=/^(?:[a-z]{2,10}\.?,? )?(\d{1,2})(?:\. ?| )([a-zä]{3,9})\.? (\d{4}|\d{2})$/i.exec(t)){[,d,,j]=m;mo=MONATE.indexOf(m[2].toLowerCase().replace('mae','mä').slice(0,3))+1}
  if(!m||!mo)return{fehler:`„${t}“ ist kein eindeutiges Datum. Schreib JJJJ-MM-TT.`};
  if(String(j).length===2)j='20'+j;
  const r=`${j}-${P.p2(+mo)}-${P.p2(+d)}`;if(!okD(r))return{fehler:`Den Tag „${t}“ gibt es nicht.`};
- return r<ERSTER||r>LETZTER?{fehler:`${fD(r)} liegt außerhalb des Plans. Er reicht vom ${fD(ERSTER)} bis zum ${fD(LETZTER)}.`}:{v:r}}
+ return r<ERSTER()||r>LETZTER()?{fehler:`${fD(r)} liegt außerhalb des Plans. Er reicht vom ${fD(ERSTER())} bis zum ${fD(LETZTER())}.`}:{v:r}}
 /* 1.500 ist im Deutschen tausendfünfhundert, 1.5 und 1,5 sind anderthalb */
 const zahlT=t=>{t=t.replace(/[\s\u00a0\u202f']/g,'');if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(,\d{3})+\.\d+$/.test(t))t=t.replace(/,/g,'');else t=t.replace(',','.');return/^-?\d+(\.\d+)?$/.test(t)?+t:NaN};
 function zahl(v,{min=0,max=1e6,schritt=0,was='Die Zahl',einheit=''}={}){
@@ -78,7 +84,7 @@ function stunden(v,max=5000){
  const t=t0.replace(/^(ca\.?|circa|etwa|rund|ungefähr|~|≈)\s*/i,'');let m=/^([\d.,]+)\s*(?:h|std\.?|stunden?|min\.?|minuten?)?\s*(?:-|–|bis)\s*([\d.,]+)\s*(h|std\.?|stunden?|min\.?|minuten?)?$/i.exec(t),x,hinweis;
  if(m){const a=zahlT(m[1]),b=zahlT(m[2]);x=(a+b)/2;if(!isNaN(x))hinweis=`„${t0}“ als Mitte gelesen.`}
  else if(m=/^([\d.,]+)\s*(h|std\.?|stunden?|min\.?|minuten?)?$/i.exec(t))x=zahlT(m[1]);
- else if(m=/^(\d{1,3}):([0-5]\d)(?: ?h)?$/.exec(t))x=+m[1]+m[2]/60;
+ else if(m=/^(\d{1,3})(?::| ?(?:h|std\.?|stunden?) ?)([0-5]\d)(?: ?(?:h|min\.?|minuten?))?$/i.exec(t))x=+m[1]+m[2]/60;
  if(!m||isNaN(x))return{fehler:`„${t0}“ ist keine Stundenzahl. Schreib zum Beispiel 3 oder 1.5.`};
  if(/^min/i.test(m[3]||(/^min/i.test(m[2]||'')?m[2]:'')))x/=60;
  if(x>0)x=Math.max(.25,Math.round(x*4)/4);return x<0||x>max?{fehler:`${fN(x)} Stunden für einen Schritt sind unglaubwürdig. Teile ihn auf.`}:{v:x,hinweis}}
@@ -173,7 +179,7 @@ function wende(W,z,V){
   if(o.p&&(o.p===x.id||W.anc(W.it(o.p)).some(a=>a.id===x.id)))return'Ein Eintrag kann nicht unter sich selbst liegen.';
   W.set(x.id,{p:o.p,b:o.p?'':W.area(x),ord},i,o.p===o.altp?['ord']:['p']);return''}
  if(o.k==='teilen'){
-  if(fertig)return'Ist schon fertig.';if(kids(x.id).length)return'Hat inzwischen eigene Schritte.';if(x0.h!==o.alt.h||x0.p!==o.alt.p)return'Wurde inzwischen geändert.';
+  if(fertig)return'Ist schon fertig.';if(o.teile.some(q=>it(q.id)))return'Ist schon geteilt.';if(kids(x.id).length)return'Hat inzwischen eigene Schritte.';if(x0.h!==o.alt.h||x0.p!==o.alt.p)return'Wurde inzwischen geändert.';
   const mit={};for(const k of['nu','dr','ri','si','fr','mu'])if(x[k])mit[k]=x[k];const l=o.teile;
   if(W.anc(x).length>1){W.set(x.id,{...mitH({},0),t:l[0].t,h:l[0].h,h1:0,h2:0,e:l[0].e||x.e},i,['t','h','e']);
    l.slice(1).forEach((q,n)=>W.set(q.id,P.norm(q.id,{...mit,q:'ki',st:'offen',p:x.p,t:q.t,h:q.h,s:x.s&&q.e&&x.s>q.e?'':x.s,e:q.e||x.e,ord:x.ord+(n+1)*.01}),i,['p','t','h','e','s']));
@@ -186,7 +192,7 @@ function wende(W,z,V){
  const nurStand=Object.keys(o.neu).every(k=>k==='st'||k==='d');if(fertig&&!nurStand)return'Ist inzwischen fertig.';
  const p={};
  for(const[k,v]of Object.entries(o.neu)){
-  if(k==='n+'){p.n=[x.n,v].filter(Boolean).join('\n\n');continue}
+  if(k==='n+'){/* Zweimal übernommen steht sie trotzdem nur einmal da */if(String(x.n||'').includes(v))continue;p.n=[x.n,v].filter(Boolean).join('\n\n');continue}
   if(k==='cl+'){const da=new Set(String(x.cl||'').split('\n').map(z=>z.replace(/^\[[ x]\] /,'')));p.cl=[x.cl,...v.split('\n').filter(z=>!da.has(z.slice(4)))].filter(Boolean).join('\n').slice(0,8000);continue}
   if(alsT(x0[k]||'')===alsT(v||''))continue;
   if(alsT(x0[k]||'')!==alsT(o.alt[k]||''))return`${NACH[k].n} wurde inzwischen geändert (jetzt ${zeig(k,x0[k],W)}).`;
@@ -202,10 +208,13 @@ const zuZeile=(V,i)=>{const z=V.zeilen.find(z=>z.op&&(z.op.id===i&&(z.op.k==='ne
    Gelten eigene Stunden je Wochentag, werden sie im gleichen Verhältnis angepasst. */
 const eigeneTage=()=>on('kapazitaet')&&Array.from({length:7},(_,n)=>rec('o/std')?.['w'+(n+1)]).filter(v=>v!==undefined).length?rec('o/std'):null;
 const jeWoche=()=>{const r=eigeneTage();if(!r)return P.cap;let s=0,n=0;for(let i=1;i<8;i++)r['w'+i]===undefined?n++:s+=+r['w'+i]||0;return n?Math.max(P.cap,s):s};
+/* Stunden von Montag bis Sonntag. Ohne eigene Angabe teilt sich der Rest gleichmäßig auf, wie in mod-heute.js. */
+const jeTag=(r,cap)=>{const w=Array.from({length:7},(_,i)=>r?.['w'+(i+1)]),da=w.filter(v=>v!==undefined),rest=da.length<7?Math.max(0,cap-sum(da,v=>+v||0))/(7-da.length):0;return w.map(v=>v===undefined?rest:clamp(+v||0,0,24))};
 function stundenSetzen(W,wert){
  const r=eigeneTage(),vor=jeWoche(),st=rec('o/st')||{};if(r&&!vor)return'Deine Wochentage stehen alle auf 0 Stunden. Trag sie erst selbst ein.';
  W.faktor=vor?wert/vor:1;W.cap=wert;
  if(r){const n={...r};for(let i=1;i<8;i++)if(n['w'+i]!==undefined)n['w'+i]=Math.min(24,Math.round(n['w'+i]*W.faktor*4)/4);W.X.set('o/std',n)}
+ W.tage=[jeTag(r,P.cap),jeTag(r&&W.X.get('o/std'),wert)];
  W.X.set('o/st',{...st,cap:wert,vor:P.cap,cz:uid('c'),cv:String(st.cz||'')});return''}
 
 /* Prüft den Stand nach allen Änderungen. F: Zeile und Grund, H: Hinweise je Zeile. */
@@ -231,10 +240,11 @@ function pruefe(W){
   if(w.s&&x.s&&x.s<T&&x.st==='offen'&&x.s!==x0?.s&&blatt)hin(w.s,'Der Beginn liegt in der Vergangenheit.');
   if(w.pd&&x.pd){if(!blatt||!x.p)fehl(w.pd,'Nur Schritte lassen sich für einen Tag einplanen.');else if(x.pd<T)fehl(w.pd,`Der Tag ${fD(x.pd)} ist schon vorbei.`);else if(x.e&&x.pd>x.e)hin(w.pd,`Eingeplant erst nach dem Termin ${fD(x.e)}.`)}
   if((w.e||w.p)&&x.e){const a=A.find(a=>a.e);if(a&&x.e>a.e){const a0=x0&&anc(x0).find(b=>b.id===a.id),schon=a0&&a0.e&&x0.e>a0.e&&x.e<=x0.e,t=`Endet am ${fD(x.e)}, ${N(a)} schon am ${fD(a.e)}.`;schon?hin(w.e||w.p,t):fehl(w.e||w.p,t+` Nimm einen früheren Termin oder verlängere ${N(a)} im selben Vorschlag.`)}}
+  if(w.p&&x0&&!blatt){const a=[x,...A].find(a=>a.e),l=a&&a!==x?W.unter(x).filter(k=>k.e>a.e&&!W.done(k)&&!W.parked(k)):[];if(l.length)hin(w.p,`${pl(l.length,'Eintrag darunter endet','Einträge darunter enden')} erst nach der Frist von ${N(a)} (${fD(a.e)}).`)}
   if((w.s||w.p)&&x.s){const a=A.find(a=>a.s);if(a&&x.s<a.s)hin(w.s||w.p,`Beginnt am ${fD(x.s)}, ${N(a)} erst am ${fD(a.s)}.`)}
   if(w.e&&x0&&x.e&&!blatt){const l=W.unter(x).filter(k=>k.e>x.e&&!W.done(k)&&!W.parked(k)&&!W.wo(k.id,'e'));if(l.length)hin(w.e,`${pl(l.length,'Eintrag darunter endet','Einträge darunter enden')} dann erst nach dieser Frist.`)}
   /* Stunden und Stand */
-  if((w.h||w.h1||w.h2)&&!blatt&&(x.h||x.h1||x.h2)&&x.h!==x0?.h)fehl(w.h||w.h1||w.h2,'Stunden gehören an die Schritte, nicht an Ziele oder Etappen.');
+  if(!blatt&&(w.h&&x.h&&x.h!==x0?.h||w.h1&&x.h1||w.h2&&x.h2))fehl(w.h||w.h1||w.h2,'Stunden gehören an die Schritte, nicht an Ziele oder Etappen.');
   if(w.h||w.h1||w.h2){if(x.h1&&x.h&&x.h1>x.h||x.h2&&x.h&&x.h2<x.h||x.h1&&x.h2&&x.h1>x.h2)fehl(Math.max(w.h||0,w.h1||0,w.h2||0),'Der gute Fall darf nicht mehr und der schlechte nicht weniger Stunden haben als die Schätzung.')}
   if(w.st&&x0&&x.st!==x0.st){
    if(!blatt&&(x.st==='fertig'||x.st==='laeuft'))fehl(w.st,`${x.p?'Etappen':'Ziele'} werden von selbst ${x.st==='fertig'?'fertig, wenn ihre Schritte fertig sind':'begonnen, wenn ein Schritt läuft'}. Ändere den Schritt.`);
@@ -260,6 +270,9 @@ function probiere(V,wahl){
  for(const z of V.zeilen)if(an.has(z.i)&&!z.gueltig){aus.set(z.i,z.fehler);an.delete(z.i)}
  for(;;){const W=welt();let f=0;for(const z of V.zeilen){if(!an.has(z.i))continue;const t=wende(W,z,V);if(t){aus.set(z.i,t);an.delete(z.i);f++}}
   if(!f){ohneFehlende(W);const{Fe,H}=pruefe(W);if(!Fe.size)return{W,H,an,aus};for(const[i,t]of Fe){aus.set(i,t);an.delete(i)}}}}
+
+/* Zeilen, die beim Anlegen gingen und jetzt nicht mehr, weil sich der Plan geändert hat: Nummer und Grund */
+const hinfaellig=V=>probiere(V,V.zeilen.filter(z=>z.gueltig).map(z=>z.i)).aus;
 
 /* ==================== Anzeige von Werten ==================== */
 const KEIN={s:'keiner',e:'keiner',pd:'keiner',dp:'keiner',d:'keiner',h:'keine',h1:'keine',h2:'keine',c:'keine'};
@@ -323,13 +336,14 @@ function vorschlag(r){
  const je=new Map();
  for(const q of liste(r.aendern).slice(0,MAX_ZEILEN*2).map(obj)){
   const b=bezug(q.nr??q.id),fl=[];
-  if(Array.isArray(q.felder))for(const f of q.felder.slice(0,40).map(obj))fl.push([roh(f.feld),f.wert]);else fl.push(...Object.entries(obj(q.felder)).slice(0,40));
+  if(Array.isArray(q.felder))for(const f of q.felder.slice(0,40).map(obj))fl.push([roh(f.feld),f.wert,!('wert'in f)]);else fl.push(...Object.entries(obj(q.felder)).slice(0,40));
   /* Manche Modelle schreiben die Felder direkt in den Eintrag */
   for(const[k,v]of Object.entries(q).slice(0,40))if(!['nr','id','felder','grund','warum'].includes(k))fl.push([k,v]);
   const zn=nAls(b.id);if(zn?.art==='neu'){for(const[k,v]of fl)setz(zn,zn.op.d,k,v);glatt(zn.op.d);continue}
   const z=neueZeile('aendern',q);z.kurz=nrTeil(q.nr??q.id)||zeile1(q.nr??q.id,12);if(b.fehler){z.fehler=b.fehler;continue}
   const x=it(b.id),d={},alt={};z.op={k:'aendern',id:x.id,neu:d,alt};if(!fl.length){z.fehler='Es ist kein Feld genannt.';continue}
-  for(const[k,v]of fl)setz(z,d,k,v);const gab=Object.keys(d).length;
+  /* Fehlt der Wert ganz, ist das kein Auftrag zum Entfernen */
+  for(const[k,v,ohne]of fl)ohne?z.fehler||=`Für „${zeile1(k,40)}“ fehlt der Wert.`:setz(z,d,k,v);const gab=Object.keys(d).length;
   for(const k of Object.keys(d)){if(k.endsWith('+'))continue;const a=x[k]||'';if(alsT(a)===alsT(d[k]||''))delete d[k];else alt[k]=a}
   if(!z.fehler&&!Object.keys(d).length){L.pop();V.hinweise.push(`${name(x)}: ${gab?'steht schon so.':z.warn.join(' ')||'nichts zu ändern.'}`);continue}
   const m=je.get(x.id)||new Set();for(const k of Object.keys(d))if(m.has(k))z.fehler||=`${NACH[k].n} von ${name(x)} kommt in zwei Zeilen vor.`;else m.add(k);je.set(x.id,m)}
@@ -376,7 +390,7 @@ function vorschlag(r){
  for(const q of liste(r.werte).slice(0,MAX_ZEILEN).map(obj)){
   const z=neueZeile('messwert',q),b=bezug(q.messziel??q.nr,'m');z.kurz=zeile1(q.messziel??q.nr,12);if(b.fehler){z.fehler=b.fehler;continue}
   const m=rec('m/'+b.id)||nAls(b.id).op.d,d=roh(q.datum).trim()?tag(q.datum):{v:heute},t=roh(q.wert);
-  z.fehler=d.fehler||(!d.v?'Das Datum fehlt.':m.au?'Dieses Messziel zählt von selbst, es braucht keine Einträge.':m.s&&d.v<m.s?`Das Messziel beginnt erst am ${fD(m.s)}.`:d.v>heute?'Der Tag liegt in der Zukunft.':'');if(z.fehler)continue;
+  z.fehler=d.fehler||(!d.v?'Das Datum fehlt.':!t.trim()?'Der Wert fehlt.':m.au?'Dieses Messziel zählt von selbst, es braucht keine Einträge.':m.s&&d.v<m.s?`Das Messziel beginnt erst am ${fD(m.s)}.`:d.v>heute?'Der Tag liegt in der Zukunft.':'');if(z.fehler)continue;
   let w;if(m.ty==='ja'){w=jaNein(t);if(w.fehler)w=zahl(t,{max:1,was:'Der Wert'})}else if(m.ty==='min'&&/h|std/i.test(t)){w=stunden(t,24);if(!w.fehler)w={v:w.v*60}}else w=zahl(t.replace(/\s*(min\.?|minuten)$/i,''),{max:1e6,was:'Der Wert'});
   if(w.fehler){z.fehler=w.fehler;continue}
   const alt=rec('l/'+b.id+'/'+d.v.slice(0,7))?.[d.v.slice(8)]??'',plus=m.ty!=='ja'&&m.art!=='stand'&&klein(q.modus)!=='gesamt',wert=Math.round((plus?(+alt||0)+w.v:w.v)*100)/100;
@@ -396,7 +410,7 @@ function fertig(V){
   z.haengt=z.gueltig?haengt(V,z,W):[];z.an=z.an!==false&&z.gueltig&&z.op.neu?.st!=='fertig'}
  return V}
 /* Klein zum Aufheben, ohne alles, was sich neu ausrechnen lässt. entpack() prüft gegen den Plan von jetzt. */
-const pack=V=>({t:V.titel,g:V.grund,f:V.fragen,z:V.zeilen.filter(z=>z.op&&(z.gueltig||z.titel)).map(z=>({a:z.art,o:z.op,t:z.titel,w:z.warum,k:z.kurz,...(z.an?{}:{n:1}),...(z.gueltig?{}:{x:z.fehler})}))});
+const pack=V=>({t:V.titel,g:V.grund,f:V.fragen,z:V.zeilen.filter(z=>z.op&&(z.gueltig||z.titel)).map(z=>({a:z.art,o:z.op,t:z.titel,w:z.warum,k:z.kurz,...(z.an?{}:{n:1}),...(z.gueltig||z.alt?{}:{x:z.fehler})}))});
 function entpack(o){o=obj(o);
  return fertig({id:uid('v'),titel:zeile1(o.t,120)||'Vorschlag',grund:absatz(o.g,1200),fragen:liste(o.f).map(f=>zeile1(f,300)).filter(Boolean).slice(0,3),hinweise:[],zeit:Date.now(),
   zeilen:liste(o.z).slice(0,MAX_ZEILEN).map(obj).filter(z=>opGut(z.o)&&Object.hasOwn(ARTN,z.a)).map((z,n)=>({i:n+1,art:z.a,gueltig:!z.x,fehler:zeile1(z.x,300),op:z.o,warum:absatz(z.w,500),kurz:zeile1(z.k,12),name:zeile1(z.t,200),...(z.n?{an:false}:{})}))})}
@@ -446,7 +460,9 @@ function wahl(V,w,i,an){
 /* Verteilt die offenen Stunden der Kopie auf Tage, genau wie die Auslastung es mit dem echten Plan tut (last() in mod-strategie.js) */
 function verteilt(W){
  const T=St(),L=T.lage(),{nr:zahlTag,LANG}=T.kern,jetzt=T.lastJetzt(),alt=memo('kp-alt',()=>new Map([...L.l,...L.park].map(s=>[s.id,s]))),f=W.faktor;
- const kap=f===1?jetzt.kap:Float64Array.from(jetzt.kap,k=>Math.min(24,k*f)),kum=f===1?jetzt.kum:(()=>{const r=new Float64Array(LANG+1);for(let d=0;d<LANG;d++)r[d+1]=r[d]+kap[d];return r})();
+ const mo=wtag(today()),
+  /* Jeder Wochentag bekommt seinen neuen Wert. Urlaub und Feiertage bleiben, wie sie sind. */
+  kap=f===1?jetzt.kap:Float64Array.from(jetzt.kap,(k,d)=>{const[a,n]=W.tage,i=(mo+d)%7;return Math.abs(k-Math.min(24,a[i]))<1e-6?Math.min(24,n[i]):k}),kum=f===1?jetzt.kum:(()=>{const r=new Float64Array(LANG+1);for(let d=0;d<LANG;d++)r[d+1]=r[d]+kap[d];return r})();
  const t=v=>v?zahlTag(v)-L.t0:null,an=opt('termincheck.annahme'),vert=opt('auslastung.verteilt')*7,ges=new Float64Array(LANG),l=[],fk={};let bis=0;
  const std=(x,b)=>{const y=alt.get(x.id);if(y&&y.x.h===x.h&&area(y.x)===b)return y.h;const fa=fk[b]??=+P.s.faktor(b)||1,voll=x.h>0?x.h*fa:an,m=L.erf&&it(x.id)?(+P.s.minuten(x.id,'2000-01-01',L.T)||0)/60:0;return Math.max(voll*.1,voll-m)};
  const geh=(x,b,ee,g)=>{for(const k of W.kids(x.id)){if(k.st==='geparkt')continue;const e=t(k.e)??ee;if(W.kids(k.id).length){geh(k,b,e,g);continue}if(k.st!=='fertig')l.push({x:k,g,h:std(k,b),s:t(k.s),e:t(k.e),ee:e})}};
@@ -605,7 +621,7 @@ function lesen(q){
  if(s){const w=s.split(' '),l=P.items().map(x=>[treffer(x.t.toLowerCase(),w)?0:treffer([x.t,x.n,x.tg,x.wy].join(' ').toLowerCase(),w)?1:9,x]).filter(z=>z[0]<9).sort((a,b)=>a[0]-b[0]);r.push(`Suche „${daten(s,80)}“: ${l.length} Treffer${l.length>40?', gezeigt sind 40':''}.`,...l.slice(0,40).map(([,x])=>zeileFuer(x,{notiz:80})))}
  const v=tag(q.von),b=tag(q.bis);
  if(v.fehler||b.fehler)r.push(v.fehler||b.fehler);
- else if(v.v||b.v){const a=v.v||today(),e=b.v||LETZTER,in1=d=>d&&d>=a&&d<=e,l=P.items().filter(x=>!parked(x)&&(in1(x.e)||in1(x.pd)||in1(x.d))).sort((x,y)=>(x.d||x.e||x.pd).localeCompare(y.d||y.e||y.pd));
+ else if(v.v||b.v){const a=v.v||today(),e=b.v||LETZTER(),in1=d=>d&&d>=a&&d<=e,l=P.items().filter(x=>!parked(x)&&(in1(x.e)||in1(x.pd)||in1(x.d))).sort((x,y)=>(x.d||x.e||x.pd).localeCompare(y.d||y.e||y.pd));
   r.push(`Vom ${a} bis ${e}: ${pl(l.length,'Eintrag','Einträge')} mit Frist, Planung oder Abschluss${l.length>80?', gezeigt sind 80':''}.`,...l.slice(0,80).map(x=>zeileFuer(x)));
   if(e>=today()){const w=heil(()=>St().zeitraeume('w',530),[]),i=w.findIndex(z=>addD(z.v,6)>=a),j=w.findIndex(z=>z.v>e);if(i>=0)r.push(`Auslastung je Woche: ${wochenText(clamp((j<0?w.length:j)-i,1,26),i)}.`)}}
  const aw=klein(q.auswertung);if(aw&&aw!=='keine')r.push(Object.hasOwn(BERICHT,aw)?heil(BERICHT[aw],'Diese Auswertung ist gerade nicht möglich.'):`Die Auswertung „${daten(aw,40)}“ gibt es nicht. Möglich sind ${Object.keys(BERICHT).join(', ')}.`);
@@ -702,7 +718,7 @@ Der Stand ist offen, läuft, fertig oder geparkt. Geparktes bleibt erhalten, zä
 Das Ende ist die Frist, der Beginn der früheste Start. Hat ein Schritt keinen Beginn, verteilt der Planer seine Stunden auf die letzten Wochen vor der Frist. Hat er keine Frist, gilt die der Etappe oder des Ziels. Nichts endet nach der Frist des Ziels, zu dem es gehört.
 Die Stunden der Schritte stehen gegen die Stunden, die pro Woche verfügbar sind. Daraus entstehen Auslastung, Termincheck, Puffer und Prognose. Puffer ist die Zahl der Tage, um die ein Schritt rutschen kann, bevor eine Frist reißt.
 Vorgänger sagen, was vorher fertig sein muss, auch eine ganze Etappe oder ein Ziel. Messziele sind zählbare Gewohnheiten je Tag, Woche oder Monat oder eine Gesamtmenge bis zu einem Datum, mit eigenen Werten.
-Der Plan reicht vom ${fD(ERSTER)} bis zum ${fD(LETZTER)}.
+Der Plan reicht vom ${fD(ERSTER())} bis zum ${fD(LETZTER())}.
 Nummern: P12 ist ein Eintrag, M3 ein Messziel. Sie gelten im ganzen Gespräch. Neue Einträge nennst du im Vorschlag N1, N2 und so weiter.
 
 # Felder, die du ändern kannst
@@ -725,6 +741,8 @@ Schätze ehrlich: Was Menschen sich vornehmen, dauert meist länger. Vergleiche 
 Verbessern heißt weniger, besser geordnet und machbar, nicht mehr. Ändere nur, was wirklich hilft, und begründe jede Änderung in einem Satz.
 Stütze dich auf das, was im Plan steht. Erfinde keine Fakten, Zahlen, Fristen oder Quellen; was du nur vermutest, nennst du Vermutung. Auf fertig setzt du nur, was die Person als erledigt genannt hat. Feste Termine bleiben.
 Schreib kurz und schlicht, das Wichtigste zuerst, ohne Lob und ohne Belehrung. Nenne Einträge mit Titel und Nummer in eckigen Klammern, zum Beispiel „Angebot einholen [P12]“. Erlaubt sind Absätze, einfache Listen und **fett**.`);
+/* Beispieldaten im nächsten Jahr, sonst lägen sie irgendwann in der Vergangenheit */
+const JB=+today().slice(0,4)+1;
 const MIT={
  gespraech:`
 
@@ -743,8 +761,8 @@ In diesem Gespräch hast du keine Werkzeuge der App. Was die Namen plan_lesen, r
 Antworte zuerst in normalem Text. Willst du etwas am Plan ändern, häng genau einen JSON-Block an. Die Person kopiert deine Antwort zurück in die App, dort wird sie geprüft und zeilenweise ausgewählt. Lass Listen und Felder weg, die leer wären. Daten schreibst du als JJJJ-MM-TT, höchstens ${MAX_ZEILEN} Änderungen. Die Form:
 \`\`\`json
 {"titel":"worum es geht","grund":"was es bewirkt, mit Annahmen",
-"neu":[{"nr":"N1","unter":"","bereich":"beruf","titel":"…","ende":"2027-12-01","notiz":"Erreicht, wenn …","grund":"…"},{"nr":"N2","unter":"N1","titel":"…","stunden":"4","ende":"2027-11-01","nach":"P12","grund":"…"}],
-"aendern":[{"nr":"P12","felder":[{"feld":"ende","wert":"2027-10-01"}],"grund":"…"}],
+"neu":[{"nr":"N1","unter":"","bereich":"beruf","titel":"…","ende":"${JB}-12-01","notiz":"Erreicht, wenn …","grund":"…"},{"nr":"N2","unter":"N1","titel":"…","stunden":"4","ende":"${JB}-11-01","nach":"P12","grund":"…"}],
+"aendern":[{"nr":"P12","felder":[{"feld":"ende","wert":"${JB}-10-01"}],"grund":"…"}],
 "verschieben":[{"nr":"P12","unter":"P3","grund":"…"}],
 "teilen":[{"nr":"P12","teile":[{"titel":"…","stunden":"2"},{"titel":"…","stunden":"3"}],"grund":"…"}],
 "messziele":[{"nr":"N3","titel":"…","je":"woche","soll":3,"einheit":"","zu":"N1","grund":"…"}],
@@ -795,10 +813,15 @@ function lockerJson(t,i=0){
   if(c==='{'){r={};i++;for(;;){leer();if(i>=n){offen=true;break}if(t[i]==='}'){i++;break}if(t[i]===','){i++;continue}
     const k=AUF.includes(t[i])?text():wort();leer();if(t[i]!==':'){if(i>=n){offen=true;break}throw Error('Doppelpunkt fehlt')}i++;const v=wert();if(v!==undefined&&k!=='__proto__')r[k]=v}}
   else if(c==='['){r=[];i++;for(;;){leer();if(i>=n){offen=true;break}if(t[i]===']'){i++;break}if(t[i]===','){i++;continue}const v=wert();if(v!==undefined)r.push(v)}}
-  else if(AUF.includes(c))r=text();
-  else{const w=wort();if(!w)throw Error('Zeichen');r=w==='true'||w==='True'?true:w==='false'||w==='False'?false:/^(null|none|undefined)$/i.test(w)?null:/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(w)?+w:w}
+  /* Ein Wert, der am Ende abreißt, zählt nicht: Aus 15 wäre sonst 1 geworden */
+  else if(AUF.includes(c)){r=text();if(offen)r=undefined}
+  else{const w=wort();if(!w)throw Error('Zeichen');if(i>=n)offen=true;r=offen?undefined:w==='true'||w==='True'?true:w==='false'||w==='False'?false:/^(null|none|undefined)$/i.test(w)?null:/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(w)?+w:w}
   tief--;return r};
  try{const v=wert();return{v,ende:i,offen}}catch(_){return null}}
+/* „ändern“ statt „aendern“ oder eine Hülle „vorschlag“ drum herum ist immer noch derselbe Vorschlag */
+const benannt=o=>Object.fromEntries(Object.entries(obj(o)).slice(0,60).map(([k,v])=>[klein(k),v]));
+/* Wer die Antwort mit der Maus markiert, kopiert die Beschriftung des Kastens mit */
+const ohneKasten=t=>{const c=Math.max(0,t.length-60);return t.slice(0,c)+t.slice(c).replace(/```[a-z]*\s*$/i,'').replace(/(?:(?:^|\n)[ \t]*(?:json|(?:code )?(?:kopieren|bearbeiten)|copy(?: code)?|edit)[ \t]*)+\s*$/i,'\n')};
 const BEKANNT=['neu','aendern','verschieben','teilen','messziele','werte','stunden_je_woche'];
 const istVorschlag=o=>BEKANNT.some(k=>Object.hasOwn(o,k)&&(Array.isArray(o[k])?o[k].length:o[k]));
 /* Alle JSON-Blöcke eines Textes: [{v,von,bis,offen}] */
@@ -811,11 +834,12 @@ const liesJson=t=>{t=String(t||'').slice(0,4e5);try{return JSON.parse(t)}catch(_
 /* Antwort aus einem fremden Gespräch: {text ohne die JSON-Blöcke, vorschlaege:[V], objekte} */
 function ausText(text){
  const t=String(text||'').slice(0,4e5),b=bloecke(t),V=[];let rest='',i=0;
- for(const q of b){rest+=t.slice(i,q.von).replace(/```[a-z]*\s*$/i,'');i=q.bis+(/^\s*```/.exec(t.slice(q.bis,q.bis+20))?.[0].length||0);
-  for(const o of[q.v,...liste(q.v.vorschlaege),...liste(q.v.plan_aendern)])if(o&&typeof o==='object'&&istVorschlag(o)){const v=vorschlag(o);if(q.offen)v.hinweise.unshift('Die Antwort war am Ende abgeschnitten. Vielleicht fehlt etwas.');if(v.zeilen.length)V.push(v);else if(v.hinweise.length)rest+='\n'+v.hinweise.join(' ')}}
+ for(const q of b){rest+=ohneKasten(t.slice(i,q.von));i=q.bis+(/^\s*```/.exec(t.slice(q.bis,q.bis+20))?.[0].length||0);
+  const v0=benannt(q.v);
+  for(const o of[v0,...['vorschlaege','vorschlag','plan_aendern'].flatMap(k=>liste(v0[k])).map(benannt)])if(istVorschlag(o)){const v=vorschlag(o);if(q.offen)v.hinweise.unshift('Die Antwort war am Ende abgeschnitten. Vielleicht fehlt etwas.');if(v.zeilen.length)V.push(v);else if(v.hinweise.length)rest+='\n'+v.hinweise.join(' ')}}
  rest+=t.slice(i);
  return{text:absatz(rest,20000),vorschlaege:V,objekte:b.map(q=>q.v)}}
 
-return{system,bestand,WERKZEUGE,fuehre,vorschlag,pack,entpack,wahl,bilanz,ops,uebernimm,ablehnung,auftraege,handText,ausText,json:t=>bloecke(String(t||'').slice(0,4e5)),klartext,zeile:zeile1,absatz,laenge,id,nr,geh,
+return{system,bestand,WERKZEUGE,fuehre,vorschlag,pack,entpack,wahl,bilanz,ops,uebernimm,hinfaellig,ablehnung,auftraege,handText,ausText,json:t=>bloecke(String(t||'').slice(0,4e5)),klartext,zeile:zeile1,absatz,laenge,id,nr,geh,
  recherche,neutral,kannSuchen,formAendern,MAX_ZEILEN};
 })();

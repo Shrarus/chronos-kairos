@@ -34,7 +34,9 @@ Gezeigt werden nur Fehler und eine Zusammenfassung. Der Rückgabewert ist 1, sob
 | `look.js` | drei Looks: Breite, Kontrast, Bewegung |
 | `ki.js`, `ki-plan.js`, `mod-ki.js`, `auswertung.js` | Anbieter, Prüfung der Vorschläge, Gespräch, Auswertung |
 | `abgleich.js`, `geraete.js`, `offline.js` | GitHub, weiteres Gerät, Installation, neue Fassungen |
+| `notfall.js` | Funkloch beim Speichern, offene Fenster, alte Sicherungen, volle Speicher, kaputte `plan.json` |
 | `start.js`, `handy.js` | erster Start, Bedienung am Handy |
+| `jahre.js` | Jahre folgen dem Plan, auch 2031, mit altem Plan und nach einem Tippfehler |
 | `einzeldatei.js`, `pruefen.js` | die Werkzeuge `einzeldatei.py` und `pruefen.py` |
 | `doku.js` | die Beispiele aus `docs/aufbau.md` laufen wirklich |
 

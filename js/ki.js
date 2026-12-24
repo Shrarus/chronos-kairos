@@ -13,7 +13,7 @@ const ALLE=['low','medium','high','xhigh','max'],RANG=['minimal',...ALLE];
 const lang=(ab,ein,aus,lesen)=>({ab,ein,aus,lesen});
 const ANB={
  claude:{name:'Claude',firma:'Anthropic',suche:true,eigen:true,form:'sk-ant-…',
-  seite:'https://platform.claude.com/settings/keys',seiteText:'Schlüssel bei Anthropic anlegen',konto:'https://platform.claude.com/spending/billing',
+  seite:'https://platform.claude.com/keys/api-keys',seiteText:'Schlüssel bei Anthropic anlegen',konto:'https://platform.claude.com/spending/billing',
   hinweis:'Ein Abo der Claude-App reicht allein nicht: Der Zugang über einen Schlüssel braucht eigenes Guthaben, mindestens 5 $.',
   modelle:[
    {id:'claude-opus-5-6',name:'Claude Opus 5.6',ein:4,aus:20,lesen:.2,text:'Für die meisten Aufgaben die passende Wahl.',suche:true,stufen:ALLE,std:'medium',ersatz:true},
@@ -45,11 +45,12 @@ const ANB={
    {id:'anthropic/claude-opus-5.6',name:'Claude Opus 5.6',ein:4,aus:20,lesen:.2,text:'Von Anthropic, gründlicher und doppelt so teuer.',suche:true,stufen:ALLE,std:'medium'},
    {id:'openai/gpt-6.3-astra',name:'GPT-6.3 Astra',ein:8,aus:40,lesen:.4,text:'Von OpenAI, für die schwierigsten Fragen.',suche:true,stufen:ALLE,std:'medium'},
    {id:'google/gemini-helium',name:'Gemini Helium',ein:1.5,aus:7.5,lesen:.075,text:'Von Google, für die meisten Aufgaben.',suche:true,stufen:['low','medium','high','xhigh'],std:'medium'},
-   {id:'mistralai/mistral-5-flash',name:'Mistral 5 Flash',ein:.084,aus:.24,lesen:null,text:'Von Mistral aus Frankreich, sehr günstig.',suche:true,stufen:['low','medium','high'],std:'medium'}]},
+   {id:'mistralai/mistral-5-flash',name:'Mistral 5 Flash',ein:.105,aus:.3,lesen:null,text:'Von Mistral aus Frankreich, sehr günstig.',suche:true,stufen:['low','medium','high'],std:'medium'}]},
  lokal:{name:'Eigener Rechner',firma:'dein Rechner',suche:false,eigen:true,form:'',
   seite:'https://ollama.com/download',seiteText:'Ollama laden',konto:'',
   hinweis:['Ein Modell auf diesem Gerät, zum Beispiel mit Ollama oder LM Studio. Kostenlos, und nichts verlässt den Rechner. Auf dem Handy geht das nicht.',
    'Der Server muss diese Seite zulassen: bei Ollama mit OLLAMA_ORIGINS, bei LM Studio mit dem Schalter „Enable CORS“.',
+   'Stell dort auch „Context length“ auf mindestens 32 000, besser 64 000. Ab Werk ist es oft viel weniger. Dann liest das Modell nur einen Teil deines Plans, ohne es zu sagen.',
    'Chrome, Edge und Firefox fragen beim ersten Mal, ob die Seite auf das Gerät zugreifen darf. Safari sperrt solche Adressen ganz.'],
   modelle:[]}};
 const STUFEN={low:'Schnell',medium:'Mittel',high:'Gründlich',xhigh:'Sehr gründlich'};
@@ -234,8 +235,9 @@ const denkt=(Z,C)=>{Z.inhalt=true;C.stand('denkt','')};
 /* Strenger Modus: Die Angaben passen sicher zum Schema. Manche Schemas sind dem Anbieter dafür zu groß (C.locker), dann prüft nur noch der Empfänger. */
 const fest=(C,w)=>!C.schlicht&&!C.locker&&streng(w.form);
 const HINTER={minimal:2e3,low:4e3,medium:12e3,high:24e3,xhigh:4e4,max:64e3};
-/* Das Nachdenken zählt bei allen Anbietern zur Obergrenze. max meint die Antwort, der Platz zum Denken kommt dazu. */
-const obergrenze=(C,deckel)=>Math.min(deckel,(C.max||8e3)+HINTER[C.stufe],C.schlicht?16e3:1/0);
+/* Das Nachdenken zählt bei allen Anbietern zur Obergrenze. max meint die Antwort, der Platz zum Denken kommt dazu.
+   Ein Vorschlag mit 80 Zeilen braucht rund 8000 Token. Anthropic rät bei festen Formen zum Doppelten. Bezahlt wird nur, was wirklich kommt. */
+const obergrenze=(C,deckel)=>Math.min(deckel,(C.max||16e3)+HINTER[C.stufe],C.schlicht?16e3:1/0);
 const systemText=C=>[C.system,C.form&&C.schlicht?'Antworte nur mit einem JSON-Objekt nach diesem Schema, ohne Text davor oder danach:\n'+J(C.form.schema):''].filter(Boolean).join('\n\n');
 const WEG={};
 
@@ -352,21 +354,24 @@ WEG.gemini={
     if(Z.ende==='abgelehnt')Z.grund=r==='RECITATION'?'Google hat die Antwort gestoppt, weil sie einem fremden Text zu ähnlich war. Frage etwas anders.':abgelehnt('gemini')}},
   schluss(){Z.roh=T;if(Z.ende==='fertig'&&Z.rufe.length)Z.ende='werkzeug'}}}};
 
-/* ---- OpenRouter und eigener Rechner: Chat Completions ---- */
+/* ---- OpenRouter und eigener Rechner: Chat Completions ----
+   Mistral verlangt nach der Antwort eines Werkzeugs erst wieder das Modell und Kennungen aus genau neun Buchstaben oder Ziffern. Vorlagen mancher Modelle auf dem eigenen Rechner sind bei der Reihenfolge ebenso streng. */
+const mistral=C=>/^mistralai\//.test(C.modell),kennung=(C,i)=>mistral(C)&&!/^[A-Za-z0-9]{9}$/.test(i)?misch(9,i).toString(36).padStart(9,'0'):i;
 const chat=anb=>({
  ziel:C=>(anb==='lokal'?C.adresse:WIRT.openrouter+'/api/v1')+'/chat/completions',
  kopf:C=>C.key?{Authorization:'Bearer '+C.key}:{},
  du:t=>[{role:'user',content:t}],
- ki:(t,rufe)=>[{role:'assistant',content:t||null,...(rufe.length?{tool_calls:rufe.map(r=>({id:r.id,type:'function',function:{name:r.name,arguments:J(r.ein||{})}}))}:{})}],
- antwort:l=>l.map(a=>({role:'tool',tool_call_id:a.id,content:(a.fehler?'Fehler: ':'')+a.text})),
- roh:teile=>teile,
+ ki:(t,rufe,C)=>[{role:'assistant',content:t||null,...(rufe.length?{tool_calls:rufe.map(r=>({id:kennung(C,r.id),type:'function',function:{name:r.name,arguments:J(r.ein||{})}}))}:{})}],
+ zwischen:C=>anb==='lokal'||mistral(C)?[{role:'assistant',content:'Das liegt jetzt bei dir.'}]:[],
+ antwort:(l,C)=>l.map(a=>({role:'tool',tool_call_id:kennung(C,a.id),content:(a.fehler?'Fehler: ':'')+a.text})),
+ roh:(teile,C)=>mistral(C)?teile.map(m=>m.tool_calls?{...m,tool_calls:m.tool_calls.map(r=>({...r,id:kennung(C,r.id)}))}:m):teile,
  /* Claude und GPT suchen mit ihrer eigenen Suche, alle anderen fest mit Exa. So kommt nie die Suche von Google zum Zug, die eigene Pflichten hat. */
  werkzeuge:C=>[...C.werkzeuge.map(w=>({type:'function',function:{name:w.name,description:w.text,parameters:schema(w.form)}})),...(C.suche?[{type:'openrouter:web_search',parameters:{...(/^(anthropic|openai)\//.test(C.modell)?{}:{engine:'exa'}),max_results:5,max_uses:C.suche}}]:[])],
  bau(C){const W=this.werkzeuge(C),sy=systemText(C),s=C.schlicht,or=anb==='openrouter',form=C.form&&!s;
   /* Claude legt nur dort im Zwischenspeicher ab, wo eine Marke steht. Die anderen Modelle machen das von selbst. */
   const S=sy?[{role:'system',content:or&&C.modell.startsWith('anthropic/')&&!s?[{type:'text',text:sy,cache_control:{type:'ephemeral'}}]:sy}]:[];
   return{model:C.modell,messages:[...S,...C.nachrichten],stream:true,...(W.length?{tools:W}:{}),
-   ...(or?{max_completion_tokens:obergrenze(C,64e3),provider:{data_collection:'deny',...(form?{require_parameters:true}:{})},...(s?{}:{reasoning:{effort:C.stufe}})}:{stream_options:{include_usage:true},...(C.max?{max_tokens:obergrenze(C,128e3)}:{})}),
+   ...(or?{max_completion_tokens:obergrenze(C,64e3),...(C.suche?{max_tool_calls:C.suche}:{}),provider:{data_collection:'deny',...(form?{require_parameters:true}:{})},...(s?{}:{reasoning:{effort:C.stufe}})}:{stream_options:{include_usage:true},...(C.max?{max_tokens:obergrenze(C,128e3)}:{})}),
    ...(form?{response_format:{type:'json_schema',json_schema:{name:C.form.name,strict:true,schema:schema(C.form.schema,true)}}}:{})}},
  lies(C){const Z=neu(),R=[],D=[];let u=null,grund='',nein='',offen='';
   /* Manche Modelle schreiben ihre Gedanken als <think>…</think> vor die Antwort. Das wird abgetrennt, auch wenn das Zeichen zerteilt ankommt. */
@@ -419,6 +424,7 @@ function deute(a,status,o,warten=0){
  if(/(spend|usage)_limit/.test(code))return F('guthaben',`Das Ausgabenlimit, das bei ${wer} für dein Konto gilt, ist erreicht. Erhöhe es dort oder warte auf den nächsten Monat.`);
  if(status===402||typ==='insufficient_quota'||/insufficient_quota|credit_balance|credit balance is too low/i.test(alles))return F('guthaben',`Dein Guthaben bei ${wer} reicht nicht. Lade es dort auf und versuche es dann noch einmal.`);
  if(typ==='FAILED_PRECONDITION')return F('guthaben','Google bietet den Zugang ohne Bezahlung in deinem Land nicht an. Richte im Google AI Studio eine Abrechnung ein.');
+ if(a==='claude'&&/workspace-id|(name|specify|select|requires?|missing) (a|the) workspace/i.test(text))return F('schluessel','Dieser Schlüssel gilt bei Anthropic für die ganze Organisation, der Planer braucht einen für einen Arbeitsbereich. Lege dort einen neuen an und wähle unter „Scope“ einen Workspace, zum Beispiel „Default“.');
  if(/CORS requests are not allowed/i.test(text))return F('schluessel',`Dieses Konto bei ${wer} erlaubt keine Anfragen direkt aus dem Browser. Nimm einen Schlüssel aus einem anderen Konto.`);
  if(status===401||/API_KEY_INVALID|API key not valid|invalid_api_key/i.test(alles))return F('schluessel',a==='lokal'?'Der Server auf deinem Rechner verlangt einen gültigen Schlüssel. Trage ihn unter „Verbindung“ ein.':`${wer} nimmt den Schlüssel nicht an. Er ist falsch, abgelaufen oder gelöscht. Trage unter „Verbindung“ einen neuen ein.`);
  if(status===403){
@@ -515,12 +521,12 @@ function schritte(verlauf,mitWerkzeug){
 function nachrichten(C,verlauf){
  const W=WEG[C.anb],S=schritte(verlauf,C.werkzeuge.length>0),M=[];
  if(!S.length||S[S.length-1].art==='ki')throw fehler('anfrage','Es fehlt eine Frage.');
- let h=misch(1,J([C.system,W.werkzeuge(C)])),roh=false;C.nummer=1+S.reduce((n,s)=>n+(s.rufe?.length||0),0);C.mitRoh=[];
+ let h=misch(1,J([C.system,W.werkzeuge(C)])),roh=false,nachWerkzeug=false;C.nummer=1+S.reduce((n,s)=>n+(s.rufe?.length||0),0);C.mitRoh=[];
  for(const s of S){let l;
-  if(s.art==='du')l=W.du(s.text);
-  else if(s.art==='antwort')l=W.antwort(s.liste.map(a=>roh?{...a,id:a.roh}:a));
-  else{const e=s.e,r=e.roh;roh=!C.schlicht&&!C.ohneRoh&&e.anb===C.anb&&e.modell===C.modell&&objekt(r)&&r.abdruck===h&&Array.isArray(r.teile)&&!VERWORFEN.has(h);if(roh)C.mitRoh.push(h);l=roh?W.roh(r.teile):W.ki(s.text,s.rufe,C)}
-  for(const m of l){M.push(m);h=misch(h,J(m))}}
+  if(s.art==='du')l=[...(nachWerkzeug&&W.zwischen?W.zwischen(C):[]),...W.du(s.text)];
+  else if(s.art==='antwort')l=W.antwort(s.liste.map(a=>roh?{...a,id:a.roh}:a),C);
+  else{const e=s.e,r=e.roh;roh=!C.schlicht&&!C.ohneRoh&&e.anb===C.anb&&e.modell===C.modell&&objekt(r)&&r.abdruck===h&&Array.isArray(r.teile)&&!VERWORFEN.has(h);if(roh)C.mitRoh.push(h);l=roh?W.roh(r.teile,C):W.ki(s.text,s.rufe,C)}
+  nachWerkzeug=s.art==='antwort';for(const m of l){M.push(m);h=misch(h,J(m))}}
  C.nachrichten=M;C.abdruck=h}
 
 /* ==================== Fragen ==================== */

@@ -8,7 +8,7 @@ R = pathlib.Path(__file__).resolve().parent.parent
 # Die Reihenfolge zählt: erst die Grundlagen, dann die Module, dann Karte und Linsen.
 STILE = ['schrift', 'basis', 'linsen', 'karte-v2', 'arkan', 'linse-bruch', 'linse-wasser', 'linse-visier', 'linse-gefuege',
          'linse-chronik', 'mod-ki', 'start', 'geraete', 'handy']
-SKRIPTE = ['look', 'store', 'ki', 'kern', 'dia', 'app', 'optionen', 'mod-messen', 'mod-minmax', 'mod-strategie', 'mod-heute',
+SKRIPTE = ['look', 'store', 'programm', 'ki', 'kern', 'dia', 'app', 'optionen', 'mod-messen', 'mod-minmax', 'mod-strategie', 'mod-heute',
            'mod-rueckblick', 'mod-bedienung', 'mod-daten', 'mod-auslastung', 'mod-google', 'ki-plan', 'mod-ki', 'mod-auswertung',
            'mathe', 'muster', 'auge', 'karte', 'linsen', 'linse-bruch', 'linse-wasser', 'linse-visier', 'linse-gefuege',
            'linse-chronik', 'qr', 'geraete', 'beispiel', 'start']

@@ -390,11 +390,17 @@ const tagT=d=>String(rec('j/'+d)?.t??'');
 const tage=()=>memo('rb-tb',()=>recs('j/').filter(r=>okD(r.id)).map(r=>({...r,t:String(r.t??'')})).sort((a,b)=>vgl(b.id,a.id)));
 /* Entwürfe liegen je Tag auf dem Gerät. So geht nichts verloren, wenn der Browser mitten im Schreiben zugeht. */
 const entwA=()=>S.rbTb&&typeof S.rbTb==='object'?S.rbTb:{},entw2=d=>Object.hasOwn(entwA(),d)&&typeof entwA()[d]==='string'?entwA()[d]:null;
-const entwSetz=(d,t)=>{const n={...entwA()};if(t===null)delete n[d];else n[d]=t;S.rbTb=Object.fromEntries(Object.entries(n).filter(([k])=>okD(k)).sort().slice(-20));keep()};
+/* rbTv: der gespeicherte Text, auf dem ein Entwurf aufbaut */
+const entwV=()=>S.rbTv&&typeof S.rbTv==='object'?S.rbTv:{};
+const entwSetz=(d,t)=>{const n={...entwA()},v={...entwV()};if(t===null)delete n[d];else{if(!Object.hasOwn(n,d))v[d]=tagT(d);n[d]=t}S.rbTb=Object.fromEntries(Object.entries(n).filter(([k])=>okD(k)).sort().slice(-20));S.rbTv=Object.fromEntries(Object.entries(v).filter(([k])=>Object.hasOwn(S.rbTb,k)));keep()};
 const entwAndere=d=>Object.keys(entwA()).filter(k=>okD(k)&&k!==d&&(entw2(k)||'').trim()&&entw2(k).trim()!==tagT(k)).sort().reverse();
 /* Speichert beim Verlassen des Feldes. Bis dahin liegt der Text als Entwurf auf dem Gerät. */
 const tbFeld=(d,o={})=>{const t=tagT(d),e=entw2(d),an=entwAndere(d);return h`<form data-sub="rb.tbs"><textarea class="f rb-ta${o.klein?' rb-kl':''}" name="t" data-chg="rb.tb" data-inp="rb.tbe" data-d="${d}" data-k="rb-ta" maxlength="20000" aria-label="Tagebuch für ${fD(d)}" placeholder="${o.ph||'Was war heute wichtig?'}"${P.dis()}>${e??t}</textarea><div class="row"><button class="b klein" type="submit"${P.dis()}>Eintrag speichern</button>${e!==null&&e!==t?h`<span class="mut">Entwurf, noch nicht gespeichert</span>${t||d!==today()?h`<button type="button" class="b klein" data-act="rb.tbv" data-d="${d}">Entwurf verwerfen</button>`:''}`:''}</div>${TB.weg?.d===d&&e===null?h`<p class="mut mt">Entwurf verworfen. <button type="button" class="lnk rb-me" data-act="rb.tbh">Zurückholen</button></p>`:''}${an.slice(0,3).map(k=>h`<p class="mut mt">Vom ${fD(k)} liegt noch ein Entwurf da, der nicht gespeichert ist. <button type="button" class="lnk rb-me" data-act="rb.tbzu" data-d="${k}">Entwurf öffnen</button></p>`)}${an.length>3?h`<p class="mut">Dazu ${pl(an.length-3,'älterer Entwurf','ältere Entwürfe')}. Sie rücken nach, sobald oben einer gespeichert oder verworfen ist.</p>`:''}</form>`};
-const tbSpeicher=e=>{const d=okD(e.dataset.d),t=e.value.trim();if(!d)return;TB.weg=null;if(entw2(d)!==null)entwSetz(d,null);e.defaultValue=e.value;if(t!==tagT(d))put('j/'+d,{t},t?'Eintrag gespeichert':'Eintrag gelöscht');else later()};
+const tbSpeicher=e=>{
+ const d=okD(e.dataset.d);if(!d)return;let t=e.value.trim();const vor=entwV()[d],da=tagT(d);
+ /* Ein anderes Gerät hat denselben Tag beschrieben, während hier ein Entwurf offen war. Dann bleiben beide Texte. */
+ const zwei=vor!==undefined&&da&&da!==vor&&!t.includes(da);if(zwei)t=da.includes(t)?da:da+'\n\n'+t;
+ TB.weg=null;if(entw2(d)!==null)entwSetz(d,null);e.defaultValue=e.value;if(t!==da)put('j/'+d,{t},zwei?'Eintrag gespeichert. Der Text vom anderen Gerät steht darüber.':t?'Eintrag gespeichert':'Eintrag gelöscht');else later()};
 inp('rb.tbe',e=>{const d=okD(e.dataset.d);if(d)entwSetz(d,e.value)});act('rb.tbv',b=>{const d=okD(b.dataset.d);if(!d||entw2(d)===null)return;TB.weg={d,t:entw2(d)};entwSetz(d,null);later()});act('rb.tbh',()=>{const w=TB.weg;if(!w)return;TB.weg=null;entwSetz(w.d,w.t);later()});chg('rb.tb',tbSpeicher);sub('rb.tbs',f=>tbSpeicher(f.elements.t));
 const hebe=(t,q)=>{if(!q)return t;const r=[],k=t.toLowerCase();let a=0;for(let i=k.indexOf(q);i>=0&&r.length<200;i=k.indexOf(q,a)){r.push(t.slice(a,i),h`<mark class="rb-hm">${t.slice(i,i+q.length)}</mark>`);a=i+q.length}r.push(t.slice(a));return r};
 /* Ausschnitt um den ersten Treffer, sonst der Anfang */
@@ -551,7 +557,7 @@ KARTEN.push({id:'balance',fn:'balance',name:'Lebensbereiche',html(){const d=blDa
 const briefe=()=>memo('rb-br',()=>recs('j/brief-').filter(r=>r.t&&okD(r.auf)).sort((a,b)=>vgl(a.auf,b.auf)||vgl(a.am||'',b.am||'')));
 const bfDa=()=>briefe().filter(r=>!r.ge&&r.auf<=today());
 const bfE=()=>S.rbBr&&typeof S.rbBr==='object'?S.rbBr:{};
-const inZeit=()=>{const H=today();return[['In 3 Monaten',addM(H,3)],['In 6 Monaten',addM(H,6)],['In einem Jahr',addM(H,12)],['Ende 2031','2031-12-31']].filter(([,d])=>d>H)};
+const inZeit=()=>{const H=today();return[['In 3 Monaten',addM(H,3)],['In 6 Monaten',addM(H,6)],['In einem Jahr',addM(H,12)],(d=>['Ende '+d.slice(0,4),d])(P.spanne()[1])].filter(([,d])=>d>H)};
 let bf=null;
 const bfHtml=()=>{const e=bfE();return h`<form data-sub="rb.bfs" data-inp="rb.bfe" class="gitter"><label class="fe wide"><span>Anlass <i>freiwillig</i></span><input class="f" name="ti" maxlength="120" value="${e.ti||''}" placeholder="Zum Beispiel: nach der Prüfung"></label><label class="fe wide"><span>Dein Brief</span><textarea class="f rb-ta" name="t" maxlength="20000" placeholder="Was soll dein späteres Ich wissen? Was willst du es fragen?">${e.t||''}</textarea></label>
  <label class="fe"><span>Öffnet sich am</span><input class="f" type="date" name="auf" value="${okD(e.auf)||addM(today(),12)}" min="${addD(today(),1)}"></label><div class="wide row">${inZeit().map(([t,d])=>h`<button type="button" class="b klein" data-act="rb.bfd" data-d="${d}">${t}</button>`)}</div>

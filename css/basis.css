@@ -1367,9 +1367,12 @@ dialog::backdrop{background:#010504c4;backdrop-filter:blur(3px)}
 }
 @media(pointer:coarse){
  #next .ck{height:44px;width:34px;justify-content:center}
- .heat .hg{grid-template-rows:repeat(7,22px)}
- .heat :is(.hg,.hm){grid-template-columns:repeat(var(--w),22px)}
- .heat .hz{width:22px;height:22px}
+ /* Kalendertage: 27 px und die halben Lücken dazu, also 30 px ohne tote Stelle. Mit 40 px bliebe vom Jahr kaum ein Quartal im Bild */
+ .heat .hg{grid-template-rows:repeat(7,27px)}
+ .heat :is(.hg,.hm){grid-template-columns:repeat(var(--w),27px)}
+ .heat .hz{width:27px;height:27px}
+ button.hz{position:relative}
+ button.hz::after{content:"";position:absolute;inset:-1.5px}
  #view .pp{width:34px;height:34px;margin:0 0 -17px -17px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -1859,6 +1862,10 @@ dialog{background:var(--bg);box-shadow:0 10px 60px #000b}
 .warbody h3{margin:18px 0 6px;font-size:16px;color:var(--act)}
 .warbody h3:first-child{margin-top:0}
 .warbody p{margin-bottom:12px}
+.zs{display:grid;grid-template-columns:104px minmax(0,1fr);gap:7px 14px;margin:0 0 14px}
+.warbody .zs :is(dt,h3){margin:0;font:600 14px/1.5 var(--ft);color:var(--ink);text-transform:none;letter-spacing:0}
+.warbody .zs :is(dd,p){margin:0;color:var(--mut)}.warbody .zs details p{padding:0 0 8px}
+@media(max-width:480px){.zs{grid-template-columns:94px minmax(0,1fr);gap:9px 8px}}
 .warbody button{margin-bottom:14px}
 .warbody pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 12px/1.65 var(--fm)}
 @media(max-width:1400px){

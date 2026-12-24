@@ -231,7 +231,7 @@ act('dt.erlaub',async()=>{
 async function melde(titel,text,tag){
  if(!darf())return false;const o={body:text,tag:'planer-'+tag,icon:'icons/192.png',badge:'icons/mono-512.png',lang:'de'};
  try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.showNotification(titel,o);return true}}catch(_){}
- try{const n=new Notification(titel,o);n.onclick=()=>{window.focus();n.close()};return true}catch(_){return false}}
+ try{const n=new Notification(titel,o);n.onclick=()=>{window.focus();Programm.zeigen();n.close()};return true}catch(_){return false}}
 const offenHeute=()=>{const T=today();return P.open().filter(x=>x.e===T||x.pd===T)};
 const zieleOffen=()=>P.s.messListe('d',today()).filter(z=>!z.auto&&!z.limit&&!z.ok);
 const nenn=(l,f)=>opt('erinnerung.titel')&&l.length?': '+l.slice(0,3).map(f).join(', ')+(l.length>3?` und ${l.length-3} mehr`:''):'';
@@ -250,8 +250,8 @@ setInterval(()=>P.loaded&&erinnern(),30000);P.hook('draw','erinnerung',()=>setTi
 
 /* ==================== Bericht ==================== */
 const br={per:'m',d:'',teile:null},BT={zahlen:'Überblick',ziele:'Fortschritt der Ziele',erledigt:'Erledigt',naechste:'Als Nächstes',messen:'Messziele',notizen:'Notizen der Ziele'};
-const brTitel=z=>br.per==='w'?`Woche ${+P.kw(z.von).slice(6)}, ${fDk(z.von)} bis ${fD(z.bis)}`:br.per==='m'?P.fMon(z.von):br.per==='j'?z.von.slice(0,4):'2027 bis 2031';
-const brZr=()=>br.per==='g'?{von:'2026-12-01',bis:'2031-12-31',tage:1857}:zr(br.per,br.d);
+const brTitel=z=>br.per==='w'?`Woche ${+P.kw(z.von).slice(6)}, ${fDk(z.von)} bis ${fD(z.bis)}`:br.per==='m'?P.fMon(z.von):br.per==='j'?z.von.slice(0,4):`${z.von.slice(0,4)} bis ${z.bis.slice(0,4)}`;
+const brZr=()=>br.per==='g'?(([von,bis])=>({von,bis,tage:P.diffD(von,bis)+1}))(P.spanne()):zr(br.per,br.d);
 function bericht(){
  const z=brZr(),T=today(),drin=v=>v&&v>=z.von&&v<=z.bis,ste=P.steps(),fert=ste.filter(x=>x.st==='fertig'&&drin(x.d)).sort((a,b)=>a.d.localeCompare(b.d)),offen=ste.filter(x=>x.st!=='fertig'&&drin(x.e)).sort((a,b)=>a.e.localeCompare(b.e)),nx=br.per==='g'||z.bis<T?P.open().filter(x=>x.e).sort((a,b)=>a.e.localeCompare(b.e)).slice(0,25):offen,min=P.s.minuten(null,z.von,z.bis),an=k=>br.teile[k],H=sum(fert,x=>x.h),C=sum(fert,x=>x.c);
  const mz=on('messziele')?P.mod.messen.liste().filter(m=>m.st!=='aus').map(m=>{const l=m.per==='g'?null:P.mod.messen.reihe(m).filter(p=>p.ok!==null&&p.von>=z.von&&p.von<=z.bis);return m.per==='g'?{m,g:P.mod.messen.stand(m,z.bis<T?z.bis:T)}:{m,n:l.length,ok:sum(l,p=>p.ok)}}).filter(y=>y.g?!y.g.frei:y.n):[];
@@ -324,7 +324,7 @@ function pruefe(){return memo('dt-ck',()=>{
 const groesse=()=>{const n=new TextEncoder().encode(Store.pack()).length;return{n,pc:n*2/5e6*100}};
 let ckB=null;act('dt.check',()=>{const b=ckB=sheet({title:'Datencheck',wide:true,html:ckHtml,onClose:()=>{if(ckB===b)ckB=null}})});
 const ckHtml=()=>{const r=pruefe(),g=groesse(),jahre=recs('l/').length+recs('t/').length;return h`${r.length?r.map(z=>h`<section class="dt-bl"><div class="row zw"><div><h3>${z.titel}</h3><p class="mut">${z.text}</p></div>${z.fix?h`<button type="button" class="b klein" data-act="dt.fix" data-w="${z.id}"${P.dis()}>${z.name}</button>`:''}</div>${z.x?h`<div class="dt-li2">${z.x.slice(0,12).map(x=>P.row(x,{wo:true}))}${z.x.length>12?h`<p class="mut">Und ${z.x.length-12} weitere.</p>`:''}</div>`:''}</section>`):h`<p class="gut">Alles in Ordnung. ${mehrzahl(items().length,'Eintrag','Einträge')} geprüft.</p>`}
- <section class="dt-bl"><h3>Speicherplatz</h3><p>Dein Plan belegt ${g.n<1e6?fN(g.n/1e3,0)+' KB':fN(g.n/1e6)+' MB'}${jahre?`, davon ${mehrzahl(jahre,'Datensatz','Datensätze')} mit Messwerten und Zeiten`:''}. ${g.pc<70?`Auf diesem Gerät sind damit etwa ${fP(Math.max(1,g.pc))} des Platzes belegt, den der Browser gibt.`:h`<span class="late">Der Platz im Browser wird knapp. Entferne alte Messwerte oder Reste.</span>`}</p></section>`};
+ <section class="dt-bl"><h3>Speicherplatz</h3><p>Dein Plan belegt ${g.n<1e6?fN(g.n/1e3,0)+' KB':fN(g.n/1e6)+' MB'}${jahre?`, davon ${mehrzahl(jahre,'Datensatz','Datensätze')} mit Messwerten und Zeiten`:''}. ${g.pc<70?`Auf diesem Gerät sind damit etwa ${fP(Math.max(1,g.pc))} des Platzes belegt, den ${Programm.art?'das Programm':'der Browser'} gibt.`:h`<span class="late">Der Platz ${Programm.art?'':'im Browser '}wird knapp. Entferne alte Messwerte oder Reste.</span>`}</p></section>`};
 act('dt.fix',b=>{const z=pruefe().find(y=>y.id===b.dataset.w);if(z?.fix)save(z.fix(),z.name,{raw:true})});
 
 /* ==================== Regeln ==================== */

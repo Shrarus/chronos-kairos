@@ -1,5 +1,5 @@
 'use strict';
-/* Kern: Werkzeuge, Datenmodell, Funktionsregister und Anschlüsse für die Module in mod/ */
+/* Kern: Werkzeuge, Datenmodell, Funktionsregister und Anschlüsse für die Module in js/mod-*.js */
 const P=(()=>{
 /* ==================== Werkzeuge ==================== */
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
@@ -56,8 +56,16 @@ const keep=()=>{if(Store.inProbe)return;try{(Store.cred&&!Store.cred.keep?sessio
 /* ==================== Daten ==================== */
 const AREA={beruf:'Beruf',studium:'Abschlüsse',sicht:'Sichtbarkeit',geld:'Geld',projekt:'Eigene Projekte',leben:'Leben'};
 const ST={offen:'Offen',laeuft:'Läuft',fertig:'Fertig',geparkt:'Geparkt'};
-const YRS=['2027','2028','2029','2030','2031'];
-let IT={},X={},K={},cap=13,rw=false,loaded=false,rev=0,undo=[],redo=[];
+/* Jahre für Auswahl und Zeitplan: vom ersten Termin, höchstens von heute, bis zum letzten, mindestens bis in vier Jahren.
+   Was über zehn Jahre zurück oder fünfzehn voraus liegt, zählt nicht mit, sonst zöge ein Tippfehler wie 2087 jede Ansicht auseinander.
+   P.spanne() liefert [erster Tag, letzter Tag] davon, P.spanne('2028') ein Jahr. */
+const YRS=[];let yAb='',yTag='';
+function jahre(){
+ const T=yTag=today(),j=+T.slice(0,4);let a=T,b=j+4;
+ for(const x of Object.values(IT))for(const d of[x.s,x.e,x.d])if(d){const n=+d.slice(0,4);if(n<j-10||n>j+15)continue;if(d<a)a=d;if(n>b)b=n}
+ yAb=a.slice(0,8)+'01';YRS.length=0;for(let y=+a.slice(0,4);y<=b;y++)YRS.push(String(y))}
+const spanne=y=>{if(yTag!==today())jahre();return y?[y+'-01-01',y+'-12-31']:[yAb,YRS[YRS.length-1]+'-12-31']};
+let IT={},X={},K={},cap=10,rw=false,loaded=false,rev=0,undo=[],redo=[];
 const memo={prog:new Map(),on:new Map()};
 
 /* Zusatzfelder an Einträgen. Sie bleiben erhalten, auch wenn ihre Funktion aus ist. 0 und leer gelten als nicht gesetzt. */
@@ -82,12 +90,15 @@ const flach=d=>{const o={};for(const k in d)if(k!=='__proto__'&&['string','numbe
 function index(){
  K=Object.create(null);for(const x of Object.values(IT)){const p=x.p&&Object.hasOwn(IT,x.p)?x.p:'';(K[p]=K[p]||[]).push(x)}
  for(const k in K)K[k].sort((a,b)=>k===''?a.ord-b.ord:(a.e||'9999').localeCompare(b.e||'9999')||a.ord-b.ord);
- rev++;memo.prog.clear();memo.on.clear()}
+ rev++;memo.prog.clear();memo.on.clear();jahre()}
 function take(d){
  const n={},x={};for(const id in d.items)n[id]=norm(id,d.items[id]);for(const k in d.x||{}){const r=flach(d.x[k]);if(r)x[k]=r}
- /* Ein Kreis (A gehört zu B, B zu A) kann nur durch fremde oder zusammengeführte Daten entstehen. Er wird aufgetrennt, sonst wären die Einträge unsichtbar. */
- const gut=new Set();for(const id in n){const weg=new Set();let y=n[id];while(y&&!gut.has(y.id)){if(weg.has(y.id)){y.p='';break}weg.add(y.id);y=y.p&&Object.hasOwn(n,y.p)?n[y.p]:null}for(const i of weg)gut.add(i)}
- IT=n;X=x;cap=num(d.cap)||13;loaded=true;index()}
+ /* Ein Kreis (A gehört zu B, B zu A) kann nur durch fremde oder zusammengeführte Daten entstehen. Er wird aufgetrennt, sonst wären die Einträge unsichtbar.
+    Ebenso endlose Ketten: Nach neun Ebenen beginnt ein neues Ziel, sonst hielten sie alle Ansichten an. */
+ const tief=new Map(),ueber=y=>y.p&&Object.hasOwn(n,y.p)?n[y.p]:null;
+ for(const id in n){let weg,y;do{weg=new Set();for(y=n[id];y&&!tief.has(y.id)&&!weg.has(y);y=ueber(y))weg.add(y);if(weg.has(y))y.p=''}while(weg.has(y));
+  let t=y?tief.get(y.id):0;for(const z of[...weg].reverse()){if(++t>9){z.p='';t=1}tief.set(z.id,t)}}
+ IT=n;X=x;cap=Math.min(num(d.cap)||10,168);loaded=true;index()}
 
 /* Teure Berechnungen: P.memo('schluessel',()=>...) gilt, bis sich Daten, Schalter oder der Tag ändern */
 let ms=new Map(),msr=-1,mst='';const memoF=(k,f)=>{const t=today();if(msr!==rev||mst!==t){ms=new Map();msr=rev;mst=t}if(!ms.has(k))ms.set(k,f());return ms.get(k)};
@@ -116,8 +127,8 @@ const recs=pre=>{const r=[];for(const k in X)if(k.startsWith(pre))r.push({...X[k
 
 /* ==================== Speichern und Rückgängig ==================== */
 /* ops: [[Schlüssel, Datensatz oder null]]. Schlüssel ohne Schrägstrich sind Einträge, mit Schrägstrich Datensätze.
-   o.quiet: keine Meldung. o.raw: Sicherung oder Rückgängig, nichts ableiten. */
-const alt=k=>k.includes('/')?rec(k):it(k);
+   o.quiet: keine Meldung. o.raw: Sicherung oder Rückgängig, nichts ableiten. o.zeit: Einträge behalten ihren Zeitpunkt der letzten Änderung. */
+const alt=k=>k.includes('/')?rec(k):it(k),stand=l=>l.map(([k])=>[k,alt(k)]);
 function save(ops,label='',o={}){
  if(!rw||!ops.length)return false;
  ops=ops.map(([k,n])=>[k,n?{...n}:null]);
@@ -126,21 +137,27 @@ function save(ops,label='',o={}){
    if(v&&(n.e||'')!==v.e){n.e0=v.e0||v.e;if(n.e0===n.e)n.e0=''}
    if(n.st!=='fertig')n.d='';else if(!n.d&&(!v||v.st!=='fertig'))n.d=today()}
   for(const f of hooks('ops')){const mehr=f(ops,{label});if(Array.isArray(mehr))ops.push(...mehr)}}
- const back=ops.map(([k])=>[k,alt(k)]);
+ const back=stand(ops);
  for(const[k,n]of ops){
   if(k.includes('/')){const r=n&&flach(n);if(r)X[k]=r;else delete X[k]}
-  else if(n)IT[k]={...norm(k,n),u:Date.now()};else delete IT[k]}
- if(!o.undo){undo.push({back,label});if(undo.length>80)undo.shift();redo=[]}
+  else if(n)IT[k]={...norm(k,n),u:o.zeit&&+n.u||Date.now()};else delete IT[k]}
+ if(!o.undo){undo.push({back,nach:new Map(stand(ops)),label});if(undo.length>80)undo.shift();redo=[]}
  index();Store.put([...new Set(ops.map(([k])=>k))].map(k=>{const x=alt(k);if(!x||k.includes('/'))return[k,x];const{id:_,...d}=x;return[k,d]}));
  later();if(label&&!o.quiet)toast(label,!o.undo);emit('saved',ops);return true}
 function patch(id,p,label,o){const v=it(id);if(!v)return false;const n=norm(id,{...v,...p});if(JSON.stringify(n)===JSON.stringify(v))return false;return save([[id,n]],label,o)}
 function put(key,p,label,o){return save([[key,p&&{...(rec(key)||{}),...p}]],label,o)}
-function doUndo(){const u=undo.pop();if(!u)return;const vor=u.back.map(([k])=>[k,alt(k)]);save(u.back,'Rückgängig gemacht'+(u.label?': '+u.label:''),{undo:true,raw:true});redo.push({back:vor,label:u.label})}
-function doRedo(){const u=redo.pop();if(!u)return;const vor=u.back.map(([k])=>[k,alt(k)]);const r=redo;save(u.back,'Wiederhergestellt'+(u.label?': '+u.label:''),{undo:true,raw:true});redo=r;undo.push({back:vor,label:u.label})}
+/* Zurück geht nur, was der Schritt verändert hat (nach: der Stand gleich danach). Was ein anderes Gerät inzwischen an denselben Einträgen geändert hat, bleibt.
+   Um Zeitkonten und die laufende Zeit kümmert sich mod-heute.js. */
+const zurueck=u=>u.back.map(([k,v])=>{
+ const j=alt(k),n=u.nach.get(k);if(!v||!j||/^(t\/|o\/lz$|o\/lauf$)/.test(k))return[k,v];if(!n)return[k,j];
+ const o={...j};for(const f of new Set([...Object.keys(v),...Object.keys(n)]))if(v[f]!==n[f]){if(v[f]===undefined)delete o[f];else o[f]=v[f]}
+ return[k,o]});
+function doUndo(){const u=undo.pop();if(!u)return;const vor=stand(u.back);save(zurueck(u),'Rückgängig gemacht'+(u.label?': '+u.label:''),{undo:true,raw:true});redo.push({back:vor,nach:new Map(stand(vor)),label:u.label})}
+function doRedo(){const u=redo.pop();if(!u)return;const vor=stand(u.back);const r=redo;save(zurueck(u),'Wiederhergestellt'+(u.label?': '+u.label:''),{undo:true,raw:true});redo=r;undo.push({back:vor,nach:new Map(stand(vor)),label:u.label})}
 const nextOrd=()=>Math.max(0,...items().map(x=>x.ord))+10;
 /* Neuer Eintrag als Operation: P.save([P.neu({t:'Titel',p:ziel})],'Angelegt') */
 const neu=(d,i=0)=>{const id=d.id||uid();return[id,norm(id,{q:'eigen',ord:nextOrd()+i*10,...d,id:undefined})]};
-function setCap(v){cap=num(v)||13;Store.cap(cap);index();later()}
+function setCap(v){cap=Math.min(num(v)||10,168);Store.cap(cap);index();later()}
 
 /* ==================== Funktionen, an und aus ==================== */
 const GR={},FN={},HOOK={},STD={},IMPL={},s={};
@@ -309,7 +326,7 @@ const seg=(aktion,opts,v,name='')=>h`<div class="seg" role="group"${name?h` aria
 function dl(name,data){const u=URL.createObjectURL(new Blob([data],{type:/\.ics$/.test(name)?'text/calendar;charset=utf-8':'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 
 return{$,$$,esc,h,join,set,link,okUrl,num,clamp,sum,fN,fP,fE,fMin,fMin2,pl,MON,WT,WTL,p2,dim,iso,today,okD,D,addD,addM,diffD,wtag,montag,kw,fD,fDk,fDw,fMon,zr,uid,
- S,keep,AREA,ST,YRS,FELD,field,rein,norm,take,index,it,kids,par,anc,dep,root,area,desc,leaves,isLeaf,prog,parked,done,eff,late,items,steps,open,rest,rec,recs,
+ S,keep,AREA,ST,YRS,spanne,FELD,field,rein,norm,take,index,it,kids,par,anc,dep,root,area,desc,leaves,isLeaf,prog,parked,done,eff,late,items,steps,open,rest,rec,recs,
  save,patch,put,doUndo,doRedo,neu,nextOrd,setCap,memo:memoF,
  GR,FN,group,fn,swi,on,opt,setFn,hook,hooks,emit,s,service,provide,NAV,VIEW,nav,view,views,badge,slot,slots,CMD,KEY,HINT,FILTER,COL,cmd,key,hint,filter,column,aktiv,aktion,aktionen,drop,fokus,
  act,chg,inp,sub,auf,later,onDraw,toast,sheet,brk,input,read,form,ask,pick,col,dis,box,tit,badges,due,row,empty,stat,seg,dl,tt,mod:{},

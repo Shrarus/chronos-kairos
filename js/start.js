@@ -156,7 +156,9 @@ P.act('hn.tu',b=>{const z=b.dataset.w;/* Look und Bewegung lassen sich hier durc
    Wo es den nicht gibt, liegt ein Eintrag im Verlauf davor: Zurück schließt dann das Oberste. Bleibt er übrig, wird er beim nächsten Zurück übersprungen. */
 const oberstes=()=>$$('dialog[open]').pop()||(Linsen.offen?'linse':$('#theatre').classList.contains('expanded')?'gross':null);
 function schliesse(){const o=oberstes();if(!o)return false;if(o==='linse')Linsen.zu();else if(o==='gross')$('#expandZ').click();else if(o.dispatchEvent(new Event('cancel',{cancelable:true})))o.close();return true}
-if(klein.matches||matchMedia('(pointer:coarse)').matches){
+/* Die Android-App hat keine Zurück-Taste für die Seite. Sie ruft P.zurueck() und erfährt, ob es etwas zu schließen gab. */
+P.zurueck=schliesse;
+if(Programm.art!=='android'&&(klein.matches||matchMedia('(pointer:coarse)').matches)){
  let wache=null,war=false;
  const pruefe=()=>{const o=oberstes();
   if(window.CloseWatcher){const n=o==='linse'||o==='gross';if(n&&!wache){wache=new CloseWatcher();wache.onclose=()=>{wache=null;const o=oberstes();if(o==='linse'||o==='gross')schliesse();pruefe()}}else if(!n&&wache&&!$('dialog[open]')){const w=wache;wache=null;w.onclose=null;w.destroy()}}
