@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Nur für Erinnerungen. Android fragt erst, wenn jemand sie in Kairos einschaltet. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Kein Backup: Plan und Schlüssel liegen im selben Speicher der WebView und lassen sich nicht trennen. Die Schlüssel
+         gehören nicht in eine Cloud. Den Plan sichern der Abgleich mit GitHub und „Sicherung herunterladen“. -->
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/kein_backup"
+        android:enableOnBackInvokedCallback="true"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/zeichen"
+        android:label="@string/kurz"
+        android:networkSecurityConfig="@xml/netz"
+        android:supportsRtl="false"
+        android:theme="@style/Kairos"
+        tools:targetApi="33">
+
+        <!-- Die WebView meldet nichts über ihre Benutzung an Google -->
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+
+        <!-- Eine Drehung oder ein geteilter Bildschirm baut die Seite nicht neu auf -->
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|touchscreen|uiMode|locale|layoutDirection|colorMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- „In der App öffnen“ auf der Webseite, siehe Regeln.zielAus -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="kairos" android:host="koppeln" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/kurzbefehle" />
+        </activity>
+
+        <!-- Reicht nur Dateien weiter, die gerade geteilt werden -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.teilen"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/teilen" />
+        </provider>
+    </application>
+</manifest>

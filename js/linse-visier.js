@@ -4,7 +4,7 @@
    Richtung = Lebensbereich, darin grob nach Ziel. Größe = offene Stunden. Gesperrte Schritte stehen hinter dem, was sie sperrt.
    Bewegt wird nur mit Möbius-Verschiebungen, also ohne eine einzige Länge zu verändern. Nichts hier ändert den Plan. */
 {
-const{TAU,clamp,einaus,weich,moebius,hypRadius,hypAbst,huelle,siegel}=Mathe,h=P.h,NB='\u00a0',MONO='"JetBrains Mono",monospace';
+const{TAU,clamp,einaus,weich,moebius,hypRadius,hypAbst,huelle,siegel}=Mathe,h=P.h,NB='\u00a0',MONO='"JetBrains Mono",Zeichen,monospace';
 const RING=[3,4,5,2,1,0];                                         // Bereiche im Uhrzeigersinn ab oben, links und rechts wie auf der Karte
 const PKT={reihe:25,wert:20,frist:30,frei:12,heute:8,muss:5};     // Höchstpunkte, zusammen 100
 const STUFEN=[[1,'jetzt',50],[2,'bald',25],[3,'später',12.5]];    // Abstand, Wort, Vorrang an diesem Ring

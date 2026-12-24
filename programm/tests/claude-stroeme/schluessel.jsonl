@@ -1,0 +1,4 @@
+{"type":"system","subtype":"init","tools":[],"mcp_servers":[],"model":"claude-haiku-5-5","permissionMode":"default","apiKeySource":"ANTHROPIC_API_KEY","claude_code_version":"2.1.358","output_style":"default"}
+{"type":"system","subtype":"status","status":"requesting"}
+{"type":"assistant","message":{"model":"<synthetic>","id":"id_11","role":"assistant","content":[{"type":"text","text":"Invalid API key · Fix external API key"}],"stop_reason":"stop_sequence"},"error":"authentication_failed","is_api_error_message":true,"api_error_status":401,"api_error_type":"authentication_error"}
+{"type":"result","subtype":"success","is_error":true,"api_error_status":401,"terminal_reason":"api_error","num_turns":1,"result":"Invalid API key · Fix external API key","stop_reason":"stop_sequence","total_cost_usd":0,"usage":{"input_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":0},"modelUsage":{}}

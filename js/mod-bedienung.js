@@ -628,7 +628,7 @@ const bogen=(C,r,a,b,rueck)=>{if(b-a<1e-4||r<=0)return'';b=Math.min(b,a+TAU-1e-3
 function stueck(C,i1,i2,a,b,pc,blatt){const l=(b-a)*(i1+i2)/2,s=b-a>TAU-1e-4?0:Math.min(1/Math.max(1,(i1+i2)/2),(b-a)*.18);a+=s;b-=s;const v=a+(b-a)*clamp(pc,0,100)/100,B=clamp((i2-i1)*.14,3,6);
  return[sektor(C,i1,i2,a,b),pc>0?sektor(C,i1,i2,a,v):'',!blatt&&pc>0&&l>6?bogen(C,i2-B/2,a,v):'',r2(B)]}
 /* Schriftbreite messen, damit Namen in ihr Stück passen */
-let mx=null;const MB=new Map(),radFont=(gr,fett)=>document.documentElement.dataset.look==='nacht'?`${fett?900:800} ${r2(gr*1.16)}px "Big Shoulders Display",sans-serif`:`${fett?600:500} ${gr}px "IBM Plex Sans",sans-serif`;
+let mx=null;const MB=new Map(),radFont=(gr,fett)=>document.documentElement.dataset.look==='nacht'?`${fett?900:800} ${r2(gr*1.16)}px "Big Shoulders Display",Zeichen,sans-serif`:`${fett?600:500} ${gr}px "IBM Plex Sans",Zeichen,sans-serif`;
 const breite=(t,f)=>{const k=f+'|'+t;let b=MB.get(k);if(b===undefined){mx=mx||document.createElement('canvas').getContext('2d');mx.font=f;b=mx.measureText(t).width;if(MB.size>5000)MB.clear();MB.set(k,b)}return b};
 /* Bricht nach Wörtern um, auch hinter Bindestrichen und an weichen Trennstellen. Liefert Zeilen und ob alles hineinpasste. */
 function umbruch(t,b,n,f){const W=t.replace(/([-/])(?=\p{L}{3})/gu,'$1\u0001').split(/(\s+|\u0001|\u00AD)/),z=[];let c='';const passt=s=>breite(s,f)<=b;

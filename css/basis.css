@@ -7,12 +7,12 @@
 --warn:#ff6b9d;--good:#3dff8f;--act:#3ee8ff;--actink:#02121a;
 --beruf:#6aa8ff;--studium:#b39aff;--sicht:#ff8ad0;--geld:#3dff8f;--projekt:#3ee8ff;--leben:#ffad4d;
 --m-beruf:#56a3e3;--m-studium:#824af8;--m-sicht:#b93b90;--m-geld:#0eac3c;--m-projekt:#24adbd;--m-leben:#b65f0e;
---fd:"Chakra Petch",system-ui,sans-serif;--ft:"IBM Plex Sans",system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,monospace;--rad:10px;--rain:.42;--halo:0 0 22px rgba(62,232,255,.5);--ob:0px}
+--fd:"Chakra Petch",Zeichen,system-ui,sans-serif;--ft:"IBM Plex Sans",Zeichen,system-ui,sans-serif;--fm:"JetBrains Mono",Zeichen,ui-monospace,monospace;--rad:10px;--rain:.42;--halo:0 0 22px rgba(62,232,255,.5);--ob:0px}
 :root[data-look=nacht]{--ground:#000;--bg:#03110a;--ink:#d2ffdf;--mut:#52c47f;--line:#0f6b35;--line2:#27a85b;--soft:#062012;--soft2:#0a3420;
 --warn:#ff4d6d;--good:#b4ffca;--act:#00ff5a;--actink:#000;
 --beruf:#2ee6ff;--studium:#a58cff;--sicht:#ff3dce;--geld:#b4ffca;--projekt:#ff6a3d;--leben:#ffb000;
 --m-beruf:#0597b5;--m-studium:#884ae6;--m-sicht:#d26fb2;--m-geld:#24b926;--m-projekt:#b5542e;--m-leben:#b6942d;
---fd:"Big Shoulders Display","Arial Narrow",sans-serif;--ft:"Martian Mono",ui-monospace,monospace;--fm:var(--ft);--rad:2px;--rain:.3;--halo:0 0 1px rgba(0,255,90,.9),0 0 16px rgba(0,255,90,.55)}
+--fd:"Big Shoulders Display",Zeichen,"Arial Narrow",sans-serif;--ft:"Martian Mono",Zeichen,ui-monospace,monospace;--fm:var(--ft);--rad:2px;--rain:.3;--halo:0 0 1px rgba(0,255,90,.9),0 0 16px rgba(0,255,90,.55)}
 
 /* ==================== Grundlage ==================== */
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -957,7 +957,7 @@ body:has(.bd-fab) main.w{padding-bottom:96px}
 
 /* Bericht: am Bildschirm als Blatt Papier, im Druck schwarz auf weiß */
 /* Das Blatt sieht in beiden Looks gleich aus, so wie es aus dem Drucker kommt */
-.dt-seite,#dt-druck{--fd:"Chakra Petch",system-ui,sans-serif;--ft:"IBM Plex Sans",system-ui,sans-serif;--fm:var(--ft);background:#fff;color:#16181d;font:14px/1.45 var(--ft);padding:28px 30px;border-radius:3px;--c:#444}
+.dt-seite,#dt-druck{--fd:"Chakra Petch",Zeichen,system-ui,sans-serif;--ft:"IBM Plex Sans",Zeichen,system-ui,sans-serif;--fm:var(--ft);background:#fff;color:#16181d;font:14px/1.45 var(--ft);padding:28px 30px;border-radius:3px;--c:#444}
 :root .dt-seite h1,#dt-druck h1{font-size:30px;font-weight:700;line-height:1.1;text-shadow:none;color:#16181d}:root .dt-seite h2,#dt-druck h2{font-size:19px;margin:22px 0 6px;padding-bottom:4px;border-bottom:2px solid #16181d}:root .dt-seite h3,#dt-druck h3{font-size:15px;margin:12px 0 2px}
 .dt-un{margin:2px 0 18px;color:#4a505c}.dt-seite .kz span,.dt-seite .kz small,#dt-druck .kz span,#dt-druck .kz small{color:#4a505c}.dt-seite .kz b,#dt-druck .kz b{font-size:23px}
 .dt-tb{width:100%;border-collapse:collapse}.dt-tb td{border-bottom:1px solid #d5d9e0;padding:5px 10px 5px 0;vertical-align:top;overflow-wrap:anywhere}.dt-tb small{display:block;color:#4a505c;font-size:12px}.dt-za{white-space:nowrap;width:1%;font-variant-numeric:tabular-nums;color:#4a505c}
@@ -1057,7 +1057,7 @@ body:has(#view[data-v="auswertung"]) .bd-fab{display:none}body:has(#view[data-v=
 #c-load{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.7'%3E%3Cpath d='M12 16V3M7 8l5-5 5 5M3 14v6h18v-6'/%3E%3C/svg%3E")}
 /* Nacht und Stadt. Feste Rollen für Warnungen und Kategorien. */
 :root[data-look]{
- --fd:'Chakra Petch',system-ui,sans-serif;--ft:'IBM Plex Sans',system-ui,sans-serif;--fm:'JetBrains Mono',monospace;
+ --fd:'Chakra Petch',Zeichen,system-ui,sans-serif;--ft:'IBM Plex Sans',Zeichen,system-ui,sans-serif;--fm:'JetBrains Mono',Zeichen,monospace;
  --rad:2px;--halo:none;--rain:.18;--red:#e6495d;--warn:#ff7583;--good:#7deab4;
  --beruf:#78bcff;--studium:#bea1ff;--sicht:#f194c8;--geld:#70e1a1;--projekt:#ffad67;--leben:#68dada;
  --m-beruf:#5aa4ea;--m-studium:#a485eb;--m-sicht:#d568aa;--m-geld:#48c577;--m-projekt:#ec9147;--m-leben:#48bbbf;
@@ -1085,7 +1085,7 @@ header::before{content:"";position:absolute;inset:0;z-index:-3;background:var(--
 :root[data-look] header::after{display:block;background:linear-gradient(90deg,var(--ground) 0%,color-mix(in srgb,var(--ground) 83%,transparent) 25%,transparent 46% 54%,color-mix(in srgb,var(--ground) 77%,transparent) 76%,var(--ground) 100%),linear-gradient(0deg,#02070580,transparent 30%)}
 header .w{position:relative;grid-template-columns:37% 1fr 33%;grid-template-rows:1fr auto;min-height:202px;padding-block:16px;gap:12px 0;align-items:center}
 .ident{grid-column:1;grid-row:1;align-self:end}
-:root[data-look] header h1{font:900 clamp(38px,4.2vw,58px)/1 'Big Shoulders Display',sans-serif;letter-spacing:.025em;display:flex;align-items:center;text-transform:uppercase;gap:.17em;text-shadow:0 2px 6px #000}
+:root[data-look] header h1{font:900 clamp(38px,4.2vw,58px)/1 'Big Shoulders Display',Zeichen,sans-serif;letter-spacing:.025em;display:flex;align-items:center;text-transform:uppercase;gap:.17em;text-shadow:0 2px 6px #000}
 .rose{width:1.04em;height:1.04em;color:var(--act);margin-right:.08em;filter:drop-shadow(0 1px 5px #000);flex:none}
 :root[data-look] header #sum{font:500 15px/1.4 var(--ft);margin-top:11px;max-width:40ch;color:var(--ink);text-shadow:0 1px 3px #000,0 1px 8px #000}
 #sum .lg{color:#b4c6bf}
@@ -1414,7 +1414,7 @@ header::before{mask-image:linear-gradient(to right,transparent,#000 30% 70%,tran
 :root[data-look] :is(.dt-seite,#dt-druck) .kz b{font:600 22px var(--ft)}
 :root[data-look] .b[aria-pressed=true]:not(.pri):not(#opt){color:var(--act);border-color:var(--act);background:var(--soft2)}
 :root[data-look] .seg .b[aria-pressed=true]:not(.pri):not(#opt){color:var(--actink);background:var(--act)}
-:root[data-look] #view .rb-gz1 b{display:inline-block;font:800 clamp(66px,7vw,100px)/1.08 'Big Shoulders Display',sans-serif}
+:root[data-look] #view .rb-gz1 b{display:inline-block;font:800 clamp(66px,7vw,100px)/1.08 'Big Shoulders Display',Zeichen,sans-serif}
 :root[data-look] #view .rb-gz1.rb-kl b{font-size:52px;line-height:1.15}
 #view .rb-he p+p{margin-top:17px}
 #view .rb-sf .rb-gz1{gap:10px}
@@ -1448,7 +1448,7 @@ header::before{mask-image:linear-gradient(to right,transparent,#000 30% 70%,tran
 
 /* KAIROS / Konsole */
 :root[data-look]{
- --fd:'JetBrains Mono',monospace;--ft:'IBM Plex Sans',sans-serif;--fm:'JetBrains Mono',monospace;
+ --fd:'JetBrains Mono',Zeichen,monospace;--ft:'IBM Plex Sans',Zeichen,sans-serif;--fm:'JetBrains Mono',Zeichen,monospace;
  --ground:#020508;--bg:#060b12;--soft:#0b1521;--soft2:#142639;--ink:#dcebf6;--mut:#95aec7;--line:#1d3448;--line2:#345775;--act:#70e1ff;--actink:#020d12;--red:#fd375b;--warn:#ff637d;--good:#71f3ad;
  --beruf:#5cd9ff;--studium:#ba99ff;--sicht:#ff749d;--geld:#70f3ac;--projekt:#ffb559;--leben:#d6ed75;
  --shell:1570px;--rail:0px;--edge:clamp(14px,1.52vw,28px);--rain:.16;--rad:0px

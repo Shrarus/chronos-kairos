@@ -197,7 +197,7 @@ function wuchs(K,n,saat){
  return{X:XX,Y:YY,V,W,k0,n:k}}
 
 /* ==================== Bild: feste Schichten ==================== */
-const SCHRIFT=(g,n,fett=500)=>{g.font=`${fett} ${n}px "JetBrains Mono",monospace`};
+const SCHRIFT=(g,n,fett=500)=>{g.font=`${fett} ${n}px "JetBrains Mono",Zeichen,monospace`};
 /* Sammelt Lichtpunkte nach Farbe und Stärke und malt sie in einem Zug */
 function punkte(){const T=new Map();return{leer(){T.clear()},setz(x,y,farbe,a,r=1){const q=Math.max(1,Math.min(12,Math.round(a*12))),k=farbe+'|'+q+'|'+r;let l=T.get(k);if(!l)T.set(k,l=[]);l.push(x,y)},
  male(g,fe=1){for(const[k,l]of T){const[f,a,r]=k.split('|');g.fillStyle=f;g.globalAlpha=a/12;const n=r*fe;g.beginPath();for(let i=0;i<l.length;i+=2)g.rect(l[i]-n/2,l[i+1]-n/2,n,n);g.fill()}g.globalAlpha=1}}}
