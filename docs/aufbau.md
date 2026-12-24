@@ -315,6 +315,7 @@ Der Anbieter muss Anfragen direkt aus dem Browser erlauben (CORS). Tut er das ni
 | `python3 werkzeug/pruefen.py --woerter ../woerter.txt` | dazu eigene Wörter, eines je Zeile, die nirgends vorkommen dürfen. Die Liste liegt außerhalb des Projekts |
 | `python3 werkzeug/einzeldatei.py ../Kairos.html` | baut die Fassung in einer Datei |
 | `node werkzeug/icons.js` | zeichnet die Symbole neu |
+| `python3 werkzeug/zeichen.py` | zeichnet `fonts/kairos-zeichen.woff2`, die Sinnbilder, die den anderen Schriften fehlen. Ein neues Zeichen im Text gehört dort hinein, sonst steht auf Geräten mit wenigen Schriften ein leeres Kästchen |
 | `node werkzeug/bilder.js` | macht die Bilder in `docs/bilder/` neu |
 | `node tests/lauf.js` | führt alle Tests aus |
 

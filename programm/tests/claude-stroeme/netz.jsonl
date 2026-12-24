@@ -1,0 +1,6 @@
+{"type":"system","subtype":"init","tools":[],"mcp_servers":[],"model":"claude-haiku-5-5","permissionMode":"default","apiKeySource":"none","claude_code_version":"2.1.358","output_style":"default"}
+{"type":"system","subtype":"status","status":"requesting"}
+{"type":"system","subtype":"api_retry","attempt":1,"max_retries":2,"retry_delay_ms":558,"error_status":null,"error":"unknown"}
+{"type":"system","subtype":"api_retry","attempt":2,"max_retries":2,"retry_delay_ms":1106,"error_status":null,"error":"unknown"}
+{"type":"assistant","message":{"model":"<synthetic>","id":"id_23","role":"assistant","content":[{"type":"text","text":"API Error: Connection refused — a firewall or proxy may be blocking it (ECONNREFUSED)"}],"stop_reason":"stop_sequence"},"error":"server_error","is_api_error_message":true,"api_error":"connection_failed"}
+{"type":"result","subtype":"success","is_error":true,"api_error_status":null,"api_error":"connection_failed","terminal_reason":"api_error","num_turns":1,"result":"API Error: Connection refused — a firewall or proxy may be blocking it (ECONNREFUSED)","stop_reason":"stop_sequence","total_cost_usd":0,"usage":{"input_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":0},"modelUsage":{}}

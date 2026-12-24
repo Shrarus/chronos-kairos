@@ -46,6 +46,18 @@ https://shrarus.github.io/chronos-kairos/
 
 Mit „Beispiel ansehen“ schaust du dich in einem erfundenen Plan um. Davon wird nichts gespeichert. „Leer beginnen“ startet deinen eigenen Plan. Er bleibt in diesem Browser, bis du etwas verbindest.
 
+## Installieren
+
+| Gerät | Datei aus der [neuesten Fassung](https://github.com/Shrarus/chronos-kairos/releases/latest) | Anleitung |
+|---|---|---|
+| Windows 10 und 11 | `Kairos-Setup-….exe`, ohne Installation `Kairos-…-portable.exe` | [Schritte](docs/installieren.de.md#windows-10-und-11) |
+| Ubuntu 24.04 | `kairos_…_amd64.deb` | [Schritte](docs/installieren.de.md#ubuntu-2404) |
+| Arch und Garuda | `kairos-…-x86_64.pkg.tar.zst` | [Schritte](docs/installieren.de.md#arch-und-garuda) |
+| Android ab 8 | `Kairos-….apk` | [Schritte](docs/installieren.de.md#android) |
+| iPhone und alles andere | keine, die Webseite lässt sich aus dem Browser installieren | [Schritte](docs/einrichten.de.md) |
+
+Die Programme für Windows und Linux können auch dein Claude-Abo benutzen, ohne Schlüssel: [so geht es](docs/installieren.de.md#dein-claude-abo-im-programm-benutzen).
+
 ## Auf Handy und Rechner benutzen
 
 Für deinen eigenen Plan legst du am besten eine eigene Kopie dieses Projekts an. Dafür brauchst du ein kostenloses Konto bei GitHub und kein Wissen über das Programmieren: [Einrichten, Schritt für Schritt](docs/einrichten.de.md).
@@ -64,7 +76,7 @@ Für deinen eigenen Plan legst du am besten eine eigene Kopie dieses Projekts an
 | OpenRouter (Modelle vieler Firmen) | ja, mit Guthaben | ja |
 | Eigener Rechner (Ollama, LM Studio) | keiner | nein |
 
-- **Kosten.** Du zahlst direkt beim Anbieter, nach Verbrauch. Ein Abo der Claude- oder ChatGPT-App enthält das nicht. Die App schätzt die Kosten je Frage, zählt den Verbrauch auf diesem Gerät und hört bei deiner Monatsgrenze auf.
+- **Kosten.** Du zahlst direkt beim Anbieter, nach Verbrauch. Ein Abo der Claude- oder ChatGPT-App enthält das nicht. Ausnahme: Das Programm für Windows und Linux kann dein [Claude-Abo über Claude Code](docs/installieren.de.md#dein-claude-abo-im-programm-benutzen) benutzen. Die App schätzt die Kosten je Frage, zählt den Verbrauch auf diesem Gerät und hört bei deiner Monatsgrenze auf.
 - **Was gesendet wird.** Deine Frage und der Plan, oder der Teil davon, den du wählst, gehen an den Anbieter, den du eingestellt hast, und nur, wenn du etwas abschickst. Bei der kostenlosen Nutzung von Gemini darf Google Eingaben zum Verbessern seiner Produkte verwenden. Websuchen laufen getrennt und enthalten nur neutrale Fragen ohne deinen Plan.
 - **Ohne Schlüssel.** Die App bereitet einen Text vor, den du in irgendein KI-Gespräch einfügst. Die Antwort fügst du wieder ein und prüfst dieselbe Art von Vorschlag.
 
@@ -127,4 +139,4 @@ Aktuelle Fassungen von Chrome, Edge, Firefox und Safari, am Handy Safari ab iOS 
 
 ## Lizenz
 
-Lizenz: noch nicht gewählt. Bis dahin gilt das übliche Urheberrecht: Du darfst den Code ansehen und auf GitHub forken, alles andere braucht eine Erlaubnis. Die Schriften in `fonts/` stehen unter der SIL Open Font License, siehe [fonts/OFL.txt](fonts/OFL.txt).
+Lizenz: noch nicht gewählt. Bis dahin gilt das übliche Urheberrecht: Du darfst den Code ansehen und auf GitHub forken, alles andere braucht eine Erlaubnis. Die Schriften in `fonts/`, außer den eigenen Sinnbildern in `kairos-zeichen.woff2`, stehen unter der SIL Open Font License, siehe [fonts/OFL.txt](fonts/OFL.txt).

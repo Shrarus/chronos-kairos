@@ -13,7 +13,7 @@ const neu = () => {
   fs.rmSync(K, {recursive: true, force: true});
   fs.cpSync(T.WURZEL, K, {recursive: true, filter: q => !NICHT.test(path.relative(T.WURZEL, q))});
   fs.writeFileSync(path.join(K, 'README.md'), '# Titel\n\n[oben](#titel)\n');
-  fs.rmSync(path.join(K, 'README.de.md'), {force: true});
+  for (const f of ['README.de.md', 'SECURITY.md']) fs.rmSync(path.join(K, f), {force: true});
   fs.rmSync(path.join(K, 'docs'), {recursive: true, force: true});
   spawnSync(PY, [path.join(K, 'werkzeug/richten.py')]);
 };

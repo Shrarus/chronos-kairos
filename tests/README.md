@@ -33,9 +33,12 @@ Gezeigt werden nur Fehler und eine Zusammenfassung. Der Rückgabewert ist 1, sob
 | `mathe.js`, `wasser-rechnung.js` | Rechenwerk ohne Browser |
 | `look.js` | drei Looks: Breite, Kontrast, Bewegung |
 | `ki.js`, `ki-plan.js`, `mod-ki.js`, `auswertung.js` | Anbieter, Prüfung der Vorschläge, Gespräch, Auswertung |
+| `abo.js` | Claude-Abo über Claude Code: Seite „Verbindung“ in allen Zuständen, Gespräch, Fehler. Die Verbindung selbst prüft `programm/tests/claude.js` |
 | `abgleich.js`, `geraete.js`, `offline.js` | GitHub, weiteres Gerät, Installation, neue Fassungen |
 | `notfall.js` | Funkloch beim Speichern, offene Fenster, alte Sicherungen, volle Speicher, kaputte `plan.json` |
+| `programm.js` | `js/programm.js`: im Browser ändert sich nichts, mit nachgespieltem Programm fehlt, was nur im Browser Sinn ergibt |
 | `start.js`, `handy.js` | erster Start, Bedienung am Handy |
+| `android.js` | die Brücke zwischen Seite und Android-App, mit einer nachgespielten App. Die App selbst prüft `android/pruefung/` im Emulator |
 | `jahre.js` | Jahre folgen dem Plan, auch 2031, mit altem Plan und nach einem Tippfehler |
 | `einzeldatei.js`, `pruefen.js` | die Werkzeuge `einzeldatei.py` und `pruefen.py` |
 | `doku.js` | die Beispiele aus `docs/aufbau.md` laufen wirklich |
