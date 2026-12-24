@@ -1,0 +1,14 @@
+/* Gefüge: gewählter Punkt in der Tafel und Zeichenerklärung */
+#field #theatre #linsenTafel .gf-wahl{list-style:none;margin:0 0 12px;padding:0}
+#field #theatre #linsenTafel .gf-wahl .gf-t{margin:0;padding:9px 0 4px 12px;background:var(--soft);font-weight:600;font-size:15px}
+#field #theatre #linsenTafel .gf-wahl .lt-z{border-left:3px solid var(--act);border-bottom:0}
+#field #theatre #linsenTafel .lt-m p{margin:0}
+#field #theatre #linsenTafel .lt-m .lnk{padding:2px 0;min-height:32px;text-align:left;white-space:normal}
+#field #theatre #linsenTafel .gf-l{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:18px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+#field #theatre #linsenTafel .gf-l>div{display:flex;align-items:center;gap:8px}#field #theatre #linsenTafel .gf-l dd{margin:0}
+#field #theatre #linsenTafel .gf-l dt{width:26px;display:grid;place-items:center}
+#field #theatre #linsenTafel .gf-l i{display:block;width:10px;height:10px;border-radius:50%;border:2px solid var(--act)}
+#field #theatre #linsenTafel .gf-l .gf-voll{background:var(--act)}#field #theatre #linsenTafel .gf-l .gf-aus{width:7px;height:7px;border:1px solid var(--line2)}
+#field #theatre #linsenTafel .gf-l .gf-blass{background:var(--act);opacity:.4}
+#field #theatre #linsenTafel .gf-l .gf-pkt{width:26px;height:0;border:0;border-top:4px dotted var(--act);border-radius:0}
+#field #theatre #linsenTafel .gf-l .gf-sch{width:26px;height:6px;border:0;border-block:2px solid var(--act);border-radius:0}

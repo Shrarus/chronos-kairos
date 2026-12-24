@@ -1,0 +1,5 @@
+/* Bruchzonen: Gründe eines Schritts mit ihren Punkten */
+#field #theatre #linsenTafel .br-g{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+#field #theatre #linsenTafel .br-g b{display:inline-block;min-width:2.6em;font:600 12px/1.4 var(--fm);color:var(--act)}
+#field #theatre #linsenTafel .lt-m p{margin:0;color:var(--mut)}
+#field #theatre.linse[data-linse=bruch] #linsenTafel .lt-g h3 button{white-space:normal;text-align:left;justify-content:start;line-height:1.3;padding-block:4px}

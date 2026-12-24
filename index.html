@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="de" data-look="arkan"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://openrouter.ai http://localhost:* http://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types planer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#000000">
+<title>ChronOS Kairos v2</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
+<!-- stile -->
+<link rel="stylesheet" href="css/schrift.css?v=9025c499cd">
+<link rel="stylesheet" href="css/basis.css?v=9025c499cd">
+<link rel="stylesheet" href="css/linsen.css?v=9025c499cd">
+<link rel="stylesheet" href="css/karte-v2.css?v=9025c499cd">
+<link rel="stylesheet" href="css/arkan.css?v=9025c499cd">
+<link rel="stylesheet" href="css/linse-bruch.css?v=9025c499cd">
+<link rel="stylesheet" href="css/linse-visier.css?v=9025c499cd">
+<link rel="stylesheet" href="css/linse-gefuege.css?v=9025c499cd">
+<link rel="stylesheet" href="css/linse-chronik.css?v=9025c499cd">
+<link rel="stylesheet" href="css/mod-ki.css?v=9025c499cd">
+<link rel="stylesheet" href="css/start.css?v=9025c499cd">
+<link rel="stylesheet" href="css/geraete.css?v=9025c499cd">
+<link rel="stylesheet" href="css/handy.css?v=9025c499cd">
+<!-- /stile -->
+</head><body>
+<canvas id="rain" aria-hidden="true"></canvas><div id="scan" aria-hidden="true"></div>
+
+<div id="ban" hidden><div class="w" id="bant"></div></div>
+<div id="oben">
+<nav aria-label="Hauptnavigation"><div class="w"><div class="station"><div class="ident"><svg class="seal" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="32" cy="32" r="26" stroke-dasharray="2 3.1"/><path d="M32 1v62M5 45h54L32 5Zm0-26h54L32 59ZM1 32h62"/><path d="M11 32Q32 10 53 32Q32 54 11 32Z" fill="var(--ground)"/><circle cx="32" cy="32" r="6" fill="var(--red)" stroke="none"/></svg><h1>ChronOS <span>Kairos v2</span></h1></div><div class="local"><time id="clock"></time><span id="stamp"></span></div></div><div id="tabs" role="group" aria-label="Bereich"></div>
+<div id="kn"><button class="b" id="opt">Funktionen</button><button class="b" id="mem">Speicher <small id="sync" aria-live="polite"></small></button><button class="b" id="undo" disabled>Rückgängig</button><button class="b pri" id="new" aria-label="Neuer Eintrag" disabled>Neu<span class="lg">er Eintrag</span></button></div><div id="lks"><button type="button" id="lk"></button><button type="button" id="mv"></button></div><canvas id="sky" aria-hidden="true"></canvas></div></nav>
+<div id="leiste" hidden></div>
+</div>
+<main class="w">
+<div id="sub" role="group" aria-label="Ansicht" hidden></div>
+<section id="field" aria-label="Schlachtfeld" hidden>
+<div id="theatre">
+<div id="stage">
+ <div id="nightSky"></div>
+ <div class="fieldgrid"><div class="sect"><div class="sector" role="button" tabindex="0" aria-pressed="false" data-sector="beruf" style="--k:var(--beruf)">
+ <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="square" stroke-width="1.6"><path d="M24 1V47 M5 35L24 5 43 35ZM10 15H38M14 41H34M18 25L24 19 30 25 24 31Z"/></svg>
+ <div class="sname"><span>01 / </span><strong></strong></div><div class="snum"></div>
+ <div class="cipher" aria-hidden="true"></div><div class="splot" aria-hidden="true"></div><div class="sdata"></div><span class="sphase" aria-hidden="true"></span></div><div class="sector" role="button" tabindex="0" aria-pressed="false" data-sector="studium" style="--k:var(--studium)">
+ <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="square" stroke-width="1.6"><path d="M24 1V47M5 13L24 42 43 13ZM9 8L24 24 39 8M12 38H36M1 22H47"/></svg>
+ <div class="sname"><span>02 / </span><strong></strong></div><div class="snum"></div>
+ <div class="cipher" aria-hidden="true"></div><div class="splot" aria-hidden="true"></div><div class="sdata"></div><span class="sphase" aria-hidden="true"></span></div><div class="sector" role="button" tabindex="0" aria-pressed="false" data-sector="sicht" style="--k:var(--sicht)">
+ <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="square" stroke-width="1.6"><path d="M24 1V13M24 35V47M3 24Q24 1 45 24Q24 47 3 24ZM11 7L37 41M37 7L11 41M18 24a6 6 0 1 1 12 0 6 6 0 1 1-12 0"/></svg>
+ <div class="sname"><span>03 / </span><strong></strong></div><div class="snum"></div>
+ <div class="cipher" aria-hidden="true"></div><div class="splot" aria-hidden="true"></div><div class="sdata"></div><span class="sphase" aria-hidden="true"></span></div></div><div id="orbit" role="button" tabindex="0" aria-label="Auge vergrößern" title="Oculus ±"><canvas id="iris" aria-hidden="true"></canvas><div class="quadrant qnw">Σ <b id="totSteps"></b><br>Σ / 00</div><div class="quadrant qne"><b id="totGoals"></b><br>Ω</div><div class="quadrant qsw">Δ <b id="delta"></b><br>Δ / 7T</div><div class="quadrant qse"><b id="ratio"></b><br>✓</div></div><div class="sect"><div class="sector" role="button" tabindex="0" aria-pressed="false" data-sector="geld" style="--k:var(--geld)">
+ <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="square" stroke-width="1.6"><path d="M24 1V47M8 12H40M8 36H40M12 24a12 12 0 1 1 24 0 12 12 0 1 1-24 0M5 24H43M18 18L30 30M18 30L30 18"/></svg>
+ <div class="sname"><span>04 / </span><strong></strong></div><div class="snum"></div>
+ <div class="cipher" aria-hidden="true"></div><div class="splot" aria-hidden="true"></div><div class="sdata"></div><span class="sphase" aria-hidden="true"></span></div><div class="sector" role="button" tabindex="0" aria-pressed="false" data-sector="projekt" style="--k:var(--projekt)">
+ <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="square" stroke-width="1.6"><path d="M24 1L46 24 24 47 2 24ZM24 8V40M8 24H40M11 11L37 37M37 11L11 37M15 15H33V33H15Z"/></svg>
+ <div class="sname"><span>05 / </span><strong></strong></div><div class="snum"></div>
+ <div class="cipher" aria-hidden="true"></div><div class="splot" aria-hidden="true"></div><div class="sdata"></div><span class="sphase" aria-hidden="true"></span></div><div class="sector" role="button" tabindex="0" aria-pressed="false" data-sector="leben" style="--k:var(--leben)">
+ <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="square" stroke-width="1.6"><path d="M24 2V46M15 39H33M5 13Q24 29 43 13M5 13Q4 32 24 32Q44 32 43 13M17 11a7 7 0 1 1 14 0 7 7 0 1 1-14 0"/></svg>
+ <div class="sname"><span>06 / </span><strong></strong></div><div class="snum"></div>
+ <div class="cipher" aria-hidden="true"></div><div class="splot" aria-hidden="true"></div><div class="sdata"></div><span class="sphase" aria-hidden="true"></span></div></div></div>
+
+ <div id="land"><canvas id="topo" tabindex="0" role="group" aria-label="3D-Gefechtskarte"></canvas><div id="beacon" hidden></div></div>
+ <canvas id="linse" tabindex="0" role="group" aria-label="Linse" hidden></canvas><div id="linsenTip" hidden></div>
+ <div id="male" role="group" aria-label="Strukturpunkte"></div>
+ <div id="zeroZ" hidden></div><div id="warClock"><span id="az"></span><span id="markZ"></span></div>
+ <div id="cameraZ"><button id="lessZ" aria-label="Verkleinern">−</button><button id="northZ" title="Kamera zurücksetzen" aria-label="Kamera zurücksetzen">⌖</button><button id="moreZ" aria-label="Vergrößern">+</button><button id="expandZ" aria-label="Großansicht" aria-pressed="false" title="Großansicht">⛶</button></div>
+ <div id="signalZ"><button id="backZ" aria-label="Zeitraum zurück">‹</button><button id="epoch" title="Zum Ausgangszeitraum"></button><button id="nextZ" aria-label="Zeitraum vor">›</button></div>
+ <button id="keyZ" aria-label="Zeichenschlüssel und Regeln" title="Zeichenschlüssel">?</button>
+</div>
+<div class="commands">
+ <div class="layers" role="group" aria-label="Kartenebene">
+  <button data-layer="front" aria-pressed="true" aria-label="Front" title="Front · offene Schritte"><i>⌬</i><span>FR</span><b></b></button>
+  <button data-layer="danger" aria-label="Alarm" title="Alarm · Fristen und Engpässe"><i>△</i><span>AL</span><b></b></button>
+  <button data-layer="supply" aria-label="Reserve" title="Reserve · freie Stunden nach Bedarf"><i>▤</i><span>RS</span><b></b></button>
+  <button data-layer="elite" aria-label="Elite" title="Elite · starke Phasen im Rückblick"><i>✧</i><span>EL</span><b></b></button>
+  <button data-layer="enemy" aria-label="Nemesis" title="Nemesis · Aufschub und Zeitüberschreitungen"><i>⟐</i><span>NM</span><b></b></button>
+ </div>
+ <div class="spans" role="group" aria-label="Zeitraum">
+  <button data-days="7">7T</button><button data-days="28">28T</button><button data-days="84">12W</button><button data-days="364" aria-pressed="true">1J</button><button data-days="1820">5J</button>
+ </div>
+</div>
+<aside id="linsenTafel" aria-label="Auswertung der Linse" hidden></aside>
+<div id="atlasZ">
+ <div id="vector" role="group" aria-label="Zeitmatrix"></div>
+</div>
+<div id="strip"><button id="allZ" aria-label="Alle Bereiche" title="Auswahl aufheben">Σ</button><button id="focusZ"></button><button id="undatedZ"></button><button id="openZ" title="Schritte ansehen" aria-label="Schritte ansehen">≡</button><button id="kiZ" title="Die KI zum Plan fragen" aria-label="Die KI zum Plan fragen">KI</button></div>
+<div id="intel" aria-label="Ausgewerteter Sektor" role="region" hidden>
+ <div id="intelTitle"><span id="icode"></span><button id="clearZ" title="Schließen und Auswahl lösen" aria-label="Schließen und Auswahl lösen">×</button></div>
+ <div id="detailZ"></div><div id="stats" aria-live="polite"></div><div id="meterZ"></div><div id="readZ"></div><div id="targets"></div>
+</div>
+<div id="hiddenZ" hidden><span class="tally"><span>Offen <b id="totOpen"></b></span><span>Erledigt <b id="totDone"></b></span><span>Überfällig <b id="totLate"></b></span><span>Restaufwand <b id="totHours"></b></span></span><div id="teams"></div></div>
+</div>
+</section>
+<div class="queue"><div class="nx"><h3 id="nxh">Als Nächstes</h3><ul id="next"></ul></div><p id="sum"></p></div><div id="filter" hidden>
+<input class="f" id="q" type="search" placeholder="Suchen" aria-label="Suchen">
+<select class="f" id="fa" aria-label="Bereich"></select><select class="f" id="fy" aria-label="Zeitraum"></select><span id="fx"></span>
+<label class="chk"><input type="checkbox" id="fp">Geparktes zeigen</label></div>
+<div id="view"></div></main>
+<div id="schwebend"></div><dialog id="keyDialog" class="warDialog" aria-labelledby="keyTitle">
+ <form method="dialog"><h2 id="keyTitle">⌖ Zeichenschlüssel</h2><button aria-label="Schließen">×</button></form>
+ <div class="warbody">
+ <h3>00 / Schlachtfeld</h3>
+ <p>Wähle ein Siegel, einen Mast, ein Codefeld oder eine Zahl in der Matrix. So öffnest du die zugehörigen Schritte. Ein Tipp auf den aktiven Modus zeigt die Auswahl als Liste. Mit ×, Σ oder Esc löst du die Auswahl. Du startest mit 52 Wochen in 13 Abschnitten. 12W zeigt einzelne Wochen, 7T einzelne Tage. Der Reiter Heute bleibt dein Tagesplan.</p>
+ <p>Im Code 02.06 bezeichnet 02 den Bereich und 06 den sechsten Zeitabschnitt. Die Zahl nach dem Schrägstrich zeigt am Mast den Wert, im kleinen Block die Zahl der Schritte. Die nächste Zeile zeigt Minuten und Alarmstufe. Die senkrechten Striche codieren die Anzahl und Minuten binär. Bögen führen zum nächsten belegten Abschnitt desselben Bereichs. Sie geben keine Abhängigkeiten vor.</p>
+ <h3>Oculus</h3>
+ <p>01 Beruf · 02 Abschlüsse · 03 Sichtbarkeit · 04 Geld · 05 Eigene Projekte · 06 Leben</p>
+ <p>Ein Tipp ins Auge vergrößert es. Die großen Zahlen außen zählen offene Schritte im gesamten Plan. Daneben stehen, je nach Platz, offene und aktive Schritte in Binärform, Zielzahl und geschätzte Stunden. Die zwanzig Balken zeigen Fristen von Q1/2027 bis Q4/2031. Der Ring folgt dem Fortschritt, die Bögen dem Rückstand relativ zum größten Bereich. Σ zählt aktive Schritte, Ω Ziele und Δ Fristen in den nächsten sieben Tagen.</p>
+ <h3>⌬ FR / Front</h3><p>Von links nach rechts läuft die Zeit. Jede farbige Spur gehört zu einem Bereich. Höhe zeigt geschätzte Stunden je Abschnitt, relativ zur höchsten Erhebung. Die Wurzelskala hält kleine Spitzen sichtbar. Der Wert hinter dem Schrägstrich bei den Kamerawinkeln zeigt das Maximum. Das Grundrauschen im Gelände dient der Orientierung. Nur markierte Gipfel tragen Daten. Punkte ohne Schätzung bleiben markiert. Jeder Schritt liegt auf seinem Plantag, sonst auf der Frist. Die erste aktuelle Spalte nimmt Rückstände auf. Schritte ohne Datum liegen unter ∅. Die Matrix zeigt gerundete Werte, die letzte Zeile die verbleibenden Stunden. 1J und 5J umfassen 52 und 260 Wochen.</p>
+ <p>Ziehe zum Drehen, am Handy waagerecht. Am PC verschiebst du die Karte mit Umschalt und Ziehen. Pfeiltasten bewegen die Auswahl, Esc löst sie. Die Datumsanzeige führt zurück zum aktuellen Zeitraum. ⌖ setzt die Kamera zurück. ⛶ vergrößert die Karte. Ein Eintrag in der Liste öffnet den gewohnten Editor.</p>
+ <h3>△ AL / Alarm</h3><p>Rot (!!2) markiert überschrittene Fristen oder rechnerische Überlast. Die hellere Warnfarbe (!!1) markiert eine fällige Frist in den nächsten sieben Tagen oder einen verstrichenen Plantag. Eine Frist bleibt auch bei späterer Planung sichtbar. Der Alarm ordnet Schritte nach Frist ein, ersatzweise nach Plantag. Höhe entspricht der Anzahl der Warnfälle. Ein Schritt kann mehrere Gründe haben und zählt einmal. Ein Engpass ist eine Planungswarnung, kein Beleg für schlechte Leistung.</p>
+ <h3>▤ RS / Reserve</h3><p>Die Karte zeigt den Stundenbedarf. Getrennte Anzeigen erlauben den Vergleich mit der Reserve in Stunden. Die vordere Kante vergleicht Bedarf und noch verfügbare Zeit pro Abschnitt für alle Spuren. Die Reserve ist das Zeitbudget abzüglich gebuchter Zeit und des offenen geschätzten Bedarfs. Bereits auf den Schritt gebuchte Minuten senken den Restbedarf. Nicht geschätzte Schritte zählen ohne Stunden. Vergangene Tage liefern keine freie Zeit.</p>
+ <h3>✧ EL / Elite</h3><p>EL startet im Rückblick bis gestern. Die Zahl gibt die ausgezeichneten Sektorfenster an. Zwei Striche bedeuten fehlende Vergleichsdaten. Höhe zeigt das abgeschlossene Schätzvolumen je protokollierter Arbeitsstunde. Ein Zeitfenster erhält einen Stern ab zwei Abschlüssen mit Schätzung und Zeitprotokoll, mindestens 60 gebuchten Minuten und einem Verhältnis von mindestens 1,20. Zusätzlich muss es den persönlichen Vergleichswert der 182 Tage vor dem jeweiligen Abschnitt um 15 % übertreffen. Die Basisanzeige bezieht sich auf den stärksten Stern oder den letzten auswertbaren Abschnitt. Für den Vergleich sind mindestens drei auswertbare Abschlüsse und 120 Minuten erforderlich.</p>
+ <p>Gewertet wird der Abschlusstag, auch wenn Arbeit vorher stattfand. Das ist eine Näherung anhand von Schätzungen. Der Plan erfasst keine belastbaren Leistungsdaten nach Uhrzeit. Ohne ausreichende Historie bleibt das Signal offen.</p>
+ <h3>⟐ NM / Nemesis</h3><p>Eine rote Raute mit zwei Flanken kennzeichnet eine Nemesis. Ein offener Schritt wird markiert, wenn er mindestens zweimal verschoben wurde oder bei einer Schätzung ab 30 Minuten schon mindestens 150 % der geschätzten Zeit verbraucht hat. Höhe entspricht der Summe der gezählten Aufschübe ab zwei plus einem Punkt pro 50 % Mehraufwand, höchstens zehn Punkte je Merkmal und Schritt. Eine Verzögerung allein sagt nichts über deine Motivation aus.</p>
+ <h3>Die fünf Strukturpunkte</h3><p>An den Flanken der Karte stehen vier Körper, der fünfte liegt fern am Horizont. Jeder öffnet eine Linse: dieselben Schritte, anders verbunden. Zeig am PC auf einen Strukturpunkt, um seine Figur im Gelände zu sehen, ein Klick öffnet ihn. In der Linse wählt ein Tipp einen Schritt, die Tafel daneben nennt den Grund. Escape oder „Karte“ führt zurück.</p><div id="linsenRegeln"></div>
+ <h3>Der Horizont</h3><p>Jedes Licht auf dem fernen Grat ist ein erledigter Schritt aus dem gleich langen Zeitraum davor, links der älteste, rechts heute. Hell heißt rechtzeitig, rot heißt nach der Frist. Die Figur bei Chronik hängt zusammen, wenn das meiste rechtzeitig war, und zerfällt, wenn viel liegen blieb. Ohne Rückblick bleibt sie neutral.</p>
+ <h3>Arkanregen</h3><p>Jeder Bereich hat ein eigenes Siegel und ein eigenes Punktmuster, im Gelände wie in den Linsen. Punktlinien am Hang liegen auf vollen Stunden. Im Auge zählen große Punkte als 1 und kleine als 0. Mit „Look“ wechselst du zwischen Arkanregen, Coderegen und Neonstadt.</p>
+ <p>Zoom, Zeitraum und Auswahl ändern ausschließlich die Darstellung. Keine der Ebenen speichert Bewertungen oder verändert Termine.</p>
+ </div>
+</dialog>
+
+<dialog id="ed" aria-labelledby="edh"><form id="edf" method="dialog">
+<h2 class="wide" id="edh" tabindex="-1">Eintrag</h2>
+<label class="wide">Was<input class="f" id="e-t" maxlength="200" required></label>
+<label>Gehört zu<select class="f" id="e-p"></select></label>
+<label id="lb">Bereich<select class="f" id="e-b"></select></label>
+<label>Beginn<input class="f" id="e-s" type="date" min="2000-01-01" max="2099-12-31"></label><label>Bis<input class="f" id="e-e" type="date" min="2000-01-01" max="2099-12-31"></label>
+<label>Status<select class="f" id="e-st"></select></label>
+<label>Stunden (geschätzt)<input class="f" id="e-h" type="number" min="0" step="0.5" inputmode="decimal"></label>
+<label>Kosten in €<input class="f" id="e-c" type="number" min="0" step="1" inputmode="decimal"></label>
+<label class="wide">Notiz<textarea class="f" id="e-n" maxlength="2000"></textarea></label>
+<p class="wide mut" id="e-info"></p>
+<div class="wide" id="e-mehr"></div>
+<div class="wide" id="e-info2"></div>
+<div class="wide row" id="shift"><label class="chk" for="e-sh" style="display:flex">Mit allem darunter verschieben um</label><input class="f" id="e-sh" type="number" step="1" min="-120" max="120" value="1" form="" style="width:80px"><span>Monate</span><button class="b" type="button" id="e-shb">Verschieben</button></div>
+<div class="wide row fuss"><button class="b pri" type="submit">Speichern</button><button class="b" type="button" id="e-x">Abbrechen</button><button class="b" type="button" id="e-sub">Unterpunkt anlegen</button><button class="b bad" type="button" id="e-del">Löschen</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
+<div id="tip" role="tooltip" hidden></div>
+<dialog id="cfg" aria-labelledby="cfgh"><form id="cfgf" method="dialog">
+<h2 class="wide" id="cfgh">Speicher</h2>
+<p class="wide" id="c-info"></p>
+<label>GitHub-Name<input class="f" id="c-o" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+<label>Privates Repository<input class="f" id="c-r" autocapitalize="none" spellcheck="false" value="kairos-daten" required></label>
+<label class="wide">Zugangsschlüssel<input class="f" id="c-k" type="password" autocomplete="off" required></label>
+<p class="wide mut">Noch nichts angelegt? <a id="c-new" target="_blank" rel="noopener noreferrer" href="https://github.com/new?name=kairos-daten&amp;visibility=private">Repository anlegen</a> und danach <a target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=ChronOS+Kairos&amp;expires_in=366&amp;contents=write">Schlüssel anlegen</a>. Wähle beim Schlüssel unter „Only select repositories“ nur dieses eine Repository.</p>
+<label class="chk wide"><input type="checkbox" id="c-keep" checked>Auf diesem Gerät angemeldet bleiben (auf fremden Geräten ausschalten)</label>
+<p class="wide" id="c-msg" role="status"></p>
+<div class="wide row"><button class="b pri" type="submit" id="c-go">Verbinden</button><button class="b" type="button" id="c-x">Schließen</button></div>
+<h3 class="wide">Sicherung</h3>
+<div class="wide row"><button class="b" type="button" id="c-save">Sicherung herunterladen</button><button class="b" type="button" id="c-load">Sicherung laden</button><button class="b bad" type="button" id="c-out">Von diesem Gerät entfernen</button><input type="file" id="c-file" accept=".json,application/json" hidden></div>
+<div class="wide" id="c-mehr"></div>
+</form></dialog>
+<!-- skripte -->
+<script src="js/look.js?v=9025c499cd"></script>
+<script src="js/store.js?v=9025c499cd"></script>
+<script src="js/ki.js?v=9025c499cd"></script>
+<script src="js/kern.js?v=9025c499cd"></script>
+<script src="js/dia.js?v=9025c499cd"></script>
+<script src="js/app.js?v=9025c499cd"></script>
+<script src="js/optionen.js?v=9025c499cd"></script>
+<script src="js/mod-messen.js?v=9025c499cd"></script>
+<script src="js/mod-minmax.js?v=9025c499cd"></script>
+<script src="js/mod-strategie.js?v=9025c499cd"></script>
+<script src="js/mod-heute.js?v=9025c499cd"></script>
+<script src="js/mod-rueckblick.js?v=9025c499cd"></script>
+<script src="js/mod-bedienung.js?v=9025c499cd"></script>
+<script src="js/mod-daten.js?v=9025c499cd"></script>
+<script src="js/mod-auslastung.js?v=9025c499cd"></script>
+<script src="js/mod-google.js?v=9025c499cd"></script>
+<script src="js/ki-plan.js?v=9025c499cd"></script>
+<script src="js/mod-ki.js?v=9025c499cd"></script>
+<script src="js/mod-auswertung.js?v=9025c499cd"></script>
+<script src="js/mathe.js?v=9025c499cd"></script>
+<script src="js/muster.js?v=9025c499cd"></script>
+<script src="js/auge.js?v=9025c499cd"></script>
+<script src="js/karte.js?v=9025c499cd"></script>
+<script src="js/linsen.js?v=9025c499cd"></script>
+<script src="js/linse-bruch.js?v=9025c499cd"></script>
+<script src="js/linse-wasser.js?v=9025c499cd"></script>
+<script src="js/linse-visier.js?v=9025c499cd"></script>
+<script src="js/linse-gefuege.js?v=9025c499cd"></script>
+<script src="js/linse-chronik.js?v=9025c499cd"></script>
+<script src="js/qr.js?v=9025c499cd"></script>
+<script src="js/geraete.js?v=9025c499cd"></script>
+<script src="js/beispiel.js?v=9025c499cd"></script>
+<script src="js/start.js?v=9025c499cd"></script>
+<!-- /skripte -->
+</body></html>

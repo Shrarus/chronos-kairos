@@ -1,0 +1,4 @@
+*PRIVAT*
+node_modules/
+.bild/
+__pycache__/
