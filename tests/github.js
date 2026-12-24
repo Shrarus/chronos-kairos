@@ -1,8 +1,8 @@
-/* Ein nachgebautes GitHub im Speicher: ein Konto, ein Repository, beliebig viele Schlüssel. Für die Angabe „netz“ von tests/lib.js:
+/* A replica of GitHub in memory: one account, one repository, any number of tokens. For the “netz” option of tests/lib.js:
    const gh=new GitHub(); T.auf({netz:gh.netz,lager:{'kairos2-zugang':ZU}}) */
 const crypto = require('crypto');
 const KOPF = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization, if-none-match, content-type, x-github-api-version', 'access-control-allow-methods': 'GET,PUT,POST', 'access-control-expose-headers': 'ETag, Retry-After, X-RateLimit-Remaining, X-RateLimit-Reset' };
-/* Neue Repositories benennen Dateien mit SHA-256, ältere mit SHA-1. Ohne Angabe gilt SHA-256, mit SHA1=1 davor das alte Verfahren. */
+/* New repositories name files with SHA-256, older ones with SHA-1. Without a setting SHA-256 applies, with SHA1=1 in front the old method. */
 const ART = process.env.SHA1 ? 'sha1' : 'sha256';
 const sha = b => crypto.createHash(ART).update(`blob ${b.length}\0`).update(b).digest('hex');
 const KEY = 'github_pat_TEST0000000000000000000000', ZU = { owner: 'mara-test', repo: 'kairos-daten', key: KEY, keep: true };
@@ -44,7 +44,7 @@ class GitHub {
     if (p === 'commits') return R.leer ? J(409, { message: 'Git Repository is empty.' }) : J(200, R.commits.map(({ sha, commit }) => ({ sha, commit })));
     return J(404, { message: 'Not Found' });
   }
-  /* Für die Angabe „netz“ von tests/lib.js */
+  /* For the “netz” option of tests/lib.js */
   get netz() {
     return async (route, u) => {
       const q = route.request(), m = q.method();

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Unverschlüsselt nur zu einem KI-Modell auf demselben Handy. Alles andere braucht https und ein Zertifikat, dem Android selbst vertraut. -->
+<!-- Unencrypted only to an AI model on the same phone. Everything else needs https and a certificate that Android itself trusts. -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>

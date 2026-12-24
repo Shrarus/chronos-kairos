@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12 und neuer: weder in die Cloud noch beim Umzug auf ein neues Handy -->
+<!-- Android 12 and newer: neither to the cloud nor when moving to a new phone -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" />

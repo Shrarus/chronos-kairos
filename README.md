@@ -1,12 +1,8 @@
 # ChronOS Kairos
 
-Deutsch: [README.de.md](README.de.md)
-
 A planner for goals that take years. Goals, stages and steps with hours, dates and dependencies become a map: time runs from left to right, each of the six areas of life is a ridge, and a mountain is as high as the work that lies there. You see where work piles up, where hours run out and what has to be done first, and you open the step behind it with one tap. It is a web page without a server of its own. It runs on phone and laptop, works offline, and keeps the plan on your devices and, if you want, in your own private GitHub repository.
 
-**The app's interface is in German only.** The code comments are German too.
-
-![The map: six rows of dotted mountains over one year, with an eye above them that shows open steps per area, and five signs that open the lenses](docs/bilder/karte.webp)
+![The map: six rows of dotted mountains over one year, with an eye above them that shows open steps per area, and five signs that open the lenses](docs/pictures/map.webp)
 
 All pictures show an invented plan. The answer of the AI in the picture below was written for it as an example.
 
@@ -18,33 +14,33 @@ All pictures show an invented plan. The answer of the AI in the picture below wa
 
 | Lens | Question | How it works |
 |---|---|---|
-| Bruchzonen | Where will the plan break? | adds up named reasons for tension per step and finds the clusters |
-| Ressourcen | Do hours and money last? | lets free hours flow to the goals, earliest deadline first |
-| Zielerfassung | What should I work on now? | puts you in the centre, the more important a step, the closer it is |
-| Gefüge | What depends on what? | draws goals as worlds and shows the longest chain |
-| Chronik | What worked, what did not? | winds the past into a spiral and tests whether clusters are more than chance |
+| Fault zones | Where will the plan break? | adds up named reasons for tension per step and finds the clusters |
+| Resources | Do hours and money last? | lets free hours flow to the goals, earliest deadline first |
+| Targeting | What should I work on now? | puts you in the center, the more important a step, the closer it is |
+| Lattice | What depends on what? | draws goals as worlds and shows the longest chain |
+| Chronicle | What worked, what did not? | winds the past into a spiral and tests whether clusters are more than chance |
 
 Every lens says in one sentence what it found and explains its calculation.
 
-![The lens Zielerfassung: a sight with you in the centre, the steps around it by importance, and beside it the list of what is due first](docs/bilder/linse.webp)
+![The lens Targeting: a sight with you in the center, the steps around it by importance, and beside it the list of what is due first](docs/pictures/lens.webp)
 
-The other four, top left to bottom right: Bruchzonen, Gefüge, Ressourcen, Chronik.
+The other four, top left to bottom right: Fault zones, Lattice, Resources, Chronicle.
 
-![Bruchzonen: a plate with glowing cracks along the most tense zones. Gefüge: goals as small solar systems with the longest chain highlighted. Ressourcen: a river of free hours that feeds the goals and runs dry in October. Chronik: a spiral of the past months](docs/bilder/linsen.webp)
+![Fault zones: a plate with glowing cracks along the most tense zones. Lattice: goals as small solar systems with the longest chain highlighted. Resources: a river of free hours that feeds the goals and runs dry in October. Chronicle: a spiral of the past months](docs/pictures/lenses.webp)
 
-**An AI that proposes, and a person who decides.** You can ask it to optimise your goals, find the best next step, plan the week, split a step or build a new goal. It answers with a proposal that shows every change before and after. You tick what you want. One tap applies it, one tap undoes it. It cannot delete anything.
+**An AI that proposes, and a person who decides.** You can ask it to optimize your goals, find the best next step, plan the week, split a step or build a new goal. It answers with a proposal that shows every change before and after. You select what you want. One tap applies it, one tap undoes it. It cannot delete anything.
 
-![A proposal of the AI with single changes, each with the old and the new value, and the effect on the hours per week](docs/bilder/ki.webp)
+![A proposal of the AI with single changes, each with the old and the new value, and the effect on the hours per week](docs/pictures/ai.webp)
 
-Behind the map are ordinary views for day, week, plan, forecast, measured goals and review. They contain more than 120 functions, each of which can be switched off.
+Behind the map are ordinary views for day, week, plan, forecast, metrics and review. They contain more than 120 features, each of which can be switched off.
 
-![On the phone: the map, the day and a lens](docs/bilder/handy.webp)
+![On the phone: the map, the day and a lens](docs/pictures/phone.webp)
 
 ## Try it
 
 https://shrarus.github.io/chronos-kairos/
 
-Choose "Beispiel ansehen" to look around in an invented plan. Nothing is saved. "Leer beginnen" starts your own plan, which stays in this browser until you connect something.
+Choose “View the example” to look around in an invented plan. Nothing is saved. “Start empty” starts your own plan, which stays in this browser until you connect something.
 
 ## Install
 
@@ -80,7 +76,7 @@ For your own plan, make your own copy of this project. It takes a free GitHub ac
 - **What is sent.** Your question and the plan, or the part of it you choose, go to the provider you picked, only when you send something. With the free use of Gemini, Google may use inputs to improve its products. Web searches are separate and contain only neutral questions without your plan.
 - **Without a key.** The app prepares a text that you paste into any AI chat. You paste the answer back and check the same kind of proposal.
 
-The connection to the providers follows their documentation and is tested against a simulation. If a provider changes something, this may break until it is adjusted. Details: [docs/ki.md](docs/ki.md).
+The connection to the providers follows their documentation and is tested against a simulation. If a provider changes something, this may break until it is adjusted. Details: [docs/ai.md](docs/ai.md).
 
 ## Privacy and security
 
@@ -100,29 +96,29 @@ python3 -m http.server
 
 Then open `http://localhost:8000`. There is nothing to install and nothing to build.
 
-**As one file.** `werkzeug/einzeldatei.py` packs everything into a single HTML file that opens with a double click and works without a network:
+**As one file.** `tools/onefile.py` packs everything into a single HTML file that opens with a double click and works without a network:
 
 ```sh
-python3 werkzeug/einzeldatei.py ../Kairos.html
+python3 tools/onefile.py ../Kairos.html
 ```
 
-It has its own storage and cannot be installed as an app. In some browsers that storage belongs to the place of the file, so download a backup before you move or rename it. With `--plan backup.json` it contains a plan from the start. Such a file is private, so the script insists on `PRIVAT` in its name and a place outside this folder.
+It has its own storage and cannot be installed as an app. In some browsers that storage belongs to the place of the file, so download a backup before you move or rename it. With `--plan backup.json` it contains a plan from the start. Such a file is private, so the script insists on `PRIVATE` in its name and a place outside this folder.
 
 ## Change the code
 
 Plain JavaScript and CSS, no framework, no dependencies. After every change in `css/`, `js/`, `fonts/` or `icons/`:
 
 ```sh
-python3 werkzeug/richten.py    # writes file lists, checksums and version
-python3 werkzeug/pruefen.py    # looks for keys, addresses and private files
-node tests/lauf.js             # all tests, needs Playwright
+python3 tools/stamp.py    # writes file lists, checksums and version
+python3 tools/check.py    # looks for keys, addresses and private files
+node tests/run.js             # all tests, needs Playwright
 ```
 
-- [docs/aufbau.md](docs/aufbau.md) (German): architecture, storage format, how to add a function, a lens or an AI provider
-- [docs/gestaltung.md](docs/gestaltung.md) (German): the design language
-- [tests/README.md](tests/README.md) (German): how to install and run the tests
+- [docs/architecture.md](docs/architecture.md): architecture, storage format, how to add a feature, a lens or an AI provider
+- [docs/design.md](docs/design.md): the design language
+- [tests/README.md](tests/README.md): how to install and run the tests
 
-Before the first publication, run `python3 werkzeug/pruefen.py --verlauf`. It also searches the Git history, which becomes public as well.
+Before the first publication, run `python3 tools/check.py --verlauf`. It also searches the Git history, which becomes public as well.
 
 ## Browsers
 
@@ -130,13 +126,13 @@ Current Chrome, Edge, Firefox and Safari, on phones Safari from iOS 16.4 and Chr
 
 ## Known limits
 
-- The interface is German only, and the six areas of life are fixed.
+- The six areas of life are fixed.
 - The choice of years follows the plan: from the first date to at least four years from today. Dates more than ten years back or fifteen ahead stay in the plan but do not stretch any view.
 - One plan per browser. There are no shared plans for several people.
 - Reminders come only while the app is open. For reliable ones, export the calendar file.
 - There is no live connection to a calendar, only a link per step and a file for everything.
 - Installed on an iPhone, the app has its own storage, separate from Safari.
 
-## Licence
+## License
 
-Licence: not chosen yet. Until then the usual copyright applies: you may look at the code and fork it on GitHub, other use needs permission. The fonts in `fonts/`, apart from the drawn symbols in `kairos-zeichen.woff2`, are under the SIL Open Font License, see [fonts/OFL.txt](fonts/OFL.txt).
+License: not chosen yet. Until then the usual copyright applies: you may look at the code and fork it on GitHub, other use needs permission. The fonts in `fonts/`, apart from the drawn symbols in `kairos-symbols.woff2`, are under the SIL Open Font License, see [fonts/OFL.txt](fonts/OFL.txt).

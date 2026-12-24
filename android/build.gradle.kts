@@ -4,16 +4,16 @@ plugins {
     id("com.android.application") version "9.5.3"
 }
 
-/* Die Fassung steht nur in programm/package.json. Aus 2.1.0 wird 2010099, aus 2.1.0-beta.3 wird 2010033:
-   Android nimmt nur Aktualisierungen mit höherer Zahl an, und eine Vorabfassung liegt damit immer unter der fertigen. */
+/* The version is only in desktop/package.json. 2.1.0 becomes 2010099, 2.1.0-beta.3 becomes 2010033:
+   Android only accepts updates with a higher number, and this way a pre-release is always below the finished version. */
 val wurzel = layout.projectDirectory.dir("..")
-val fassung = (JsonSlurper().parseText(providers.fileContents(wurzel.file("programm/package.json")).asText.get()) as Map<*, *>)["version"] as String
+val fassung = (JsonSlurper().parseText(providers.fileContents(wurzel.file("desktop/package.json")).asText.get()) as Map<*, *>)["version"] as String
 val nummer = Regex("""(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)\.(\d+))?""").matchEntire(fassung)
     ?.destructured?.let { (a, b, c, art, n) ->
-        check(b.toInt() < 100 && c.toInt() < 100 && (n.isEmpty() || n.toInt() < 30)) { "Fassung $fassung passt nicht in die Zählung" }
+        check(b.toInt() < 100 && c.toInt() < 100 && (n.isEmpty() || n.toInt() < 30)) { "Version $fassung does not fit into the numbering" }
         a.toInt() * 1_000_000 + b.toInt() * 10_000 + c.toInt() * 100 +
             when (art) { "alpha" -> n.toInt(); "beta" -> 30 + n.toInt(); "rc" -> 60 + n.toInt(); else -> 99 }
-    } ?: error("Die Fassung $fassung in programm/package.json hat nicht die Form 2.1.0 oder 2.1.0-beta.1")
+    } ?: error("The version $fassung in desktop/package.json does not have the form 2.1.0 or 2.1.0-beta.1")
 
 android {
     namespace = "io.github.shrarus.kairos"
@@ -28,14 +28,14 @@ android {
         versionName = fassung
     }
     androidResources {
-        localeFilters += "de"
+        localeFilters += "en"
     }
     buildFeatures {
         buildConfig = true
     }
     buildTypes {
         release {
-            // Unterschrieben wird danach, außerhalb von Gradle, siehe README.md. So kommt der Schlüssel nie in den Bau.
+            // The app is signed afterwards, outside Gradle, see README.md. This way the key never gets into the build.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
@@ -46,11 +46,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     dependenciesInfo {
-        // Verschlüsselte Liste für Google Play. Hier nutzlos, und niemand sonst könnte sie lesen.
+        // An encrypted list for Google Play. Useless here, and nobody else could read it.
         includeInApk = false
     }
     lint {
-        checkReleaseBuilds = false // läuft im Workflow als eigener Schritt
+        checkReleaseBuilds = false // runs as a step of its own in the workflow
     }
 }
 
@@ -60,7 +60,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 }
 
-/* ---- Webseite und Zeichen ---- kommen beim Bauen unverändert aus dem Wurzelordner. Im Projekt liegt nichts doppelt. */
+/* ---- Web page and icons ---- come unchanged from the root folder during the build. Nothing exists twice in the project. */
 abstract class Uebernehmen : DefaultTask() {
     @get:Inject
     abstract val dateien: FileSystemOperations
@@ -69,11 +69,11 @@ abstract class Uebernehmen : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val quelle: ConfigurableFileCollection
 
-    /** Unterordner im Ziel */
+    /** Subfolder in the target */
     @get:Input
     abstract val unter: Property<String>
 
-    /** Neue Namen, wo die alten als Name einer Android-Ressource nicht gehen */
+    /** New names where the old ones do not work as the name of an Android resource */
     @get:Input
     abstract val namen: MapProperty<String, String>
 
@@ -91,18 +91,18 @@ abstract class Uebernehmen : DefaultTask() {
     }
 }
 
-val bilder = mapOf("maske-512.png" to "zeichen.png", "mono-512.png" to "zeichen_einfarbig.png", "kurz-karte.png" to "kurz_karte.png",
-    "kurz-heute.png" to "kurz_heute.png", "kurz-neu.png" to "kurz_neu.png", "kurz-ki.png" to "kurz_ki.png")
+val bilder = mapOf("maskable-512.png" to "glyphs.png", "mono-512.png" to "zeichen_einfarbig.png", "shortcut-map.png" to "kurz_karte.png",
+    "shortcut-today.png" to "kurz_heute.png", "shortcut-new.png" to "kurz_neu.png", "shortcut-ai.png" to "kurz_ki.png")
 androidComponents {
     onVariants { art ->
         val name = art.name.replaceFirstChar(Char::uppercase)
         val webseite = tasks.register<Uebernehmen>("webseite$name") {
-            description = "Kopiert die Webseite in die App"
+            description = "Copies the web page into the app"
             quelle.from(fileTree(wurzel) { include("index.html", "manifest.webmanifest", "css/**", "js/**", "fonts/**", "icons/**") })
             unter = "web"
         }
         val zeichen = tasks.register<Uebernehmen>("zeichen$name") {
-            description = "Kopiert die Zeichen für App und Kurzbefehle"
+            description = "Copies the icons for the app and the shortcuts"
             quelle.from(bilder.keys.map { wurzel.file("icons/$it") })
             namen = bilder
             unter = "drawable-nodpi"
@@ -112,7 +112,7 @@ androidComponents {
     }
 }
 
-/* Für den Workflow: ./gradlew -q fassung */
+/* For the workflow: ./gradlew -q fassung */
 tasks.register("fassung") {
     val text = "$fassung $nummer"
     doLast { println(text) }

@@ -48,14 +48,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/** Das eine Fenster der App: eine WebView mit der Webseite aus assets/web. Was die Seite darüber hinaus darf, steht in Huelle. */
+/** The one window of the app: a WebView with the web page from assets/web. What else the page may do is in Shell. */
 public final class MainActivity extends Activity {
     private static final int DATEI = 21;
     private static final String ANSICHT = "ansicht";
 
     private FrameLayout rahmen;
     private WebView web;
-    private Huelle huelle;
+    private Shell huelle;
     private ValueCallback<Uri[]> auswahl;
     private boolean bereit;
     private String spaeter = "";
@@ -68,31 +68,31 @@ public final class MainActivity extends Activity {
         rahmen = new FrameLayout(this);
         rahmen.setBackgroundColor(Color.BLACK);
         setContentView(rahmen);
-        huelle = new Huelle(this);
+        huelle = new Shell(this);
         if (Build.VERSION.SDK_INT >= 33)
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::zurueck);
-        // Beim Wiederherstellen und aus der Liste der letzten Apps käme sonst ein alter Kurzbefehl noch einmal
+        // Otherwise an old shortcut would come again when restoring and from the list of recent apps
         boolean neu = alt == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0;
         baue(neu ? ziel(getIntent()) : alt == null ? "" : alt.getString(ANSICHT, ""));
     }
 
     private static String ziel(Intent i) {
-        return Regeln.zielAus(i.getStringExtra(ANSICHT), i.getDataString());
+        return Rules.zielAus(i.getStringExtra(ANSICHT), i.getDataString());
     }
 
-    /* ==================== Seite aufbauen ==================== */
+    /* ==================== Build the page ==================== */
     @SuppressLint({"SetJavaScriptEnabled", "RequiresFeature"})
     private void baue(String ziel) {
         int fassung;
         try {
-            fassung = Regeln.webviewFassung(WebSettings.getDefaultUserAgent(this));
-            if (fassung < Regeln.WEBVIEW_MIN || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+            fassung = Rules.webviewFassung(WebSettings.getDefaultUserAgent(this));
+            if (fassung < Rules.WEBVIEW_MIN || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
                     || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
                 zuAlt();
                 return;
             }
             web = new WebView(this);
-        } catch (RuntimeException e) { // gar keine WebView da, oder sie wird gerade aktualisiert
+        } catch (RuntimeException e) { // there is no WebView at all, or it is being updated right now
             zuAlt();
             return;
         }
@@ -107,29 +107,29 @@ public final class MainActivity extends Activity {
         s.setGeolocationEnabled(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setUseWideViewPort(true);
-        s.setBuiltInZoomControls(true); // zwei Finger vergrößern, wie im Browser
+        s.setBuiltInZoomControls(true); // two fingers zoom in, as in the browser
         s.setDisplayZoomControls(false);
         CookieManager.getInstance().setAcceptCookie(false);
         web.setBackgroundColor(Color.BLACK);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        // Sonst bietet das Handy an, die Schlüssel für GitHub und die KI im Google-Konto zu speichern
+        // Otherwise the phone offers to save the keys for GitHub and the AI in the Google account
         web.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         web.setWebViewClient(new Seite());
         web.setWebChromeClient(new Fenster());
 
-        Set<String> nurWir = Set.of(Regeln.HERKUNFT);
+        Set<String> nurWir = Set.of(Rules.HERKUNFT);
         WebViewCompat.addWebMessageListener(web, "kairosHuelle", nurWir, huelle);
         WebViewCompat.addDocumentStartJavaScript(web, huelleSkript(), nurWir);
 
         rahmen.removeAllViews();
         rahmen.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         ViewCompat.requestApplyInsets(rahmen);
-        web.loadUrl(ziel.isEmpty() ? Regeln.SEITE : Regeln.SEITE + "#" + ziel);
+        web.loadUrl(ziel.isEmpty() ? Rules.SEITE : Rules.SEITE + "#" + ziel);
         web.requestFocus();
     }
 
     private String huelleSkript() {
-        try (InputStream ein = getResources().openRawResource(R.raw.huelle)) {
+        try (InputStream ein = getResources().openRawResource(R.raw.shell)) {
             byte[] b = new byte[ein.available()];
             int n = 0;
             for (int k; n < b.length && (k = ein.read(b, n, b.length - n)) > 0; ) n += k;
@@ -141,10 +141,10 @@ public final class MainActivity extends Activity {
     }
 
     /**
-     * Der Rahmen hält den Abstand zu Statusleiste, Kamera und Gestenleiste, bei jeder WebView gleich. Seit Fassung 144 könnte die Seite das mit
-     * env(safe-area-inset-…) auch selbst, ihre Dialoge lägen dann aber hochkant unter der Statusleiste. Darum erfährt sie nichts von den Rändern.
-     * Sichtbar ist kein Unterschied, der Rahmen ist so schwarz wie die Seite. Die Tastatur verkleinert die Seite, so wie es
-     * interactive-widget=resizes-content im Browser tut.
+     * The frame keeps the distance to the status bar, camera and gesture bar, the same for every WebView. Since version 144 the page could do this
+     * itself with env(safe-area-inset-…), but then its dialogs would lie under the status bar in portrait mode. So it learns nothing about the insets.
+     * There is no visible difference, the frame is as black as the page. The keyboard makes the page smaller, just as
+     * interactive-widget=resizes-content does in the browser.
      */
     private void raender() {
         int[] arten = {WindowInsetsCompat.Type.statusBars(), WindowInsetsCompat.Type.navigationBars(), WindowInsetsCompat.Type.captionBar(),
@@ -158,11 +158,11 @@ public final class MainActivity extends Activity {
         });
     }
 
-    /* ==================== Was die WebView darf ==================== */
+    /* ==================== What the WebView may do ==================== */
     private final class Seite extends WebViewClient {
         private final WebViewAssetLoader.PathHandler dateien = new WebViewAssetLoader.AssetsPathHandler(MainActivity.this);
-        /** Alles unter unserer Adresse kommt aus assets/web. Einen Server dahinter gibt es nicht. */
-        private final WebViewAssetLoader lader = new WebViewAssetLoader.Builder().setDomain(Regeln.HOST)
+        /** Everything under our address comes from assets/web. There is no server behind it. */
+        private final WebViewAssetLoader lader = new WebViewAssetLoader.Builder().setDomain(Rules.HOST)
                 .addPathHandler("/", pfad -> dateien.handle("web/" + (pfad.isEmpty() ? "index.html" : pfad))).build();
 
         @Override
@@ -170,12 +170,12 @@ public final class MainActivity extends Activity {
             return lader.shouldInterceptRequest(r.getUrl());
         }
 
-        /** Das Fenster verlässt die eigene Seite nie. Links gehen in den Browser, aber nur nach einem Tippen. */
+        /** The window never leaves its own page. Links go to the browser, but only after a tap. */
         @Override
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             String adresse = r.getUrl().toString();
-            if (r.isForMainFrame() && Regeln.eigeneSeite(adresse)) return false;
-            if (r.hasGesture() && Regeln.nachAussen(adresse)) oeffneAussen(adresse);
+            if (r.isForMainFrame() && Rules.eigeneSeite(adresse)) return false;
+            if (r.hasGesture() && Rules.nachAussen(adresse)) oeffneAussen(adresse);
             return true;
         }
 
@@ -183,9 +183,9 @@ public final class MainActivity extends Activity {
         public void onPageStarted(WebView v, String adresse, android.graphics.Bitmap bild) {
             bereit = false;
             huelle.seiteWeg();
-            if (Regeln.eigeneSeite(adresse)) return;
+            if (Rules.eigeneSeite(adresse)) return;
             v.stopLoading();
-            v.loadUrl(Regeln.SEITE);
+            v.loadUrl(Rules.SEITE);
         }
 
         @Override
@@ -196,11 +196,11 @@ public final class MainActivity extends Activity {
             gehZu(z);
         }
 
-        /** Android hat den Prozess der Seite beendet, meist aus Speichermangel. Ohne diese Antwort stürzt die ganze App ab. */
+        /** Android has ended the page's process, usually because memory ran low. Without this answer the whole app crashes. */
         @Override
         public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail warum) {
             if (v != web) return true;
-            String wo = Regeln.merkbar(v.getUrl());
+            String wo = Rules.merkbar(v.getUrl());
             boolean schonWieder = SystemClock.elapsedRealtime() - abgestuerzt < 10_000;
             abgestuerzt = SystemClock.elapsedRealtime();
             weg();
@@ -216,7 +216,7 @@ public final class MainActivity extends Activity {
             if (auswahl != null) auswahl.onReceiveValue(null);
             auswahl = antwort;
             try {
-                // Bewusst alle Arten: Sicherungen stehen je nach Handy als json, als Text oder ganz ohne Art im Ordner
+                // All types on purpose: depending on the phone, backups are in the folder as json, as text or without any type
                 startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                         .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, wie.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE), DATEI);
                 return true;
@@ -227,7 +227,7 @@ public final class MainActivity extends Activity {
             }
         }
 
-        /** Kamera, Mikrofon und Ähnliches braucht die Seite nicht */
+        /** The page needs no camera, microphone or the like */
         @Override
         public void onPermissionRequest(PermissionRequest r) {
             r.deny();
@@ -242,21 +242,21 @@ public final class MainActivity extends Activity {
         }
     }
 
-    /* ==================== Kurzbefehle, Zurück, Ergebnisse ==================== */
+    /* ==================== Shortcuts, back, results ==================== */
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         gehZu(ziel(i));
     }
 
-    /** ziel stammt immer aus Regeln, enthält also nur Buchstaben, Ziffern, - _ und = */
+    /** ziel always comes from Rules, so it only contains letters, digits, - _ and = */
     private void gehZu(String ziel) {
         if (ziel.isEmpty() || web == null) return;
         if (bereit) web.evaluateJavascript("location.hash='" + ziel + "'", null);
         else spaeter = ziel;
     }
 
-    /** Erst schließt die Seite, was oben liegt (js/start.js), dann geht es zur vorigen Ansicht, dann aus der App. Sie bleibt dabei im Hintergrund offen. */
+    /** First the page closes whatever is on top (js/start.js), then it goes to the previous view, then out of the app. The app stays open in the background. */
     private void zurueck() {
         if (web == null) {
             finish();
@@ -274,11 +274,11 @@ public final class MainActivity extends Activity {
             if ("true".equals(r)) fertig[0] = true;
             else weiter.run();
         });
-        v.postDelayed(weiter, 600); // falls die Seite nicht antwortet
+        v.postDelayed(weiter, 600); // in case the page does not answer
     }
 
     @Override
-    @SuppressLint("GestureBackNavigation") // nur bis Android 12, danach gilt der Aufruf in onCreate
+    @SuppressLint("GestureBackNavigation") // only up to Android 12, after that the call in onCreate applies
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
         zurueck();
@@ -293,7 +293,7 @@ public final class MainActivity extends Activity {
             if (was.getClipData() != null) for (int i = 0; i < was.getClipData().getItemCount(); i++) l.add(was.getClipData().getItemAt(i).getUri());
             else l.add(was.getData());
         }
-        // Eine fremde Dateiauswahl könnte sonst auf Dateien der App selbst zeigen
+        // Otherwise a third-party file picker could point to files of the app itself
         l.removeIf(u -> u == null || !"content".equals(u.getScheme()) || String.valueOf(u.getAuthority()).startsWith(getPackageName()));
         auswahl.onReceiveValue(l.isEmpty() ? null : l.toArray(new Uri[0]));
         auswahl = null;
@@ -308,7 +308,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle b) {
         super.onSaveInstanceState(b);
-        if (web != null) b.putString(ANSICHT, Regeln.merkbar(web.getUrl()));
+        if (web != null) b.putString(ANSICHT, Rules.merkbar(web.getUrl()));
     }
 
     @Override
@@ -331,7 +331,7 @@ public final class MainActivity extends Activity {
         web = null;
     }
 
-    /* ==================== Hinweis statt Seite ==================== */
+    /* ==================== Notice instead of the page ==================== */
     private void zuAlt() {
         ViewCompat.setOnApplyWindowInsetsListener(rahmen, null);
         int m = Math.round(24 * getResources().getDisplayMetrics().density);

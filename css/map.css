@@ -1,0 +1,20 @@
+/* ==================== Battlefield version 2: eye, structure points, symbol key ==================== */
+/* Enlarged eye: the structure points step back completely */
+#field #theatre.oculus #male{visibility:hidden}
+/* Low windows: smaller bodies, so that name and value end above the date bar */
+@media(min-width:761px) and (max-height:860px){#field #theatre:not(.linse) #male .mal{margin-top:-30px;transform-origin:50% 30px}#field #theatre:not(.linse) #male .mal canvas{width:52px;height:52px}}
+/* Structure points lie above the terrain, their names stay easy to read */
+#male .mal>span{border-radius:2px}
+#male .mal.fern>span{font-size:14px}#male .mal.fern>b{font-size:15px}
+/* Large view: no eye, the map starts higher up */
+#theatre.expanded #keyZ{top:60px}
+@media(max-width:760px){
+ /* One row below the eye, the terrain starts below it */
+ #field #theatre:not(.linse) #male .mal{margin-top:-17px}
+ #field #theatre:not(.linse) #male .mal.fern{margin-top:-4px}
+ #male .mal.fern>span{font-size:12px}
+ /* The symbol key sits between time range and camera */
+ #field #theatre #keyZ{top:auto;bottom:3px;right:133px;min-width:36px;min-height:39px;padding:3px;border:0;background:none;backdrop-filter:none}
+}
+@media(max-width:352px){#field #theatre #keyZ{bottom:44px;right:2px;background:#000b}}
+@media(max-width:372px){#field #theatre:not(.linse) #male .mal{width:64px;margin-left:-32px}}

@@ -1,4 +1,4 @@
-// Ein einziges Modul: Dieser Ordner ist die App. Pakete kommen nur von Google und Maven Central.
+// A single module: this folder is the app. Packages come only from Google and Maven Central.
 pluginManagement {
     repositories {
         google()

@@ -2,15 +2,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Nur für Erinnerungen. Android fragt erst, wenn jemand sie in Kairos einschaltet. -->
+    <!-- Only for reminders. Android does not ask until someone turns them on in Kairos. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Bringt androidx.core für einen Zweck mit, den es hier nicht gibt -->
+    <!-- androidx.core brings this along for a purpose that does not exist here -->
     <permission android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" tools:node="remove" />
     <uses-permission android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" tools:node="remove" />
 
-    <!-- Kein Backup: Plan und Schlüssel liegen im selben Speicher der WebView und lassen sich nicht trennen. Die Schlüssel
-         gehören nicht in eine Cloud. Den Plan sichern der Abgleich mit GitHub und „Sicherung herunterladen“. -->
+    <!-- No backup: the plan and the keys are in the same storage of the WebView and cannot be separated. The keys do not
+         belong in a cloud. The sync with GitHub and “Download backup” keep the plan safe. -->
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/kein_backup"
@@ -23,10 +23,10 @@
         android:theme="@style/Kairos"
         tools:targetApi="33">
 
-        <!-- Die WebView meldet nichts über ihre Benutzung an Google -->
+        <!-- The WebView reports nothing about its use to Google -->
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
 
-        <!-- Eine Drehung oder ein geteilter Bildschirm baut die Seite nicht neu auf -->
+        <!-- Rotating or splitting the screen does not rebuild the page -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|touchscreen|uiMode|locale|layoutDirection|colorMode"
@@ -37,7 +37,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- „In der App öffnen“ auf der Webseite, siehe Regeln.zielAus -->
+            <!-- “Open in the app” on the web page, see Rules.zielAus -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -47,7 +47,7 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/kurzbefehle" />
         </activity>
 
-        <!-- Reicht nur Dateien weiter, die gerade geteilt werden -->
+        <!-- Passes on only files that are being shared right now -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.teilen"
