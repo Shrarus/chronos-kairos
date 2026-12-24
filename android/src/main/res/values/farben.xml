@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="grund">#000000</color>
+    <color name="text">#ECE4FF</color>
+    <color name="leise">#A99BD0</color>
+    <color name="zeichen">#B57AFF</color>
+</resources>

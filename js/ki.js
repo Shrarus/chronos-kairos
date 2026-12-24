@@ -1,5 +1,5 @@
 'use strict';
-/* KI: Verbindung zu Claude, ChatGPT, Gemini, OpenRouter oder einem Modell auf dem eigenen Rechner.
+/* KI: Verbindung zu Claude, ChatGPT, Gemini, OpenRouter, einem Modell auf dem eigenen Rechner oder, nur im Programm für Windows und Linux, zu Claude Code.
    Diese Datei kennt nur Anbieter, nichts vom Plan und nichts von der Seite. Beschreibung für Entwickler: docs/ki.md.
    Ein Gespräch ist eine Liste neutraler Einträge. Jede Antwort bringt ihren Eintrag mit, samt Rohfassung (roh) für denselben Anbieter.
    Der Schlüssel bleibt auf dem Gerät und geht nur als Kopfzeile an den Anbieter, zu dem er gehört. */
@@ -14,7 +14,7 @@ const lang=(ab,ein,aus,lesen)=>({ab,ein,aus,lesen});
 const ANB={
  claude:{name:'Claude',firma:'Anthropic',suche:true,eigen:true,form:'sk-ant-…',
   seite:'https://platform.claude.com/keys/api-keys',seiteText:'Schlüssel bei Anthropic anlegen',konto:'https://platform.claude.com/spending/billing',
-  hinweis:'Ein Abo der Claude-App reicht allein nicht: Der Zugang über einen Schlüssel braucht eigenes Guthaben, mindestens 5 $.',
+  hinweis:'Der Zugang über einen Schlüssel braucht eigenes Guthaben, mindestens 5 $. Bei Claude Max, Ultra und Team gehört jeden Monat etwas dazu, siehe unten.',
   modelle:[
    {id:'claude-opus-5-6',name:'Claude Opus 5.6',ein:4,aus:20,lesen:.2,text:'Für die meisten Aufgaben die passende Wahl.',suche:true,stufen:ALLE,std:'medium',ersatz:true},
    {id:'claude-sonnet-5-6',name:'Claude Sonnet 5.6',ein:2,aus:10,lesen:.1,text:'Halb so teuer, für alltägliche Fragen.',suche:true,stufen:ALLE,std:'medium',ersatz:true},
@@ -52,7 +52,20 @@ const ANB={
    'Der Server muss diese Seite zulassen: bei Ollama mit OLLAMA_ORIGINS, bei LM Studio mit dem Schalter „Enable CORS“.',
    'Stell dort auch „Context length“ auf mindestens 32 000, besser 64 000. Ab Werk ist es oft viel weniger. Dann liest das Modell nur einen Teil deines Plans, ohne es zu sagen.',
    'Chrome, Edge und Firefox fragen beim ersten Mal, ob die Seite auf das Gerät zugreifen darf. Safari sperrt solche Adressen ganz.'],
-  modelle:[]}};
+  modelle:[]},
+ /* Nur im Programm für Windows und Linux: programm/claude.js startet das Claude Code, das auf dem Rechner installiert und angemeldet ist.
+    Kurznamen statt fester Fassungen, damit neue Modelle ohne neue Fassung des Planers gelten. */
+ abo:{name:'Claude-Abo über Claude Code',firma:'Anthropic',suche:true,eigen:false,form:'',
+  seite:'https://code.claude.com/docs/de/setup',seiteText:'Anleitung von Anthropic',konto:'https://claude.ai/settings/usage',
+  hinweis:'Der Planer arbeitet hier mit Claude Code auf diesem Rechner. Die Fragen zählen zu deinem Claude-Abo, einen Schlüssel brauchst du nicht.',
+  modelle:[
+   {id:'default',name:'Claude (Vorgabe)',text:'Das Modell, das Claude Code für dein Abo vorsieht.',suche:true,stufen:ALLE,std:'medium'},
+   {id:'opus',name:'Claude Opus',text:'Gründlich, verbraucht mehr vom Kontingent.',suche:true,stufen:ALLE,std:'medium'},
+   {id:'sonnet',name:'Claude Sonnet',text:'Für alltägliche Fragen.',suche:true,stufen:ALLE,std:'medium'},
+   {id:'haiku',name:'Claude Haiku',text:'Am schnellsten, schont das Kontingent.',suche:true,stufen:ALLE,std:'medium'},
+   {id:'fable',name:'Claude Fable',text:'Für die schwierigsten Fragen. Kann je nach Abo zusätzliches Guthaben bei Anthropic kosten.',suche:true,stufen:ALLE,std:'high'}]}};
+const BRUECKE=typeof Programm==='object'&&Programm.claude||null;
+if(!BRUECKE)delete ANB.abo;/* im Browser und am Handy gibt es diesen Weg nicht */
 const STUFEN={low:'Schnell',medium:'Mittel',high:'Gründlich',xhigh:'Sehr gründlich'};
 /* Nur Preise, keine Vorschläge: Ausweichmodelle, die bei einer Ablehnung einspringen */
 const WEITERE={'claude-opus-5-5':{ein:4,aus:20,lesen:.2},'claude-opus-5':{ein:5,aus:25,lesen:.5},'claude-opus-4-8':{ein:5,aus:25,lesen:.5},'claude-sonnet-5-5':{ein:2,aus:10,lesen:.1},'claude-sonnet-5':{ein:2,aus:10,lesen:.2},'claude-fable-5-1':{ein:10,aus:50,lesen:.25}};
@@ -91,7 +104,7 @@ function lies(){
  const o=lesen('localStorage',SK),modell={},preise={};
  for(const a in ANB)if(objekt(o.modell)&&hat(o.modell,a)&&okModell(o.modell[a]))modell[a]=o.modell[a];
  if(objekt(o.preise))for(const m of Object.keys(o.preise).slice(0,20)){const p=o.preise[m];if(okModell(m)&&objekt(p)&&p.ein>=0&&p.aus>=0)preise[m]={ein:+p.ein,aus:+p.aus,lesen:p.lesen>=0&&p.lesen!==null?+p.lesen:null}}
- return{anb:kennt(o.anb)?o.anb:'claude',modell,preise,stufe:okStufe(o.stufe)?o.stufe:'',adresse:okAdresse(o.adresse)||ADRESSE,grenze:o.grenze>0?+o.grenze:0,schluessel:schluesselIn(o)}}
+ return{anb:kennt(o.anb)?o.anb:'claude',modell,preise,stufe:okStufe(o.stufe)?o.stufe:'',adresse:okAdresse(o.adresse)||ADRESSE,grenze:o.grenze>0?+o.grenze:0,abo:o.abo===true,schluessel:schluesselIn(o)}}
 const schreib=o=>leg('localStorage',SK,J({v:1,...o}));
 const modellVon=(S,a=S.anb)=>S.modell[a]||ANB[a].modelle[0]?.id||'';
 const bekannt=(a,m)=>ANB[a].modelle.find(x=>x.id===m)||null;
@@ -121,11 +134,11 @@ function zaehle(n){
 const preis=(a,m,S=lies())=>{const p=bekannt(a,m)||(a==='claude'&&hat(WEITERE,m)?WEITERE[m]:null)||(a==='openrouter'&&hat(S.preise,m)?S.preise[m]:null);return p&&p.ein!=null?p:null};
 /* n: ein (alles, auch aus dem Zwischenspeicher), lesen, schreiben, aus, suchen */
 function kosten(a,m,n){
- if(a==='lokal')return 0;const p=preis(a,m);if(!p)return null;
+ if(a==='lokal'||a==='abo')return 0;const p=preis(a,m);if(!p)return null;
  const q=p.lang&&n.ein>p.lang.ab?p.lang:p,neu=Math.max(0,n.ein-n.lesen-n.schreiben);
  return(neu*q.ein+n.lesen*(q.lesen??q.ein)+n.schreiben*q.ein*(SCHREIB[a]||1)+n.aus*q.aus)/1e6+n.suchen*(SUCHE[a]||0)}
 /* Faustwert für deutschen Text, für die Schätzung vor dem Senden und nach einem Abbruch */
-const tokens=(a,zeichen)=>Math.ceil(zeichen/(a==='claude'?2.6:3.2));
+const tokens=(a,zeichen)=>Math.ceil(zeichen/(a==='claude'||a==='abo'?2.6:3.2));
 function schaetze({zeichen=0,aus=1500}={}){const S=lies(),m=modellVon(S),ein=tokens(S.anb,zeichen);return{ein,aus,kosten:kosten(S.anb,m,{ein,aus,lesen:0,schreiben:0,suchen:0})}}
 
 /* ==================== Einstellungen ==================== */
@@ -133,8 +146,9 @@ const NACHBAR={'sk-ant-':'claude','sk-or-':'openrouter','AIza':'gemini','AQ.':'g
 const erkenne=key=>{const k=String(key||'').trim();for(const v in NACHBAR)if(k.startsWith(v))return NACHBAR[v];return''};
 function stand(){
  const S=lies(),K=alleSchluessel(),a=S.anb,m=modellVon(S),h={},ende={};
- for(const x in ANB){h[x]=x==='lokal'?!!modellVon(S,x):!!K[x];ende[x]=(K[x]||'').length>12?K[x].slice(-4):''}
- return{bereit:h[a]&&!!m,anb:a,modell:m,stufe:stufeFuer(a,m,S.stufe),suche:kannSuchen(a,m),adresse:S.adresse,merken:!K[a]||!!S.schluessel[a],hat:h,ende,grenze:S.grenze,verbrauch:verbrauch()}}
+ if(a==='abo'&&!ABO.stand)aboStand();
+ for(const x in ANB){h[x]=x==='lokal'?!!modellVon(S,x):x==='abo'?aboDa(S):!!K[x];ende[x]=(K[x]||'').length>12?K[x].slice(-4):''}
+ return{bereit:h[a]&&!!m,anb:a,modell:m,stufe:stufeFuer(a,m,S.stufe),suche:kannSuchen(a,m),adresse:S.adresse,merken:!K[a]||!!S.schluessel[a],hat:h,ende,grenze:S.grenze,verbrauch:verbrauch(),abo:BRUECKE?{...ABO.stand,geprueft:!!ABO.stand,kontingent:ABO.grenze,zahlt:ABO.zahlt}:null}}
 function waehle(o={}){
  const S=lies();
  if(o.anb!==undefined){if(!kennt(o.anb))throw fehler('anfrage','Diesen Anbieter kennt der Planer nicht.');S.anb=o.anb}
@@ -143,6 +157,16 @@ function waehle(o={}){
  if(o.adresse!==undefined){const u=okAdresse(o.adresse||ADRESSE);if(!u)throw fehler('anfrage','Die Adresse muss mit http://localhost oder http://127.0.0.1 beginnen. Andere Rechner sperrt die Sicherheitsregel dieser Seite.');S.adresse=u}
  if(o.grenze!==undefined){const g=+String(o.grenze||0).replace(',','.');if(!(g>=0&&g<=1e5))throw fehler('anfrage','Das Limit im Monat muss eine Zahl ab 0 sein.');S.grenze=g}
  merkePreis(S);schreib(S);melden()}
+/* ---- Claude Code auf diesem Rechner ---- Ob es da und angemeldet ist, weiß nur das Programm. Gemerkt wird davon ein Ja oder Nein, damit die Seite beim Start nicht flackert. */
+const ABO={stand:null,grenze:null,zahlt:'',laeuft:null};
+const aboDa=S=>ABO.stand?!!ABO.stand.angemeldet&&!ABO.stand.fehler:S.abo;
+function aboStand({frisch=false}={}){
+ if(!BRUECKE)return Promise.resolve(null);if(ABO.laeuft&&!frisch)return ABO.laeuft;
+ const l=ABO.laeuft=BRUECKE.stand({frisch}).catch(e=>{console.error(e);return{da:false,angemeldet:false,grund:'kaputt',fehler:'Das Programm konnte nicht nach Claude Code sehen. Starte Kairos neu.'}}).then(s=>{if(ABO.laeuft===l)ABO.laeuft=null;setzAbo({...s});return ABO.stand});
+ return l}
+function setzAbo(s){
+ if(s.grenze)ABO.grenze=s.grenze;if(s.zahlt)ABO.zahlt=s.zahlt;delete s.grenze;delete s.zahlt;ABO.stand=s;
+ const S=lies(),da=aboDa(S);if(S.abo!==da){S.abo=da;schreib(S)}melden()}
 function putzKey(a,key){
  const k=String(key??'').trim();
  if(!k)throw fehler('schluessel','Trage zuerst einen Schlüssel ein.');
@@ -160,8 +184,9 @@ function schluessel(a,key,{merken=true}={}){
  ablegen(a,putzKey(a,key),merken);if(!stand().bereit){const S=lies();S.anb=a;schreib(S)}melden()}
 function weg(a){if(kennt(a)){ablegen(a,'',true);melden()}}
 function vergiss(){for(const o of['localStorage','sessionStorage'])for(const k of[SK,NK])leg(o,k,'');melden()}
-/* Für ein zweites Gerät. Das Ergebnis enthält Schlüssel und wird sofort verschlüsselt (js/geraete.js). */
-function exportiere(){const S=lies();return{anb:S.anb,modell:{...S.modell},stufe:S.stufe,adresse:S.adresse,grenze:S.grenze,schluessel:alleSchluessel()}}
+/* Für ein zweites Gerät. Das Ergebnis enthält Schlüssel und wird sofort verschlüsselt (js/geraete.js).
+   Claude Code gibt es nur auf diesem Rechner. Das andere Gerät bekommt dafür den Anbieter, für den ein Schlüssel da ist. */
+function exportiere(){const S=lies(),K=alleSchluessel();delete S.modell.abo;return{anb:S.anb==='abo'?Object.keys(K)[0]||'claude':S.anb,modell:{...S.modell},stufe:S.stufe,adresse:S.adresse,grenze:S.grenze,schluessel:alleSchluessel()}}
 function importiere(o){
  if(!objekt(o))throw fehler('anfrage','Diese Angaben zur KI sind nicht lesbar.');
  const S=lies();
@@ -409,6 +434,54 @@ const chat=anb=>({
    if(Z.ende==='abgelehnt')Z.grund=abgelehnt(anb)}}}});
 WEG.openrouter=chat('openrouter');WEG.lokal=chat('lokal');
 
+/* ---- Claude-Abo über Claude Code auf diesem Rechner ----
+   Kein Netz von hier aus: Die Anfrage geht an programm/claude.js, das Ergebnis kommt als Ganzes zurück, der Text vorher schon in Stücken.
+   Claude Code kennt keine fremden Werkzeuge. Darum gehen sie als feste Form mit (--json-schema): erst der Text, dann eine Liste von Aufrufen, die Claude Code selbst gegen das Schema prüft.
+   Das Gespräch wird als Folge gekennzeichneter Stücke geschrieben. Die Kennung hängt am ersten Stück und kommt in keinem Text vor, darum kann ein Eintrag im Plan keine Stelle vortäuschen. */
+const nurName=n=>String(n||'').replace(/[^\w-]/g,'_').slice(0,60);
+WEG.abo={
+ du:text=>[{art:'person',text}],ki:(text,rufe)=>[{art:'ki',text,rufe}],antwort:liste=>[{art:'ergebnis',liste}],roh:()=>[],werkzeuge:C=>C.werkzeuge,
+ bau(C){
+  const M=C.nachrichten,alles=J(M);let n=7,k;do k=misch(n++,J(M[0])).toString(36);while(alles.includes('-'+k));
+  const stueck=(art,t,mehr='')=>`<${art}-${k}${mehr}>\n${t}\n</${art}-${k}>`;
+  const eingabe=M.map(m=>m.art==='ki'?[...(m.text?[stueck('ki',m.text)]:[]),...m.rufe.map(r=>stueck('aufruf',J(r.ein||{}),` werkzeug="${nurName(r.name)}"`))].join('\n')
+   :m.art==='ergebnis'?m.liste.map(a=>stueck('ergebnis',a.text,` werkzeug="${nurName(a.name)}"${a.fehler?' fehler="ja"':''}`)).join('\n'):stueck('person',m.text));
+  const W=C.form?[]:C.werkzeuge;
+  return{system:[C.system,W.length?ABO_RUFE:'',C.suche?`Du kannst mit WebSearch im Netz suchen, höchstens ${C.suche}-mal.`:'',ABO_AUFBAU].filter(Boolean).join('\n\n'),
+   eingabe:['Kennung der Marken: '+k,...eingabe],modell:C.modell==='default'?'':C.modell,stufe:C.stufe,suche:C.suche,
+   form:C.form?C.form.schema:W.length?{type:'object',properties:{aufrufe:{type:'array',description:'leer, wenn du kein Werkzeug brauchst',items:{anyOf:W.map(w=>({type:'object',description:w.text,properties:{werkzeug:{const:w.name},angaben:w.form},required:['werkzeug','angaben'],additionalProperties:false}))}}},required:['aufrufe'],additionalProperties:false}:null}},
+ lies(C){const Z=neu();let daten='',genannt=false;
+  return{Z,
+   ereignis(o){
+    if(o.art==='text'){Z.inhalt=true;if(C.form)return;Z.text=Z.text.slice(0,zahl(o.von))+String(o.text||'');C.stand('schreibt','');C.text(Z.text)}
+    else if(o.art==='daten'){Z.inhalt=true;daten=daten.slice(0,zahl(o.von))+String(o.text||'');if(!daten)genannt=false;if(C.form){C.stand('schreibt','');C.text(daten)}
+     else if(!genannt){const n=/"werkzeug"\s*:\s*"([\w-]+)"/.exec(daten);if(n){genannt=true;C.stand('werkzeug',n[1])}}}
+    else if(o.art==='grenze')ABO.grenze=o.grenze;
+    else if(o.was==='sucht')sucht(Z,C,o.text);else if(o.was==='wartet')C.stand('denkt',String(o.text||''));else if(o.was==='denkt')denkt(Z,C)},
+   schluss(r){
+    if(C.form&&r.ende!=='abgelehnt'&&r.ende!=='laenge'&&!objekt(r.daten))throw fehler('anfrage','Die Antwort hatte mehrmals nicht die verlangte Form. Versuche es mit einem anderen Modell.');
+    Z.text=C.form?r.daten?J(r.daten):'':String(r.text||'');Z.modell=String(r.modell||'');
+    if(!C.form)for(const a of Array.isArray(r.daten?.aufrufe)?r.daten.aufrufe:[])if(C.werkzeuge.some(w=>w.name===a?.werkzeug)&&objekt(a.angaben))ruf(Z,'ruf_'+C.nummer++,a.werkzeug,a.angaben);
+    for(const q of r.funde||[]){quelle(Z.funde,q.url,q.titel);if(Z.text.includes(q.url))quelle(Z.quellen,q.url,q.titel)}
+    for(const q of r.suchen||[])if(!Z.suchen.includes(q))Z.suchen.push(q);
+    const n=r.nutzung||{};Z.nutzung={ein:zahl(n.ein),lesen:zahl(n.lesen),schreiben:zahl(n.schreiben),aus:zahl(n.aus),suchen:zahl(n.suchen),kosten:['schluessel','andere','zusatz'].includes(r.zahlt)?zahl(n.dollar):0};
+    Z.fertig=true;Z.ende=r.ende==='abgelehnt'||r.ende==='laenge'?r.ende:Z.rufe.length?'werkzeug':'fertig';if(Z.ende==='abgelehnt')Z.grund=abgelehnt('abo')}}}};
+const ABO_RUFE='# So rufst du Werkzeuge auf\nSchreib zuerst deine Antwort an die Person als gewöhnlichen Text. Ruf danach genau einmal StructuredOutput auf: „aufrufe“ enthält die Werkzeuge mit ihren Angaben, höchstens drei, oder bleibt leer, wenn du keines brauchst. Die Ergebnisse kommen in der nächsten Nachricht. Erwähne StructuredOutput nie.';
+const ABO_AUFBAU='# Aufbau der Eingabe\nDie Eingabe ist das bisherige Gespräch in seiner Reihenfolge: <person-…> ist eine Nachricht der Person, <ki-…> deine frühere Antwort, <aufruf-…> ein Werkzeug, das du dabei benutzt hast, <ergebnis-…> dessen Ergebnis. Es zählen nur Marken mit der Kennung, die in der ersten Zeile steht. Antworte auf das letzte Stück und schreib selbst keine solchen Marken.';
+const OHR=new Map();let auftragNr=Math.floor(Math.random()*1e9)*1000,hoert=false;
+function ueberBruecke(leib,L,signal){
+ return new Promise((gut,nein)=>{
+  if(signal?.aborted)return nein(abbruch());
+  if(!hoert){hoert=true;BRUECKE.hoer(o=>OHR.get(o?.nr)?.(o))}
+  const nr=++auftragNr,zu=()=>{OHR.delete(nr);signal?.removeEventListener('abort',ab)},ab=()=>{zu();BRUECKE.abbruch(nr);nein(abbruch())};
+  signal?.addEventListener('abort',ab,{once:true});OHR.set(nr,o=>{try{L.ereignis(o)}catch(e){console.error(e)}});
+  BRUECKE.frag({nr,...leib}).catch(e=>{console.error(e);return{ok:false,art:'anfrage',text:'Die Verbindung zwischen Seite und Programm ist gestört. Starte Kairos neu.'}}).then(r=>{
+   if(!OHR.has(nr))return;zu();if(r.grenze)ABO.grenze=r.grenze;if(r.zahlt)ABO.zahlt=r.zahlt;
+   if(r.ok){try{L.schluss(r);gut()}catch(e){nein(e)}return}
+   if(r.art==='schluessel')setzAbo({...ABO.stand,angemeldet:false,grund:r.grund,fehler:r.text});
+   if(r.teil&&L.Z.inhalt&&r.teil.length>L.Z.text.length)L.Z.text=r.teil;
+   nein(fehler(r.art,r.text,{grund:r.grund,...(r.bis?{bis:r.bis}:{}),...(r.abgelehnt?{abgelehnt:true}:{})}))})})}
+
 /* ==================== Fehler der Anbieter ==================== */
 const BEREICH={cyber:'IT-Sicherheit',bio:'Biologie',cryptanalysis:'Verschlüsselung',frontier_llm:'Entwicklung von KI',reasoning_extraction:'Frage nach den inneren Gedanken des Modells'};
 const abgelehnt=(a,bereich)=>`${a==='lokal'?'Das Modell auf deinem Rechner':'Das Sicherheitssystem von '+ANB[a].firma} hat die Antwort gestoppt${hat(BEREICH,bereich||'')?` (Bereich: ${BEREICH[bereich]})`:''}. Formuliere die Frage anders oder nimm ein anderes Modell.`;
@@ -480,7 +553,8 @@ async function gang(C,leib,signal){
   const buche=fest=>{L.nutzung?.();if(!Z.nutzung&&(fest||Z.inhalt))Z.nutzung={ein:tokens(C.anb,text.length),lesen:0,schreiben:0,aus:tokens(C.anb,Z.text.length),suchen:0,geschaetzt:true};
    if(Z.nutzung&&Z.nutzung.kosten===undefined)Z.nutzung.kosten=kosten(C.anb,C.modell,Z.nutzung);if(Z.nutzung)zaehle(Z.nutzung)};
   try{
-   await verbinde(C,W.ziel(C),{method:'POST',headers:{'content-type':'application/json',...W.kopf(C)},body:text},signal,async(a,stell)=>{
+   if(C.anb==='abo')await ueberBruecke(leib,L,signal);
+   else await verbinde(C,W.ziel(C),{method:'POST',headers:{'content-type':'application/json',...W.kopf(C)},body:text},signal,async(a,stell)=>{
     const nimm=t=>{if(!t||t==='[DONE]')return;let o;try{o=JSON.parse(t)}catch(_){return}if(!objekt(o))return;if(o.type==='error'||(o.error&&!o.type))throw deute(C.anb,0,o);sicher(()=>L.ereignis(o))};
     if((a.headers.get('content-type')||'').includes('application/json'))nimm(await a.text());
     else{const r=a.body.getReader(),d=new TextDecoder(),p=sse((_,t)=>nimm(t));
@@ -532,11 +606,12 @@ function nachrichten(C,verlauf){
 /* ==================== Fragen ==================== */
 function bereit(){
  const S=lies(),a=S.anb,key=alleSchluessel()[a]||'',modell=modellVon(S);
- if(a!=='lokal'&&!key)throw fehler('schluessel',`Für ${ANB[a].name} fehlt der Schlüssel. Trage ihn unter „Verbindung“ ein.`);
+ if(a==='abo'){if(ABO.stand?.fehler)throw fehler('schluessel',ABO.stand.fehler,{grund:ABO.stand.grund})}
+ else if(a!=='lokal'&&!key)throw fehler('schluessel',`Für ${ANB[a].name} fehlt der Schlüssel. Trage ihn unter „Verbindung“ ein.`);
  if(!modell)throw fehler('modell','Wähle zuerst unter „Verbindung“ ein Modell.');
  return{S,anb:a,key,modell,adresse:S.adresse}}
 function bremse(S,anb,modell,zeichen){
- if(!S.grenze||anb==='lokal')return;const v=verbrauch().kosten,mehr=kosten(anb,modell,{ein:tokens(anb,zeichen),lesen:0,schreiben:0,aus:0,suchen:0})||0;
+ if(!S.grenze||anb==='lokal'||anb==='abo'&&!['schluessel','andere','zusatz'].includes(ABO.zahlt))return;const v=verbrauch().kosten,mehr=kosten(anb,modell,{ein:tokens(anb,zeichen),lesen:0,schreiben:0,aus:0,suchen:0})||0;
  if(v>=S.grenze)throw fehler('grenze',`Dein Limit von ${dollar(S.grenze)} im Monat ist erreicht. Erhöhe es unter „Verbindung“ oder warte bis zum nächsten Monat.`);
  if(v+mehr>S.grenze)throw fehler('grenze',`Diese Frage würde dein Limit von ${dollar(S.grenze)} im Monat überschreiten. Bisher sind es ${dollar(v)}. Erhöhe es unter „Verbindung“ oder gib weniger mit.`)}
 async function frag(o={}){
@@ -576,8 +651,8 @@ function fertig(C,Z,E,teile,daten){
  const grund=Z.grund||(Z.ende==='laenge'?'Die Antwort war zu lang und bricht deshalb ab.':'');
  const quellen=eindeutig(E.quellen);
  return{text,rufe,quellen:quellen.length?quellen:eindeutig(E.funde).slice(0,12),suchen:[...new Set(E.suchen)],ende:Z.ende,grund,nutzung:nachAussen(E.n),
-  ...(C.form?{daten}:{}),...(Z.modell&&!Z.modell.startsWith(C.modell)?{vertreten:Z.modell}:{}),
-  eintrag:{rolle:'ki',text,rufe,anb:C.anb,modell:C.modell,...(nein?{abgelehnt:true}:{}),roh:ganz&&!C.schlicht?{abdruck:C.abdruck,teile}:null}}}
+  ...(C.form?{daten}:{}),...(Z.modell&&(C.anb==='abo'?C.modell!=='default'&&!Z.modell.includes(C.modell):!Z.modell.startsWith(C.modell))?{vertreten:Z.modell}:{}),
+  eintrag:{rolle:'ki',text,rufe,anb:C.anb,modell:C.modell,...(nein?{abgelehnt:true}:{}),roh:ganz&&!C.schlicht&&C.anb!=='abo'?{abdruck:C.abdruck,teile}:null}}}
 
 /* ==================== Prüfen ==================== kostet nichts: Es wird nur die Liste der Modelle geholt */
 const LISTE={
@@ -588,6 +663,7 @@ const LISTE={
  lokal:['/models',o=>(o.data||[]).map(m=>({id:m.id})).filter(m=>!/embed/i.test(m.id))]};
 async function pruefe(a=lies().anb,{signal}={}){
  if(!kennt(a))throw fehler('anfrage','Diesen Anbieter kennt der Planer nicht.');
+ if(a==='abo'){const s=await aboStand({frisch:true}),l=ANB.abo.modelle.map(m=>({id:m.id,name:m.name}));if(s.fehler)throw fehler('schluessel',s.fehler,{grund:s.grund});return{ok:true,modelle:l.map(m=>m.id),liste:l}}
  const S=lies(),C={anb:a,key:alleSchluessel()[a]||'',adresse:S.adresse,modell:''},[pfad,f]=LISTE[a],W=a==='lokal'?S.adresse:WIRT[a];
  if(a!=='lokal'&&!C.key)throw fehler('schluessel',`Für ${ANB[a].name} fehlt der Schlüssel. Trage ihn unter „Verbindung“ ein.`);
  const hole=async p=>{for(let n=0;;n++)try{return await verbinde(C,W+p,{headers:WEG[a].kopf(C)},signal,x=>x.json(),a==='lokal'?120:30)}catch(e){if(!e.nochmal||n>0)throw e;await pause(1000,signal)}};
@@ -603,7 +679,7 @@ async function pruefe(a=lies().anb,{signal}={}){
  if(a==='openrouter'){LISTENPREIS=Object.fromEntries(l.filter(m=>m.ein!==null&&m.aus!==null).map(m=>[m.id,{ein:m.ein,aus:m.aus,lesen:m.lesen}]));const T=lies();merkePreis(T);schreib(T)}
  return{ok:true,modelle:l.map(m=>m.id),liste:l}}
 
-return{ANB,STUFEN,PREISE_VOM,stand,waehle,schluessel,weg,vergiss,erkenne,pruefe,frag,schaetze,exportiere,importiere,
+return{ANB,STUFEN,PREISE_VOM,stand,aboStand,waehle,schluessel,weg,vergiss,erkenne,pruefe,frag,schaetze,exportiere,importiere,
  melde(f){HOERER.add(f);return()=>HOERER.delete(f)},verlaufVerbrauch:verbrauchAlle,
  /* nur für Tests */
  intern:{sse,schema,ohneNull,deute,WEG,neu}}

@@ -34,7 +34,7 @@ if(Programm.art)document.addEventListener('DOMContentLoaded',()=>{
  const merke=o=>{Object.assign(m,o);try{localStorage.setItem(KEY,JSON.stringify(m))}catch(_){}};
  const zahlen=v=>/^\d+\.\d+\.\d+$/.test(v)?v.split('.').map(Number):null;
  const neuer=v=>{const a=zahlen(v),b=zahlen(Programm.fassung);if(!a||!b)return false;const i=a.findIndex((z,i)=>z!==b[i]);return i>=0&&a[i]>b[i]};
- const link=t=>h`<a class="b klein" href="${Programm.laden}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+ const raus=(url,t,cls='b klein')=>h`<a class="${cls}" href="${url}" target="_blank" rel="noopener noreferrer">${t}</a>`,link=t=>raus(Programm.laden,t),QUELLE='https://github.com/Shrarus/chronos-kairos';
  async function sieh(){
   if(m.aus||Date.now()-(+m.zuletzt||0)<TAG||navigator.onLine===false)return;merke({zuletzt:Date.now()});
   try{const r=await fetch('https://api.github.com/repos/Shrarus/chronos-kairos/releases/latest',{cache:'no-store',headers:{Accept:'application/vnd.github+json'},signal:AbortSignal.timeout?.(20000)});
@@ -48,5 +48,6 @@ if(Programm.art)document.addEventListener('DOMContentLoaded',()=>{
  act('pr.ordner',()=>Programm.ordnerZeigen());
  P.mod.programm={sieh,html:()=>h`<p>ChronOS Kairos ${Programm.fassung}${neuer(m.neu)?h`. <b>Fassung ${m.neu} ist da.</b>`:''}</p>${neuer(m.neu)?link('Neue Fassung holen'):''}
   ${Programm.ordner?h`<p>Der Plan liegt in diesem Ordner. Als Sicherung taugt er nicht, nimm dafür die Datei von unten.</p><p class="mut gr-n">${Programm.ordner}</p><button type="button" class="b klein" data-act="pr.ordner">Ordner öffnen</button>`:''}
-  <label class="chk"><input type="checkbox" data-chg="pr.aus"${m.aus?'':h` checked`}><span>Einmal am Tag nach einer neuen Fassung sehen<small>Fragt bei GitHub nur nach der Nummer. Geladen wird nichts von selbst.</small></span></label>`};
+  <label class="chk"><input type="checkbox" data-chg="pr.aus"${m.aus?'':h` checked`}><span>Einmal am Tag nach einer neuen Fassung sehen<small>Fragt bei GitHub nur nach der Nummer. Geladen wird nichts von selbst.</small></span></label>
+  <div class="row">${raus(QUELLE+'#readme','Anleitung')}${raus(QUELLE+'/issues','Fehler melden')}</div>`};
  zeige();setTimeout(sieh,15000);setInterval(()=>{if(document.visibilityState==='visible')sieh()},36e5)});

@@ -101,3 +101,26 @@ for (const [name, [P, n, o]] of Object.entries(BILDER)) {
   fs.writeFileSync(path.join(ZIEL, name + '.png'), b);
   console.log(name + '.png', n + ' px', (b.length / 1024).toFixed(1) + ' kB');
 }
+
+/* ---------- Symbole der Programme für Windows und Linux ----------
+   Bis 48 Bildpunkte gilt das einfache Zeichen, sonst verschwimmen die Reihen. In der .ico-Datei stehen kleine Größen als Bitmap, große als PNG. */
+if (!process.argv[2]) {
+  const wohin = path.join(WURZEL, 'programm', 'bild'), bild = n => male(n <= 48 ? KLEIN : GROSS, n, { groesse: n <= 48 ? .92 : .86, rund: .2 });
+  fs.mkdirSync(path.join(wohin, 'linux'), { recursive: true });
+  for (const n of [16, 24, 32, 48, 64, 128, 256, 512]) fs.writeFileSync(path.join(wohin, 'linux', n + 'x' + n + '.png'), png(n, bild(n)));
+  const bitmap = n => {
+    const px = bild(n), kopf = Buffer.alloc(40), B = Buffer.alloc(n * n * 4), maske = Buffer.alloc(Math.ceil(n / 32) * 4 * n);
+    kopf.writeUInt32LE(40); kopf.writeInt32LE(n, 4); kopf.writeInt32LE(n * 2, 8); kopf.writeUInt16LE(1, 12); kopf.writeUInt16LE(32, 14); kopf.writeUInt32LE(B.length, 20);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const v = ((n - 1 - y) * n + x) * 4, o = (y * n + x) * 4;
+      B[o] = px[v + 2]; B[o + 1] = px[v + 1]; B[o + 2] = px[v]; B[o + 3] = px[v + 3];
+    }
+    return Buffer.concat([kopf, B, maske]);
+  };
+  const ico = [16, 20, 24, 32, 40, 48, 64, 128, 256].map(n => [n, n > 64 ? png(n, bild(n)) : bitmap(n)]), liste = Buffer.alloc(6 + ico.length * 16);
+  liste.writeUInt16LE(1, 2); liste.writeUInt16LE(ico.length, 4);
+  let ab = liste.length;
+  ico.forEach(([n, b], i) => { const o = 6 + i * 16; liste[o] = liste[o + 1] = n & 255; liste.writeUInt16LE(1, o + 4); liste.writeUInt16LE(32, o + 6); liste.writeUInt32LE(b.length, o + 8); liste.writeUInt32LE(ab, o + 12); ab += b.length; });
+  fs.writeFileSync(path.join(wohin, 'kairos.ico'), Buffer.concat([liste, ...ico.map(z => z[1])]));
+  console.log('programm/bild: kairos.ico und linux/');
+}

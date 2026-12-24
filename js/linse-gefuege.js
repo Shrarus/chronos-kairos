@@ -253,7 +253,7 @@ function strangfaden(g,M,B,F,f,t,w){
 
 /* Beschriftung: wenige Namen, die sich nie überdecken. Wichtiges zuerst. */
 function schrift(g,M,B,F,f,wahl,al,da){
- const N=M.N,S=N.S,mob=B.mobil,gr=mob?10:11,cw=gr*.6,L=[],belegt=[];g.font=`500 ${gr}px "JetBrains Mono",monospace`;g.textBaseline='middle';g.textAlign='left';
+ const N=M.N,S=N.S,mob=B.mobil,gr=mob?10:11,cw=gr*.6,L=[],belegt=[];g.font=`500 ${gr}px "JetBrains Mono",Zeichen,monospace`;g.textBaseline='middle';g.textAlign='left';
  const frei=(x,y,w,h)=>x>=B.x+3&&y>=B.y+3&&x+w<=B.x+B.w-3&&y+h<=B.y+B.h-1&&!belegt.some(b=>x<b[2]&&x+w>b[0]&&y<b[3]&&y+h>b[1]);
  const setze=(z,x0,y0,r,c,a,orte,hoch=99,treu=0)=>{const w=Math.max(...z.map(s=>s.length))*cw+8,h=z.length*(gr+3)+3;let best=null;for(const o of orte){const x=o[0]==='u'||o==='o'?clamp(x0-w/2+(o==='ur'?w*.42:o==='ul'?-w*.42:0),B.x+3,B.x+B.w-3-w):o==='r'?x0+r+4:x0-r-4-w,y=o[0]==='u'?y0+r+3:o==='o'?y0-r-3-h:y0-h/2;if(!frei(x,y,w,h))continue;let k=0;for(const q of M.p)if(q.x>x-q.r&&q.x<x+w+q.r&&q.y>y-q.r&&q.y<y+h+q.r)k+=wahl&&!wahl.ids.has(q.id)?.3:q.s.fertig?.4:1;if(!wahl)for(const q of M.kw)if(q[0]>x-3&&q[0]<x+w+3&&q[1]>y-3&&q[1]<y+h+3)k+=.9;for(const q of N.welten)if(Math.abs(q.x-x-w/2)<w/2+q.r*.2&&Math.abs(q.y-y-h/2)<h/2+q.r*.2)k+=1.5;if(treu)k+=o==='o'?4:o==='u'?0:1;if(k<=hoch&&(!best||k<best.k-.01))best={x,y,o,k}}
   if(best){const{x,y,o}=best;belegt.push([x-2,y-1,x+w+2,y+h+1]);
@@ -272,7 +272,7 @@ function schrift(g,M,B,F,f,wahl,al,da){
  g.globalAlpha=1}
 
 /* Leerer Plan: ein stilles Gitter aus verketteten Ringen */
-function leer(g,B,t,F){const m=malV(sicht.V,Rz(sicht.spin)),r=B.r*.62;g.strokeStyle=F.kante;g.lineWidth=1.2;g.setLineDash([.1,5]);g.lineCap='round';for(let i=0;i<12;i++){const q=faser(TH,TAU*i/12,1/rand(TH));g.globalAlpha=.7;g.beginPath();for(let k=0;k<=60;k++){const p=proj(m,raum(q,TAU*k/60));k?g.lineTo(B.cx+p[0]*r,B.cy+p[1]*r):g.moveTo(B.cx+p[0]*r,B.cy+p[1]*r)}g.stroke()}g.setLineDash([]);g.globalAlpha=1;g.fillStyle=F.matt;g.textAlign='center';g.font='500 12px "JetBrains Mono",monospace';g.fillText('Noch keine Schritte',B.cx,B.cy);g.textAlign='left'}
+function leer(g,B,t,F){const m=malV(sicht.V,Rz(sicht.spin)),r=B.r*.62;g.strokeStyle=F.kante;g.lineWidth=1.2;g.setLineDash([.1,5]);g.lineCap='round';for(let i=0;i<12;i++){const q=faser(TH,TAU*i/12,1/rand(TH));g.globalAlpha=.7;g.beginPath();for(let k=0;k<=60;k++){const p=proj(m,raum(q,TAU*k/60));k?g.lineTo(B.cx+p[0]*r,B.cy+p[1]*r):g.moveTo(B.cx+p[0]*r,B.cy+p[1]*r)}g.stroke()}g.setLineDash([]);g.globalAlpha=1;g.fillStyle=F.matt;g.textAlign='center';g.font='500 12px "JetBrains Mono",Zeichen,monospace';g.fillText('Noch keine Schritte',B.cx,B.cy);g.textAlign='left'}
 
 /* ==================== 4. Tafel ==================== */
 const std=h=>P.fN(h,h<10?1:0)+' h',schr=n=>P.pl(n,'Schritt','Schritte');

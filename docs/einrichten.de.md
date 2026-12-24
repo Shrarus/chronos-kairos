@@ -84,7 +84,7 @@ Am Rechner bieten Chrome und Edge das Installieren rechts in der Adresszeile an.
 
 Öffne **KI**, dann **Verbindung**. Wähle einen Anbieter und folge den Schritten dort.
 
-- Du brauchst einen **API-Schlüssel**. Er wird nach Verbrauch abgerechnet, getrennt von einem Abo der Claude- oder ChatGPT-App.
+- Du brauchst einen **API-Schlüssel**. Er wird nach Verbrauch abgerechnet, getrennt von einem Abo der Claude- oder ChatGPT-App. Nur das Programm für Windows und Linux kommt ohne aus: Es kann dein Claude-Abo über Claude Code auf demselben Rechner benutzen.
 - Setze eine Grenze an zwei Stellen: in der App unter **Verbrauch und Grenze** und auf der Abrechnungsseite des Anbieters.
 - Ohne Schlüssel bereitet **Ohne Schlüssel arbeiten** einen Text vor, den du in irgendein KI-Gespräch einfügst. Die Antwort fügst du wieder ein und bekommst dieselben Vorschläge zum Prüfen.
 - Ein Modell auf dem eigenen Rechner (Ollama, LM Studio) kostet nichts. Der Server muss die Adresse deiner Seite zulassen: bei Ollama über die Variable `OLLAMA_ORIGINS`, bei LM Studio mit **Enable CORS**. Trage die Adresse deiner Seite ein und nicht `*`, denn damit dürfte jede Webseite dein Modell benutzen. Es geht nur auf demselben Rechner, nicht am Handy und nicht in Safari.
