@@ -1,0 +1,30 @@
+# Kairos for Arch Linux and relatives such as Garuda, from the published version.
+# Put this file into an empty folder and run there: makepkg -si
+# New version: change pkgver, then updpkgsums (from pacman-contrib) and makepkg -si again
+pkgname=kairos-bin
+pkgver=2.1.0
+pkgrel=1
+pkgdesc='Goal planner for several years: map of your plan, day plan, forecast and review'
+arch=('x86_64')
+url='https://github.com/Shrarus/chronos-kairos'
+license=('LicenseRef-custom')
+depends=('gtk3' 'nss' 'alsa-lib' 'libcups' 'mesa' 'at-spi2-core' 'libnotify' 'xdg-utils' 'hicolor-icon-theme')
+provides=('kairos')
+conflicts=('kairos')
+options=('!strip' '!debug')
+source=("kairos_${pkgver}_amd64.deb::${url}/releases/download/v${pkgver}/kairos_${pkgver}_amd64.deb")
+noextract=("kairos_${pkgver}_amd64.deb")
+sha256sums=('SKIP')
+
+package() {
+  # A deb is an archive inside an archive. It holds the same program as the other packages.
+  bsdtar -xOf "kairos_${pkgver}_amd64.deb" data.tar.xz | bsdtar -xJf - -C "$pkgdir"
+  rm -rf "$pkgdir/usr/share/doc"
+
+  # Kernels without unprivileged namespaces (linux-hardened) need the helper with raised rights, all others ignore it
+  chmod 4755 "$pkgdir/opt/ChronOS Kairos/chrome-sandbox"
+
+  install -d "$pkgdir/usr/bin" "$pkgdir/usr/share/licenses/$pkgname"
+  ln -s '/opt/ChronOS Kairos/kairos' "$pkgdir/usr/bin/kairos"
+  mv "$pkgdir/opt/ChronOS Kairos/LICENSE.electron.txt" "$pkgdir/usr/share/licenses/$pkgname/"
+}

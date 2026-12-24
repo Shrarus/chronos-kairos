@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Bis unter die Kameraaussparung. Die Seite hält mit env(safe-area-inset-…) selbst Abstand. -->
+    <!-- Extends under the camera cutout. MainActivity keeps the distance. -->
     <style name="Kairos" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/grund</item>
         <item name="android:colorBackground">@color/grund</item>

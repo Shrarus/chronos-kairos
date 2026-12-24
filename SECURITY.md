@@ -2,7 +2,7 @@
 
 ## Report a problem
 
-Please use GitHub's private reporting, not a public issue: open the **Security** tab of this repository, choose **Advisories**, then **Report a vulnerability**. Only the maintainers can read it. English or German is fine.
+Please use GitHub’s private reporting, not a public issue: open the **Security** tab of this repository, choose **Advisories**, then **Report a vulnerability**. Only the maintainers can read it.
 
 If the button is missing, the owner of this copy has not switched it on. In that case open a normal issue that says only that you found a security problem, without details, and wait for an answer.
 
@@ -14,13 +14,13 @@ Only the current state of the `main` branch is maintained. This is a private pro
 
 | What | Where it is |
 |---|---|
-| The plan | in the browser's storage on each device, and in the owner's private repository if sync is set up |
-| GitHub token | in the browser's storage on each connected device, never in the plan or a backup |
-| API key for the AI | in the browser's storage, or only until the tab is closed if "Auf diesem Gerät merken" is off |
+| The plan | in the browser’s storage on each device, and in the owner’s private repository if sync is set up |
+| GitHub token | in the browser’s storage on each connected device, never in the plan or a backup |
+| API key for the AI | in the browser’s storage, or only until the tab is closed if “Remember on this device” is off |
 
-The programs for Windows and Linux and the Android app keep the same three things in their own folder on the device instead of a browser's storage.
+The programs for Windows and Linux and the Android app keep the same three things in their own folder on the device instead of a browser’s storage.
 
-There is no server of this project, no account, no analytics and no external script, font or image. The page talks to GitHub's API and to the AI provider that was chosen, nothing else. The programs and the app also ask GitHub at most once a day for the number of the latest version. This can be switched off.
+There is no server of this project, no account, no analytics and no external script, font or image. The page talks to GitHub’s API and to the AI provider that was chosen, nothing else. The programs and the app also ask GitHub at most once a day for the number of the latest version. This can be switched off.
 
 ## How it is protected
 
@@ -31,7 +31,7 @@ There is no server of this project, no account, no analytics and no external scr
 - **Pairing a second device.** The package in the QR code is encrypted (AES-GCM, key from a separate ten-character code through PBKDF2 with one million rounds) and is accepted for 15 minutes. The part of the link after `#` is not sent to a server.
 - **The programs for Windows and Linux** (Electron) show only the files in the package. The page runs in the sandbox, without Node, and has three permissions: notifications, writing to the clipboard, keeping its storage. Links open in the normal browser. The page can ask the program for a short fixed list of things, and every request is checked.
 - **Using a Claude subscription.** The program starts the Claude Code that you installed, with all of its tools switched off except web search where you asked for it. It never reads, stores or passes on your sign-in, and the plan is not visible in the list of processes.
-- **The Android app** asks for internet access and, if you want reminders, for notifications. It cannot read files on the phone. It is left out of Android's cloud backup, because the keys lie next to the plan.
+- **The Android app** asks for internet access and, if you want reminders, for notifications. It cannot read files on the phone. It is left out of Android’s cloud backup, because the keys lie next to the plan.
 - **Imported text** (backups, notes from Obsidian, pasted lists) is checked field by field.
 
 ## What it does not protect against
@@ -45,4 +45,4 @@ There is no server of this project, no account, no analytics and no external scr
 
 ## If a key has leaked
 
-Delete the GitHub token under **Settings**, **Developer settings**, **Personal access tokens**, **Fine-grained tokens**. Delete an AI key on the provider's page for keys. Then create new ones and enter them in the app. Deleting a file from a repository is not enough, because the history keeps it.
+Delete the GitHub token under **Settings**, **Developer settings**, **Personal access tokens**, **Fine-grained tokens**. Delete an AI key on the provider’s page for keys. Then create new ones and enter them in the app. Deleting a file from a repository is not enough, because the history keeps it.

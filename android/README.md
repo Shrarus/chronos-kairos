@@ -1,88 +1,88 @@
-# Kairos als App für Android
+# Kairos as an app for Android
 
-Eine kleine App in Java um dieselbe Seite, die auch im Browser läuft. Sie zeigt sie in der WebView von Android und ergänzt, was der WebView im Vergleich zu einem Browser fehlt: Dateien speichern, teilen, drucken, Mitteilungen, die Zurück-Taste. Die Seite liegt nur einmal im Projekt, im Ordner über diesem. Beim Bauen kommt sie unverändert in die App, und die Fassung kommt aus `programm/package.json`.
+A small Java app around the same page that also runs in the browser. It shows the page in Android’s WebView and adds what the WebView lacks compared with a browser: saving files, sharing, printing, notifications, the back button. The page exists only once in the project, in the folder above this one. The build puts it into the app unchanged, and the version number comes from `desktop/package.json`.
 
-Ab Android 8. Die App verlangt zwei Rechte: Internet, für GitHub und die KI, und Mitteilungen, die Android erst erfragt, wenn jemand Erinnerungen einschaltet.
+It runs on Android 8 or later. The app asks for two permissions: internet, for GitHub and the AI, and notifications, which Android requests only when somebody turns on reminders.
 
-| Datei | Aufgabe |
+| File | Task |
 |---|---|
-| `src/main/java/…/MainActivity.java` | das Fenster: Seite laden, Links nach außen, Ränder, Tastatur, Zurück, Neustart nach einem Absturz der Seite |
-| `src/main/java/…/Huelle.java` | was die Seite von der App bekommt, und nicht mehr |
-| `src/main/java/…/Regeln.java` | alle Entscheidungen ohne Android darin: welche Adresse darf wohin, was darf ein Kurzbefehl |
-| `src/main/res/raw/huelle.js` | die andere Hälfte der Hülle. Läuft vor den Skripten der Seite und gibt ihr alles unter den gewohnten Namen: `navigator.share`, `Notification`, `print` |
-| `build.gradle.kts` | Bauplan. Kopiert Seite und Zeichen, rechnet aus der Fassung die Nummer für Android |
-| `pruefung/` | bedient die App in einem Emulator |
-| `schluessel.sh`, `nachreichen.sh` | legen den Schlüssel an, unterschreiben die App einer Fassung |
+| `src/main/java/…/MainActivity.java` | the window: load the page, links to the outside, margins, keyboard, back, restart after a crash of the page |
+| `src/main/java/…/Shell.java` | what the page gets from the app, and nothing more |
+| `src/main/java/…/Rules.java` | all decisions that need no Android: which address may go where, what a shortcut may do |
+| `src/main/res/raw/shell.js` | the other half of the shell. Runs before the scripts of the page and gives it everything under the usual names: `navigator.share`, `Notification`, `print` |
+| `build.gradle.kts` | build plan. Copies the page and the icons, works out the number for Android from the version |
+| `pruefung/` | operates the app in an emulator |
+| `make-key.sh`, `add-apk.sh` | create the key, sign the app of a release |
 
-## Bauen
+## Build
 
-Du brauchst Java 21 und das Android SDK mit der Plattform 37, `ANDROID_HOME` zeigt darauf. Gradle holt sich selbst.
+You need Java 21 and the Android SDK with platform 37, and `ANDROID_HOME` points to it. Gradle downloads itself.
 
 ```sh
 cd android
 ./gradlew assembleRelease testDebugUnitTest
 ```
 
-Heraus kommt `build/outputs/apk/release/kairos-release-unsigned.apk`. Ohne Unterschrift installiert Android sie nicht, siehe unten. Der Ablauf „Programme“ bei GitHub macht dasselbe bei jeder Änderung.
+The result is `build/outputs/apk/release/kairos-release-unsigned.apk`. Android does not install it without a signature, see below. On GitHub, the workflow `.github/workflows/programs.yml` does the same with every change.
 
-## Prüfen
-
-```sh
-node tests/lauf.js android                          # die Brücke, mit einer nachgespielten App, ohne Android
-android/pruefung/emulator.sh APP.apk BILDER         # richtet einen Emulator ein und bedient die App, braucht KVM
-node android/pruefung/geraet.mjs BILDER             # dasselbe auf einem Gerät oder Emulator, der schon läuft
-```
-
-`geraet.mjs` löscht unterwegs die Daten der App. Nimm es nie auf einem Handy mit einem echten Plan. Es braucht ein Testabbild (`google_apis`), weil sich eine fertige App nur dort von außen befragen lässt.
-
-## Was feststeht
-
-- **Die Adresse.** Der Speicher mit dem Plan gehört zu `https://appassets.androidplatform.net`. Ändert sich sie oder der Name `io.github.shrarus.kairos`, findet niemand mehr seinen Plan. Einen Server hinter der Adresse gibt es nicht, die App liefert die Dateien selbst.
-- **Kein Backup durch Android.** Plan und Schlüssel liegen im selben Speicher der WebView und lassen sich nicht trennen. Schlüssel gehören nicht in eine Cloud, darum ist beides ausgenommen, auch beim Umzug auf ein neues Handy. Den Plan sichern der Abgleich mit GitHub und „Sicherung herunterladen“.
-- **Nichts verlässt das Fenster.** Es zeigt nur die eigene Seite. Ein Link öffnet den Browser, und nur, wenn jemand ihn antippt. Adressen wie `file:` oder `intent:` öffnen nichts.
-- **Die Hülle hört nur auf die eigene Seite.** Lesen kann die Seite über sie nichts vom Handy. Speichern geht nur über die Dateiauswahl von Android, der Mensch bestimmt den Ort.
-- **Unverschlüsselt nur zum Handy selbst.** `http` geht zu `localhost` und `127.0.0.1`, für ein KI-Modell auf demselben Gerät. Alles andere braucht `https`.
-- **Der Speicher ist doppelt gesichert.** Die WebView schreibt `localStorage` frühestens fünf Sekunden nach einer Änderung, gedrosselt auf etwa 10 MB je Stunde. Wischt jemand die App vorher weg, wäre das Letzte verloren. Darum legt die App jeden Stand gleich in eine eigene Datei (`nachschrift.json`) und gibt ihn beim Start zurück, wenn die WebView weniger weiß. Ein Zähler entscheidet, welcher Stand neuer ist.
-- **WebView ab 111.** Ältere zeigen einen Hinweis statt einer kaputten Seite.
-- **Den Abstand zu Statusleiste, Kamera und Gestenleiste hält das Fenster**, nicht die Seite. Ab Fassung 144 könnte es auch die Seite, dann lägen ihre Dialoge hochkant aber unter der Statusleiste. So verhält sich jede WebView gleich.
-
-## Kopplungslink
-
-Im Browser am Handy zeigt die Seite bei einem Kopplungslink „In der App öffnen“. Dahinter steckt `kairos://koppeln/PAKET`. Einen gewöhnlichen `https`-Link kann die App nicht übernehmen: Android verlangt dafür eine Datei im Wurzelverzeichnis der Adresse, und das gehört hier nicht zum Projekt. Das Paket allein bewirkt nichts, die Seite fragt nach dem Code vom anderen Gerät.
-
-## Der Schlüssel
-
-Android nimmt eine Aktualisierung nur an, wenn sie denselben Schlüssel trägt wie die installierte App. Er gehört nie in dieses Repository.
+## Check
 
 ```sh
-android/schluessel.sh ~/kairos-schluessel
+node tests/run.js android                          # the bridge, with a simulated app, without Android
+android/check/emulator.sh APP.apk PICTURES       # sets up an emulator and operates the app, needs KVM
+node android/check/device.mjs PICTURES           # the same on a device or emulator that is already running
 ```
 
-Das Skript legt ihn an und sagt, was wohin gehört. Danach gibt es zwei Wege.
+`device.mjs` deletes the app’s data along the way. Never use it on a phone with a real plan. It needs a test image (`google_apis`), because a finished app can be queried from outside only there.
 
-**Auf dem eigenen Rechner unterschreiben.** Bei GitHub liegt dann kein Schlüssel. Eine Marke `v2.1.0` baut und prüft alles und legt die Fassung als Entwurf an, den nur Berechtigte sehen. Darin liegt auch `Kairos-2.1.0-unsigniert.apk`. Dann:
+## What is fixed
+
+- **The address.** The storage with the plan belongs to `https://appassets.androidplatform.net`. If this address or the name `io.github.shrarus.kairos` changes, nobody finds their plan again. There is no server behind the address, the app delivers the files itself.
+- **No backup by Android.** Plan and keys are in the same storage of the WebView and cannot be separated. Keys do not belong in a cloud, so both are excluded, also when moving to a new phone. The plan is backed up by the sync with GitHub and by “Download backup”.
+- **Nothing leaves the window.** It shows only its own page. A link opens the browser, and only when somebody taps it. Addresses such as `file:` or `intent:` open nothing.
+- **The shell listens only to its own page.** Through it, the page can read nothing on the phone. Saving works only through Android’s file picker, so the person decides where the file goes.
+- **Unencrypted only to the phone itself.** `http` goes to `localhost` and `127.0.0.1`, for an AI model on the same device. Everything else needs `https`.
+- **The storage is secured twice.** The WebView writes `localStorage` five seconds after a change at the earliest, throttled to about 10 MB per hour. If somebody swipes the app away before that, the latest change would be lost. So the app puts every state into a file of its own right away (`nachschrift.json`) and returns it at the start if the WebView knows less. A counter decides which state is newer.
+- **WebView from 111.** Older ones show a notice instead of a broken page.
+- **The window keeps the distance to the status bar, camera and gesture bar**, not the page. From version 144 the page could do it too, but then its dialogs would lie under the status bar in portrait mode. This way every WebView behaves the same.
+
+## Pairing link
+
+In the phone’s browser, the page shows “Open in the app” for a pairing link. Behind it is `kairos://koppeln/PACKAGE`. The app cannot take over an ordinary `https` link: Android requires a file in the root directory of the address for that, and here the root does not belong to the project. The package alone does nothing, the page asks for the code from the other device.
+
+## The key
+
+Android accepts an update only if it carries the same key as the installed app. The key never belongs in this repository.
 
 ```sh
-android/nachreichen.sh v2.1.0 ~/kairos-schluessel
+android/make-key.sh ~/kairos-key
 ```
 
-Das Skript holt die Datei, unterschreibt sie, vergleicht den Fingerabdruck, ergänzt `SHA256SUMS.txt` und den Text der Fassung und entfernt die Datei ohne Unterschrift. Veröffentlicht wird dabei nichts. Den Befehl dafür nennt es am Ende. Es braucht `gh`, `node` und `apksigner`. Der liegt im Android SDK unter `build-tools/`, unter Ubuntu gibt es ihn auch mit `sudo apt install apksigner`.
+The script creates it and says what goes where. After that there are two ways.
 
-**GitHub unterschreiben lassen.** Dann erscheint die Fassung ohne weiteres Zutun, sobald alles grün ist. Dafür braucht es zwei Secrets und eine Variable:
+**Sign on your own computer.** Then there is no key on GitHub. A tag `v2.1.0` builds and checks everything and creates the release as a draft that only people with access can see. It also contains `Kairos-2.1.0-unsigned.apk`. Then:
 
-| Name | Inhalt |
+```sh
+android/add-apk.sh v2.1.0 ~/kairos-key
+```
+
+The script fetches the file, signs it, compares the fingerprint, adds to `SHA256SUMS.txt` and to the text of the release, and removes the unsigned file. It publishes nothing. At the end it shows the command for that. It needs `gh`, `node` and `apksigner`. The latter is in the Android SDK under `build-tools/`, on Ubuntu you can also get it with `sudo apt install apksigner`.
+
+**Let GitHub sign.** Then the release appears without further steps as soon as everything is green. This needs two secrets and one variable:
+
+| Name | Content |
 |---|---|
-| Secret `ANDROID_KEYSTORE_B64` | der Schlüssel als Text |
-| Secret `ANDROID_KEYSTORE_PASS` | sein Passwort |
-| Secret `ANDROID_KEY_ALIAS` | nur nötig, wenn der Name darin nicht `kairos` ist |
-| Variable `ANDROID_ZERTIFIKAT` | Fingerabdruck. Passt er nicht, bricht der Ablauf ab, statt mit dem falschen Schlüssel zu unterschreiben |
+| Secret `ANDROID_KEYSTORE_B64` | the key as text |
+| Secret `ANDROID_KEYSTORE_PASS` | its password |
+| Secret `ANDROID_KEY_ALIAS` | needed only if the name inside is not `kairos` |
+| Variable `ANDROID_CERTIFICATE` | fingerprint of the certificate. If it does not match, the workflow stops instead of signing with the wrong key |
 
-## Neue Fassung
+## New version
 
-1. Nummer in `programm/package.json` erhöhen. Aus `2.1.0` wird für Android `2010099`, aus `2.1.0-beta.3` wird `2010033`. So liegt eine Vorabfassung immer unter der fertigen.
-2. Nach Neuerungen sehen: Android Gradle Plugin und `androidx` in `build.gradle.kts`, Gradle in `gradle/wrapper/`. Bei einem neuen Gradle ändert sich auch die Prüfsumme der `gradle-wrapper.jar` in `.github/workflows/programme.yml`, sie steht auf gradle.org.
-3. Eine Marke `v2.1.0` setzen. Der Ablauf baut und prüft, danach geht es weiter wie unter „Der Schlüssel“.
+1. Raise the number in `desktop/package.json`. For Android, `2.1.0` becomes `2010099` and `2.1.0-beta.3` becomes `2010033`. This way a preview is always below the finished version.
+2. Look for updates: Android Gradle Plugin and `androidx` in `build.gradle.kts`, Gradle in `gradle/wrapper/`. A new Gradle also changes the checksum of `gradle-wrapper.jar` in `.github/workflows/programs.yml`, it is listed on gradle.org.
+3. Set a tag `v2.1.0`. The workflow builds and checks, after that continue as described under “The key”.
 
-## Ab 2027
+## From 2027
 
-Google führt ab Januar 2027 weltweit eine Anmeldung für Entwickler ein. Apps aus Quellen außerhalb des Play Store lassen sich auf zertifizierten Geräten danach nur noch einfach installieren, wenn Name und Schlüssel der App bei Google angemeldet sind. Ohne Anmeldung bleibt ein umständlicher Weg über die Entwickleroptionen mit einem Tag Wartezeit. Für kleine Kreise gibt es ein kostenloses Konto ohne Ausweis für bis zu 50 Geräte. Auch dafür zählt der Schlüssel: Angemeldet wird das Paar aus App-Name und Schlüssel. Stand Dezember 2026, Einzelheiten unter https://developer.android.com/developer-verification.
+Starting in January 2027, Google is introducing a registration for developers worldwide. After that, apps from outside the Play Store can be installed easily on certified devices only if the name and key of the app are registered with Google. Without registration there is still a cumbersome way through the developer options with a waiting time of one day. For small circles there is a free account without ID for up to 50 devices. The key matters there too: what is registered is the pair of app name and key. As of December 2026, details at https://developer.android.com/developer-verification.

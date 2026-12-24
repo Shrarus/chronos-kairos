@@ -1,0 +1,142 @@
+/* ==================== Phone: bar at the bottom, one narrow row at the top, everything with one hand ====================
+   Upright, the sections are at the bottom; sideways (flat screen) they are on the left. --unten includes the bar, and all fixed buttons build on it. */
+html{touch-action:manipulation;-webkit-tap-highlight-color:color-mix(in srgb,var(--act) 24%,transparent);-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+:root[data-look] #tabs #hn-mehr{display:none}
+/* The heading of the symbol key stays in place while scrolling and therefore needs an opaque ground */
+:root[data-look] .warDialog form{background-color:var(--ground)!important;z-index:1}
+:root[data-look] .warDialog form button{min-width:44px;min-height:44px;font-size:23px}
+:root[data-look] #hn-mehr{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-width='1.7'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E")}
+#topo,#linse,#stage canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+@media(max-width:760px),(max-height:500px) and (max-width:1199px){
+ /* The top row scrolls away with the page, so nothing sticks below it */
+ :root{--hn:56px;--hs:env(safe-area-inset-bottom,0px);--ob:0px!important}
+ /* ---------- Bar with the sections ---------- */
+ #oben{position:relative!important;z-index:9}
+ #oben>nav{border:0}
+ :root[data-look] #oben #tabs{position:fixed;z-index:1;margin:0;padding:0;overflow:visible;background:var(--ground)}
+ :root[data-look] #oben #tabs button{display:none;position:relative;flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 1px 4px;min-height:var(--hn);border:0;background:none;color:var(--mut);font:500 11px/1.1 var(--ft);letter-spacing:0;text-transform:none;text-shadow:none}
+ :root[data-look] #oben #tabs :is([data-nav=schlachtfeld],[data-nav=heute],[data-nav=plan],[data-nav=ki],#hn-mehr){display:flex}
+ :root[data-look] #oben #tabs:not(:has([data-nav=ki])) [data-nav=strategie]{display:flex}
+ :root[data-look] #oben #tabs button::before{display:block;width:22px;height:22px;margin:0}
+ :root[data-look] #oben #tabs button::after{display:none}
+ :root[data-look] #oben #tabs button[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--act) 20%,var(--ground))}
+ :root[data-look] #oben #tabs button[aria-pressed=true]::before{color:var(--act)}
+ :root[data-look] #oben #tabs .nz{position:absolute;top:4px;left:calc(50% + 7px);margin:0;min-width:17px;padding:0 4px;border-radius:9px;background:var(--act);color:var(--actink);font:600 11px/17px var(--fm);letter-spacing:0;text-align:center}
+ /* ---------- Top row: Storage, Undo, New ---------- */
+ :root[data-look] #oben>nav .w{display:block;padding:env(safe-area-inset-top,0px) 0 0}
+ #oben #lks,#oben #opt{display:none!important}
+ :root[data-look] #oben #kn{display:flex;width:auto;gap:4px;padding:4px max(10px,env(safe-area-inset-right,0px)) 4px max(6px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+ :root[data-look] #oben #kn .b{flex:none;min-height:42px;font-size:13px}
+ :root[data-look] #oben #kn .b::before{display:inline-block!important;width:18px;height:18px}
+ :root[data-look] #oben #kn :is(#mem,#undo){border-color:transparent;background:none;color:var(--mut);padding-inline:9px}
+ #oben #kn #mem{font-size:0!important;gap:8px}
+ :root[data-look] #oben #kn #sync{display:inline-flex;align-items:center;gap:7px;width:auto;height:auto;max-width:none;overflow:visible;text-indent:0;background:none;border:0;font:400 13px/1 var(--ft);letter-spacing:0;color:var(--mut)}
+ #oben #kn #sync::before{content:"";width:8px;height:8px;border-radius:50%;border:2px solid var(--mut)}
+ #oben #kn #sync[data-m=ok]::before{background:var(--good);border-color:var(--good)}
+ #oben #kn #sync[data-m=sendet]::before{background:var(--mut)}
+ #oben #kn #sync[data-m=offline]::before{border-color:var(--warn)}
+ #oben #kn #sync[data-m=fehler]{color:var(--warn)}
+ #oben #kn #sync[data-m=fehler]::before{background:var(--warn);border-color:var(--warn)}
+ #oben #kn #undo{margin-left:auto}
+ #oben #kn #undo:disabled{display:none}
+ :root[data-look] #oben #kn #new{margin-left:auto;padding-inline:14px}
+ #oben #kn #undo:enabled+#new{margin-left:0}
+ /* ---------- Goal bar: in the flow, only where it belongs ---------- */
+ #oben #leiste{position:static;padding:0;border-bottom:1px solid var(--line2);border-top:0}
+ #oben:not(:has(:is([data-nav=heute],[data-nav=messen])[aria-pressed=true])) #leiste{display:none}
+ body:has(#schwebend .bd-fab) #leiste:not([hidden]) .ms-le{padding-right:4px}
+ /* ---------- Fixed at the lower edge ---------- */
+ :root[data-look] #schwebend .bd-fab,body:has(#leiste:not([hidden]) .ms-zb) #schwebend .bd-fab{width:54px;height:54px;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + max(var(--unten,0px),var(--bd-u,0px),var(--bd-t,0px)))}
+ /* Above the effect of the workbench and above the running time */
+ :root[data-look]:has(#view .mm-su) #schwebend .bd-fab{bottom:calc(12px + max(126px + var(--unten,0px),var(--bd-t,0px)))}
+ :root[data-look]:has(#view .mm-su):has(.hz-lauf) #schwebend .bd-fab{bottom:calc(12px + max(202px + var(--unten,0px),var(--bd-t,0px)))}
+ /* Messages sit on the left, the round button next to them stays free */
+ html body #toast{left:max(12px,env(safe-area-inset-left,0px));transform:none;max-width:calc(100vw - 92px)}
+ html{scroll-padding-bottom:calc(12px + var(--unten,0px))}
+ /* Below the view, only as much space is kept free as the round button needs */
+ :root[data-look] body:not(.atWar):has(#schwebend) main.w{margin-bottom:calc(72px + var(--unten,0px));padding-bottom:12px}
+ :root[data-look] body:not(.atWar):has(.hz-lauf) main.w{margin-bottom:calc(150px + var(--unten,0px));padding-bottom:12px}
+ /* When a lens is open its panel moves to the top, the layers of the map wait until it closes */
+ #field #theatre.linse .layers{display:none}
+ #sub{scroll-snap-type:x proximity;overscroll-behavior-inline:contain}
+}
+/* Upright: at the bottom */
+@media(max-width:760px) and (min-height:501px),(max-width:760px) and (orientation:portrait){
+ :root{--unten:calc(var(--hn) + var(--hs))!important}
+ :root[data-look] #oben #tabs{inset:auto 0 0;display:flex;width:auto;height:var(--unten);padding-bottom:var(--hs);border:0;border-top:1px solid var(--line2);box-shadow:0 -10px 22px var(--ground)}
+ :root[data-look] #oben #tabs button[aria-pressed=true]{box-shadow:inset 0 2px var(--act)}
+ /* The lens starts exactly at the upper edge, otherwise a strip of the top row stays visible (12 px is the spacing from base.css) */
+ #field #theatre.linse{scroll-margin-top:-12px}
+}
+/* Sideways: at the side, so that the height belongs to the map */
+@media(max-height:500px) and (max-width:1199px) and (orientation:landscape){
+ :root{--unten:0px!important;--hr:calc(68px + env(safe-area-inset-left,0px))}
+ html body #toast{left:calc(var(--hr) + 12px)}
+ :root[data-look] body{padding-left:var(--hr);padding-right:env(safe-area-inset-right,0px)}
+ :root[data-look] #field #theatre{--scope:max(340px,calc(100svh - 6px))!important}
+ :root[data-look] .anf-an #field #theatre{--scope:max(320px,calc(100svh - 50px))!important}
+ /* Lens: flatter filters; time range, lenses and zoom in one row. The cross on the panel and the back button lead to the map. */
+ :root[data-look] #field #theatre.linse .fieldgrid{height:40px;grid-template-rows:40px}
+ :root[data-look] #field #theatre.linse .fieldgrid .sect{height:40px;grid-template-rows:40px}
+ :root[data-look] #field #theatre.linse .fieldgrid .sector{min-height:0;grid-template-rows:40px}
+ :root[data-look] #field #theatre.linse #linse{top:40px;height:calc(100% - 40px)}
+ #field #theatre.linse{scroll-margin-top:0}
+ .anf-an #field #theatre.linse{scroll-margin-top:44px}
+ html:root{scroll-padding-top:0}
+ #field #theatre.linse :is(#lessZ,#moreZ){display:none}
+ :root[data-look] #field #theatre.linse #male{inset:auto var(--tr,344px) 2px auto;inset-inline:auto var(--tr,344px);width:auto;height:46px;gap:0}
+ :root[data-look] #field #theatre.linse #male .mal{min-width:42px;height:46px;padding:0 1px}
+ :root[data-look] #field #theatre.linse #male .mal canvas{width:36px;height:36px}
+ :root[data-look] #field #theatre.linse #male .zurueck{display:none}
+ :root[data-look] #field #theatre.linse #signalZ #epoch{padding-inline:2px;font-size:11px}
+ :root[data-look] #field #theatre.linse :is(#signalZ,#cameraZ){border:0}
+ :root[data-look] #oben #tabs{inset:0 auto 0 0;display:flex;flex-direction:column;width:var(--hr);height:auto;padding-left:env(safe-area-inset-left,0px);border-right:1px solid var(--line2);border-bottom:0}
+ :root[data-look] #oben #tabs button{min-height:0;width:100%;font-size:10.5px}
+ :root[data-look] #oben #tabs button[aria-pressed=true]{box-shadow:inset 2px 0 var(--act)}
+}
+@media(max-width:760px),(pointer:coarse){
+ /* Blur over moving surfaces is recalculated for every frame and cannot be seen behind almost opaque black */
+ #theatre :is(#cameraZ,#signalZ,#warClock,#keyZ,#zeroZ){-webkit-backdrop-filter:none;backdrop-filter:none}
+ :root[data-look] dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}
+ /* ---------- Finger width ---------- */
+ :root[data-look] :is(.b,.f,.zu,summary,.seg .b,.ms-tg){min-height:42px}
+ :root[data-look] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){font-size:16px!important}
+ .bk .zu,.lt-zu{min-width:44px}
+ /* Larger than it looks: the hit area reaches beyond the symbol, the rows stay as dense as they are.
+    In list, calendar and tiles the title already fills the whole row (base.css), so there it stays without its own reference. */
+ :is(.ti,.hz-vs,.hz-tx):where(:not(.rt>.ti:is(.bd-kz *,.bd-lz *,.bd-rl *),.bd-qk .ti)){position:relative}
+ :is(.ti,.hz-vs,.hz-tx)::after{content:"";position:absolute;inset:-9px -3px}
+ button.lnk:not(p *){min-height:40px;min-width:40px}
+ p button.lnk,.tg,label.ck{position:relative}
+ p button.lnk::after{content:"";position:absolute;inset:-8px -2px}
+ :is(.tg,label.ck)::after{content:"";position:absolute;inset:0 -4px}
+ .pwf{isolation:isolate}
+ .pp::after{content:"";position:absolute;z-index:-1;inset:-3px}
+ #tab th button{min-width:40px}
+ #anf-leiste .b{min-height:40px}
+ :root[data-look] label.chk{min-height:42px}
+ :root[data-look] #sub button,.rb-fn,#leiste .ms-zb,#next button{min-height:42px}
+ #theatre :is(#signalZ,#cameraZ) :is(#backZ,#nextZ){min-width:40px;min-height:40px}
+ #field #theatre #vector button{min-height:40px}
+}
+@media(min-width:761px) and (pointer:coarse){#theatre :is(#signalZ,#cameraZ) button{min-width:42px;min-height:42px}#theatre .spans button{min-height:42px}}
+/* ---------- With the keyboard open ---------- */
+.tastatur #oben #tabs,.tastatur #schwebend,.tastatur .gr-neu{display:none!important}
+.tastatur dialog[open]:not(#anfang){position:fixed;inset:calc(var(--vt,0px) + 6px) 0 auto;margin:0 auto;max-height:calc(var(--vh,100dvh) - 12px)!important}
+
+/* ---------- "More" sheet ---------- */
+dialog.hn-blatt{width:100%;max-width:560px;margin:auto auto 0;max-height:calc(100dvh - 60px)}
+.hn-blatt .bi{padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+.hn-g{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line2);border:1px solid var(--line2)}
+.hn-g+.hn-g{margin-top:12px}
+.hn-g button{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;background:var(--bg);color:var(--ink);font:500 16px/1.2 var(--ft);text-align:left}
+.hn-g button::before{content:"";flex:none;width:21px;height:21px;background:var(--act);-webkit-mask:var(--sig) center/contain no-repeat;mask:var(--sig) center/contain no-repeat}
+.hn-g button[aria-current]{background:var(--soft2)}
+.hn-g button:disabled{color:var(--mut)}
+.hn-g small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.hn-g .nz{margin-left:auto}
+.hn-g>:last-child:nth-child(odd){grid-column:1/-1}
+@media(prefers-reduced-motion:no-preference){:root[data-mv=an] dialog.hn-blatt[open]{animation:hn-auf .22s ease-out}@keyframes hn-auf{from{transform:translateY(30px);opacity:.4}}}
+@media(max-height:500px) and (max-width:760px) and (orientation:landscape){#field #theatre.linse{--tr:52px}}
+@media(min-width:761px) and (max-width:1199px){#oben #kn #sync{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

@@ -1,5 +1,5 @@
-/* ==================== Erster Start: Auswahl, Leiste, Hinweise ==================== */
-/* Die Auswahl steht unten vor der Karte. Dahinter läuft das Beispiel weiter, deshalb kein dichter Schleier. */
+/* ==================== First start: choice, bar, hints ==================== */
+/* The choice sits at the bottom in front of the map. The example keeps running behind it, so there is no dense veil. */
 html body #anfang{--rand:0px;position:fixed;inset:auto 24px 24px calc(var(--rand) + 24px);margin:0 auto;width:auto;max-width:1120px;max-height:calc(100dvh - 48px);overflow:auto;padding:0;border:1px solid var(--line2);border-top:2px solid var(--act);background:color-mix(in srgb,var(--ground) 94%,transparent);box-shadow:0 0 0 6px var(--ground)}
 html body #anfang::backdrop{background:linear-gradient(transparent 30%,color-mix(in srgb,var(--ground) 78%,transparent) 78%);backdrop-filter:none}
 #anfang .anf-i{padding:24px 28px 18px}
@@ -29,7 +29,7 @@ html body #anfang::backdrop{background:linear-gradient(transparent 30%,color-mix
 @media(max-height:480px){#anfang .anf-i{padding-block:14px 10px}.anf-l{grid-template-columns:1fr 1fr;margin-top:10px}.anf-w{min-height:56px;padding-block:8px}}
 @media(prefers-reduced-motion:no-preference){:root[data-mv=an] #anfang[open]{animation:anf-auf .45s cubic-bezier(.2,.8,.2,1) both}@keyframes anf-auf{from{opacity:0;transform:translateY(24px)}}}
 
-/* Das erste Ziel */
+/* The first goal */
 .anf-b{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .anf-b legend{padding:0;margin-bottom:4px;font:600 14px/1.3 var(--ft)}
 .anf-b label{position:relative;display:flex;align-items:center;min-height:44px;padding:4px 10px;border:1px solid var(--line2);border-left:4px solid var(--c);cursor:pointer;font-size:15px;line-height:1.2}
@@ -44,7 +44,7 @@ html body #anfang::backdrop{background:linear-gradient(transparent 30%,color-mix
 .anf-ziel .anf-z{margin-left:auto;padding:0}
 @media(max-width:560px){.anf-b{grid-template-columns:repeat(2,minmax(0,1fr))}.anf-q{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.anf-q .b{padding-inline:2px;font-size:13px;white-space:nowrap}.anf-h{max-width:78vw}.anf-ziel .anf-z{margin-left:0}}
 
-/* Leiste: sagt in jeder Ansicht, dass hier ein Beispiel zu sehen ist */
+/* Bar: says in every view that this is an example */
 #anf-leiste{--anf:44px;position:sticky;top:var(--ob,0px);z-index:5;display:flex;align-items:center;gap:4px 12px;min-height:var(--anf);padding:3px 14px;background:color-mix(in srgb,var(--act) 20%,var(--ground));border-bottom:1px solid var(--act);font:400 14px/1.3 var(--ft);color:var(--ink)}
 #anf-leiste[hidden]{display:none}
 #anf-leiste :is(b,.b){white-space:nowrap}
@@ -62,7 +62,7 @@ html body #anfang::backdrop{background:linear-gradient(transparent 30%,color-mix
  #anf-leiste .lg{display:none}
 }
 
-/* Hinweise an den echten Knöpfen */
+/* Hints at the real buttons */
 #anf-hin{position:absolute;inset:0;z-index:4;pointer-events:none}
 .anf-h{position:absolute;width:max-content;max-width:min(260px,64vw);display:grid;grid-template-columns:1fr 40px;align-items:start;padding:8px 0 9px 12px;background:var(--bg);border:1px solid var(--act);color:var(--ink);font:500 14px/1.35 var(--ft);pointer-events:auto;box-shadow:0 0 0 4px var(--ground)}
 .anf-h[hidden]{display:none}

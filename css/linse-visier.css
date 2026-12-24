@@ -1,7 +1,0 @@
-/* Rechnung je Schritt in der Tafel der Zielerfassung */
-#field #theatre #linsenTafel .vi-p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;margin:0;width:100%}
-#field #theatre #linsenTafel .vi-p dt{margin:0;color:var(--ink)}
-#field #theatre #linsenTafel .vi-p small{display:block;color:var(--mut);font-size:12px}
-#field #theatre #linsenTafel .vi-p dd{margin:0;text-align:right;font:600 13px/1.5 var(--fm);color:var(--ink)}
-#field #theatre #linsenTafel .vi-p .vi-s{border-top:1px solid var(--line);padding-top:5px;font-weight:600}
-#field #theatre #linsenTafel .lt-m>p{margin:0}

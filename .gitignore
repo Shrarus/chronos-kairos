@@ -1,11 +1,14 @@
-# Eigene Pläne, Sicherungen und die Einzeldatei mit Plan gehören nie in dieses Verzeichnis
+# Your own plans, backups and the single file with a plan never belong in this folder
 *PRIVAT*
 /plan.json
 *sicherung*.json
+*backup*.json
 /Kairos*.html
 /woerter*.txt
-# Hilfsordner
+/words*.txt
+# Helper folders
 node_modules/
+/desktop/dist/
 .bild/
 __pycache__/
 .DS_Store

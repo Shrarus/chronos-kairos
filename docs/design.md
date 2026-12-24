@@ -1,0 +1,58 @@
+# Design
+
+A tool for every day that looks encoded to others and reads precisely for the person whose plan it is. Black ground, light made of dots and fine lines, dense instruments, calm numbers.
+
+## Principles
+
+1. **Meaning first.** Every position, height, line, color and movement stands for something in the plan and can be explained in one sentence. What means nothing stays quietly in the background.
+2. **Work starts in the instrument.** No greeting in front of the map, no explanatory text above it. Explanations are behind the question mark and in the labels for screen readers.
+3. **Impressive at first glance, exact at the second.** The answer can be found within a few seconds, with the real numbers.
+4. **Honest.** Missing estimates and small numbers are stated. Examples are recognizable as examples. The plan is described, the person is not judged.
+5. **Calm.** Motion is slow and has a purpose. Nothing blinks all the time. Without motion the picture is complete.
+
+## Three looks
+
+| Look | Id | Character |
+|---|---|---|
+| Arcane rain | `arkan` | The default. Deep black, violet and ultraviolet light made of dot patterns |
+| Code rain | `nacht` | Black and green, falling characters, narrow bold headings |
+| Neon city | `stadt` | Night blue and cyan, a city in the rain |
+
+Designs are made for Arcane rain first and then checked in the other two. Colors are never fixed in the code. Styles use the variables from `css/base.css`, canvases use the palette `Look.f`.
+
+| Variable | Role |
+|---|---|
+| `--ground`, `--bg`, `--soft`, `--soft2` | grounds, from dark to light |
+| `--ink`, `--mut` | text, subdued text |
+| `--line`, `--line2` | hairlines, emphasized lines |
+| `--act`, `--actink` | leading color for everything that can be operated, and the text on it |
+| `--warn`, `--good` | danger, on track |
+| `--beruf` to `--leben` | the six areas in text and borders, with `--m-` in front as surfaces in charts |
+| `--fd`, `--ft`, `--fm` | fonts for headings, text and numbers |
+
+## Symbols
+
+- **Six areas, six dot patterns.** Honeycomb, Fibonacci lattice, wave rings, grid, Sierpiński triangle, scattered dots. An area can be recognized without its color too.
+- **Five lenses, five bodies.** Fault zones is a tetrahedron with a radiation sign, Resources an icosahedron with a drop, Targeting an octahedron with a rifle, Lattice a cube with a knot, and Chronicle a dodecahedron with a spiral, far away on the horizon.
+- **The eye** shows the open steps and the progress of each area.
+- **Red** always means that something has to be done: overdue, overloaded, postponed again and again. Red never comes alone, a shape goes with it.
+
+## Surface and type
+
+- Lines and tables before boxes. A border only around something that really is one unit.
+- No gradients as decoration, no glow on surfaces, no rows of rounded cards.
+- Sentence case. Capital letters only in the headings of the looks and in the short labels on the map.
+- Text on canvases is at least 11 pixels, on the phone 10. A few bold labels instead of many, and none covers another.
+- Contrast is at least 4.5 to 1, for large text 3 to 1, also where the rain shines through. `tests/look.js` measures this.
+
+## Phone and keyboard
+
+- Everything works from 360 pixels, without scrolling the page sideways. Wide tables scroll inside themselves.
+- Targets for the finger are at least 40 pixels in size, input fields have text of at least 16 pixels.
+- What appears when you point with the mouse is never the only place for something important.
+- Every feature can be reached with the keyboard, and the focus is visible. There is always a second way besides dragging.
+- The device setting “reduce motion” applies. There is also a separate switch.
+
+## Language
+
+Address the reader as “you”, with simple words and short sentences, in American spelling with typographic quotation marks. No exclamation marks, no emoji, no praise, no blame. “Completed after the deadline” instead of “failures”. Technical terms are explained in half a sentence. Buttons say what happens, and the message afterwards uses the same words.
