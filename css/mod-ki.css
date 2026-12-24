@@ -223,6 +223,10 @@ body:has(#view:is([data-v="ki"],[data-v="ki-verbindung"])) main.w.w{background:c
 .kb-erg:empty{display:none}.kb-erg.gut{color:var(--good);font-weight:600}.kb-erg.bad{color:var(--warn);font-weight:600}
 .kb-ba{width:100%;max-width:520px;height:10px;background:radial-gradient(circle,var(--line2) 1.4px,transparent 1.9px) 0 0/8px 10px repeat-x}
 .kb-ba i{display:block;height:100%;background:radial-gradient(circle,var(--act) 2.8px,transparent 3.3px) 0 0/8px 10px repeat-x}.kb-ba i.voll{background-image:radial-gradient(circle,var(--red) 2.8px,transparent 3.3px)}
+.kb-bef{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0;padding:8px 8px 8px 14px;border:1px solid var(--line2);max-width:560px}
+.kb-bef code{flex:1 1 220px;min-width:0;font:500 15px/1.5 var(--fm);overflow-wrap:anywhere;user-select:all}
+.kb-w .b{margin-top:8px}.kb-w .kb-bef .b{margin-top:0}
+.kb-ko{display:grid;gap:8px;width:100%}
 .kb-neben{display:grid;gap:28px;align-content:start}
 .kb-neben section{display:grid;gap:10px;justify-items:start}
 .kb-neben p,.kb-dl dd{color:var(--mut);font-size:15px;line-height:1.5}

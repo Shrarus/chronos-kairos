@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kurz">Kairos</string>
+    <string name="kurz_karte">Schlachtfeld</string>
+    <string name="kurz_heute">Heute</string>
+    <string name="kurz_neu">Neu</string>
+    <string name="kurz_neu_lang">Neuer Eintrag</string>
+    <string name="kurz_ki">KI</string>
+    <string name="erinnerungen">Erinnerungen</string>
+    <string name="gespeichert">Gespeichert</string>
+    <string name="nicht_gespeichert">Die Datei ließ sich nicht speichern. Versuche einen anderen Ordner.</string>
+    <string name="keine_app">Dafür ist auf diesem Handy keine App eingerichtet.</string>
+    <string name="alt_titel">Kairos braucht eine neuere WebView</string>
+    <string name="alt_text">Kairos zeigt seine Seiten mit der „Android System WebView“. Die auf diesem Handy ist zu alt oder ausgeschaltet. Aktualisiere sie im Play Store und öffne Kairos dann noch einmal. Dein Plan bleibt dabei erhalten.</string>
+    <string name="alt_knopf">Im Play Store ansehen</string>
+    <string name="nochmal">Noch einmal versuchen</string>
+</resources>

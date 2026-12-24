@@ -182,7 +182,7 @@ function herz(g,M,B,t,f){const L=M.sp,F=f.f,r=L.R*.232*Math.exp(B_*L.v),[x0,y0]=
 const herzOrt=L=>{const k=L.R*Math.exp(B_*L.v),d=L.v,x=.0,y=-.042;return[L.x+k*(x*Math.cos(d)-y*Math.sin(d)),L.y+k*(x*Math.sin(d)+y*Math.cos(d))]};
 
 /* ==================== Bild ==================== */
-const schrift=(px,fett=500)=>fett+' '+px+'px "JetBrains Mono",monospace';
+const schrift=(px,fett=500)=>fett+' '+px+'px "JetBrains Mono",Zeichen,monospace';
 /* Text entlang der Bahn, immer lesbar herum */
 function bogen(g,L,w,v,text,px,col,a){const[x,y,,ph]=ort(L,w,v);let d=ph+Math.PI/2;d=((d+Math.PI)%TAU+TAU)%TAU-Math.PI;if(d>Math.PI/2)d-=Math.PI;else if(d<-Math.PI/2)d+=Math.PI;g.save();g.translate(x,y);g.rotate(d);g.font=schrift(px);g.textAlign='center';g.textBaseline='middle';g.globalAlpha=a;g.fillStyle=col;g.fillText(text,0,0);g.restore()}
 /* Schild mit Zeiger: sucht rund um den Anker den Platz mit den wenigsten verdeckten Figuren */

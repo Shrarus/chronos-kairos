@@ -12,3 +12,5 @@
 @font-face{font-family:'Martian Mono';font-weight:400;font-display:swap;src:url(../fonts/MartianMono-400.woff2) format('woff2')}
 @font-face{font-family:'Martian Mono';font-weight:500;font-display:swap;src:url(../fonts/MartianMono-500.woff2) format('woff2')}
 @font-face{font-family:'Martian Mono';font-weight:700;font-display:swap;src:url(../fonts/MartianMono-700.woff2) format('woff2')}
+/* Sinnbilder wie ⌖ und ⛶, gezeichnet von werkzeug/zeichen.py. Ohne sie bliebe dort auf Geräten mit wenigen Schriften ein leeres Kästchen. */
+@font-face{font-family:Zeichen;font-weight:100 900;font-display:swap;src:url(../fonts/kairos-zeichen.woff2) format('woff2')}
