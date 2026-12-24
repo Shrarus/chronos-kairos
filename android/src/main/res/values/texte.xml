@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="kurz">Kairos</string>
-    <string name="kurz_karte">Schlachtfeld</string>
-    <string name="kurz_heute">Heute</string>
-    <string name="kurz_neu">Neu</string>
-    <string name="kurz_neu_lang">Neuer Eintrag</string>
-    <string name="kurz_ki">KI</string>
-    <string name="erinnerungen">Erinnerungen</string>
-    <string name="gespeichert">Gespeichert</string>
-    <string name="nicht_gespeichert">Die Datei ließ sich nicht speichern. Versuche einen anderen Ordner.</string>
-    <string name="keine_app">Dafür ist auf diesem Handy keine App eingerichtet.</string>
-    <string name="alt_titel">Kairos braucht eine neuere WebView</string>
-    <string name="alt_text">Kairos zeigt seine Seiten mit der „Android System WebView“. Die auf diesem Handy ist zu alt oder ausgeschaltet. Aktualisiere sie im Play Store und öffne Kairos dann noch einmal. Dein Plan bleibt dabei erhalten.</string>
-    <string name="alt_knopf">Im Play Store ansehen</string>
-    <string name="nochmal">Noch einmal versuchen</string>
+    <string name="kurz_karte">Battlefield</string>
+    <string name="kurz_heute">Today</string>
+    <string name="kurz_neu">New</string>
+    <string name="kurz_neu_lang">New entry</string>
+    <string name="kurz_ki">AI</string>
+    <string name="erinnerungen">Reminders</string>
+    <string name="gespeichert">Saved</string>
+    <string name="nicht_gespeichert">The file could not be saved. Try another folder.</string>
+    <string name="keine_app">No app on this phone is set up for this.</string>
+    <string name="alt_titel">Kairos needs a newer WebView</string>
+    <string name="alt_text">Kairos shows its pages with “Android System WebView”. The one on this phone is too old or turned off. Update it in the Play Store, then open Kairos again. Your plan is kept.</string>
+    <string name="alt_knopf">View in the Play Store</string>
+    <string name="nochmal">Try again</string>
 </resources>

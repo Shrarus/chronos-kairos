@@ -1,9 +1,9 @@
-/* Die drei Looks: jede Ansicht passt in die Breite, Texte heben sich vom gemalten Grund ab, der Regen achtet auf die Einstellung zur Bewegung. */
+/* The three looks: every view fits the width, text stands out from the painted ground, the rain respects the motion setting. */
 const T = require('./lib'),
   {ok, D} = T,
-  reich = require('./daten-reich'),
+  reich = require('./data-rich'),
   jetzt = D.HEUTE + 'T10:00:00';
-/* Zusätzliche Regeln. Ein <style> ließe die Inhaltsregel der Seite nicht zu. */
+/* Additional rules. The content policy of the page would not allow a <style>. */
 const stilDazu = (p, text) =>
   p.evaluateHandle(t => {
     const s = new CSSStyleSheet();
@@ -11,7 +11,7 @@ const stilDazu = (p, text) =>
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, s];
     return s;
   }, text);
-/* Alle Funktionen an, Übergänge abgewartet */
+/* All features on, transitions waited for */
 const auf = async (look, w, o = {}) => {
   const t = await T.auf({w, h: w < 700 ? 844 : 1000, touch: w < 1000, look, mv: false, ruhe: true, plan: reich(120), jetzt, ...o});
   await t.p.evaluate(() => P.schalte(Object.keys(P.FN), true));
@@ -22,16 +22,16 @@ const breite = (look, w) => async () => {
   const t = await auf(look, w),
     p = t.p,
     V = await p.evaluate(() => Object.keys(P.VIEW));
-  ok(look + ': es gibt Ansichten', V.length > 40, V.length);
+  ok(look+': there are views', V.length > 40, V.length);
   for (const v of V) {
     await p.evaluate(v => P.go(v), v);
     await p.clock.runFor(200);
     const u = await t.ueber();
-    ok(`${look} ${w} ${v}: kein Überlauf`, u <= 0, u);
-    ok(`${look} ${w} ${v}: keine Meldung`, !t.log.length, t.log.splice(0).slice(0, 3));
+    ok(`${look} ${w} ${v}: no overflow`, u <= 0, u);
+    ok(`${look} ${w} ${v}: no message`, !t.log.length, t.log.splice(0).slice(0, 3));
   }
 };
-/* Text gegen den wirklich gemalten Untergrund, Muster eingeschlossen: Bild ohne Schrift, dann je Textstelle Mittelwert und hellste 10 Prozent */
+/* Text against the ground as it is really painted, patterns included: picture without text, then mean and brightest 10 percent per piece of text */
 const kontrast = look => async () => {
   const maler = (await T.auf({plan: 'leer', ansicht: 'heute', stumm: true})).p;
   for (const w of [1440, 390]) {
@@ -54,7 +54,7 @@ const kontrast = look => async () => {
           if (
             e.closest('canvas,script,style,option,svg,[hidden],:disabled,[aria-disabled=true]') ||
             s.visibility !== 'visible' ||
-            /* Zahlen, die der Hintergrund in Buchstabenform malt. Ältere Browser melden background-clip dabei anders. */
+            /* Numbers that the background paints in the shape of letters. Older browsers report background-clip differently. */
             /text/.test(s.backgroundClip) ||
             (/, 0\)$/.test(s.webkitTextFillColor) && !/, 0\)$/.test(s.backgroundColor)) ||
             !e.checkVisibility()
@@ -64,7 +64,7 @@ const kontrast = look => async () => {
           r.selectNodeContents(n);
           const b = r.getClientRects()[0];
           if (!b || b.width < 3 || b.height < 3 || b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) continue;
-          /* Stellen, über denen etwas anderes liegt, zählen nicht */
+          /* Places with something else on top do not count */
           const ecken = [
             [0.5, 0.5],
             [0.02, 0.1],
@@ -127,8 +127,8 @@ const kontrast = look => async () => {
         },
         {bild, L},
       );
-      ok(`${look} ${w} ${v}: ${L.length} Textstellen gemessen`, L.length > 10);
-      ok(`${look} ${w} ${v}: Text hebt sich ab`, !matt.length, matt);
+      ok(`${look} ${w} ${v}: ${L.length} pieces of text measured`, L.length > 10);
+      ok(`${look} ${w} ${v}: text stands out`, !matt.length, matt);
     }
     await t.c.close();
   }
@@ -142,14 +142,14 @@ T.teile({
   kontrastArkan: kontrast('arkan'),
   kontrastNacht: kontrast('nacht'),
   kontrastStadt: kontrast('stadt'),
-  /* Bewegung aus: der Regen steht still. Ohne eigene Wahl gilt die Einstellung des Systems. */
+  /* Motion off: the rain stands still. Without a choice of your own the system setting applies. */
   bewegung: async () => {
     for (const [n, o, still, ohne] of [
-      ['Schalter aus', {mv: false}, true],
-      ['System will Ruhe, nichts gewählt', {ruhe: true}, true, true],
-      ['System will Ruhe, Bewegung selbst gewählt', {ruhe: true}, false],
-      ['Bewegung an', {}, false],
-      ['doppelte Dichte', {dsf: 2}, false],
+      ['Switch off', {mv: false}, true],
+      ['System wants calm, nothing chosen', {ruhe: true}, true, true],
+      ['System wants calm, motion chosen by the person', {ruhe: true}, false],
+      ['Motion on', {}, false],
+      ['double density', {dsf: 2}, false],
     ]) {
       const t = await T.auf({ansicht: 'heute', plan: D.plan({n: 60}), jetzt, ...o}),
         p = t.p;
@@ -162,8 +162,8 @@ T.teile({
       const a = await p.screenshot();
       await p.clock.runFor(2500);
       const b = await p.screenshot();
-      ok(n + ': Regen ist da', a.length > 30000, a.length);
-      ok(n + (still ? ': steht still' : ': läuft'), a.equals(b) === still);
+      ok(n+': the rain is there', a.length > 30000, a.length);
+      ok(n + (still ? ': stands still' : ': moves'), a.equals(b) === still);
       await t.c.close();
     }
   },

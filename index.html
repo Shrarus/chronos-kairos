@@ -1,40 +1,40 @@
 <!DOCTYPE html>
-<html lang="de" data-look="arkan"><head><meta charset="utf-8">
+<html lang="en" data-look="arkan"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://openrouter.ai http://localhost:* http://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types planer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>ChronOS Kairos v2</title>
-<meta name="description" content="Zielplaner für mehrere Jahre: Karte des Plans, Tagesplan, Prognose und Rückblick. Läuft im Browser, auch ohne Netz. Dein Plan liegt nur auf deinen Geräten und in deinem eigenen Repository.">
+<meta name="description" content="Planner for goals that take years: a map of your plan, day plan, forecast and review. Runs in the browser, offline too. Your plan stays on your devices and in your own repository.">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#000000">
 <meta name="application-name" content="Kairos"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kairos"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
 <!-- stile -->
-<link rel="stylesheet" href="css/schrift.css?v=8e418b1587">
-<link rel="stylesheet" href="css/basis.css?v=8e418b1587">
-<link rel="stylesheet" href="css/linsen.css?v=8e418b1587">
-<link rel="stylesheet" href="css/karte-v2.css?v=8e418b1587">
-<link rel="stylesheet" href="css/arkan.css?v=8e418b1587">
-<link rel="stylesheet" href="css/linse-bruch.css?v=8e418b1587">
-<link rel="stylesheet" href="css/linse-visier.css?v=8e418b1587">
-<link rel="stylesheet" href="css/linse-gefuege.css?v=8e418b1587">
-<link rel="stylesheet" href="css/linse-chronik.css?v=8e418b1587">
-<link rel="stylesheet" href="css/mod-ki.css?v=8e418b1587">
-<link rel="stylesheet" href="css/start.css?v=8e418b1587">
-<link rel="stylesheet" href="css/geraete.css?v=8e418b1587">
-<link rel="stylesheet" href="css/handy.css?v=8e418b1587">
+<link rel="stylesheet" href="css/fonts.css?v=fc33e0ae68">
+<link rel="stylesheet" href="css/base.css?v=fc33e0ae68">
+<link rel="stylesheet" href="css/lenses.css?v=fc33e0ae68">
+<link rel="stylesheet" href="css/map.css?v=fc33e0ae68">
+<link rel="stylesheet" href="css/arcane.css?v=fc33e0ae68">
+<link rel="stylesheet" href="css/lens-faults.css?v=fc33e0ae68">
+<link rel="stylesheet" href="css/lens-targeting.css?v=fc33e0ae68">
+<link rel="stylesheet" href="css/lens-lattice.css?v=fc33e0ae68">
+<link rel="stylesheet" href="css/lens-chronicle.css?v=fc33e0ae68">
+<link rel="stylesheet" href="css/mod-ai.css?v=fc33e0ae68">
+<link rel="stylesheet" href="css/start.css?v=fc33e0ae68">
+<link rel="stylesheet" href="css/devices.css?v=fc33e0ae68">
+<link rel="stylesheet" href="css/phone.css?v=fc33e0ae68">
 <!-- /stile -->
 </head><body>
 <canvas id="rain" aria-hidden="true"></canvas><div id="scan" aria-hidden="true"></div>
 
-<div id="ban" hidden><div class="w"><span id="bant" role="alert"></span><button type="button" class="b klein" data-act="gr.ban">Ansehen</button></div></div>
+<div id="ban" hidden><div class="w"><span id="bant" role="alert"></span><button type="button" class="b klein" data-act="gr.ban">View</button></div></div>
 <div id="oben">
-<nav aria-label="Hauptnavigation"><div class="w"><div class="station"><div class="ident"><svg class="seal" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="32" cy="32" r="26" stroke-dasharray="2 3.1"/><path d="M32 1v62M5 45h54L32 5Zm0-26h54L32 59ZM1 32h62"/><path d="M11 32Q32 10 53 32Q32 54 11 32Z" fill="var(--ground)"/><circle cx="32" cy="32" r="6" fill="var(--red)" stroke="none"/></svg><h1>ChronOS <span>Kairos v2</span></h1></div><div class="local"><time id="clock"></time><span id="stamp"></span></div></div><div id="tabs" role="group" aria-label="Bereich"></div>
-<div id="kn"><button class="b" id="opt">Funktionen</button><button class="b" id="mem">Speicher <small id="sync" aria-live="polite"></small></button><button class="b" id="undo" disabled>Rückgängig</button><button class="b pri" id="new" aria-label="Neuer Eintrag" disabled>Neu<span class="lg">er Eintrag</span></button></div><div id="lks"><button type="button" id="lk"></button><button type="button" id="mv"></button></div><canvas id="sky" aria-hidden="true"></canvas></div></nav>
+<nav aria-label="Main navigation"><div class="w"><div class="station"><div class="ident"><svg class="seal" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="32" cy="32" r="26" stroke-dasharray="2 3.1"/><path d="M32 1v62M5 45h54L32 5Zm0-26h54L32 59ZM1 32h62"/><path d="M11 32Q32 10 53 32Q32 54 11 32Z" fill="var(--ground)"/><circle cx="32" cy="32" r="6" fill="var(--red)" stroke="none"/></svg><h1>ChronOS <span>Kairos v2</span></h1></div><div class="local"><time id="clock"></time><span id="stamp"></span></div></div><div id="tabs" role="group" aria-label="Section"></div>
+<div id="kn"><button class="b" id="opt">Features</button><button class="b" id="mem">Storage <small id="sync" aria-live="polite"></small></button><button class="b" id="undo" disabled>Undo</button><button class="b pri" id="new" aria-label="New entry" disabled>New<span class="lg">&nbsp;entry</span></button></div><div id="lks"><button type="button" id="lk"></button><button type="button" id="mv"></button></div><canvas id="sky" aria-hidden="true"></canvas></div></nav>
 <div id="leiste" hidden></div>
 </div>
 <main class="w">
-<div id="sub" role="group" aria-label="Ansicht" hidden></div>
-<section id="field" aria-label="Schlachtfeld" hidden>
+<div id="sub" role="group" aria-label="View" hidden></div>
+<section id="field" aria-label="Battlefield" hidden>
 <div id="theatre">
 <div id="stage">
  <div id="nightSky"></div>
@@ -47,7 +47,7 @@
  <div class="cipher" aria-hidden="true"></div><div class="splot" aria-hidden="true"></div><div class="sdata"></div><span class="sphase" aria-hidden="true"></span></div><div class="sector" role="button" tabindex="0" aria-pressed="false" data-sector="sicht" style="--k:var(--sicht)">
  <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="square" stroke-width="1.6"><path d="M24 1V13M24 35V47M3 24Q24 1 45 24Q24 47 3 24ZM11 7L37 41M37 7L11 41M18 24a6 6 0 1 1 12 0 6 6 0 1 1-12 0"/></svg>
  <div class="sname"><span>03 / </span><strong></strong></div><div class="snum"></div>
- <div class="cipher" aria-hidden="true"></div><div class="splot" aria-hidden="true"></div><div class="sdata"></div><span class="sphase" aria-hidden="true"></span></div></div><div id="orbit" role="button" tabindex="0" aria-label="Auge vergrößern" title="Oculus ±"><canvas id="iris" aria-hidden="true"></canvas><div class="quadrant qnw">Σ <b id="totSteps"></b><br>Σ / 00</div><div class="quadrant qne"><b id="totGoals"></b><br>Ω</div><div class="quadrant qsw">Δ <b id="delta"></b><br>Δ / 7T</div><div class="quadrant qse"><b id="ratio"></b><br>✓</div></div><div class="sect"><div class="sector" role="button" tabindex="0" aria-pressed="false" data-sector="geld" style="--k:var(--geld)">
+ <div class="cipher" aria-hidden="true"></div><div class="splot" aria-hidden="true"></div><div class="sdata"></div><span class="sphase" aria-hidden="true"></span></div></div><div id="orbit" role="button" tabindex="0" aria-label="Enlarge the eye" title="Oculus ±"><canvas id="iris" aria-hidden="true"></canvas><div class="quadrant qnw">Σ <b id="totSteps"></b><br>Σ / 00</div><div class="quadrant qne"><b id="totGoals"></b><br>Ω</div><div class="quadrant qsw">Δ <b id="delta"></b><br>Δ / 7D</div><div class="quadrant qse"><b id="ratio"></b><br>✓</div></div><div class="sect"><div class="sector" role="button" tabindex="0" aria-pressed="false" data-sector="geld" style="--k:var(--geld)">
  <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="square" stroke-width="1.6"><path d="M24 1V47M8 12H40M8 36H40M12 24a12 12 0 1 1 24 0 12 12 0 1 1-24 0M5 24H43M18 18L30 30M18 30L30 18"/></svg>
  <div class="sname"><span>04 / </span><strong></strong></div><div class="snum"></div>
  <div class="cipher" aria-hidden="true"></div><div class="splot" aria-hidden="true"></div><div class="sdata"></div><span class="sphase" aria-hidden="true"></span></div><div class="sector" role="button" tabindex="0" aria-pressed="false" data-sector="projekt" style="--k:var(--projekt)">
@@ -58,167 +58,167 @@
  <div class="sname"><span>06 / </span><strong></strong></div><div class="snum"></div>
  <div class="cipher" aria-hidden="true"></div><div class="splot" aria-hidden="true"></div><div class="sdata"></div><span class="sphase" aria-hidden="true"></span></div></div></div>
 
- <div id="land"><canvas id="topo" tabindex="0" role="group" aria-label="3D-Gefechtskarte"></canvas><div id="beacon" hidden></div></div>
- <canvas id="linse" tabindex="0" role="group" aria-label="Linse" hidden></canvas><div id="linsenTip" hidden></div>
- <div id="male" role="group" aria-label="Strukturpunkte"></div>
+ <div id="land"><canvas id="topo" tabindex="0" role="group" aria-label="3D battle map"></canvas><div id="beacon" hidden></div></div>
+ <canvas id="linse" tabindex="0" role="group" aria-label="Lens" hidden></canvas><div id="linsenTip" hidden></div>
+ <div id="male" role="group" aria-label="Structure points"></div>
  <div id="zeroZ" hidden></div><div id="warClock"><span id="az"></span><span id="markZ"></span></div>
- <div id="cameraZ"><button id="lessZ" aria-label="Verkleinern">−</button><button id="northZ" title="Kamera zurücksetzen" aria-label="Kamera zurücksetzen">⌖</button><button id="moreZ" aria-label="Vergrößern">+</button><button id="expandZ" aria-label="Großansicht" aria-pressed="false" title="Großansicht">⛶</button></div>
- <div id="signalZ"><button id="backZ" aria-label="Zeitraum zurück">‹</button><button id="epoch" title="Zum Ausgangszeitraum"></button><button id="nextZ" aria-label="Zeitraum vor">›</button></div>
- <button id="keyZ" aria-label="Zeichenschlüssel und Regeln" title="Zeichenschlüssel">?</button>
+ <div id="cameraZ"><button id="lessZ" aria-label="Zoom out">−</button><button id="northZ" title="Reset camera" aria-label="Reset camera">⌖</button><button id="moreZ" aria-label="Zoom in">+</button><button id="expandZ" aria-label="Large view" aria-pressed="false" title="Large view">⛶</button></div>
+ <div id="signalZ"><button id="backZ" aria-label="Previous time range">‹</button><button id="epoch" title="Back to the starting time range"></button><button id="nextZ" aria-label="Next time range">›</button></div>
+ <button id="keyZ" aria-label="Symbol key and rules" title="Symbol key">?</button>
 </div>
 <div class="commands">
- <div class="layers" role="group" aria-label="Kartenebene">
-  <button data-layer="front" aria-pressed="true" aria-label="Front" title="Front · offene Schritte"><i>⌬</i><span>FR</span><b></b></button>
-  <button data-layer="danger" aria-label="Alarm" title="Alarm · Fristen und Engpässe"><i>△</i><span>AL</span><b></b></button>
-  <button data-layer="supply" aria-label="Reserve" title="Reserve · freie Stunden nach Bedarf"><i>▤</i><span>RS</span><b></b></button>
-  <button data-layer="elite" aria-label="Elite" title="Elite · starke Phasen im Rückblick"><i>✧</i><span>EL</span><b></b></button>
-  <button data-layer="enemy" aria-label="Nemesis" title="Nemesis · Aufschub und Zeitüberschreitungen"><i>⟐</i><span>NM</span><b></b></button>
+ <div class="layers" role="group" aria-label="Map layer">
+  <button data-layer="front" aria-pressed="true" aria-label="Front" title="Front · open steps"><i>⌬</i><span>FR</span><b></b></button>
+  <button data-layer="danger" aria-label="Alarm" title="Alarm · deadlines and bottlenecks"><i>△</i><span>AL</span><b></b></button>
+  <button data-layer="supply" aria-label="Reserve" title="Reserve · free hours after demand"><i>▤</i><span>RS</span><b></b></button>
+  <button data-layer="elite" aria-label="Elite" title="Elite · strong phases in review"><i>✧</i><span>EL</span><b></b></button>
+  <button data-layer="enemy" aria-label="Nemesis" title="Nemesis · postponements and time overruns"><i>⟐</i><span>NM</span><b></b></button>
  </div>
- <div class="spans" role="group" aria-label="Zeitraum">
-  <button data-days="7">7T</button><button data-days="28">28T</button><button data-days="84">12W</button><button data-days="364" aria-pressed="true">1J</button><button data-days="1820">5J</button>
+ <div class="spans" role="group" aria-label="Time range">
+  <button data-days="7">7D</button><button data-days="28">28D</button><button data-days="84">12W</button><button data-days="364" aria-pressed="true">1Y</button><button data-days="1820">5Y</button>
  </div>
 </div>
-<aside id="linsenTafel" aria-label="Auswertung der Linse" hidden></aside>
+<aside id="linsenTafel" aria-label="Lens evaluation" hidden></aside>
 <div id="atlasZ">
- <div id="vector" role="group" aria-label="Zeitmatrix"></div>
+ <div id="vector" role="group" aria-label="Time matrix"></div>
 </div>
-<div id="strip"><button id="allZ" aria-label="Alle Bereiche" title="Auswahl aufheben">Σ</button><button id="focusZ"></button><button id="undatedZ"></button><button id="openZ" title="Schritte ansehen" aria-label="Schritte ansehen">≡</button><button id="kiZ" title="Die KI zum Plan fragen" aria-label="Die KI zum Plan fragen">KI</button></div>
-<div id="intel" aria-label="Ausgewerteter Sektor" role="region" hidden>
- <div id="intelTitle"><span id="icode"></span><button id="clearZ" title="Schließen und Auswahl lösen" aria-label="Schließen und Auswahl lösen">×</button></div>
+<div id="strip"><button id="allZ" aria-label="All areas" title="Clear selection">Σ</button><button id="focusZ"></button><button id="undatedZ"></button><button id="openZ" title="View steps" aria-label="View steps">≡</button><button id="kiZ" title="Ask the AI about the plan" aria-label="Ask the AI about the plan">AI</button></div>
+<div id="intel" aria-label="Evaluated sector" role="region" hidden>
+ <div id="intelTitle"><span id="icode"></span><button id="clearZ" title="Close and clear selection" aria-label="Close and clear selection">×</button></div>
  <div id="detailZ"></div><div id="stats" aria-live="polite"></div><div id="meterZ"></div><div id="readZ"></div><div id="targets"></div>
 </div>
-<div id="hiddenZ" hidden><span class="tally"><span>Offen <b id="totOpen"></b></span><span>Erledigt <b id="totDone"></b></span><span>Überfällig <b id="totLate"></b></span><span>Restaufwand <b id="totHours"></b></span></span><div id="teams"></div></div>
+<div id="hiddenZ" hidden><span class="tally"><span>Open <b id="totOpen"></b></span><span>Done <b id="totDone"></b></span><span>Overdue <b id="totLate"></b></span><span>Remaining effort <b id="totHours"></b></span></span><div id="teams"></div></div>
 </div>
 </section>
-<div class="queue"><div class="nx"><h3 id="nxh">Als Nächstes</h3><ul id="next"></ul></div><p id="sum"></p></div><div id="filter" hidden>
-<input class="f" id="q" type="search" placeholder="Suchen" aria-label="Suchen">
-<select class="f" id="fa" aria-label="Bereich"></select><select class="f" id="fy" aria-label="Zeitraum"></select><span id="fx"></span>
-<label class="chk"><input type="checkbox" id="fp">Geparktes zeigen</label></div>
+<div class="queue"><div class="nx"><h3 id="nxh">Up next</h3><ul id="next"></ul></div><p id="sum"></p></div><div id="filter" hidden>
+<input class="f" id="q" type="search" placeholder="Search" aria-label="Search">
+<select class="f" id="fa" aria-label="Area"></select><select class="f" id="fy" aria-label="Period"></select><span id="fx"></span>
+<label class="chk"><input type="checkbox" id="fp">Show parked</label></div>
 <div id="view"></div></main>
 <div id="schwebend"></div><dialog id="keyDialog" class="warDialog" aria-labelledby="keyTitle">
- <form method="dialog"><h2 id="keyTitle">⌖ Zeichenschlüssel</h2><button aria-label="Schließen">×</button></form>
+ <form method="dialog"><h2 id="keyTitle">⌖ Symbol key</h2><button aria-label="Close">×</button></form>
  <div class="warbody">
- <h3>So bedienst du die Karte</h3>
+ <h3>How to use the map</h3>
  <dl class="zs">
- <dt>Antippen</dt><dd>Ein Siegel, ein Mast, ein Codefeld oder eine Zahl in der Matrix öffnet die zugehörigen Schritte. Ein Eintrag in der Liste öffnet den gewohnten Editor. Mit ×, Σ oder Esc löst du die Auswahl.</dd>
- <dt>Ziehen</dt><dd>Dreht die Karte, am Handy waagerecht. Am PC verschiebst du sie mit Umschalt und Ziehen.</dd>
- <dt>Zoom</dt><dd>Zwei Finger vergrößern und verschieben. − und + tun dasselbe in Stufen. ⌖ setzt die Kamera zurück, ⛶ vergrößert die Karte.</dd>
- <dt>Zeitraum</dt><dd>7T zeigt einzelne Tage, 12W einzelne Wochen, 1J und 5J umfassen 52 und 260 Wochen. Du startest mit 52 Wochen in 13 Abschnitten. ‹ und › blättern, die Datumsanzeige führt zurück zum aktuellen Zeitraum.</dd>
- <dt>Ebene</dt><dd>FR, AL, RS, EL und NM stellen je eine andere Frage an denselben Plan. Ein Tipp auf den aktiven Modus zeigt die Auswahl als Liste.</dd>
- <dt>Linse</dt><dd>Fünf Strukturpunkte öffnen dieselben Schritte, anders verbunden. Escape oder „Karte“ führt zurück.</dd>
- <dt>Tastatur</dt><dd>Pfeiltasten bewegen die Auswahl, Esc löst sie.</dd>
+ <dt>Tap</dt><dd>A seal, a mast, a code field or a number in the matrix opens the steps behind it. An entry in the list opens the usual editor. ×, Σ or Esc clears the selection.</dd>
+ <dt>Drag</dt><dd>Turns the map, on a phone with a horizontal swipe. On a computer, hold Shift and drag to move it.</dd>
+ <dt>Zoom</dt><dd>Two fingers zoom and move. − and + zoom in steps. ⌖ resets the camera, ⛶ enlarges the map.</dd>
+ <dt>Time range</dt><dd>7D shows single days, 12W single weeks, 1Y and 5Y cover 52 and 260 weeks. You start with 52 weeks in 13 periods. ‹ and › turn the page, the date display takes you back to the current time range.</dd>
+ <dt>Layer</dt><dd>FR, AL, RS, EL and NM each ask the same plan a different question. Tap the active layer to see the selection as a list.</dd>
+ <dt>Lens</dt><dd>Five structure points open the same steps, connected in another way. Escape or “Map” takes you back.</dd>
+ <dt>Keyboard</dt><dd>Arrow keys move the selection, Esc clears it.</dd>
  </dl>
- <p>Zoom, Zeitraum und Auswahl ändern ausschließlich die Darstellung. Keine der Ebenen speichert Bewertungen oder verändert Termine. Der Reiter Heute bleibt dein Tagesplan.</p>
- <h3>Was du auf der Karte siehst</h3>
+ <p>Zoom, time range and selection only change what you see. No layer saves ratings or changes dates. The Today tab stays your day plan.</p>
+ <h3>What you see on the map</h3>
  <dl class="zs">
- <dt>Lage</dt><dd>Von links nach rechts läuft die Zeit. Jede farbige Spur gehört zu einem Bereich.</dd>
- <dt>Höhe</dt><dd>Geschätzte Stunden je Abschnitt, relativ zur höchsten Erhebung. Die Wurzelskala hält kleine Spitzen sichtbar. Der Wert hinter dem Schrägstrich bei den Kamerawinkeln zeigt das Maximum.</dd>
- <dt>Gipfel</dt><dd>Nur markierte Gipfel tragen Daten. Das Grundrauschen im Gelände dient der Orientierung. Punkte ohne Schätzung bleiben markiert.</dd>
- <dt>Tag</dt><dd>Jeder Schritt liegt auf seinem Plantag, sonst auf der Frist. Die erste aktuelle Spalte nimmt Rückstände auf. Schritte ohne Datum liegen unter ∅.</dd>
- <dt>Bögen</dt><dd>Sie führen zum nächsten belegten Abschnitt desselben Bereichs und geben keine Abhängigkeiten vor.</dd>
- <dt>Matrix</dt><dd>Gerundete Werte je Bereich und Abschnitt. Die letzte Zeile zeigt die verbleibenden Stunden.</dd>
- <dt>02.06</dt><dd>02 bezeichnet den Bereich, 06 den sechsten Zeitabschnitt. Die Zahl nach dem Schrägstrich zeigt am Mast den Wert, im kleinen Block die Zahl der Schritte. Die nächste Zeile zeigt Minuten und Alarmstufe. Die senkrechten Striche codieren die Anzahl und Minuten binär.</dd>
+ <dt>Position</dt><dd>Time runs from left to right. Each colored track belongs to one area.</dd>
+ <dt>Height</dt><dd>Estimated hours per period, relative to the highest point. A square root scale keeps small peaks visible. The value after the slash next to the camera angles shows the maximum.</dd>
+ <dt>Peaks</dt><dd>Only marked peaks carry data. The small bumps in the terrain are there for orientation. Points without an estimate stay marked.</dd>
+ <dt>Day</dt><dd>Each step sits on its planned day, otherwise on its deadline. The first current column also takes in overdue steps. Steps without a date are under ∅.</dd>
+ <dt>Arcs</dt><dd>They lead to the next period with steps in the same area. They do not stand for dependencies.</dd>
+ <dt>Matrix</dt><dd>Rounded values per area and period. The last row shows the hours that remain.</dd>
+ <dt>02.06</dt><dd>02 is the area, 06 the sixth period. The number after the slash is the value on a mast, and the number of steps in the small block. The next line shows minutes and alarm level. The vertical bars encode the count and the minutes in binary.</dd>
  </dl>
- <h3>Die fünf Ebenen</h3>
+ <h3>The five layers</h3>
  <dl class="zs">
- <dt>⌬ FR<br>Front</dt><dd>Wie viel Arbeit steht wann an? Höhe zeigt die geschätzten Stunden.</dd>
- <dt>△ AL<br>Alarm</dt><dd>Wo wird es eng? Rot (!!2) markiert überschrittene Fristen oder rechnerische Überlast. Die hellere Warnfarbe (!!1) markiert eine fällige Frist in den nächsten sieben Tagen oder einen verstrichenen Plantag.
-  <details><summary>Genauer</summary><p>Höhe entspricht der Anzahl der Warnfälle. Ein Schritt kann mehrere Gründe haben und zählt einmal. Eine Frist bleibt auch bei späterer Planung sichtbar. Der Alarm ordnet Schritte nach Frist ein, ersatzweise nach Plantag. Ein Engpass ist eine Planungswarnung, kein Beleg für schlechte Leistung.</p></details></dd>
- <dt>▤ RS<br>Reserve</dt><dd>Reichen die Stunden? Die Karte zeigt den Stundenbedarf. Die vordere Kante vergleicht Bedarf und noch verfügbare Zeit pro Abschnitt für alle Spuren.
-  <details><summary>Genauer</summary><p>Getrennte Anzeigen erlauben den Vergleich mit der Reserve in Stunden. Die Reserve ist das Zeitbudget abzüglich gebuchter Zeit und des offenen geschätzten Bedarfs. Bereits auf den Schritt gebuchte Minuten senken den Restbedarf. Nicht geschätzte Schritte zählen ohne Stunden. Vergangene Tage liefern keine freie Zeit.</p></details></dd>
- <dt>✧ EL<br>Elite</dt><dd>Wann lief es besonders gut? EL startet im Rückblick bis gestern. Die Zahl gibt die ausgezeichneten Sektorfenster an, zwei Striche bedeuten fehlende Vergleichsdaten. Höhe zeigt das abgeschlossene Schätzvolumen je protokollierter Arbeitsstunde.
-  <details><summary>Genauer</summary><p>Ein Zeitfenster erhält einen Stern ab zwei Abschlüssen mit Schätzung und Zeitprotokoll, mindestens 60 gebuchten Minuten und einem Verhältnis von mindestens 1,20. Zusätzlich muss es den persönlichen Vergleichswert der 182 Tage vor dem jeweiligen Abschnitt um 15 % übertreffen. Für den Vergleich sind mindestens drei auswertbare Abschlüsse und 120 Minuten erforderlich. Die Basisanzeige bezieht sich auf den stärksten Stern oder den letzten auswertbaren Abschnitt.</p>
-  <p>Gewertet wird der Abschlusstag, auch wenn Arbeit vorher stattfand. Das ist eine Näherung anhand von Schätzungen. Der Plan erfasst keine belastbaren Leistungsdaten nach Uhrzeit. Ohne ausreichende Historie bleibt das Signal offen.</p></details></dd>
- <dt>⟐ NM<br>Nemesis</dt><dd>Was schiebst du auf? Eine rote Raute mit zwei Flanken markiert einen offenen Schritt, der mindestens zweimal verschoben wurde oder bei einer Schätzung ab 30 Minuten schon mindestens 150 % der geschätzten Zeit verbraucht hat.
-  <details><summary>Genauer</summary><p>Höhe entspricht der Summe der gezählten Aufschübe ab zwei plus einem Punkt pro 50 % Mehraufwand, höchstens zehn Punkte je Merkmal und Schritt. Eine Verzögerung allein sagt nichts über deine Motivation aus.</p></details></dd>
+ <dt>⌬ FR<br>Front</dt><dd>How much work is due when? Height shows the estimated hours.</dd>
+ <dt>△ AL<br>Alarm</dt><dd>Where does it get tight? Red (!!2) marks missed deadlines or a calculated overload. The lighter warning color (!!1) marks a deadline within the next seven days or a planned day that has passed.
+  <details><summary>Details</summary><p>Height is the number of warnings. A step can have several reasons and counts once. A deadline stays visible even if the step is planned later. Alarm sorts steps by deadline, or by planned day if there is none. A bottleneck is a planning warning, not proof of poor work.</p></details></dd>
+ <dt>▤ RS<br>Reserve</dt><dd>Are there enough hours? The map shows the hours needed. The front edge compares demand and available time per period across all tracks.
+  <details><summary>Details</summary><p>Separate displays let you compare it with the reserve in hours. The reserve is the time budget minus tracked time and minus the estimated hours still open. Minutes already tracked on a step lower what it still needs. Steps without an estimate count as zero hours. Past days add no free time.</p></details></dd>
+ <dt>✧ EL<br>Elite</dt><dd>When did things go really well? EL starts with a look back until yesterday. The number counts the sector windows with a star, two dashes mean there is nothing to compare with. Height shows the estimated hours completed per tracked hour.
+  <details><summary>Details</summary><p>A window gets a star with at least two completed steps that have an estimate and a time log, at least 60 tracked minutes and a ratio of 1.20 or more. It must also beat your own reference value from the 182 days before that period by 15%. That comparison needs at least three usable completed steps and 120 minutes. The base display refers to the strongest star or to the last period that could be evaluated.</p>
+  <p>What counts is the day of completion, even if the work happened earlier. This is an approximation based on estimates. The plan holds no reliable performance data by time of day. Without enough history the signal stays open.</p></details></dd>
+ <dt>⟐ NM<br>Nemesis</dt><dd>What are you putting off? A red diamond with two flanks marks an open step that was postponed at least twice, or that has an estimate of 30 minutes or more and has already used at least 150% of it.
+  <details><summary>Details</summary><p>Height is the sum of the postponements counted from two, plus one point per 50% of extra effort, at most ten points per criterion and step. A delay alone says nothing about your motivation.</p></details></dd>
  </dl>
- <h3>Das Auge</h3>
+ <h3>The eye</h3>
  <dl class="zs">
- <dt>Antippen</dt><dd>Ein Tipp ins Auge vergrößert es.</dd>
- <dt>Zahlen außen</dt><dd>Die großen zählen offene Schritte im gesamten Plan. Daneben stehen, je nach Platz, offene und aktive Schritte in Binärform, Zielzahl und geschätzte Stunden.</dd>
- <dt>Bereiche</dt><dd>01 Beruf, 02 Abschlüsse, 03 Sichtbarkeit, 04 Geld, 05 Eigene Projekte, 06 Leben</dd>
- <dt>Balken</dt><dd>Zwanzig Balken zeigen die Fristen der nächsten fünf Jahre, je Quartal einen. Der erste ist das laufende Quartal und zählt Überfälliges mit.</dd>
- <dt>Ring, Bögen</dt><dd>Der Ring folgt dem Fortschritt, die Bögen dem Rückstand relativ zum größten Bereich.</dd>
- <dt>Σ Ω Δ</dt><dd>Σ zählt aktive Schritte, Ω Ziele und Δ Fristen in den nächsten sieben Tagen.</dd>
+ <dt>Tap</dt><dd>Tap the eye to enlarge it.</dd>
+ <dt>Outer numbers</dt><dd>The large ones count open steps in the whole plan. Next to them, if there is room, you see open and active steps in binary, the number of goals and the estimated hours.</dd>
+ <dt>Areas</dt><dd>01 Career, 02 Degrees, 03 Visibility, 04 Money, 05 My projects, 06 Life</dd>
+ <dt>Bars</dt><dd>Twenty bars show the deadlines of the next five years, one per quarter. The first is the current quarter and includes everything overdue.</dd>
+ <dt>Ring, arcs</dt><dd>The ring follows your progress, the arcs follow what is overdue, relative to the largest area.</dd>
+ <dt>Σ Ω Δ</dt><dd>Σ counts active steps, Ω goals and Δ deadlines within the next seven days.</dd>
  </dl>
- <h3>Die fünf Linsen</h3><p>An den Flanken der Karte stehen vier Körper, der fünfte liegt fern am Horizont. Zeig am PC auf einen Strukturpunkt, um seine Figur im Gelände zu sehen, ein Klick öffnet ihn. In der Linse wählt ein Tipp einen Schritt, die Tafel daneben nennt den Grund.</p><div id="linsenRegeln" class="zs"></div>
- <h3>Der Horizont</h3>
+ <h3>The five lenses</h3><p>Four bodies stand at the sides of the map, the fifth lies far away on the horizon. On a computer, point at a structure point to see its figure in the terrain, and click to open it. Inside a lens, a tap selects a step and the panel next to it gives the reason.</p><div id="linsenRegeln" class="zs"></div>
+ <h3>The horizon</h3>
  <dl class="zs">
- <dt>Lichter</dt><dd>Jedes Licht auf dem fernen Grat ist ein erledigter Schritt aus dem gleich langen Zeitraum davor, links der älteste, rechts heute.</dd>
- <dt>Farbe</dt><dd>Hell heißt rechtzeitig, rot heißt nach der Frist.</dd>
- <dt>Figur</dt><dd>Die Figur bei Chronik hängt zusammen, wenn das meiste rechtzeitig war, und zerfällt, wenn viel liegen blieb. Ohne Rückblick bleibt sie neutral.</dd>
+ <dt>Lights</dt><dd>Each light on the distant ridge is a completed step from the time range of the same length before this one, the oldest on the left, today on the right.</dd>
+ <dt>Color</dt><dd>Bright means on time, red means after the deadline.</dd>
+ <dt>Figure</dt><dd>The Chronicle figure holds together when most steps were on time, and falls apart when a lot was left undone. Without any history it stays neutral.</dd>
  </dl>
  <h3>Looks</h3>
  <dl class="zs">
- <dt>Wechseln</dt><dd>Mit „Look“ wechselst du zwischen Arkanregen, Coderegen und Neonstadt.</dd>
- <dt>Arkanregen</dt><dd>Jeder Bereich hat ein eigenes Siegel und ein eigenes Punktmuster, im Gelände wie in den Linsen. Punktlinien am Hang liegen auf vollen Stunden. Im Auge zählen große Punkte als 1 und kleine als 0.</dd>
+ <dt>Switch</dt><dd>“Look” switches between Arcane rain, Code rain and Neon city.</dd>
+ <dt>Arcane rain</dt><dd>Each area has its own seal and its own dot pattern, in the terrain and in the lenses. Dotted lines on the slopes mark full hours. In the eye, large dots count as 1 and small ones as 0.</dd>
  </dl>
  </div>
 </dialog>
 
 <dialog id="ed" aria-labelledby="edh"><form id="edf" method="dialog">
-<h2 class="wide" id="edh" tabindex="-1">Eintrag</h2>
-<label class="wide">Was<input class="f" id="e-t" maxlength="200" required></label>
-<label>Gehört zu<select class="f" id="e-p"></select></label>
-<label id="lb">Bereich<select class="f" id="e-b"></select></label>
-<label>Beginn<input class="f" id="e-s" type="date" min="2000-01-01" max="2099-12-31"></label><label>Bis<input class="f" id="e-e" type="date" min="2000-01-01" max="2099-12-31"></label>
+<h2 class="wide" id="edh" tabindex="-1">Entry</h2>
+<label class="wide">What<input class="f" id="e-t" maxlength="200" required></label>
+<label>Belongs to<select class="f" id="e-p"></select></label>
+<label id="lb">Area<select class="f" id="e-b"></select></label>
+<label>Start<input class="f" id="e-s" type="date" min="2000-01-01" max="2099-12-31"></label><label>Deadline<input class="f" id="e-e" type="date" min="2000-01-01" max="2099-12-31"></label>
 <label>Status<select class="f" id="e-st"></select></label>
-<label>Stunden (geschätzt)<input class="f" id="e-h" type="number" min="0" step="0.5" inputmode="decimal"></label>
-<label>Kosten in €<input class="f" id="e-c" type="number" min="0" step="1" inputmode="decimal"></label>
-<label class="wide">Notiz<textarea class="f" id="e-n" maxlength="2000"></textarea></label>
+<label>Hours (estimate)<input class="f" id="e-h" type="number" min="0" step="0.5" inputmode="decimal"></label>
+<label>Cost in €<input class="f" id="e-c" type="number" min="0" step="1" inputmode="decimal"></label>
+<label class="wide">Note<textarea class="f" id="e-n" maxlength="2000"></textarea></label>
 <p class="wide mut" id="e-info"></p>
 <div class="wide" id="e-mehr"></div>
 <div class="wide" id="e-info2"></div>
-<div class="wide row" id="shift"><label class="chk" for="e-sh" style="display:flex">Mit allem darunter verschieben um</label><input class="f" id="e-sh" type="number" step="1" min="-120" max="120" value="1" form="" style="width:80px"><span>Monate</span><button class="b" type="button" id="e-shb">Verschieben</button></div>
-<div class="wide row fuss"><button class="b pri" type="submit">Speichern</button><button class="b" type="button" id="e-x">Abbrechen</button><button class="b" type="button" id="e-sub">Unterpunkt anlegen</button><button class="b bad" type="button" id="e-del">Löschen</button></div>
+<div class="wide row" id="shift"><label class="chk" for="e-sh" style="display:flex">Move with everything below by</label><input class="f" id="e-sh" type="number" step="1" min="-120" max="120" value="1" form="" style="width:80px"><span>months</span><button class="b" type="button" id="e-shb">Move</button></div>
+<div class="wide row fuss"><button class="b pri" type="submit">Save</button><button class="b" type="button" id="e-x">Cancel</button><button class="b" type="button" id="e-sub">Create sub-item</button><button class="b bad" type="button" id="e-del">Delete</button></div>
 </form></dialog>
-<div id="toast" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
+<div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
 <div id="tip" role="tooltip" hidden></div>
 <dialog id="cfg" class="blatt" aria-labelledby="cfg-t">
-<div class="bk"><h2 id="cfg-t">Speicher</h2><button type="button" class="zu" id="c-x" aria-label="Schließen"></button></div>
+<div class="bk"><h2 id="cfg-t">Storage</h2><button type="button" class="zu" id="c-x" aria-label="Close"></button></div>
 <div id="cfgf" class="bi">
-<section aria-labelledby="c-wo-h"><h3 id="c-wo-h">Wo dein Plan liegt</h3><div id="c-wo"></div></section>
-<section aria-labelledby="c-g-h"><h3 id="c-g-h">Geräte</h3><div id="c-geraete"></div></section>
-<section id="c-inst" aria-labelledby="c-i-h"><h3 id="c-i-h">Als App installieren</h3><div id="c-app"></div></section>
-<section id="c-sich" aria-labelledby="c-s-h"><h3 id="c-s-h">Sicherung</h3><p>Eine Datei mit dem ganzen Plan, zum Aufheben oder für den Umzug. Schlüssel stehen nie darin.</p>
-<div class="row"><button class="b" type="button" id="c-save">Sicherung herunterladen</button><button class="b" type="button" id="c-load">Sicherung laden</button><input type="file" id="c-file" accept=".json,application/json" hidden></div><p id="c-msg" role="status"></p></section>
+<section aria-labelledby="c-wo-h"><h3 id="c-wo-h">Where your plan is stored</h3><div id="c-wo"></div></section>
+<section aria-labelledby="c-g-h"><h3 id="c-g-h">Devices</h3><div id="c-geraete"></div></section>
+<section id="c-inst" aria-labelledby="c-i-h"><h3 id="c-i-h">Install as an app</h3><div id="c-app"></div></section>
+<section id="c-sich" aria-labelledby="c-s-h"><h3 id="c-s-h">Backup</h3><p>One file with the whole plan, to keep or to move to another place. It never contains keys.</p>
+<div class="row"><button class="b" type="button" id="c-save">Download backup</button><button class="b" type="button" id="c-load">Load backup</button><input type="file" id="c-file" accept=".json,application/json" hidden></div><p id="c-msg" role="status"></p></section>
 <div id="c-mehr"></div>
-<section id="c-weg" aria-labelledby="c-w-h"><h3 id="c-w-h">Dieses Gerät</h3><div id="c-wegt"></div><div class="row"><button class="b bad" type="button" id="c-out">Von diesem Gerät entfernen</button></div></section>
+<section id="c-weg" aria-labelledby="c-w-h"><h3 id="c-w-h">This device</h3><div id="c-wegt"></div><div class="row"><button class="b bad" type="button" id="c-out">Remove from this device</button></div></section>
 </div></dialog>
 <!-- skripte -->
-<script src="js/look.js?v=8e418b1587"></script>
-<script src="js/store.js?v=8e418b1587"></script>
-<script src="js/programm.js?v=8e418b1587"></script>
-<script src="js/ki.js?v=8e418b1587"></script>
-<script src="js/kern.js?v=8e418b1587"></script>
-<script src="js/dia.js?v=8e418b1587"></script>
-<script src="js/app.js?v=8e418b1587"></script>
-<script src="js/optionen.js?v=8e418b1587"></script>
-<script src="js/mod-messen.js?v=8e418b1587"></script>
-<script src="js/mod-minmax.js?v=8e418b1587"></script>
-<script src="js/mod-strategie.js?v=8e418b1587"></script>
-<script src="js/mod-heute.js?v=8e418b1587"></script>
-<script src="js/mod-rueckblick.js?v=8e418b1587"></script>
-<script src="js/mod-bedienung.js?v=8e418b1587"></script>
-<script src="js/mod-daten.js?v=8e418b1587"></script>
-<script src="js/mod-auslastung.js?v=8e418b1587"></script>
-<script src="js/mod-google.js?v=8e418b1587"></script>
-<script src="js/ki-plan.js?v=8e418b1587"></script>
-<script src="js/mod-ki.js?v=8e418b1587"></script>
-<script src="js/mod-auswertung.js?v=8e418b1587"></script>
-<script src="js/mathe.js?v=8e418b1587"></script>
-<script src="js/muster.js?v=8e418b1587"></script>
-<script src="js/auge.js?v=8e418b1587"></script>
-<script src="js/karte.js?v=8e418b1587"></script>
-<script src="js/linsen.js?v=8e418b1587"></script>
-<script src="js/linse-bruch.js?v=8e418b1587"></script>
-<script src="js/linse-wasser.js?v=8e418b1587"></script>
-<script src="js/linse-visier.js?v=8e418b1587"></script>
-<script src="js/linse-gefuege.js?v=8e418b1587"></script>
-<script src="js/linse-chronik.js?v=8e418b1587"></script>
-<script src="js/qr.js?v=8e418b1587"></script>
-<script src="js/geraete.js?v=8e418b1587"></script>
-<script src="js/beispiel.js?v=8e418b1587"></script>
-<script src="js/start.js?v=8e418b1587"></script>
+<script src="js/look.js?v=fc33e0ae68"></script>
+<script src="js/store.js?v=fc33e0ae68"></script>
+<script src="js/shell.js?v=fc33e0ae68"></script>
+<script src="js/ai.js?v=fc33e0ae68"></script>
+<script src="js/core.js?v=fc33e0ae68"></script>
+<script src="js/charts.js?v=fc33e0ae68"></script>
+<script src="js/app.js?v=fc33e0ae68"></script>
+<script src="js/features.js?v=fc33e0ae68"></script>
+<script src="js/mod-metrics.js?v=fc33e0ae68"></script>
+<script src="js/mod-minmax.js?v=fc33e0ae68"></script>
+<script src="js/mod-planning.js?v=fc33e0ae68"></script>
+<script src="js/mod-today.js?v=fc33e0ae68"></script>
+<script src="js/mod-review.js?v=fc33e0ae68"></script>
+<script src="js/mod-controls.js?v=fc33e0ae68"></script>
+<script src="js/mod-data.js?v=fc33e0ae68"></script>
+<script src="js/mod-workload.js?v=fc33e0ae68"></script>
+<script src="js/mod-google.js?v=fc33e0ae68"></script>
+<script src="js/ai-plan.js?v=fc33e0ae68"></script>
+<script src="js/mod-ai.js?v=fc33e0ae68"></script>
+<script src="js/mod-evaluation.js?v=fc33e0ae68"></script>
+<script src="js/maths.js?v=fc33e0ae68"></script>
+<script src="js/patterns.js?v=fc33e0ae68"></script>
+<script src="js/eye.js?v=fc33e0ae68"></script>
+<script src="js/map.js?v=fc33e0ae68"></script>
+<script src="js/lenses.js?v=fc33e0ae68"></script>
+<script src="js/lens-faults.js?v=fc33e0ae68"></script>
+<script src="js/lens-resources.js?v=fc33e0ae68"></script>
+<script src="js/lens-targeting.js?v=fc33e0ae68"></script>
+<script src="js/lens-lattice.js?v=fc33e0ae68"></script>
+<script src="js/lens-chronicle.js?v=fc33e0ae68"></script>
+<script src="js/qr.js?v=fc33e0ae68"></script>
+<script src="js/devices.js?v=fc33e0ae68"></script>
+<script src="js/example.js?v=fc33e0ae68"></script>
+<script src="js/start.js?v=fc33e0ae68"></script>
 <!-- /skripte -->
 </body></html>

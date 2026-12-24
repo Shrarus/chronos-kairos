@@ -1,0 +1,318 @@
+/* ==================== Arcane rain: third look ====================
+   Black stays black. Light is made of dots, and every role has its own dot pattern. Muster.css() sets the images for them as --mu-… on :root.
+   Areas: color --bf, dark body --bd, pattern --mu (48 px) and --mk (24 px), symbol --mz with one to six dots. */
+:root[data-look=arkan]{
+ --ground:#000;--bg:#030008;--soft:#0b0418;--soft2:#1a0a38;--ink:#ece4ff;--mut:#a99bd0;--line:#241244;--line2:#48288c;--act:#b57aff;--actink:#12002e;--red:#ff2e88;--warn:#ff62a5;--good:#9db4ff;
+ --beruf:#7d86ff;--studium:#b9beff;--sicht:#9152ff;--geld:#c88fff;--projekt:#d548dc;--leben:#f5cdff;
+ --m-beruf:#7d86ff;--m-studium:#b9beff;--m-sicht:#9152ff;--m-geld:#c88fff;--m-projekt:#d548dc;--m-leben:#f5cdff;
+ --fd:'Chakra Petch',Zeichen,system-ui,sans-serif;--ft:'IBM Plex Sans',Zeichen,system-ui,sans-serif;--fm:'JetBrains Mono',Zeichen,monospace;--fl:'Martian Mono','JetBrains Mono',Zeichen,monospace;
+ --bf:var(--act);--bd:color-mix(in srgb,var(--act) 17%,#000);--mu:var(--mu-neutral);--mk:var(--mu-neutral);--mz:var(--mu-tri);--rain:.9;--halo:none
+}
+:root[data-look=arkan] :is([style*="beruf"],[data-axis^="p0-"],[data-axis="r0"]){--bf:var(--beruf);--bd:color-mix(in srgb,var(--beruf) 20%,#000);--mu:var(--mu0);--mk:var(--mk0);--mz:var(--mz0)}
+:root[data-look=arkan] :is([style*="studium"],[data-axis^="p1-"],[data-axis="r1"]){--bf:var(--studium);--bd:color-mix(in srgb,var(--studium) 15%,#000);--mu:var(--mu1);--mk:var(--mk1);--mz:var(--mz1)}
+:root[data-look=arkan] :is([style*="sicht"],[data-axis^="p2-"],[data-axis="r2"]){--bf:var(--sicht);--bd:color-mix(in srgb,var(--sicht) 24%,#000);--mu:var(--mu2);--mk:var(--mk2);--mz:var(--mz2)}
+:root[data-look=arkan] :is([style*="geld"],[data-axis^="p3-"],[data-axis="r3"]){--bf:var(--geld);--bd:color-mix(in srgb,var(--geld) 16%,#000);--mu:var(--mu3);--mk:var(--mk3);--mz:var(--mz3)}
+:root[data-look=arkan] :is([style*="projekt"],[data-axis^="p4-"],[data-axis="r4"]){--bf:var(--projekt);--bd:color-mix(in srgb,var(--projekt) 21%,#000);--mu:var(--mu4);--mk:var(--mk4);--mz:var(--mz4)}
+:root[data-look=arkan] :is([style*="leben"],[data-axis^="p5-"],[data-axis="r5"]){--bf:var(--leben);--bd:color-mix(in srgb,var(--leben) 13%,#000);--mu:var(--mu5);--mk:var(--mk5);--mz:var(--mz5)}
+:root[data-look=arkan] :is([style*="--warn"],[style*="--red"]){--bf:var(--warn);--bd:color-mix(in srgb,var(--red) 20%,#000);--mu:var(--mu-rot);--mk:var(--mu-rot)}
+:root[data-look=arkan] [style*="--good"]{--bf:var(--good);--bd:color-mix(in srgb,var(--good) 17%,#000);--mu:var(--mu-gut);--mk:var(--mu-gut)}
+
+/* ---------- Ground ---------- */
+:root[data-look=arkan] body{background:none;scrollbar-color:var(--line2) #000}
+:root[data-look=arkan] #rain{opacity:var(--rain)}
+:root[data-look=arkan] :is(#scan,#sky){display:none}
+:root[data-look=arkan] ::selection{background:#6a26e0;color:#fff}
+:root[data-look=arkan] option{background:#0b0418;color:#ece4ff}
+:root[data-look=arkan] main.w{background:#000000a8}
+:root[data-look=arkan] :focus-visible{outline:2px dotted #f6efff;outline-offset:3px;border-radius:0}
+:root[data-look=arkan] :is(.b,.f,.ti,.mz):focus-visible{outline:2px dotted #f6efff;outline-offset:2px}
+:root[data-look=arkan] :is(#tabs,#sub) button:focus-visible{outline-offset:-3px}
+
+/* ---------- Type ---------- */
+:root[data-look=arkan] #view h2{font:800 27px/1.12 'Big Shoulders Display',Zeichen,var(--fd);letter-spacing:.035em;text-transform:uppercase;color:#f6efff}
+:root[data-look=arkan] #view h2 span{font:500 14px/1.3 var(--fm);letter-spacing:-.02em;text-transform:none;color:var(--mut)}
+:root[data-look=arkan] #view h3{font:600 17px/1.3 var(--fd);letter-spacing:.01em}
+:root[data-look=arkan] :is(.kz,.kzn .kz,.hz-kz,.ms-zk) b{font-family:var(--fd)}
+:root[data-look=arkan] #view .kzn .kz b{font:600 24px/1.2 var(--fd);letter-spacing:-.01em;color:#f6efff}
+:root[data-look=arkan] #view :is(.hz-tx,.lnk){font:500 14px/1.45 var(--ft)}
+:root[data-look=arkan] #view .area{font:600 16px/1.35 var(--fd);letter-spacing:.03em}
+:root[data-look=arkan] a:not(.b){text-decoration:underline dotted;text-underline-offset:4px}
+
+/* ---------- Navigation ---------- */
+:root[data-look=arkan] #oben>nav{background:#000}
+:root[data-look=arkan] #tabs button{font:400 12px/1.2 var(--fl);letter-spacing:-.045em}
+:root[data-look=arkan] #tabs button[aria-pressed=true]{color:#fff;background:var(--mu-unt) left bottom/auto 26px repeat-x #000;border-color:var(--act)}
+:root[data-look=arkan] #tabs .nz{font:500 11px/1.4 var(--fm)}
+:root[data-look=arkan] #tabs button::after{color:#7c5fc0}
+:root[data-look=arkan] #kn .b{font:400 12px var(--fl);letter-spacing:-.045em;background:#030008}
+:root[data-look=arkan] #lks button{font:400 11px var(--fl);letter-spacing:-.05em}
+:root[data-look=arkan] #kn #opt.neu::after{border-radius:50%;box-shadow:none}
+:root[data-look=arkan] #clock{font:500 27px/1 var(--fd);letter-spacing:.05em;color:#dcc2ff}
+@media(min-width:1200px){
+ :root[data-look=arkan] #oben>nav{background:#00000090;border-right-color:var(--line)}
+ :root[data-look=arkan] #tabs button[aria-pressed=true],:root[data-look=arkan] #kn #opt[aria-pressed=true]{color:#fff;border-left-color:#dcc2ff;background:var(--mu-akt) 0 0 repeat-y #000}
+ :root[data-look=arkan] #tabs button[aria-pressed=true]::after{color:#dcc2ff}
+ :root[data-look=arkan] #oben nav button:hover:not(:disabled):not([aria-pressed=true]):not(#new){color:#f6efff;background:var(--mu-akt) -34px 0 repeat-y #000}
+ :root[data-look=arkan] #kn .b,:root[data-look=arkan] #lks button{background:none}
+}
+:root[data-look=arkan] #sub{border-bottom-color:var(--line)}
+:root[data-look=arkan] #sub button{font:400 11.5px var(--fl);letter-spacing:-.03em;text-transform:none}
+:root[data-look=arkan] #sub button[aria-pressed=true]{color:#fff;background:var(--mu-unt) left bottom/auto 24px repeat-x}
+:root[data-look=arkan] #sub button[aria-pressed=true]::before{content:"";display:inline-block;width:12px;height:11px;background:var(--mu-tri) center no-repeat;margin:0 7px -1px 0}
+
+/* ---------- Buttons ---------- */
+:root[data-look=arkan] :is(.b,.b.klein){font:600 14px/1.25 var(--fd);letter-spacing:.005em;background:#05010dcc;border-color:var(--line2);color:var(--ink)}
+:root[data-look=arkan] .b:hover:not(:disabled):not(.pri){color:#fff;border-color:var(--act);background:var(--mu-unt) left bottom/auto 22px repeat-x #05010d;box-shadow:none}
+:root[data-look=arkan] :is(.b.pri,#kn #new){color:var(--actink);border-color:transparent;padding-inline:20px;background:var(--mu-hl) left center/17px auto repeat-y,var(--mu-hr) right center/17px auto repeat-y,linear-gradient(var(--act) 0 0) center/calc(100% - 33px) 100% no-repeat;transition:background-size .18s}
+:root[data-look=arkan] :is(.b.pri,#kn #new):hover:not(:disabled){color:#000;border-color:transparent;background:var(--mu-hl) left center/9px auto repeat-y,var(--mu-hr) right center/9px auto repeat-y,linear-gradient(var(--act) 0 0) center/calc(100% - 17px) 100% no-repeat;box-shadow:none}
+:root[data-look=arkan] .b.bad{color:var(--warn);border:1px dotted var(--red);background:#0d0008}
+:root[data-look=arkan] .b.bad:hover:not(:disabled){color:#ffd0e4;background:var(--mu-rot) 0 100%/24px 24px repeat-x #1a0010;border-color:var(--red)}
+/* Selected: bright border and dots rising from the lower edge */
+:root[data-look=arkan] :is(.b[aria-pressed=true]:not(.pri):not(#opt),.seg .b[aria-pressed=true]:not(.pri):not(#opt),.opp .b[aria-pressed=true],.rb-5[aria-pressed=true],.rb-11 [aria-pressed=true],.bd-tg[aria-pressed=true],.wahl [aria-pressed=true]),
+:root[data-look=arkan] :is(.rb-5[aria-pressed=true],.rb-11 [aria-pressed=true]):hover:not(:disabled){color:#fff;border-color:var(--act);background:var(--mu-unt) left bottom/auto 26px repeat-x #14072e;box-shadow:none}
+:root[data-look=arkan] .rb-5[aria-pressed=true] small{color:#ece4ff}
+:root[data-look=arkan] #schwebend .bd-fab{background:var(--mu-blume) center/100%;box-shadow:none;width:54px;height:54px;border-radius:50%;color:#12002e}
+:root[data-look=arkan] #schwebend .bd-fab:hover{filter:brightness(1.18);background:var(--mu-blume) center/100%}
+
+:root[data-look=arkan] #kn #new{gap:0;letter-spacing:-.06em;padding-inline:4px;white-space:nowrap}
+@media(max-width:1199px){:root[data-look=arkan] #kn #new,:root[data-look=arkan] #kn #new:hover:not(:disabled){padding-inline:12px;background:var(--mu-hl) left center/8px auto repeat-y,var(--mu-hr) right center/8px auto repeat-y,linear-gradient(var(--act) 0 0) center/calc(100% - 15px) 100% no-repeat}}
+/* ---------- Inputs ---------- */
+:root[data-look=arkan] .f{background:#000;border-color:var(--line2)}
+:root[data-look=arkan] .f:hover{border-color:#6a3fd0}
+:root[data-look=arkan] .f:focus{border-color:var(--act);outline:2px dotted #f6efff;outline-offset:2px}
+/* Checkbox: empty, only an outline of dots; checked, a bright surface with a check mark made of dots */
+:root[data-look=arkan] :is(.ck input,.chk input,.kl,.pz input,.sw2){width:18px;height:18px;border:2px dotted #9d86d8;background:#000;border-radius:0}
+:root[data-look=arkan] :is(.ck input,.chk input,.kl,.pz input,.sw2):hover{border-color:#f6efff}
+:root[data-look=arkan] :is(.ck input,.chk input,.kl,.pz input,.sw2):checked{border:1px solid var(--act);background:var(--mu-haken) center/16px no-repeat var(--act)}
+:root[data-look=arkan] :is(.ck input,.chk input,.kl,.pz input):checked::after{display:none}
+:root[data-look=arkan] .pz input[type=radio],:root[data-look=arkan] .chk input[type=radio]{border-radius:50%}
+:root[data-look=arkan] .sw1 input{border:1px solid var(--line2);border-radius:13px;background:var(--mu-spur) 0 50% #000}
+:root[data-look=arkan] .sw1 input::before{background:#8f7dc0;border-radius:50%;top:4px;left:4px}
+:root[data-look=arkan] .sw1 input:checked{border-color:var(--act);box-shadow:none;background:var(--mu-akt) -8px 0 #000}
+:root[data-look=arkan] .sw1 input:checked::before{background:#f6efff}
+:root[data-look=arkan] input[type=range]::-webkit-slider-runnable-track{height:9px;border:0;border-radius:0;background:var(--mu-perl) 0 50% repeat-x}
+:root[data-look=arkan] input[type=range]::-moz-range-track{height:9px;border:0;border-radius:0;background:var(--mu-perl) 0 50% repeat-x}
+:root[data-look=arkan] input[type=range]::-webkit-slider-thumb{width:19px;height:19px;margin-top:-5px;border:0;border-radius:50%;box-shadow:0 0 0 3px #000;background:radial-gradient(circle,#12002e 0 2.5px,var(--act) 3px 6px,#000 6.4px 7.4px,var(--act) 7.9px)}
+:root[data-look=arkan] input[type=range]::-moz-range-thumb{width:19px;height:19px;border:0;border-radius:50%;box-shadow:0 0 0 3px #000;background:radial-gradient(circle,#12002e 0 2.5px,var(--act) 3px 6px,#000 6.4px 7.4px,var(--act) 7.9px)}
+:root[data-look=arkan] .chip{background:var(--mk) 0 0 repeat-y,var(--bd);border:1px solid color-mix(in srgb,var(--c) 45%,#000)}
+
+/* ---------- Panels, dividers, corners ---------- */
+:root[data-look=arkan] #view :is(.tafel,.st-heb,.st-ur,.hz-kap,.wk>button:first-child){border:1px solid var(--line);background:var(--mu-ecke) 0 0 no-repeat,var(--mu-eckb) 100% 100% no-repeat,#060210e8}
+:root[data-look=arkan] #view .hz-neben .tafel{border-left:1px solid var(--line)}
+:root[data-look=arkan] #view .st-sz .st-heb{border-top:1px solid var(--act)}
+:root[data-look=arkan] #view .tafel>h3:first-child::before,:root[data-look=arkan] #view .hz-ah h3::before,:root[data-look=arkan] #cfgf h3::before,:root[data-look=arkan] .ms-h::before{content:"";width:12px;height:11px;flex:none;background:var(--mu-tri) center no-repeat}
+:root[data-look=arkan] :is(.hz-ah,#view .hz-kopf,.ms-h,.og>summary){border-bottom:0;padding-bottom:12px;background:linear-gradient(90deg,transparent 20%,#000000c0 85%) 0 100%/100% 9px no-repeat,var(--mu-perl) 0 100% repeat-x}
+:root[data-look=arkan] .og>summary{padding:8px 0 14px}
+:root[data-look=arkan] #view .kzn{background:var(--line)}
+:root[data-look=arkan] #view .kzn .kz{background:#04010b}
+:root[data-look=arkan] #view :is(.r,.tl,.st-zl,.ms-z,.rz,.bd-rr,.st-os):hover{background:var(--mu-akt) -58px 0 repeat-y}
+:root[data-look=arkan] :is(.tb thead tr,#tab thead tr){background:var(--mu-perl) 0 100% repeat-x,var(--mu-kopf) 100% 0/auto 100% no-repeat,#080214}
+:root[data-look=arkan] :is(.tb thead th,#tab th){background:none;border-bottom-color:transparent;font-family:var(--fd)}
+:root[data-look=arkan] :is(.tb tbody tr,#tab tbody tr):hover{background:var(--mu-akt) -58px 0 repeat-y}
+:root[data-look=arkan] #tip{background:#0b0418;border:1px solid var(--line2);border-left:3px dotted var(--act)}
+:root[data-look=arkan] #toast{background:#0b0418;border:1px solid var(--act);box-shadow:0 0 0 4px #000}
+:root[data-look=arkan] .nz{background:#1a0a38;color:#dcc2ff;border-radius:2px}
+:root[data-look=arkan] :is(.mk,.vor){background:#0b0418;border:1px solid var(--line2);border-radius:0}
+:root[data-look=arkan] .mk.warnt{background:#1c0011;border:1px dotted var(--red);color:#ff8fbf}
+:root[data-look=arkan] .mk.gutt{border-color:#5a6fd0;color:#b9c8ff}
+:root[data-look=arkan] .empty{background:var(--mu-siegel) center 6px/260px no-repeat;padding-top:290px}
+
+/* ---------- Areas ---------- */
+/* Symbols like the pips of a die: area 1 has one dot, area 6 has six */
+:root[data-look=arkan] .pt{width:14px;height:14px;border-radius:0;background:var(--mz) center/14px no-repeat!important}
+:root[data-look=arkan] .area{border:0;padding-left:34px;color:color-mix(in srgb,var(--bf) 78%,#f3eaff);background:var(--mk) 0 0 repeat-y,linear-gradient(90deg,var(--bd) 24px,color-mix(in srgb,var(--bd) 55%,#000) 24px)}
+:root[data-look=arkan] #tab .sw,:root[data-look=arkan] .sw{background:var(--mk) 50% 0,var(--bd)}
+:root[data-look=arkan] #tab .t0{background:var(--bd)}
+:root[data-look=arkan] #tab td:last-child .b{font-size:13px;letter-spacing:-.02em;padding-inline:5px;white-space:nowrap}
+
+/* ---------- Progress: growing dots ---------- */
+:root[data-look=arkan] :is(.led,.ld,.rz .rb){background:var(--mu-spur) 0 50%/8px 8px repeat-x;border-radius:0}
+:root[data-look=arkan] #view .led,:root[data-look=arkan] .led{height:10px}
+:root[data-look=arkan] #view .led i,:root[data-look=arkan] .led i{border-radius:0;-webkit-mask:var(--mu-fort) right center/auto 100% no-repeat;mask:var(--mu-fort) right center/auto 100% no-repeat;background:var(--k)}
+:root[data-look=arkan] .ld{height:10px}
+:root[data-look=arkan] .ld i{border-radius:0;background:var(--act);-webkit-mask:var(--mu-fort) right center/auto 100% no-repeat;mask:var(--mu-fort) right center/auto 100% no-repeat}
+:root[data-look=arkan] .ld.ov i{background:var(--red)}
+:root[data-look=arkan] :is(.led u,.st-ko u,.st-zb u,.ms-sg u,.ms-st u){background:#fff;width:2px}
+:root[data-look=arkan] .rz .rb{height:12px}
+:root[data-look=arkan] .rz .rb i{box-shadow:none;border-radius:0;background-image:var(--mk)!important;background-color:var(--bd)!important;border-right:2px solid var(--bf)}
+:root[data-look=arkan] .ring svg{-webkit-mask:var(--mu-ring) center/100% no-repeat;mask:var(--mu-ring) center/100% no-repeat}
+:root[data-look=arkan] .ring circle{stroke-width:13}
+:root[data-look=arkan] .ring .rg0{stroke:#32107a}
+:root[data-look=arkan] .ring::before{display:none}
+:root[data-look=arkan] .ring b{font:600 16px var(--fd)}
+:root[data-look=arkan] .mm-sc i{background:radial-gradient(circle,#48288c 1px,transparent 1.4px) 0 50%/5px 4px repeat-x;border-radius:0}
+:root[data-look=arkan] .mm-sc u{border-radius:0;background:radial-gradient(circle,var(--act) 1.7px,transparent 2.2px) 0 50%/5px 4px repeat-x}
+:root[data-look=arkan] .bd-tb{background:radial-gradient(circle,#48288c 1px,transparent 1.4px) 0 50%/5px 4px repeat-x;border-radius:0}
+:root[data-look=arkan] .bd-tb::before{background:radial-gradient(circle,var(--act) 1.7px,transparent 2.2px) 0 50%/5px 4px repeat-x}
+:root[data-look=arkan] .bd-tb.ov::before{background:var(--red)}
+:root[data-look=arkan] .st-ko{background:var(--mu-spur) 0 50%/8px 8px repeat-x}
+:root[data-look=arkan] .st-ko i{border-radius:0;background:var(--act);-webkit-mask:var(--mu-fort) right center/auto 100% no-repeat;mask:var(--mu-fort) right center/auto 100% no-repeat}
+:root[data-look=arkan] .st-ko em{background:var(--mu-rot) 0 50%,#2a0017;border-radius:0}
+
+/* ---------- Goal bar ---------- */
+:root[data-look=arkan] #oben #leiste{background:#000;border-bottom:1px solid var(--line)}
+:root[data-look=arkan] #leiste .ms-sg{background:var(--mu-spur) 0 100%/8px 10px repeat-x #000;box-shadow:inset 0 0 0 1px var(--line);padding-bottom:9px}
+:root[data-look=arkan] #leiste .ms-sg::before{background:var(--mk);opacity:.15}
+:root[data-look=arkan] #leiste .ms-sg::after,:root[data-look=arkan] .ms-st::after{height:9px;filter:none;background:var(--k);-webkit-mask:var(--mu-fort) right center/auto 100% no-repeat;mask:var(--mu-fort) right center/auto 100% no-repeat}
+:root[data-look=arkan] .ms-st{background:var(--mu-spur) 0 50%/8px 8px repeat-x #000;box-shadow:none}
+:root[data-look=arkan] #leiste .ms-sg.ok{box-shadow:inset 0 0 0 1px var(--k)}
+:root[data-look=arkan] #leiste :is(.ms-sg:hover,.ms-sg:focus-within){box-shadow:inset 0 0 0 1px var(--act)}
+:root[data-look=arkan] #leiste .ms-zk b{font:400 11px var(--fl);letter-spacing:-.04em;text-transform:none}
+:root[data-look=arkan] #leiste .ms-zk span{color:#dcc2ff;font-family:var(--fd);font-size:15px}
+:root[data-look=arkan] #leiste .ms-nm{color:#bdaee4}
+:root[data-look=arkan] .ms-hk{border:2px dotted var(--k,var(--act));border-radius:0;background:#000}
+:root[data-look=arkan] .an>.ms-hk{border:1px solid var(--act);background:var(--mu-haken) center/16px no-repeat var(--act)}
+:root[data-look=arkan] .ms-tg{border-radius:0;background:var(--mu-spur) 0 0/8px 8px #05010d;font-family:var(--fd)}
+:root[data-look=arkan] .ms-tg::before{background:radial-gradient(ellipse 15px 11px,#000000d9 60%,transparent),var(--mk),var(--bd)}
+:root[data-look=arkan] .ms-tg{text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px #000,0 0 6px #000;color:var(--ink)}
+
+/* ---------- Charts ---------- */
+:root[data-look=arkan] .fig .dp,:root[data-look=arkan] .pwf{background-color:#000;background-image:radial-gradient(circle,#3a1c78 .8px,transparent 1.1px);background-size:20px 20px}
+:root[data-look=arkan] .dg{background:none;height:0;border-top:1px dotted #48288c}
+:root[data-look=arkan] .dr{border-top:2px dotted #a99bd0}
+:root[data-look=arkan] :is(.fig .dl,.spark .dl,.au-f .dl:not(.au-kp)){stroke-width:3.4;stroke-dasharray:.01 5.2;stroke-linecap:round}
+:root[data-look=arkan] .leg:not(.st-tl) li:not(.st-lk,.rb-ls)::before{width:20px;height:12px;border-radius:0;vertical-align:-1px;background:var(--mk) 50% 50%,var(--bd)}
+/* Without an area, the color of the line or bar is shown as a row of dots */
+:root[data-look=arkan] .leg:not(.st-tl) li:not(.st-lk,.rb-ls,[style*="beruf"],[style*="studium"],[style*="sicht"],[style*="geld"],[style*="projekt"],[style*="leben"])::before{background:radial-gradient(circle,var(--k) 2.1px,transparent 2.6px) 0 50%/6.6px 12px repeat-x}
+/* Timeline: slack as a row of dots, critical as a solid line, plan snapshot as a fine bright line */
+:root[data-look=arkan] .st-tl li:not([class])::before,:root[data-look=arkan] .st-tz.pu{opacity:1;border-radius:0;background:radial-gradient(circle,var(--mut) 1.3px,transparent 1.7px) 0 50%/5px 4px repeat-x}
+:root[data-look=arkan] .st-tz.kr{box-shadow:none;background:var(--red)}
+:root[data-look=arkan] .sl{border-radius:0}
+:root[data-look=arkan] .sl em{box-shadow:inset 0 2px 0 var(--bf);background-image:var(--mk)!important;background-color:var(--bd)!important}
+:root[data-look=arkan] .st-st{border-radius:0}
+:root[data-look=arkan] .st-st em{background-image:var(--mk)!important;background-color:var(--bd)!important;box-shadow:inset 0 2px 0 var(--bf)}
+:root[data-look=arkan] .st-ab{border-radius:0;background:var(--mu-spur) 0 50%/8px 8px repeat-x}
+:root[data-look=arkan] .st-ab em{border-radius:0;background-image:var(--mk)!important;background-color:var(--bd)!important;box-shadow:inset 2px 0 0 var(--bf)}
+:root[data-look=arkan] .st-uv{border:1px dotted var(--red);background:radial-gradient(circle,#ff62a5 1.5px,transparent 1.9px) 0 0/6px 6px,#12000abf}
+:root[data-look=arkan] .hc u{border-radius:50%}
+/* Calendar area as a halftone: the more, the bigger the dot */
+:root[data-look=arkan] .hz{border-radius:0;background:radial-gradient(circle closest-side,var(--k) calc(18% + var(--v,0%)*.78),transparent calc(25% + var(--v,0%)*.78)) #0a0317}
+:root[data-look=arkan] :is(.hz.nix,.hg .hz.nix){box-shadow:none;background:radial-gradient(circle closest-side,#48288c 14%,transparent 24%)}
+:root[data-look=arkan] .hz.leer{background:none}
+:root[data-look=arkan] .pp::before{background:var(--mk) center,var(--bd);border-radius:50%;box-shadow:0 0 0 1.5px var(--bf);width:16px;height:16px}
+:root[data-look=arkan] .mm-mx .pp::before{width:26px;height:26px;border:2px solid var(--bf);background:var(--bd);box-shadow:0 0 0 2px #000;color:#fff}
+:root[data-look=arkan] .mm-mx .pp.ab::before{border-style:dotted;background:#000}
+:root[data-look=arkan] .mm-mx .pp.an::before{box-shadow:0 0 0 2px #000,0 0 0 4px #f6efff}
+:root[data-look=arkan] .pwf .pmx{width:3px;margin-left:-1px;background:radial-gradient(circle,var(--mut) 1px,transparent 1.4px) 0 0/3px 6px}
+:root[data-look=arkan] .pwf .pmy{height:3px;margin-top:-1px;background:radial-gradient(circle,var(--mut) 1px,transparent 1.4px) 0 0/6px 3px}
+:root[data-look=arkan] .trk .bar{border:1px solid color-mix(in srgb,var(--bf) 55%,#000);background:color-mix(in srgb,var(--bd) 60%,#000)}
+:root[data-look=arkan] .trk .bar i{background:var(--mk),var(--bd);border-right:2px solid var(--bf)}
+:root[data-look=arkan] .trk .dot{border:2px solid var(--bf);background:#000;border-radius:50%;transform:none;box-shadow:0 0 0 2px #000}
+:root[data-look=arkan] .trk .dot.ok{background:radial-gradient(circle,var(--bf) 3px,#000 3.6px)}
+:root[data-look=arkan] :is(.now,.trk .now){width:5px;margin-left:-2px;box-shadow:none;background:radial-gradient(circle,var(--red) 1.6px,transparent 2px) 50% 0/5px 6px repeat-y}
+:root[data-look=arkan] .hz-jz{background:radial-gradient(circle,var(--red) 1.6px,transparent 2px) 0 50%/6px 5px repeat-x;height:5px;box-shadow:none}
+:root[data-look=arkan] :is(.bd-ke:not(.gp,.en),.hz-bl,.bd-qk){border-left:0;background:var(--mk) -11px 0 repeat-y,linear-gradient(90deg,var(--bd) 13px,color-mix(in srgb,var(--bd) 70%,#000) 13px)}
+:root[data-look=arkan] .bd-ke:not(.gp,.en){padding-left:18px}
+:root[data-look=arkan] .hz-bl{padding-left:14px}
+:root[data-look=arkan] .bd-qk{padding-left:20px;border:1px solid color-mix(in srgb,var(--bf) 35%,#000)}
+:root[data-look=arkan] .bd-ke.lt{color:#ff8fbf}
+:root[data-look=arkan] .bd-ke.ok{color:var(--mut)}
+:root[data-look=arkan] .cd{border-top:0;padding-top:17px;background:linear-gradient(#060210 0 0) 0 9px/100% 100% no-repeat,var(--mk) 0 0/24px 24px repeat-x,var(--bd)}
+:root[data-look=arkan] .bd-hz.heu b{background:var(--act);color:var(--actink);border-radius:0}
+:root[data-look=arkan] .bd-pu i{background:var(--bf)}
+:root[data-look=arkan] .bd-ra[style*="beruf"] .f{fill:url(#mu-p0)}:root[data-look=arkan] .bd-ra[style*="studium"] .f{fill:url(#mu-p1)}:root[data-look=arkan] .bd-ra[style*="sicht"] .f{fill:url(#mu-p2)}
+:root[data-look=arkan] .bd-ra[style*="geld"] .f{fill:url(#mu-p3)}:root[data-look=arkan] .bd-ra[style*="projekt"] .f{fill:url(#mu-p4)}:root[data-look=arkan] .bd-ra[style*="leben"] .f{fill:url(#mu-p5)}
+:root[data-look=arkan] .bd-gn.be{background:var(--mk) 0 0 repeat-y,var(--bd);padding-left:32px;border-color:var(--bf)}
+:root[data-look=arkan] .mm-dk{border:1px solid var(--line2);border-top:0;padding-top:24px;background:linear-gradient(#060210 0 0) 0 14px/100% 100% no-repeat,var(--mk) 0 0/24px 24px repeat-x,var(--bd)}
+:root[data-look=arkan] .mm-dk:hover{border-color:var(--bf);background:linear-gradient(var(--bd) 0 0) 0 14px/100% 100% no-repeat,var(--mk) 0 0/24px 24px repeat-x,var(--bd)}
+:root[data-look=arkan] .au-q{border-color:#000;border-radius:0;background:linear-gradient(#000000b0 0 0) 0 0/100% 46px no-repeat,linear-gradient(#0000004d 0 0),var(--mu),var(--bd);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bf) 70%,#000)}
+:root[data-look=arkan] button.au-q:hover{background:linear-gradient(#000000b0 0 0) 0 0/100% 46px no-repeat,var(--mu),color-mix(in srgb,var(--bf) 30%,#000)}
+:root[data-look=arkan] .au-q.frei{background:radial-gradient(circle,#48288c 1px,transparent 1.5px) 0 0/16px 16px #000;box-shadow:inset 0 0 0 1px var(--line2)}
+:root[data-look=arkan] .au-q.spaet{box-shadow:inset 0 0 0 2px var(--red)}
+/* Heat map: halftone, the number sits on calm ground */
+:root[data-look=arkan] .au-z{border-radius:0;color:#f6efff;background:radial-gradient(ellipse 19px 11px,#000000e0 62%,transparent),radial-gradient(circle closest-side,var(--act) calc(var(--v)*.95),transparent calc(var(--v)*.95 + 14%)) 50% 50%/7px 7px,#0a0317}
+:root[data-look=arkan] .au-z.voll{color:#fff;box-shadow:inset 0 0 0 1px var(--red);background:radial-gradient(ellipse 19px 11px,#000000e0 62%,transparent),var(--mu-rot) 50% 50%,#2a0017}
+:root[data-look=arkan] .au-lg i{background:radial-gradient(circle closest-side,var(--act) 86%,transparent) 0 0/8px 100%;-webkit-mask:linear-gradient(90deg,#0003,#000);mask:linear-gradient(90deg,#0003,#000)}
+:root[data-look=arkan] .au-lv::before{box-shadow:inset 0 0 0 1px var(--red);background:var(--mu-rot),#2a0017;border-radius:0}
+:root[data-look=arkan] #view .au-f{background:none}
+:root[data-look=arkan] .au-f em{background:radial-gradient(circle,var(--red) 1.8px,transparent 2.3px) 0 50%/6px 5px repeat-x}
+:root[data-look=arkan] .au-b i{width:20px;background:var(--mk) center,var(--bd);border-radius:0}
+:root[data-look=arkan] .au-b[aria-pressed=true]{background:var(--bd)}
+:root[data-look=arkan] .st-ba{border-radius:0!important}
+:root[data-look=arkan] .st-zl .st-ba.frueh{background:var(--mu-gut) 0 50%,#141a3d}
+:root[data-look=arkan] .st-ba.spaet{background:var(--mu-rot) 0 50%,#2a0017}
+:root[data-look=arkan] .mm-bd i{background:var(--mk),var(--bd);border-top:2px solid var(--bf)}
+:root[data-look=arkan] .mm-bd i.zwei{background:var(--bd)}
+:root[data-look=arkan] .mm-bd b{background:#000c;padding:0 4px;color:var(--ink)}
+/* Review: windows as a domino of six dots, traffic light and badges made of dots, large numbers in halftone */
+:root[data-look=arkan] .rb-fe{border-radius:0;border-color:color-mix(in srgb,var(--k) 42%,#000);background:radial-gradient(circle closest-side,color-mix(in srgb,var(--k) 34%,#000) 34%,transparent 46%) 0 0/50% 33.34%,#000}
+:root[data-look=arkan] .rb-fe.an{box-shadow:none;border-color:var(--k);background:radial-gradient(circle closest-side,var(--k) 82%,transparent) 0 0/50% 33.34%,color-mix(in srgb,var(--k) 26%,#000)}
+:root[data-look=arkan] .rb-fe.sp{border-color:var(--red);background:radial-gradient(circle closest-side,var(--red) 62%,transparent 78%) 0 0/50% 33.34%,#1c0011}
+:root[data-look=arkan] .rb-am i{border-radius:0;border:0;background:radial-gradient(circle closest-side,#48288c 40%,transparent 56%) 0 0/100% 33.34%}
+:root[data-look=arkan] .rb-am.a0 i:nth-child(1){box-shadow:none;background:radial-gradient(circle closest-side,var(--red) 62%,transparent 74%) 0 0/100% 33.34%}
+:root[data-look=arkan] .rb-am.a1 i:nth-child(2){box-shadow:none;background:radial-gradient(circle closest-side,#ffbdf0 62%,transparent 74%) 0 0/100% 33.34%}
+:root[data-look=arkan] .rb-am.a2 i:nth-child(3){box-shadow:none;background:radial-gradient(circle closest-side,var(--good) 62%,transparent 74%) 0 0/100% 33.34%}
+:root[data-look=arkan] #view .rb-gz1 b{color:transparent;background:radial-gradient(circle closest-side,#f0e2ff 64%,transparent) 0 0/5px 5px,#6f2ff0;-webkit-background-clip:text;background-clip:text}
+:root[data-look=arkan] .rb-r{border-radius:0;background:var(--mu-spur) 0 50%/8px 8px repeat-x}
+:root[data-look=arkan] .rb-r i{border-radius:0;background:radial-gradient(circle closest-side,var(--act) 82%,transparent) 50% 50%/7px 7px repeat-x}
+:root[data-look=arkan] .rb-bt s{background:var(--mu-spur) 0 50%/8px 8px repeat-x}
+:root[data-look=arkan] .rb-bt s i{border-radius:0;border-right:2px solid var(--bf);background:var(--mk),var(--bd)}
+:root[data-look=arkan] .rb-az .g0{stroke-width:3;stroke:#48288c;stroke-dasharray:.01 5;stroke-linecap:round;fill:#0a0317}
+:root[data-look=arkan] .rb-az .g1{stroke-width:3;opacity:1;stroke:#8f52f0}
+:root[data-look=arkan] .rb-az.da .g0{stroke:none;fill:url(#mu-pa)}
+:root[data-look=arkan] .rb-az.da .g1{filter:none;stroke-width:5;stroke:#dcc2ff;stroke-linecap:round}
+:root[data-look=arkan] .rb-az.da b{color:#fff;background:#000000d9;padding:0 4px;text-shadow:none}
+:root[data-look=arkan] .st-kn,:root[data-look=arkan] .st-kn:hover{border-left:0;padding-left:23px;background:var(--mk) -11px 0 repeat-y,linear-gradient(90deg,var(--bd) 13px,#060210 13px)}
+:root[data-look=arkan] :is(.hz-wc,#hz-vr .hz-wc){border-top:3px dotted var(--bf);border-radius:0}
+:root[data-look=arkan] .aw-k{background:#05010dcc;border-radius:0}
+:root[data-look=arkan] .aw-k[aria-pressed=true]{border:1px solid var(--act);background:var(--mu-unt) left bottom/auto 26px repeat-x #14072e}
+
+/* ---------- Dialogs ---------- */
+:root[data-look=arkan] dialog{border:1px solid var(--line2);background:linear-gradient(transparent 40px,#040109e8 72px),var(--mu-siegel) calc(100% + 96px) -104px no-repeat,#040109;box-shadow:0 0 0 6px #000,0 0 0 7px var(--line)}
+:root[data-look=arkan] dialog::backdrop{background:#000000c4;backdrop-filter:blur(2px)}
+:root[data-look=arkan] :is(#cfgh,#edh,.bk,.warDialog form){border-bottom:0;background:var(--mu-perl) 0 100% repeat-x,linear-gradient(90deg,#0b0418 40%,transparent);padding-bottom:16px}
+:root[data-look=arkan] :is(#cfgh,#edh,.bk h2,.warDialog h2){font:800 25px/1.15 'Big Shoulders Display',Zeichen,var(--fd);letter-spacing:.04em;text-transform:uppercase;color:#f6efff}
+
+/* ---------- Battlefield ---------- */
+:root[data-look=arkan] .atWar main.w{background:none}
+:root[data-look=arkan] :is(#field,#field #theatre){background:none}
+:root[data-look=arkan] #stage{background:radial-gradient(ellipse 62% 40% at 50% 17%,#000 30%,transparent),linear-gradient(transparent 42%,#000 66%)}
+:root[data-look=arkan] #field #theatre.linse #stage{background:#000}
+:root[data-look=arkan] #nightSky{background:radial-gradient(circle,#5a1fd1a0 .8px,transparent 1.2px) 0 0/19px 19px}
+:root[data-look=arkan] #field #theatre.oculus .fieldgrid{background:radial-gradient(ellipse at center,#0a0218 0%,#000 67%)}
+:root[data-look=arkan] #field #orbit:is(:hover,:focus-visible){background:radial-gradient(ellipse at center,#8a3dff20,transparent 71%)}
+:root[data-look=arkan] #field #orbit .quadrant{background:#000c;color:var(--mut)}
+:root[data-look=arkan] #field #orbit .quadrant b{font:600 19px var(--fd);color:#dcc2ff}
+:root[data-look=arkan] #theatre :is(#cameraZ,#signalZ,#warClock,#keyZ,#zeroZ){background:#000000d9;border-color:var(--line)}
+:root[data-look=arkan] #theatre #beacon{background:#05010df2;border-color:var(--line2)}
+/* Area row: the border is the pattern of the area */
+:root[data-look=arkan] #field .fieldgrid .sector{border-left:0;border-bottom:1px solid color-mix(in srgb,currentColor 24%,transparent);padding-left:22px;background:var(--mk) 0 0/20px repeat-y,linear-gradient(90deg,var(--bd) 14px,#000000d0 14px 70%,transparent)}
+:root[data-look=arkan] #field .fieldgrid .sect:last-child .sector{border-right:0;padding-left:14px;padding-right:22px;background:var(--mk) 100% 0/20px repeat-y,linear-gradient(270deg,var(--bd) 14px,#000000d0 14px 70%,transparent)}
+:root[data-look=arkan] #field .fieldgrid .sector :is(.cipher,.sname,.sname span,.sphase,.snum,.sload){opacity:1;color:color-mix(in srgb,var(--bf) 78%,#f3eaff)}
+:root[data-look=arkan] #field .fieldgrid .sector .snum{font-family:var(--fd);text-shadow:none;letter-spacing:-.02em}
+/* Inside a lens the area row is narrow: the pattern is only a thin strip, always on the left */
+:root[data-look=arkan] #field #theatre.linse .fieldgrid .sect .sector,:root[data-look=arkan] #field #theatre.linse .fieldgrid .sect:last-child .sector{padding:0 8px 0 18px;background:linear-gradient(90deg,transparent 10px,#000 10px),var(--mk) 0 0 repeat-y,var(--bd);border-bottom:2px solid transparent}
+:root[data-look=arkan] #field #theatre.linse .fieldgrid .sect .sector[aria-pressed=true]{border-bottom-color:currentColor}
+:root[data-look=arkan] #linse:focus-visible{outline:1px dotted #8f74d6;outline-offset:-4px}
+:root[data-look=arkan] #field .splot span{background:none}
+:root[data-look=arkan] #field .splot span::after,:root[data-look=arkan] #field .splot span.filled::after{background:radial-gradient(circle closest-side,currentColor 74%,transparent 96%) 50% 100%/100% 5px repeat-y;box-shadow:none;opacity:1;min-height:5px}
+:root[data-look=arkan] #field .splot span:not(.filled)::after{opacity:.35}
+:root[data-look=arkan] #theatre .commands{background:#000;border-color:var(--line)}
+:root[data-look=arkan] #theatre .layers button{color:var(--tone,#dcc2ff);background:#000;border-right-color:var(--line)}
+:root[data-look=arkan] #theatre .layers button b{font:600 clamp(15px,1.3vw,23px)/1 var(--fd);letter-spacing:0}
+:root[data-look=arkan] #theatre .layers button span{font:400 10.5px var(--fl)}
+:root[data-look=arkan] .layers [data-layer=enemy],:root[data-look=arkan] .layers [data-layer=danger]{--tone:#ff62a5}
+:root[data-look=arkan] .layers [data-layer=elite]{--tone:#ffbdf0}
+:root[data-look=arkan] .layers [data-layer=supply]{--tone:#9db4ff}
+:root[data-look=arkan] #theatre .layers button:is([aria-pressed=true],:hover){box-shadow:none;background:var(--mu-unt) left bottom/auto 30px repeat-x #000}
+:root[data-look=arkan] #theatre .layers :is([data-layer=enemy],[data-layer=danger]):is([aria-pressed=true],:hover){background:var(--mu-rot) 0 100%/24px repeat-x #000}
+:root[data-look=arkan] #theatre .layers [data-layer=supply]:is([aria-pressed=true],:hover){background:var(--mu-gut) 0 100%/24px 24px repeat-x #000}
+:root[data-look=arkan] #theatre .layers [data-layer=elite]:is([aria-pressed=true],:hover){background:var(--mu-stern) 0 100%/24px 24px repeat-x #000}
+:root[data-look=arkan] #theatre .spans button[aria-pressed=true]{color:#fff;border-color:transparent;background:var(--mu-unt) left bottom/auto 24px repeat-x #000}
+:root[data-look=arkan] #theatre #vector{background:var(--line)}
+:root[data-look=arkan] #theatre #vector button{background:#000}
+/* Number field: the larger the value, the more the pattern of the area stands out */
+:root[data-look=arkan] #theatre #vector .valZ:not(.voidZ){color:var(--ink);background:radial-gradient(ellipse 60% 74% at 50% 50%,#000000d9 45%,transparent),linear-gradient(color-mix(in srgb,#000 calc(100% - var(--power)*2.3),transparent) 0 0),var(--mk),var(--bd)}
+:root[data-look=arkan] #theatre #vector .voidZ{color:#8f74d6;background:radial-gradient(circle,#48288c 1.1px,transparent 1.5px) center/8px 8px no-repeat,#000}
+:root[data-look=arkan] #theatre #vector .valZ span{opacity:1}
+:root[data-look=arkan] #theatre #vector .indexZ{justify-content:flex-start;padding-left:13px;background:var(--mk) 0 0/12px repeat-y,linear-gradient(90deg,var(--bd) 9px,#000 9px)}
+:root[data-look=arkan] #theatre #vector .redZ{color:#ff62a5}
+:root[data-look=arkan] #theatre #vector button:is(:hover,[aria-pressed=true],:focus-visible){color:#fff;outline:1px solid var(--bf);background:var(--mk),var(--bd);text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000}
+:root[data-look=arkan] #theatre #vector .headZ:is(:hover,[aria-pressed=true],:focus-visible){outline-color:var(--act);background:linear-gradient(#000 0 0) 0 0/100% calc(100% - 6px) no-repeat,var(--mu-unt) left bottom/auto 18px repeat-x}
+:root[data-look=arkan] #theatre #vector .indexZ:is(:hover,[aria-pressed=true],:focus-visible){background:var(--mk) 0 0/12px repeat-y,linear-gradient(90deg,var(--bd) 9px,#000 9px)}
+:root[data-look=arkan] #theatre #vector .valZ:is(:hover,[aria-pressed=true],:focus-visible){background:radial-gradient(ellipse 60% 74% at 50% 50%,#000000d9 45%,transparent),var(--mk),var(--bd)}
+:root[data-look=arkan] #theatre #meterZ button{background:radial-gradient(circle,#48288c .9px,transparent 1.3px) 50% 100%/6px 6px}
+:root[data-look=arkan] #theatre #meterZ button::after{background:radial-gradient(circle closest-side,var(--act) 80%,transparent) 50% 100%/6px 6px}
+:root[data-look=arkan] #theatre #meterZ .hot::after{background:radial-gradient(circle closest-side,var(--red) 80%,transparent) 50% 100%/6px 6px}
+:root[data-look=arkan] #theatre #intel{background:var(--mu-ecke) 0 0 no-repeat,#040109;border:1px solid var(--line2);border-top:1px solid var(--act);box-shadow:0 0 0 5px #000}
+:root[data-look=arkan] #theatre #strip{background:#000}

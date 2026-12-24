@@ -1,0 +1,449 @@
+# Builds the programs for Windows, Linux and Android, installs them on real machines and in the emulator, starts them and takes pictures of them.
+# Something is published only on request: a tag v2.1.0 creates the release, see “Publish” at the very bottom. A manual start with “probe” or a branch probe/… attaches packages and pictures
+# to a pre-release to look at. Everything else only builds and checks.
+name: Programs
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+    paths: ['desktop/**', 'android/**', '.github/scripts/**', '.github/workflows/programs.yml'] # applies only to branches, a tag always runs
+  pull_request:
+    paths: ['desktop/**', 'android/**', '.github/scripts/**', '.github/workflows/programs.yml']
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: Attach packages and pictures to a pre-release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# With “bash” an error in front of a | also stops the step
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: programs-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  fassung:
+    name: Version
+    # A branch in this repository already runs through “push”, otherwise everything would run twice. Without this job the others do not run either.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      fassung: ${{ steps.lies.outputs.fassung }}
+      zeigen: ${{ steps.lies.outputs.zeigen }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: lies
+        env:
+          PROBE: ${{ github.event_name == 'workflow_dispatch' && inputs.probe || github.event_name == 'push' && startsWith(github.ref, 'refs/heads/probe/') }}
+        run: |
+          fassung=$(jq -r .version desktop/package.json)
+          echo "Version $fassung, pre-release to look at: $PROBE"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$fassung" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match desktop/package.json, which says $fassung"; exit 1
+          fi
+          { echo "fassung=$fassung"; echo "zeigen=$PROBE"; } >> "$GITHUB_OUTPUT"
+
+  windows:
+    name: Windows
+    needs: fassung
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      FASSUNG: ${{ needs.fassung.outputs.fassung }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Get the dependencies
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+      - name: Build the installer and the portable version
+        working-directory: desktop
+        run: npm run windows
+      # Before the checks, so that the files are there even if they find something
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-windows
+          path: desktop/dist/*.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Start, install, restart, uninstall
+        run: ./.github/scripts/windows.ps1 desktop/dist bilder
+      - name: Tests of the program
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          BILD: bilder
+        run: |
+          node desktop/tests/claude.js
+          node desktop/tests/shell.js --program desktop/dist/win-unpacked/Kairos.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures-windows
+          path: bilder
+          if-no-files-found: warn
+          retention-days: 14
+
+  linux:
+    name: Linux
+    needs: fassung
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      FASSUNG: ${{ needs.fassung.outputs.fassung }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      # bsdtar and zstd pack the package for Arch, import takes the picture of the screen
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libarchive-tools zstd imagemagick xvfb > /dev/null
+      - name: Get the dependencies
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+      - name: Build the packages
+        working-directory: desktop
+        run: npm run linux
+      - name: Checksums and content
+        working-directory: desktop/dist
+        run: |
+          ls -l ./*.deb ./*.pkg.tar.zst ./*.AppImage
+          sha256sum ./*.deb ./*.pkg.tar.zst ./*.AppImage
+          dpkg-deb --info ./*.deb
+          tar --zstd -xOf ./*.pkg.tar.zst .PKGINFO
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-linux
+          path: |
+            desktop/dist/*.deb
+            desktop/dist/*.pkg.tar.zst
+            desktop/dist/*.AppImage
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      # Ubuntu 24.04 denies other programs the sandbox unless an AppArmor profile allows it. The package brings one along, and this shows whether it works.
+      - name: Install the package
+        run: |
+          sysctl kernel.apparmor_restrict_unprivileged_userns
+          sudo apt-get install -y ./desktop/dist/kairos_*_amd64.deb
+          command -v kairos
+          sudo aa-status --json | jq -r '.profiles | to_entries[] | select(.key | test("kairos"; "i")) | "AppArmor: \(.key) \(.value)"' || true
+      - name: Start twice
+        run: ./.github/scripts/linux.sh linux-deb bilder kairos
+      - name: Tests of the program
+        if: ${{ !cancelled() }}
+        env:
+          BILD: bilder
+        run: |
+          node desktop/tests/claude.js
+          xvfb-run -a -s '-screen 0 1440x900x24' node desktop/tests/shell.js --program "$(readlink -f "$(command -v kairos)")"
+      - name: Uninstall, the plan stays
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get remove -y kairos > /dev/null
+          if command -v kairos; then echo "::error::Something is still there after uninstalling"; exit 1; fi
+          test -d "$HOME/.config/ChronOS Kairos/Local Storage/leveldb"
+          echo "Program gone, plan still there"
+      # The AppImage cannot bring an AppArmor profile along. So on Ubuntu 24.04 the package is the right way, here it runs without the restriction.
+      - name: Start the AppImage
+        if: ${{ !cancelled() }}
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          chmod +x desktop/dist/*.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 ./.github/scripts/linux.sh linux-appimage bilder ./desktop/dist/*.AppImage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures-linux
+          path: bilder
+          if-no-files-found: warn
+          retention-days: 14
+
+  arch:
+    name: Arch
+    needs: [fassung, linux]
+    # The package is ready even if a check fails on Ubuntu
+    if: ${{ !cancelled() && needs.fassung.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-linux
+          path: paket
+      # The latest Arch on purpose, just as people run it. The restrictions of the container are open so that Chromium's sandbox can build its own inside.
+      # On a real Arch that is the normal case.
+      - name: Install and start twice
+        env:
+          FASSUNG: ${{ needs.fassung.outputs.fassung }}
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          docker run --rm --shm-size=1g --security-opt seccomp=unconfined --security-opt apparmor=unconfined \
+            -v "$PWD:/kairos" -e FASSUNG -e GITHUB_ACTIONS archlinux:latest bash /kairos/.github/scripts/arch.sh /kairos/paket /kairos/bilder
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures-arch
+          path: bilder
+          if-no-files-found: warn
+          retention-days: 14
+
+  android:
+    name: Android
+    needs: fassung
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      FASSUNG: ${{ needs.fassung.outputs.fassung }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The Gradle wrapper is the only binary file in android/. The checksum is on gradle.org under version 9.8.2.
+      - name: Check the Gradle wrapper
+        run: |
+          echo "3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98  android/gradle/wrapper/gradle-wrapper.jar" | sha256sum -c
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+      - name: Build and test the rules
+        working-directory: android
+        run: ./gradlew --no-daemon --stacktrace assembleRelease testDebugUnitTest
+      - name: What is inside the app
+        run: |
+          apk=Kairos-$FASSUNG-unsigned.apk; cp android/build/outputs/apk/release/*-unsigned.apk "$apk"
+          werkzeug=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -name '3[67].*' ! -name '*-rc*' | sort -V | tail -1); echo "Tools: $werkzeug"
+          ls -l "$apk"; sha256sum "$apk"
+          "$tools/aapt2" dump badging "$apk" | grep -E "^(package|sdkVersion|minSdk|targetSdk|uses-permission|application-label:|launchable)"
+          echo "Files of the web page: $(unzip -l "$apk" 'assets/web/*' | tail -1)"
+          for f in index.html js/core.js css/base.css; do unzip -p "$apk" "assets/web/$f" | cmp - "$f" && echo "unchanged: $f"; done
+          "$tools/zipalign" -c -P 16 4 "$apk" && echo "aligned correctly"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-unsigned
+          path: Kairos-*-unsigned.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      # Android's hints about the source code. They are in the log and hold nothing up.
+      - name: Hints
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon lintRelease
+          cat build/reports/lint-results-release.txt 2> /dev/null || true
+
+  emulator:
+    name: Android in the emulator
+    needs: [fassung, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      FASSUNG: ${{ needs.fassung.outputs.fassung }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-unsigned
+          path: paket
+      - name: Prepare the emulator
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpulse0 libxkbfile1 libxcb-cursor0 libnss3 libgl1 libegl1 > /dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # Android installs nothing without a signature. This key is only for this check and disappears with the machine.
+      - name: Sign with a throwaway key
+        run: |
+          export WEGWERF=only-for-checking
+          keytool -genkeypair -keystore wegwerf.p12 -storetype PKCS12 -storepass:env WEGWERF -alias probe -keyalg RSA -keysize 2048 -validity 2 -dname CN=Test
+          werkzeug=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -name '3[67].*' ! -name '*-rc*' | sort -V | tail -1)
+          "$tools/apksigner" sign --ks wegwerf.p12 --ks-pass env:WEGWERF --out probe.apk paket/*.apk
+      - name: Operate the app
+        timeout-minutes: 45
+        run: ./android/check/emulator.sh probe.apk bilder
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures-android
+          path: bilder
+          if-no-files-found: warn
+          retention-days: 14
+
+  # The only part that sees the app's key. It runs nothing from the repository. Without a stored key nothing is created here, see android/README.md.
+  unterschrift:
+    name: Sign Android
+    needs: [fassung, android]
+    if: github.ref_type == 'tag' || needs.fassung.outputs.zeigen == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      fertig: ${{ steps.signiere.outputs.fertig }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-unsigned
+          path: paket
+      - id: signiere
+        name: Sign
+        env:
+          FASSUNG: ${{ needs.fassung.outputs.fassung }}
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'kairos' }}
+          ERWARTET: ${{ vars.ANDROID_CERTIFICATE }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_B64" ] || [ -z "$ANDROID_KEYSTORE_PASS" ]; then
+            echo "::warning::No key is stored (ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASS). The app stays unsigned, and Android does not install it that way."; exit 0
+          fi
+          export JAVA_HOME=$JAVA_HOME_21_X64; umask 077; trap 'rm -f schluessel.p12' EXIT
+          printf %s "$ANDROID_KEYSTORE_B64" | base64 -d > schluessel.p12
+          werkzeug=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -name '3[67].*' ! -name '*-rc*' | sort -V | tail -1); apk=Kairos-$FASSUNG.apk
+          "$tools/apksigner" sign --ks schluessel.p12 --ks-pass env:ANDROID_KEYSTORE_PASS --ks-key-alias "$ANDROID_KEY_ALIAS" --out "$apk" paket/*.apk
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee pruefung.txt
+          abdruck=$(sed -n 's/.*certificate SHA-256 digest: //p' pruefung.txt | head -1); echo "Certificate: $abdruck"
+          # A different key than before would mean that nobody could update their app any more
+          if [ -n "$ERWARTET" ] && [ "$(tr -d ': ' <<< "$ERWARTET" | tr A-F a-f)" != "$abdruck" ]; then echo "::error::This is not the key Kairos is usually signed with"; exit 1; fi
+          sha256sum "$apk"; echo "fertig=ja" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.signiere.outputs.fertig == 'ja'
+        with:
+          name: package-android
+          path: Kairos-*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  probe:
+    name: To look at
+    needs: [fassung, windows, linux, arch, android, emulator, unterschrift]
+    # Even if something before it failed: that is exactly when you want to see the pictures
+    if: ${{ !cancelled() && needs.fassung.outputs.zeigen == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '{package-*,android-unsigned}'
+          path: dateien
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: pictures-*
+          path: bilder
+      # Without --target: if a new tag points to a commit with changed workflows, GitHub refuses it with this token. So the commit that was built is in the text.
+      - name: Create and fill the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MARKE: probe-${{ github.run_number }}
+          ERGEBNIS: 'Windows: ${{ needs.windows.result }}, Linux: ${{ needs.linux.result }}, Arch: ${{ needs.arch.result }}, Android: ${{ needs.android.result }}, Emulator: ${{ needs.emulator.result }}, Signature: ${{ needs.unterschrift.result }}'
+        run: |
+          mkdir -p dateien bilder; find bilder -type f | sort; (cd bilder && zip -qr ../dateien/pictures.zip .) || echo "No pictures"
+          printf 'Only for testing, not for use. Built from %s. Pictures and logs: pictures.zip.\n\n%s\n' "$GITHUB_SHA" "$ERGEBNIS" > text.md
+          gh release view "$MARKE" > /dev/null 2>&1 || gh release create "$MARKE" --prerelease --latest=false --title "Test build $GITHUB_RUN_NUMBER" --notes-file text.md
+          .github/scripts/upload.sh "$MARKE" dateien
+
+  release:
+    name: Publish
+    # Only for a tag v…, and only if everything before it is green
+    if: github.ref_type == 'tag'
+    needs: [fassung, windows, linux, arch, android, emulator, unterschrift]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: package-*
+          path: pakete
+          merge-multiple: true
+      # Without a key on GitHub the draft contains the unsigned app, to be signed with android/add-apk.sh
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.unterschrift.outputs.fertig != 'ja'
+        with:
+          name: android-unsigned
+          path: unsigned
+      # Build instructions for Arch and Garuda, with the checksum of the finished deb. Arch allows no hyphen in the number, so only for finished versions.
+      - name: PKGBUILD
+        env:
+          FASSUNG: ${{ needs.fassung.outputs.fassung }}
+        run: |
+          [[ "$FASSUNG" != *-* ]] || exit 0
+          summe=$(sha256sum "pakete/kairos_${FASSUNG}_amd64.deb" | cut -d' ' -f1)
+          sed "s/^pkgver=.*/pkgver=$FASSUNG/; s/^sha256sums=.*/sha256sums=('$summe')/" desktop/arch/PKGBUILD > pakete/PKGBUILD
+          grep -E "^(pkgver|sha256sums)=" pakete/PKGBUILD
+      - name: Checksums
+        working-directory: pakete
+        run: |
+          sha256sum -- * > ../SHA256SUMS.txt; mv ../SHA256SUMS.txt .
+          cat SHA256SUMS.txt
+      # GitHub's proof that exactly this workflow built the files. To check: gh attestation verify FILE --repo Shrarus/chronos-kairos
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: pakete/*
+      # First a draft that nobody sees. It becomes public when every file is there in full and the app is signed.
+      - name: Create and fill the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FASSUNG: ${{ needs.fassung.outputs.fassung }}
+        run: |
+          node .github/scripts/notes.mjs pakete "$FASSUNG" > notes.md; cat notes.md
+          if gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2> /dev/null | grep -qx false; then echo "::error::$GITHUB_REF_NAME is already published"; exit 1; fi
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Kairos $FASSUNG" --notes-file notes.md
+          if [ -d unsigned ]; then mv unsigned/*.apk pakete/; fi
+          .github/scripts/upload.sh "$GITHUB_REF_NAME" pakete
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FASSUNG: ${{ needs.fassung.outputs.fassung }}
+          UNTERSCHRIEBEN: ${{ needs.unterschrift.outputs.fertig }}
+        run: |
+          if [ "$UNTERSCHRIEBEN" != ja ]; then
+            echo "::warning::The release stays a draft, the app is not signed yet. Continue with: android/add-apk.sh $GITHUB_REF_NAME KEYFOLDER"; exit 0
+          fi
+          art=(--latest); if [[ "$FASSUNG" == *-* ]]; then art=(--prerelease --latest=false); fi
+          gh release edit "$GITHUB_REF_NAME" --draft=false "${art[@]}"
