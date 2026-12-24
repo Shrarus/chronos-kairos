@@ -48,7 +48,7 @@ function zeigeWahl(){
  d.addEventListener('cancel',e=>{e.preventDefault();d.dataset.seite==='holen'?seite('wahl'):ansehen()});d.addEventListener('click',e=>{if(e.target===d)ansehen()});
  d.addEventListener('close',()=>{if(wahl===d)ansehen()});/* Zurück-Taste am Handy */
  document.body.append(d);d.showModal();seite('wahl');merke({neu:1})}
-function wahlZu(){const d=wahl;if(!d)return;wahl=null;d.close();d.remove()}
+function wahlZu(){const d=wahl;if(!d)return;wahl=null;d.close();const t=$('#toast',d);if(t)document.body.append(t);/* Eine Meldung liegt im obersten Fenster und darf nicht mit ihm verschwinden */d.remove()}
 act('anf.ansehen',ansehen);act('anf.wahl',()=>seite('wahl'));act('anf.holen',()=>seite('holen'));
 act('anf.ki',()=>{ende();P.mod.ki.oeffne({von:'start'})});
 act('anf.von',b=>{const w=b.dataset.w;ende();rueck=true;if(P.mod.geraete?.oeffne)P.mod.geraete.oeffne(w);else $('#mem').click()});

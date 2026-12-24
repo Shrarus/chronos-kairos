@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dieselben vier wie in manifest.webmanifest -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="schlachtfeld"
+        android:icon="@drawable/befehl_karte"
+        android:shortcutLongLabel="@string/kurz_karte"
+        android:shortcutShortLabel="@string/kurz_karte">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.shrarus.kairos.MainActivity"
+            android:targetPackage="io.github.shrarus.kairos">
+            <extra android:name="ansicht" android:value="schlachtfeld" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="heute"
+        android:icon="@drawable/befehl_heute"
+        android:shortcutLongLabel="@string/kurz_heute"
+        android:shortcutShortLabel="@string/kurz_heute">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.shrarus.kairos.MainActivity"
+            android:targetPackage="io.github.shrarus.kairos">
+            <extra android:name="ansicht" android:value="heute" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="neu"
+        android:icon="@drawable/befehl_neu"
+        android:shortcutLongLabel="@string/kurz_neu_lang"
+        android:shortcutShortLabel="@string/kurz_neu">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.shrarus.kairos.MainActivity"
+            android:targetPackage="io.github.shrarus.kairos">
+            <extra android:name="ansicht" android:value="neu" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="ki"
+        android:icon="@drawable/befehl_ki"
+        android:shortcutLongLabel="@string/kurz_ki"
+        android:shortcutShortLabel="@string/kurz_ki">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.shrarus.kairos.MainActivity"
+            android:targetPackage="io.github.shrarus.kairos">
+            <extra android:name="ansicht" android:value="ki" />
+        </intent>
+    </shortcut>
+</shortcuts>

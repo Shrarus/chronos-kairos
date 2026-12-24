@@ -1,0 +1,6 @@
+{"type":"system","subtype":"init","tools":[],"mcp_servers":[],"model":"claude-haiku-5-5","permissionMode":"default","apiKeySource":"none","claude_code_version":"2.1.358","output_style":"default"}
+{"type":"system","subtype":"status","status":"requesting"}
+{"type":"system","subtype":"api_retry","attempt":1,"max_retries":2,"retry_delay_ms":561,"error_status":401,"error":"authentication_failed"}
+{"type":"system","subtype":"api_retry","attempt":2,"max_retries":2,"retry_delay_ms":1156,"error_status":401,"error":"authentication_failed"}
+{"type":"assistant","message":{"model":"<synthetic>","id":"id_18","role":"assistant","content":[{"type":"text","text":"Failed to authenticate. API Error: 401 OAuth access token has expired. Please obtain a new token or refresh your existing token."}],"stop_reason":"stop_sequence"},"error":"authentication_failed","is_api_error_message":true,"api_error_status":401,"api_error_type":"authentication_error"}
+{"type":"result","subtype":"success","is_error":true,"api_error_status":401,"terminal_reason":"api_error","num_turns":1,"result":"Failed to authenticate. API Error: 401 OAuth access token has expired. Please obtain a new token or refresh your existing token.","stop_reason":"stop_sequence","total_cost_usd":0,"usage":{"input_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":0},"modelUsage":{}}

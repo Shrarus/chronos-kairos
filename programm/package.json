@@ -1,0 +1,23 @@
+{
+  "name": "kairos",
+  "productName": "ChronOS Kairos",
+  "version": "2.1.0",
+  "description": "Zielplaner für mehrere Jahre: Karte des Plans, Tagesplan, Prognose und Rückblick",
+  "homepage": "https://github.com/Shrarus/chronos-kairos",
+  "repository": { "type": "git", "url": "https://github.com/Shrarus/chronos-kairos.git" },
+  "author": "Shrarus",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "desktopName": "kairos.desktop",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "start": "electron .",
+    "windows": "electron-builder --win --x64 --publish never",
+    "linux": "electron-builder --linux --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}

@@ -1,0 +1,48 @@
+#!/bin/bash
+# Richtet einen Emulator ein, installiert die App und prüft sie mit geraet.mjs. Gedacht für die Rechner von GitHub, läuft aber überall, wo es KVM und das Android SDK gibt.
+#   emulator.sh <apk, unterschrieben> <ordner für bilder>
+# Ohne Grafikkarte stürzt der Emulator je nach Fassung beim Zeichnen ab. Geht er unterwegs aus, beginnt die Prüfung mit der nächsten Zeile aus WEGE von vorn.
+set -euo pipefail
+hier=$(cd "$(dirname "$0")" && pwd); apk=$1; bilder=$2
+WEGE=("36 -gpu swiftshader_indirect -feature -Vulkan" "36 -gpu lavapipe" "35 -gpu swiftshader_indirect" "34 -gpu swiftshader_indirect -feature -Vulkan")
+sdk=${ANDROID_HOME:?ANDROID_HOME fehlt}; export PATH="$sdk/cmdline-tools/latest/bin:$sdk/platform-tools:$sdk/emulator:$PATH"
+mkdir -p "$bilder"; [ -w /dev/kvm ] || { echo "::error::Kein Zugriff auf /dev/kvm, ohne ist der Emulator unbrauchbar langsam"; exit 1; }
+emu=; ende() { [ -z "$emu" ] || { timeout 10 adb emu kill > /dev/null 2>&1 || true; sleep 2; kill -9 "$emu" 2> /dev/null || true; wait "$emu" 2> /dev/null || true; emu=; }; }
+trap ende EXIT
+g() { timeout 60 adb "$@"; }
+
+# 0: alles gut, 1: die App hat Fehler, 3: der Emulator ist ausgegangen
+versuch() {
+  local api=$1; shift; local abbild="system-images;android-$api;google_apis;x86_64" log=$bilder/emulator-$nr.log da='' s=0
+  # Ohne Eingabe: Fehlt die Zustimmung zu einer Lizenz, bricht es ab, statt sie stillschweigend zu geben
+  sdkmanager --install emulator platform-tools "$abbild" < /dev/null > "$bilder/sdk-$nr.log" 2>&1 || true
+  [ -d "$sdk/${abbild//;//}" ] || { echo "::error::$abbild fehlt"; tail -5 "$bilder/sdk-$nr.log"; return 1; }
+  ANDROID_AVD_HOME=$(mktemp -d); export ANDROID_AVD_HOME
+  avdmanager create avd --name kairos --package "$abbild" --device pixel_6 < /dev/null > /dev/null
+  sed -i '/^hw.keyboard=/d' "$ANDROID_AVD_HOME/kairos.avd/config.ini"; echo hw.keyboard=no >> "$ANDROID_AVD_HOME/kairos.avd/config.ini"
+  emulator -avd kairos -memory 4096 -cores 4 -no-window "$@" -no-snapshot -no-audio -no-boot-anim -no-metrics -camera-back none -camera-front none > "$log" 2>&1 & emu=$!
+  for _ in $(seq 100); do
+    kill -0 "$emu" 2> /dev/null || break
+    if [ "$(timeout 10 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; then da=1; break; fi; sleep 3
+  done
+  [ -n "$da" ] || { echo "Android startet nicht"; tail -15 "$log"; return 3; }
+  for w in window_animation_scale transition_animation_scale animator_duration_scale; do g shell settings put global $w 0 || return 3; done
+  g shell svc power stayon true || true; g shell locksettings set-disabled true > /dev/null || true; g shell wm dismiss-keyguard || true; g shell input keyevent 3 || true
+  g shell settings put secure show_ime_with_hard_keyboard 1 || true
+  sleep 20 # der Startbildschirm und die Dienste brauchen nach dem Hochfahren noch einen Moment
+  g install -r "$apk" || return 3
+  g logcat -c || true
+  node "$hier/geraet.mjs" "$bilder" || s=$?
+  timeout 40 adb logcat -d > "$bilder/logcat-$nr.txt" 2> /dev/null || true
+  if ! kill -0 "$emu" 2> /dev/null; then echo "Der Emulator ist ausgegangen"; grep -v "^INFO.*\(boot\|Storing\)" "$log" | tail -15; return 3; fi
+  if [ $s = 1 ]; then echo "::group::Letzte Zeilen der App im Protokoll"; grep -iE "kairos|chromium|AndroidRuntime" "$bilder/logcat-$nr.txt" | tail -60 || true; echo "::endgroup::"; fi
+  return $s
+}
+
+emulator -help-gpu 2> /dev/null | head -30 || true
+nr=0; for weg in "${WEGE[@]}"; do
+  nr=$((nr + 1)); read -ra angaben <<< "$weg"; echo; echo "##### Versuch $nr: Android-API $weg"; s=0
+  versuch "${angaben[@]}" || s=$?
+  ende; [ $s = 3 ] || exit $s
+done
+echo "::error::Der Emulator hält auf keinem der Wege durch"; exit 1

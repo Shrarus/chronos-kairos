@@ -227,7 +227,7 @@ act('dt.ics',()=>{P.export.ics();toast('Kalenderdatei geladen')});
 const darf=()=>'Notification'in window&&Notification.permission==='granted';
 act('dt.erlaub',async()=>{
  if(!('Notification'in window))return toast('Dieser Browser kann keine Mitteilungen zeigen. Auf dem iPhone geht es, wenn du den Planer zum Home-Bildschirm hinzufügst.');
- const a=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;later();if(a==='granted')melde('Mitteilungen sind an','So sehen deine Erinnerungen aus.','probe');else toast('Mitteilungen sind im Browser gesperrt. Du kannst sie in den Einstellungen dieser Seite erlauben.')});
+ const a=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;later();if(a==='granted')melde('Mitteilungen sind an','So sehen deine Erinnerungen aus.','probe');else toast(Programm.art==='android'?'Mitteilungen sind noch aus. Du kannst sie in den Einstellungen der App erlauben.':'Mitteilungen sind im Browser gesperrt. Du kannst sie in den Einstellungen dieser Seite erlauben.')});
 async function melde(titel,text,tag){
  if(!darf())return false;const o={body:text,tag:'planer-'+tag,icon:'icons/192.png',badge:'icons/mono-512.png',lang:'de'};
  try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.showNotification(titel,o);return true}}catch(_){}
@@ -407,7 +407,7 @@ P.view({id:'daten',name:'Daten und Austausch',html(){
  t('obsidian','Obsidian',ordner?`Verbunden mit dem Ordner „${ordner.name}“${S.dtOb?`, zuletzt abgeglichen am ${zeitText(new Date(S.dtOb))}`:''}. Der Planer schreibt nur in seinen Abschnitt der Notizen im Unterordner „Planer“.`:ORD?'Verbinde den Ordner deines Vaults. Dann genügt ein Klick, um Haken zurückzuholen und die Notizen neu zu schreiben.':'Lade deine Notizen und lege sie in deinen Vault. Direkt in den Ordner schreiben können nur Chrome und Edge am Rechner.',
   h`<div class="row">${ORD?ordner?h`${kn('dt.obsync','Abgleichen',true)}${kn('dt.obweg','Ordner trennen')}`:kn('dt.obordner','Ordner verbinden'):''}${kn('dt.obdl','Notizen laden')}${kn('dt.oblies','Aus Notizen übernehmen')}${kn('dt.obtext','Als Text kopieren')}</div>`),
  t('kalenderdatei','Kalender','Eine Momentaufnahme deiner Termine. Lade sie nach größeren Änderungen neu, am besten in einen eigenen Kalender, den du vorher leerst.',h`<div class="row">${kn('dt.ics','Kalenderdatei laden')}</div>`),
- t('erinnerung','Erinnerungen',darf()?'Mitteilungen sind auf diesem Gerät erlaubt. Sie kommen, solange der Planer geöffnet ist.':'Damit Erinnerungen ankommen, muss der Browser Mitteilungen erlauben.',h`<div class="row">${kn('dt.erlaub',darf()?'Probe zeigen':'Mitteilungen erlauben')}</div>`),
+ t('erinnerung','Erinnerungen',darf()?'Mitteilungen sind auf diesem Gerät erlaubt. Sie kommen, solange der Planer geöffnet ist.':'Damit Erinnerungen ankommen, musst du Mitteilungen erlauben.',h`<div class="row">${kn('dt.erlaub',darf()?'Probe zeigen':'Mitteilungen erlauben')}</div>`),
  t('bericht','Bericht','Stand, Erledigtes und nächste Schritte, zum Drucken oder als PDF.',h`<div class="row">${kn('dt.bericht','Bericht ansehen')}</div>`),
  t('messdaten','Messwerte','Tageswerte und erfasste Zeiten für Excel.',h`<div class="row">${kn('dt.messcsv','CSV-Datei laden')}</div>`),
  t('statusbild','Fortschrittsbild','Dein Stand als Bild, auf Wunsch ohne die Namen deiner Ziele.',h`<div class="row">${kn('dt.bild','Bild ansehen')}</div>`),
