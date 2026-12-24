@@ -1,0 +1,172 @@
+# Baut die Programme für Windows und Linux, installiert sie auf echten Rechnern, startet sie und macht Bilder davon.
+# Veröffentlicht wird hier nur auf Wunsch: Ein Handstart mit „probe“ oder ein Zweig probe/… hängt Pakete und Bilder an eine Vorabfassung zum Anschauen.
+name: Programme
+
+on:
+  push:
+    branches: ['**']
+    paths: ['programm/**', '.github/ablauf/**', '.github/workflows/programme.yml']
+  pull_request:
+    paths: ['programm/**', '.github/ablauf/**', '.github/workflows/programme.yml']
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: Pakete und Bilder an eine Vorabfassung hängen
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: programme-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows
+    # Ein Zweig in diesem Repository läuft schon über „push“, sonst liefe alles doppelt
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Fassung
+        shell: bash
+        run: echo "FASSUNG=$(node -p 'require("./programm/package.json").version')" | tee -a "$GITHUB_ENV"
+      - name: Bausteine holen
+        working-directory: programm
+        run: npm ci --no-audit --no-fund
+      - name: Installer und tragbare Fassung bauen
+        working-directory: programm
+        run: npm run windows
+      # Vor der Prüfung, damit die Dateien auch dann da sind, wenn sie etwas findet
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paket-windows
+          path: programm/aus/*.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Starten, installieren, neu starten, entfernen
+        shell: pwsh
+        run: ./.github/ablauf/windows.ps1 programm/aus bilder
+      - name: Prüfungen des Programms
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          BILD: bilder
+        run: |
+          node programm/tests/claude.js
+          node programm/tests/huelle.js --programm programm/aus/win-unpacked/Kairos.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: bilder-windows
+          path: bilder
+          if-no-files-found: warn
+          retention-days: 14
+
+  linux:
+    name: Linux
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Fassung
+        run: echo "FASSUNG=$(node -p 'require("./programm/package.json").version')" | tee -a "$GITHUB_ENV"
+      # bsdtar und zstd packen das Paket für Arch, import macht das Bild vom Bildschirm
+      - name: Werkzeuge
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libarchive-tools zstd imagemagick xvfb > /dev/null
+      - name: Bausteine holen
+        working-directory: programm
+        run: npm ci --no-audit --no-fund
+      - name: Pakete bauen
+        working-directory: programm
+        run: npm run linux
+      - name: Prüfsummen und Inhalt
+        working-directory: programm/aus
+        run: |
+          ls -l ./*.deb ./*.pkg.tar.zst ./*.AppImage
+          sha256sum ./*.deb ./*.pkg.tar.zst ./*.AppImage
+          dpkg-deb --info ./*.deb
+          tar --zstd -xOf ./*.pkg.tar.zst .PKGINFO
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paket-linux
+          path: |
+            programm/aus/*.deb
+            programm/aus/*.pkg.tar.zst
+            programm/aus/*.AppImage
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      # Ubuntu 24.04 verbietet fremden Programmen den Sandkasten, außer ein AppArmor-Profil erlaubt ihn. Das bringt das Paket mit, hier zeigt sich, ob es greift.
+      - name: Paket installieren
+        run: |
+          sysctl kernel.apparmor_restrict_unprivileged_userns
+          sudo apt-get install -y ./programm/aus/kairos_*_amd64.deb
+          command -v kairos
+          sudo aa-status --json | jq -r '.profiles | to_entries[] | select(.key | test("kairos"; "i")) | "AppArmor: \(.key) \(.value)"'
+      - name: Zweimal starten
+        run: ./.github/ablauf/linux.sh linux-deb bilder kairos
+      - name: Prüfungen des Programms
+        if: ${{ !cancelled() }}
+        env:
+          BILD: bilder
+        run: |
+          node programm/tests/claude.js
+          xvfb-run -a -s '-screen 0 1440x900x24' node programm/tests/huelle.js --programm "$(readlink -f "$(command -v kairos)")"
+      - name: Entfernen, der Plan bleibt
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get remove -y kairos > /dev/null
+          if command -v kairos; then echo "::error::Nach dem Entfernen ist noch etwas da"; exit 1; fi
+          test -d "$HOME/.config/ChronOS Kairos/Local Storage/leveldb"
+          echo "Programm weg, Plan noch da"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: bilder-linux
+          path: bilder
+          if-no-files-found: warn
+          retention-days: 14
+
+  # Der einzige Teil mit Schreibrecht. Er führt nichts aus dem Repository aus, er lädt nur hoch, was die anderen gebaut haben.
+  probe:
+    name: Zum Anschauen
+    needs: [windows, linux]
+    if: ${{ !cancelled() && ((github.event_name == 'workflow_dispatch' && inputs.probe) || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/probe/'))) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dateien
+          merge-multiple: true
+      # Ohne --target: Zeigt eine neue Marke auf einen Stand mit geänderten Abläufen, lehnt GitHub das mit diesem Schlüssel ab. Der gebaute Stand steht darum im Text.
+      - name: Vorabfassung anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ERGEBNIS: 'Windows: ${{ needs.windows.result }}, Linux: ${{ needs.linux.result }}'
+        run: |
+          mapfile -t dateien < <(find dateien -type f -size +0 | sort)
+          printf '%s\n' "${dateien[@]}"
+          printf 'Nur zum Prüfen, nicht zum Benutzen. Gebaut aus %s.\n\n%s\n' "$GITHUB_SHA" "$ERGEBNIS" > text.md
+          gh release create "probe-$GITHUB_RUN_NUMBER" --prerelease --latest=false --title "Probe $GITHUB_RUN_NUMBER" --notes-file text.md "${dateien[@]}"

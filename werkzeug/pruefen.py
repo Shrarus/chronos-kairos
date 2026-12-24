@@ -16,6 +16,7 @@ AUS = {'.git', 'node_modules', '.bild', '__pycache__'}  # steht in .gitignore od
 TEXT = {'.js', '.css', '.html', '.py', '.md', '.json', '.webmanifest', '.yml', '.yaml', '.sh', '.txt', '.svg', '.xml', '.csv', ''}
 
 # Echte Schlüssel sind lang. Die kurzen, erfundenen Schlüssel der Prüfungen fallen deshalb nicht darunter.
+# Ada Muster ist die erfundene Person in den Pfaden der Prüfungen.
 GEHEIM = [
     ('Schlüssel von Anthropic', r'sk-ant-[A-Za-z0-9_-]{32,}'),
     ('Schlüssel von OpenRouter', r'sk-or-(?:v1-)?[A-Za-z0-9]{32,}'),
@@ -26,7 +27,7 @@ GEHEIM = [
     ('privater Schlüssel', r'-----BEGIN [A-Z ]*PRIVATE KEY-----'),
     ('Anmeldetoken', r'eyJ[A-Za-z0-9_-]{16,}\.eyJ[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}'),
     ('Zugangsdaten im Klartext', r'(?i)\b(?:api[_-]?key|secret|token|passwor[dt]|kennwort)\b["\']?\s*[:=]\s*["\'][A-Za-z0-9+/_=-]{32,}["\']'),
-    ('Pfad eines Entwicklerrechners', r'(?<![\w.])/(?:home|Users)/(?!linuxbrew/)[A-Za-z][\w.-]*/|[A-Za-z]:\\{1,2}Users\\'),
+    ('Pfad eines Entwicklerrechners', r'(?<![\w.])/(?:home|Users)/(?!linuxbrew/|ada/)[A-Za-z][\w.-]*/|[A-Za-z]:\\{1,2}Users\\{1,2}(?!Ada Muster|x\b)'),
     ('Link auf eine private Seite', r'claude\.ai/(?:code|artifacts?|public/artifacts?|chat|share|project)\b|chatgpt\.com/(?:c|share|g)/'),
 ]
 MAIL = re.compile(r'(?<![\w.+-])[\w.+-]+@(?:[\w-]+\.)+[A-Za-z]{2,}(?![\w-])')
