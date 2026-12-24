@@ -25,6 +25,8 @@ const kurz=(t,n)=>{t=String(t??'').replace(/\s+/g,' ').trim();return t.length>n?
 const summe=t=>{let a=5381;for(let i=0;i<t.length;i++)a=(a*33^t.charCodeAt(i))>>>0;return a.toString(36)+t.length};
 const geld=x=>x==null?'':x<=0?'kostenlos':x<.01?'unter 1\u00a0US-Cent':x<1?fN(x*100,x<.1?1:0)+'\u00a0US-Cent':fN(x,2)+'\u00a0$';
 const grob=x=>x>=.01&&x<1?`etwa ${fN(Math.max(1,Math.round(x*100)),0)}\u00a0US-Cent`:x>=1?'etwa '+geld(x):geld(x);
+/* Verbrauchter Teil eines Kontingents in ganzen Prozent, null wenn unbekannt oder inzwischen neu begonnen */
+const anteil=f=>f&&f.bis>Date.now()?Math.round(f.anteil*100):null;
 const token=n=>n<1000?fN(n,0):fN(n/1000,n<9950?1:0)+'\u00a0Tsd.';
 const uhr=ms=>{const d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())};
 const wann=ms=>{const t=P.iso(new Date(ms));return t===today()?uhr(ms):fDk(t)};
@@ -156,8 +158,8 @@ const TEIL={
  tat:x=>h`<p class="ki-tat">${x.t}</p>`,
  re:x=>h`<div class="ki-tat"><p>${x.nein?'Nicht gesucht':'Im Web gesucht'}: ${kurz(x.frage,240)}</p>${quellen(x.q).length?h`<details class="ki-q" open><summary>${pl(quellen(x.q).length,'gelesene Seite','gelesene Seiten')}</summary><ul>${quellen(x.q).map(q=>h`<li>${zitat(q)}</li>`)}</ul></details>`:''}</div>`,
  an:(x,n)=>h`<p class="ki-tat"><button type="button" class="b klein" data-act="ki.geh" data-n="${n}">${x.o.text||x.o.name||'Ansehen'}</button></p>`,
- fe:(x,n)=>h`<div class="ki-fe" role="alert"><p>${x.t}</p>${G.i.slice(n+1).every(y=>y.a==='nu')?h`<div class="row">${(FEHL[x.art]||[['ki.noch','Noch einmal']]).map(([a,t],i)=>h`<button type="button" class="b klein${i?'':' pri'}" data-act="${a}">${t}</button>`)}${x.art==='schluessel'&&on('ki-hand')?h`<button type="button" class="lnk" data-act="ki.hand" data-w="1">Ohne Schlüssel weiter</button>`:''}</div>`:''}</div>`,
- nu:x=>opt('ki.preis')?h`<p class="ki-klein ki-nu">${[x.m,x.ein&&token(x.ein)+' Token gelesen',x.aus&&token(x.aus)+' geschrieben',geld(x.k)].filter(Boolean).join(', ')}</p>`:h``,
+ fe:(x,n)=>h`<div class="ki-fe" role="alert"><p>${x.t}</p>${G.i.slice(n+1).every(y=>y.a==='nu')?h`<div class="row">${(x.art==='schluessel'&&KI.stand().anb==='abo'?[['ki.verb','Zur Verbindung'],['ki.noch','Noch einmal']]:FEHL[x.art]||[['ki.noch','Noch einmal']]).map(([a,t],i)=>h`<button type="button" class="b klein${i?'':' pri'}" data-act="${a}">${t}</button>`)}${x.art==='schluessel'&&on('ki-hand')?h`<button type="button" class="lnk" data-act="ki.hand" data-w="1">Ohne Schlüssel weiter</button>`:''}</div>`:''}</div>`,
+ nu:x=>opt('ki.preis')?h`<p class="ki-klein ki-nu">${[x.m,x.ein&&token(x.ein)+' Token gelesen',x.aus&&token(x.aus)+' geschrieben',x.abo!==undefined&&!x.k?x.abo==null?'im Abo enthalten':`${x.abo}\u00a0% vom Fünf-Stunden-Kontingent verbraucht`:geld(x.k)].filter(Boolean).join(', ')}</p>`:h``,
  hand:(x,n)=>handHtml(x,n),
  v:(x,n)=>vorHtml(x,n)};
 let ab=0;/* Ältere Teile langer Gespräche kommen erst auf Wunsch in die Seite */
@@ -249,7 +251,7 @@ async function lauf(g){
    sichere(g)}
  }catch(e){fehler(g,e,ac.signal.aborted)}
  /* Die Websuche läuft als eigene Anfrage. Darum zählt, was seit Beginn auf dem Konto dazugekommen ist. */
- const v1=KI.stand().verbrauch;if(K.ein||K.aus)dazu(g,{a:'nu',m:K.m,ein:K.ein,aus:K.aus,k:weiss&&v1.offen===v0.offen?Math.max(K.k,v1.kosten-v0.kosten):null});
+ const v1=KI.stand().verbrauch;if(K.ein||K.aus)dazu(g,{a:'nu',m:K.m,ein:K.ein,aus:K.aus,k:weiss&&v1.offen===v0.offen?Math.max(K.k,v1.kosten-v0.kosten):null,...(KI.stand().anb==='abo'?{abo:anteil(KI.stand().abo?.kontingent?.fuenf)}:{})});
  L=null;laufZeigen();kopfNeu();sichere(g);melde(g);later()}
 /* Führt die Aufrufe aus. Antwort: Muss die KI damit weiterarbeiten? Liegt ein Vorschlag da, bist du dran. */
 async function werkzeug(g,rufe,signal,onStand){
@@ -347,9 +349,10 @@ const auftraege=()=>{const l=KiPlan.auftraege.filter(a=>(!a.wann||a.wann())&&!(a
 const knopfA=a=>h`<button type="button" data-act="ki.auf" data-w="${a.id}"><b>${a.name}</b><span>${a.text}</span></button>`;
 function leer(){
  const e=document.createElement('div');e.className='ki-leer';const l=auftraege(),erst=l[0],d=direkt(),s=KI.stand();
- set(e,h`${d?'':h`<div class="ki-wege"><h3>${s.bereit?'Du arbeitest gerade mit Kopieren':'Noch ist keine KI verbunden. Es gibt zwei Wege'}</h3>
- ${on('ki-hand')?h`<div class="ki-weg1"><h4>Mit deinem Claude- oder ChatGPT-Abo</h4><p>Wähle unten einen Auftrag, füge den kopierten Text dort ein und hole die Antwort zurück. Das kostet nichts extra.</p></div>`:''}
- <div class="ki-weg1"><h4>${s.bereit?'Direkt senden':'Direkt hier, mit eigenem Schlüssel'}</h4><p>${s.bereit?'Dein Schlüssel ist hinterlegt.':'Schneller, und die KI kann im Plan nachlesen. Der Anbieter rechnet nach Verbrauch ab, meist einige Cent je Frage.'}</p>${s.bereit?h`<button type="button" class="b klein" data-act="ki.hand" data-w="0">Wieder direkt senden</button>`:h`<button type="button" class="b klein" data-act="ki.verb">KI verbinden</button>`}</div></div>`}
+ set(e,h`${d?'':h`<div class="ki-wege"><h3>${s.bereit?'Du arbeitest gerade mit Kopieren':KI.ANB.abo?'Noch ist keine KI verbunden. Es gibt drei Wege':'Noch ist keine KI verbunden. Es gibt zwei Wege'}</h3>
+ ${KI.ANB.abo&&!s.bereit?h`<div class="ki-weg1"><h4>Mit deinem Claude-Abo über Claude Code</h4><p>Der Planer benutzt Claude Code auf diesem Rechner. Die Fragen zählen zu deinem Abo, und die KI kann im Plan nachlesen.</p><button type="button" class="b klein pri" data-act="ki.verb">Claude Code verbinden</button></div>`:''}
+ ${on('ki-hand')?h`<div class="ki-weg1"><h4>${KI.ANB.abo?'Von Hand, mit jedem Abo':'Mit deinem Claude- oder ChatGPT-Abo'}</h4><p>Wähle unten einen Auftrag, füge den kopierten Text dort ein und hole die Antwort zurück. Das kostet nichts extra.</p></div>`:''}
+ <div class="ki-weg1"><h4>${s.bereit?'Direkt senden':'Direkt hier, mit eigenem Schlüssel'}</h4><p>${s.bereit?s.anb==='abo'?'Claude Code ist verbunden.':'Dein Schlüssel ist hinterlegt.':'Schneller, und die KI kann im Plan nachlesen. Der Anbieter rechnet nach Verbrauch ab, meist einige Cent je Frage.'}</p>${s.bereit?h`<button type="button" class="b klein" data-act="ki.hand" data-w="0">Wieder direkt senden</button>`:h`<button type="button" class="b klein" data-act="ki.verb">KI verbinden</button>`}</div></div>`}
  ${erst?h`<button type="button" class="ki-erst" data-act="ki.auf" data-w="${erst.id}"><canvas data-siegel aria-hidden="true"></canvas><span><b>${erst.name}</b><span>${erst.text}</span></span></button>`:''}
  ${l.length>1?h`<div class="ki-auf">${l.slice(1,7).map(knopfA)}</div>`:''}${l.length>7?h`<details class="ki-me"><summary>${pl(l.length-7,'weiterer Auftrag','weitere Aufträge')}</summary><div class="ki-auf">${l.slice(7).map(knopfA)}</div></details>`:''}`);
  return e}
@@ -627,11 +630,38 @@ const WEG={
  gemini:[['Konto','Öffne die Seite und melde dich mit deinem Google-Konto an.'],['Schlüssel','Tippe auf „API-Schlüssel erstellen“ und kopiere ihn.']],
  openrouter:[['Konto','Öffne die Seite und melde dich an.'],['Guthaben','Lade unter „Credits“ ein Guthaben auf.'],['Schlüssel','Tippe auf „Create key“, nenne ihn zum Beispiel Planer, setze dort gleich ein Limit und kopiere ihn.']]};
 const VB={a:'',k:'',merken:true,neu:false,laeuft:false,erg:null,liste:{},alle:false};
-const vbA=()=>VB.a||KI.stand().anb;
+/* Im Programm ist Claude Code der erste Vorschlag, solange nichts verbunden ist */
+const vbA=()=>{if(VB.a)return VB.a;const s=KI.stand();return!s.bereit&&KI.ANB.abo?'abo':s.anb};
 const preisT=m=>m.ein==null||m.aus==null?'Preis nicht bekannt':!m.ein&&!m.aus?'kostenlos':`${fN(m.ein,2)}\u00a0$ hinein, ${fN(m.aus,2)}\u00a0$ heraus`;
 const jeFrage=m=>m.ein==null||m.aus==null||!P.loaded||typeof KiPlan==='undefined'?null:schaetzung(m).k;
 const hinweise=a=>[].concat(a.hinweis||[]);
+/* ---- Claude Code auf diesem Rechner ---- */
+const PLAN={pro:'Claude Pro',max:'Claude Max',ultra:'Claude Ultra',team:'Claude Team',enterprise:'Claude Enterprise'};
+const befehl=t=>h`<div class="kb-bef"><code>${t}</code><button type="button" class="b klein" data-act="kb.kopie" data-t="${t}">Kopieren</button></div>`;
+const knopfV=(a,t,mehr)=>h`<button type="button" class="b klein${mehr||''}" data-act="${a}"${VB.laeuft?h` disabled`:''}>${t}</button>`;
+function aboHtml(a,A,s){
+ const o=s.abo||{},g=o.grund,win=Programm.system==='windows',fertig=o.geprueft&&!o.fehler&&o.angemeldet;
+ const erg=VB.erg?.a===a&&(VB.erg.art!=='bad'||!o.fehler)?h`<p class="kb-erg ${VB.erg.art}" role="${VB.erg.art==='bad'?'alert':'status'}">${VB.erg.t}</p>${VB.erg.art==='gut'&&s.bereit?h`<button type="button" class="b pri" data-v="ki">Erste Frage stellen</button>`:''}`:h`<p class="kb-erg" role="status">${VB.laeuft?'Sieht nach Claude Code':''}</p>`;
+ const auf=t=>h`<section class="kb-s"><h3>Claude Code auf diesem Rechner</h3>${t}${erg}</section>`;
+ if(!o.geprueft)return auf(h`<p>Der Planer sieht nach, ob Claude Code installiert und angemeldet ist.</p>`);
+ if(fertig)return auf(h`<p>Fassung ${o.fassung}, ${o.art==='abo'?`angemeldet${PLAN[o.abo]?` mit ${PLAN[o.abo]}`:' mit deinem Claude-Abo'}. Die Fragen zählen zum selben Kontingent wie Claude und Claude Code.`:'angemeldet.'}</p>
+  ${o.art==='schluessel'?h`<p class="bad">Claude Code benutzt hier einen API-Schlüssel, kein Abo. Jede Frage kostet dort Geld. Öffne Claude Code und gib /login ein, um zu deinem Abo zu wechseln.</p>`:o.art==='andere'?h`<p class="bad">Claude Code benutzt hier einen anderen Zugang als ein Claude-Abo. Die Fragen werden dort abgerechnet.</p>`:o.zahlt==='zusatz'?h`<p class="bad">Dein Kontingent war bei der letzten Frage aufgebraucht. Gezahlt hat zusätzliches Guthaben deines Claude-Kontos.</p>`:''}
+  <div class="row">${s.anb===a&&s.bereit?knopfV('kb.pruefe','Erneut prüfen'):knopfV('kb.pruefe','Verbinden',' pri')}${knopfV('kb.term','Claude Code öffnen')}</div>`);
+ const anmelden=h`<li><b>Anmelden</b><p>Öffne Claude Code und melde dich dort mit deinem Claude-Konto an. Du brauchst Claude Pro, Max, Ultra, Team oder Enterprise. Der Planer erfährt nur, ob es geklappt hat.</p>${knopfV('kb.term','Claude Code öffnen',g==='fehlt'?'':' pri')}</li>`;
+ const zurueck=h`<li><b>Erneut prüfen</b><p>Komm hierher zurück, wenn du angemeldet bist.</p>${knopfV('kb.pruefe','Erneut prüfen')}</li>`;
+ if(g==='abgemeldet'||g==='abgelaufen')return auf(h`<p>${g==='abgelaufen'?'Claude Code ist da, aber die Anmeldung gilt nicht mehr.':'Claude Code ist da, aber noch nicht angemeldet.'}</p><ol class="kb-w">${anmelden}${zurueck}</ol>`);
+ if(g==='alt')return auf(h`<p>Claude Code ist da, aber zu alt${o.fassung?` (Fassung ${o.fassung})`:''}. Bring es mit diesem Befehl auf den neuesten Stand.</p>${befehl('claude update')}<div class="row">${knopfV('kb.shell','Terminal öffnen',' pri')}${knopfV('kb.pruefe','Erneut prüfen')}</div>`);
+ if(g!=='fehlt'&&g!=='kaputt')return auf(h`<p>${o.fehler}</p><div class="row">${knopfV('kb.pruefe','Erneut prüfen',' pri')}${knopfV('kb.term','Claude Code öffnen')}</div>`);
+ return auf(h`${hinweise(A).map(t=>h`<p>${t}</p>`)}<p>${g==='kaputt'?'Claude Code ist da, lässt sich aber nicht starten. Installiere es noch einmal.':'Claude Code ist noch nicht installiert. Mit diesen drei Schritten dauert es ein paar Minuten.'}</p>
+  <ol class="kb-w"><li><b>Installieren</b><p>Öffne ${win?'PowerShell':'ein Terminal'}, füge diesen Befehl ein und drücke Enter. Er kommt von Anthropic und installiert Claude Code für dein Benutzerkonto.</p>${befehl(win?'irm https://claude.ai/install.ps1 | iex':'curl -fsSL https://claude.ai/install.sh | bash')}<div class="row">${knopfV('kb.shell',win?'PowerShell öffnen':'Terminal öffnen',' pri')}<a class="b klein" href="${A.seite}" target="_blank" rel="noopener noreferrer">${A.seiteText}</a></div></li>${anmelden}${zurueck}</ol>`)}
+function kontingentHtml(A,s){
+ const k=s.abo?.kontingent,v=s.verbrauch,mo=MON[+v.monat.slice(5)-1]||'',f=(n,x)=>{const p=anteil(x);if(p===null)return'';const t=P.iso(new Date(x.bis));
+  return h`<div class="kb-ko"><p>${n}: <b>${p}\u00a0%</b> verbraucht, beginnt ${t===today()?`um ${uhr(x.bis)}`:`am ${fDk(t)} um ${uhr(x.bis)}`} neu</p><div class="kb-ba" role="img" aria-label="${p} Prozent verbraucht"><i${p>=80?h` class="voll"`:''} style="width:${p}%"></i></div></div>`};
+ const z=k?[f('Fünf Stunden',k.fuenf),f('Woche',k.woche)].filter(Boolean):[];
+ return h`<section class="kb-s"><h3>Kontingent deines Abos</h3>${z.length?h`${z}<p class="mut">Stand von ${wann(k.zeit)}, so meldet es Claude Code. Darin steckt auch, was du mit Claude an anderer Stelle machst.</p>`:h`<p>Nach der nächsten Frage steht hier, wie viel vom Kontingent verbraucht ist.</p>`}
+  <p class="mut">${v.rufe?`Im ${mo} bisher ${pl(v.rufe,'Anfrage','Anfragen')} auf diesem Gerät. `:''}${P.link(A.konto,'Nutzung bei Anthropic ansehen')}</p></section>`}
 function schluesselHtml(a,A,s){
+ if(a==='abo')return aboHtml(a,A,s);
  const erg=VB.erg?.a===a?h`<p class="kb-erg ${VB.erg.art}" role="${VB.erg.art==='bad'?'alert':'status'}">${VB.erg.t}</p>${VB.erg.art==='gut'&&s.bereit?h`<button type="button" class="b pri" data-v="ki">Erste Frage stellen</button>`:''}`:h`<p class="kb-erg" role="status">${VB.laeuft?`Fragt bei ${A.firma} nach`:''}</p>`;
  if(a==='lokal')return h`<section class="kb-s"><h3>Server auf deinem Rechner</h3>${hinweise(A).map(t=>h`<p>${t}</p>`)}<p>${P.link(A.seite,A.seiteText)}</p>
   <form data-sub="kb.lokal" class="kb-f"><label for="kb-ad">Adresse</label><input class="f" id="kb-ad" data-k="kb-ad" type="url" inputmode="url" value="${s.adresse}" autocapitalize="off" spellcheck="false" maxlength="200"><div class="row"><button class="b pri" type="submit"${VB.laeuft?h` disabled`:''}>Verbinden</button></div>${erg}</form></section>`;
@@ -644,10 +674,10 @@ function schluesselHtml(a,A,s){
   <div class="row"><button class="b pri" type="submit"${VB.laeuft?h` disabled`:''}>Speichern und prüfen</button>${VB.neu?h`<button type="button" class="b" data-act="kb.doch">Abbrechen</button>`:''}</div>${erg}</form></section>`}
 function modellHtml(a,A,s){
  const l=VB.liste[a]||[],b=A.modelle,eigen=!b.some(m=>m.id===s.modell),alle=eigen?[...b,{id:s.modell,name:s.modell||'Noch keines',ein:l.find(m=>m.id===s.modell)?.ein,aus:l.find(m=>m.id===s.modell)?.aus,text:'Selbst gewählt.'}]:b;
- return h`<section class="kb-s"><h3>Modell</h3><div role="radiogroup" aria-label="Modell" class="kb-l">${alle.filter(m=>m.id).map(m=>{const k=jeFrage(m);return h`<label class="kb-r"><input type="radio" name="kb-m" data-chg="kb.modell" value="${m.id}"${m.id===s.modell?h` checked`:''}><span><b>${m.name}</b><small>${m.text||''}</small></span><span class="kb-p">${a==='lokal'?'':h`${k!=null?h`<b>${grob(k)}</b><small>je Frage</small>`:''}<small>${preisT(m)}</small>`}</span></label>`})}</div>
- ${a==='lokal'?'':h`<p class="mut">Die Preise in $ gelten für je eine Million Token, das ist die Zähleinheit der Anbieter. Stand ${fD(KI.PREISE_VOM||today())}, verbindlich ist die Seite des Anbieters.</p>`}
+ return h`<section class="kb-s"><h3>Modell</h3><div role="radiogroup" aria-label="Modell" class="kb-l">${alle.filter(m=>m.id).map(m=>{const k=jeFrage(m);return h`<label class="kb-r"><input type="radio" name="kb-m" data-chg="kb.modell" value="${m.id}"${m.id===s.modell?h` checked`:''}><span><b>${m.name}</b><small>${m.text||''}</small></span><span class="kb-p">${a==='lokal'||a==='abo'?'':h`${k!=null?h`<b>${grob(k)}</b><small>je Frage</small>`:''}<small>${preisT(m)}</small>`}</span></label>`})}</div>
+ ${a==='lokal'||a==='abo'?'':h`<p class="mut">Die Preise in $ gelten für je eine Million Token, das ist die Zähleinheit der Anbieter. Stand ${fD(KI.PREISE_VOM||today())}, verbindlich ist die Seite des Anbieters.</p>`}
  ${A.eigen?h`<form data-sub="kb.eigen" class="kb-f kb-q"><label for="kb-m">Anderes Modell</label><div class="row"><input class="f" id="kb-m" data-k="kb-m" list="kb-ml" placeholder="Name genau wie beim Anbieter" autocapitalize="off" spellcheck="false" maxlength="120"><button class="b" type="submit">Wählen</button></div>${l.length?h`<datalist id="kb-ml">${l.slice(0,400).map(m=>h`<option value="${m.id}">${m.name||m.id}</option>`)}</datalist>`:''}</form>`:''}
- <h3 class="kb-h2">Gründlichkeit</h3><div class="seg" role="group" aria-label="Gründlichkeit">${stufen(modell(s)).filter(k=>KI.STUFEN[k]||k===s.stufe).map(k=>h`<button type="button" class="b klein" data-act="kb.stufe" data-w="${k}" aria-pressed="${k===s.stufe}">${KI.STUFEN[k]||'Höchste'}</button>`)}</div><p class="mut">Gründlicher heißt: Die KI denkt länger nach, braucht mehr Zeit und kostet mehr. Für „Ziele optimieren“ lohnt sich das.</p></section>`}
+ <h3 class="kb-h2">Gründlichkeit</h3><div class="seg" role="group" aria-label="Gründlichkeit">${stufen(modell(s)).filter(k=>KI.STUFEN[k]||k===s.stufe).map(k=>h`<button type="button" class="b klein" data-act="kb.stufe" data-w="${k}" aria-pressed="${k===s.stufe}">${KI.STUFEN[k]||'Höchste'}</button>`)}</div><p class="mut">Gründlicher heißt: Die KI denkt länger nach, braucht mehr Zeit und ${a==='abo'?'verbraucht mehr vom Kontingent':'kostet mehr'}. Für „Ziele optimieren“ lohnt sich das.</p></section>`}
 function limitHtml(a,A,s){
  const v=s.verbrauch,g=s.grenze,p=g?clamp(v.kosten/g*100,0,100):0,k=jeFrage(modell(s)),mo=MON[+v.monat.slice(5)-1]||'';
  return h`<section class="kb-s"><h3>Verbrauch und Grenze</h3><p>${v.rufe?h`Im ${mo} bisher <b>${geld(v.kosten)||'0 $'}</b> für ${pl(v.rufe,'Anfrage','Anfragen')} auf diesem Gerät.${v.offen?` Bei ${v.offen} davon ist der Preis nicht bekannt.`:''}`:`Im ${mo} noch keine Anfrage auf diesem Gerät.`}</p>
@@ -657,25 +687,27 @@ function limitHtml(a,A,s){
 P.view({id:'ki-verbindung',fn:'ki',gr:'ki',name:'Verbindung',html(){
  const s=KI.stand(),a=vbA(),A=anbieter(a),da=s.hat[a]&&s.anb===a;
  return h`${leiste('ki-verbindung')}<div class="kb"><div class="kb-main">
- <fieldset class="kb-s"><legend><h3>Mit wem willst du arbeiten?</h3></legend><div class="kb-l">${Object.entries(KI.ANB).map(([i,x])=>h`<label class="kb-r"><input type="radio" name="kb-a" data-chg="kb.anb" value="${i}"${i===a?h` checked`:''}><span><b>${x.name}</b><small>${i==='lokal'?'Ollama oder LM Studio, kostenlos':i==='openrouter'?'Modelle vieler Firmen mit einem Schlüssel':`von ${x.firma}`}</small></span><span class="kb-p">${s.hat[i]?h`<small class="${i===s.anb?'gut':''}">${i===s.anb?'wird benutzt':'Schlüssel da'}</small>`:''}</span></label>`)}</div></fieldset>
- ${schluesselHtml(a,A,s)}${da?h`${modellHtml(a,A,s)}${limitHtml(a,A,s)}`:''}</div>
- <aside class="kb-neben"><section><h3>Abo und Schlüssel sind zweierlei</h3><p>Ein Schlüssel wird nach Verbrauch abgerechnet, getrennt von einem Claude- oder ChatGPT-Abo. Hast du nur ein Abo, geht es auch ohne Schlüssel: Du kopierst den Text dorthin und holst die Antwort zurück.</p>${on('ki-hand')?h`<button type="button" class="b klein" data-act="kb.hand">Ohne Schlüssel arbeiten</button>`:''}</section>
- <section><h3>Was wohin geht</h3><dl class="kb-dl"><div><dt>Dein Plan</dt><dd>Nur an den Anbieter, den du hier wählst, und nur wenn du etwas fragst.</dd></div><div><dt>Dein Schlüssel</dt><dd>Bleibt auf diesem Gerät. Er steht weder im Plan noch im Abgleich noch in einer Sicherung.</dd></div><div><dt>Websuche</dt><dd>Nur neutrale Fragen ohne deinen Plan, und nur wenn du sie im Gespräch einschaltest.</dd></div><div><dt>Gespräche</dt><dd>${on('ki-merken')?'Die letzten liegen in diesem Browser. Du kannst sie jederzeit löschen.':'Werden nicht gespeichert.'}</dd></div></dl></section></aside></div>`},
- after(el,isNew){nebenZu(true);if(isNew){VB.a='';VB.neu=false;VB.erg=null;VB.k='';for(const r of $$('input[name="kb-a"]',el))r.checked=r.value===KI.stand().anb}
+ <fieldset class="kb-s"><legend><h3>Mit wem willst du arbeiten?</h3></legend><div class="kb-l">${Object.entries(KI.ANB).sort((x,y)=>(y[0]==='abo')-(x[0]==='abo')).map(([i,x])=>h`<label class="kb-r"><input type="radio" name="kb-a" data-chg="kb.anb" value="${i}"${i===a?h` checked`:''}><span><b>${x.name}</b><small>${i==='abo'?'benutzt Claude Code auf diesem Rechner, ohne Schlüssel':i==='lokal'?'Ollama oder LM Studio, kostenlos':i==='openrouter'?'Modelle vieler Firmen mit einem Schlüssel':`von ${x.firma}${KI.ANB.abo&&i==='claude'?', mit eigenem Schlüssel':''}`}</small></span><span class="kb-p">${s.hat[i]?h`<small class="${i===s.anb?'gut':''}">${i===s.anb?'wird benutzt':i==='abo'?'angemeldet':'Schlüssel da'}</small>`:''}</span></label>`)}</div></fieldset>
+ ${schluesselHtml(a,A,s)}${da?h`${modellHtml(a,A,s)}${a==='abo'?kontingentHtml(A,s):''}${a!=='abo'||['schluessel','andere','zusatz'].includes(s.abo?.zahlt)?limitHtml(a,A,s):''}`:''}</div>
+ <aside class="kb-neben"><section><h3>Mit einem Abo arbeiten</h3>${KI.ANB.abo?'':h`<p>Das Programm für Windows und Linux kann dein Claude-Abo direkt benutzen, über Claude Code auf demselben Rechner. Im Browser und am Handy geht das nicht.</p><p>${P.link(Programm.laden,'Programm laden')}</p>`}
+ <p>In Claude Max, Ultra und Team steckt jeden Monat Guthaben für einen gewöhnlichen Schlüssel, der überall gilt, auch am Handy: 100 $ bei Max, 200 $ bei Ultra, bei Team je nach Platz. Bei Pro gibt es das nicht. Du holst es auf claude.ai unter Einstellungen und Abrechnung.</p><p>${P.link('https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans','So steht es bei Anthropic')}</p>
+ <p>Mit jedem anderen Abo, etwa von ChatGPT, geht es von Hand: Du kopierst den Text dorthin und holst die Antwort zurück.</p>${on('ki-hand')?h`<button type="button" class="b klein" data-act="kb.hand">Ohne Schlüssel arbeiten</button>`:''}</section>
+ <section><h3>Was wohin geht</h3><dl class="kb-dl"><div><dt>Dein Plan</dt><dd>Nur an den Anbieter, den du hier wählst, und nur wenn du etwas fragst.${a==='abo'?' Claude Code schickt ihn an Anthropic. Dabei hat es keinen Zugriff auf deine Dateien.':''}</dd></div>${a==='abo'?h`<div><dt>Deine Anmeldung</dt><dd>Bleibt in Claude Code. Der Planer liest sie nicht.</dd></div>`:h`<div><dt>Dein Schlüssel</dt><dd>Bleibt auf diesem Gerät. Er steht weder im Plan noch im Abgleich noch in einer Sicherung.</dd></div>`}<div><dt>Websuche</dt><dd>Nur neutrale Fragen ohne deinen Plan, und nur wenn du sie im Gespräch einschaltest.</dd></div><div><dt>Gespräche</dt><dd>${on('ki-merken')?'Die letzten liegen auf diesem Gerät. Du kannst sie jederzeit löschen.':'Werden nicht gespeichert.'}</dd></div></dl></section></aside></div>`},
+ after(el,isNew){nebenZu(true);if(isNew){VB.a='';VB.neu=false;VB.erg=null;VB.k='';if(KI.ANB.abo)KI.aboStand();for(const r of $$('input[name="kb-a"]',el))r.checked=r.value===vbA()}
   const f=$('#kb-k',el);if(f&&VB.k){f.value=VB.k;laenge()}}});
 const laenge=()=>{const e=$('#kb-kt');if(e)e.textContent=VB.k?`Eingefügt: ${VB.k.length} Zeichen${VB.k.length>20?', endet auf '+VB.k.slice(-4):''}.`:''};
-chg('kb.anb',e=>{const a=e.value;if(!anbieter(a))return;VB.a=a;VB.neu=false;VB.k='';VB.erg=null;if(KI.stand().hat[a])KI.waehle({anb:a});later()});
+chg('kb.anb',e=>{const a=e.value;if(!anbieter(a))return;VB.a=a;VB.neu=false;VB.k='';VB.erg=null;if(KI.stand().hat[a])KI.waehle({anb:a});else if(a==='abo')KI.aboStand({frisch:true});later()});
 inp('kb.k',e=>{
  VB.k=e.value.trim();laenge();const a=KI.erkenne?.(VB.k);if(VB.erg){VB.erg=null;const z=$('.kb-erg');if(z)z.textContent=''}
  /* Gehört der Schlüssel zu einem anderen Anbieter, springt die Auswahl dorthin */
  if(a&&a!==vbA()&&VB.k.length>12){VB.a=a;VB.neu=true;e.blur();VB.erg={a,art:'',t:`Das ist ein Schlüssel für ${KI.ANB[a].name}. Die Auswahl ist umgestellt.`};later()}});
 chg('kb.merken',e=>{VB.merken=e.checked;later()});
+const erfolg=a=>{const m=modell();return{a,art:'gut',t:`Verbunden mit ${KI.ANB[a].name}. ${VB.liste[a].length&&a!=='lokal'&&!VB.liste[a].some(x=>x.id===m.id)?`Das Modell ${m.name} steht nicht in deiner Liste. Wähle unten ein anderes.`:`Eingestellt ist ${m.name}.`}`}};
 async function pruefe(a,neu,vorher){
  VB.laeuft=true;VB.erg=null;later();
  try{
   const r=await KI.pruefe(a);VB.liste[a]=(r.liste||(r.modelle||[]).map(id=>({id}))).filter(m=>typeof m?.id==='string');
-  if(a==='lokal')KI.waehle({anb:a});VB.a='';VB.neu=false;VB.k='';const m=modell();
-  VB.erg={a,art:'gut',t:`Verbunden mit ${KI.ANB[a].name}. ${VB.liste[a].length&&a!=='lokal'&&!VB.liste[a].some(x=>x.id===m.id)?`Das Modell ${m.name} steht nicht in deiner Liste. Wähle unten ein anderes.`:`Eingestellt ist ${m.name}.`}`}
+  if(a==='lokal'||a==='abo')KI.waehle({anb:a});VB.a='';VB.neu=false;VB.k='';VB.erg=erfolg(a)
  }catch(e){
   /* Ein abgelehnter Schlüssel wird nicht behalten. Bei einem Netzfehler ist er vielleicht gut und bleibt. */
   if(!e.art)console.error('Verbindung:',e);
@@ -688,11 +720,16 @@ sub('kb.los',async f=>{
  VB.a=a;e.blur();e.value='';await pruefe(a,true,vorher)});
 sub('kb.lokal',async f=>{const e=$('#kb-ad',f);e.blur();try{KI.waehle({adresse:e.value.trim()})}catch(x){VB.erg={a:'lokal',art:'bad',t:x.message};later();return}VB.a='lokal';await pruefe('lokal')});
 act('kb.pruefe',()=>pruefe(vbA()));
+act('kb.kopie',async b=>toast(await kopiere(b.dataset.t)?'Befehl kopiert':'Der Browser erlaubt das Kopieren hier nicht'));
+const terminal=async was=>{const r=await Programm.claude.terminal(was).catch(()=>null);if(!r?.ok)toast(r?.text||'Es ließ sich kein Terminal öffnen.')};
+act('kb.term',()=>terminal('start'));act('kb.shell',()=>terminal('leer'));
+/* Wer aus dem Terminal zurückkommt, sieht das Ergebnis ohne einen weiteren Klick */
+if(KI.ANB.abo)addEventListener('focus',()=>{if(S.v==='ki-verbindung'&&vbA()==='abo'&&KI.stand().abo?.fehler&&!VB.laeuft)KI.aboStand({frisch:true})});
 act('kb.anders',()=>{VB.a=vbA();VB.neu=true;VB.erg=null;later();requestAnimationFrame(()=>requestAnimationFrame(()=>$('#kb-k')?.focus()))});
 act('kb.doch',()=>{VB.neu=false;VB.k='';VB.erg=null;later()});
 act('kb.weg',async()=>{const a=vbA();if(!await P.ask({title:'Schlüssel entfernen',text:`Der Schlüssel für ${KI.ANB[a].name} verschwindet von diesem Gerät. Beim Anbieter gibt es ihn weiter. Brauchst du ihn nicht mehr, lösche ihn auch dort.`,ok:'Entfernen',bad:true}))return;
  KI.weg(a);const s=KI.stand(),b=Object.keys(s.hat).find(i=>s.hat[i]);if(!s.bereit&&b)KI.waehle({anb:b});VB.a=a;VB.erg=null;later();toast('Schlüssel entfernt')});
-const waehle=(o,t)=>{try{KI.waehle(o);if(t)toast(t)}catch(e){toast(e.message)}later()};
+const waehle=(o,t)=>{try{KI.waehle(o);if(VB.erg?.art==='gut'&&VB.liste[VB.erg.a])VB.erg=erfolg(VB.erg.a);if(t)toast(t)}catch(e){toast(e.message)}later()};
 chg('kb.modell',e=>waehle({modell:e.value}));act('kb.stufe',b=>waehle({stufe:b.dataset.w}));
 sub('kb.eigen',f=>{const e=$('#kb-m',f),m=e.value.trim();if(!m)return;const l=VB.liste[vbA()];e.blur();e.value='';waehle({modell:m},l?.length&&!l.some(x=>x.id===m)?'Gewählt. In deiner Liste steht dieses Modell nicht.':'Modell gewählt')});
 sub('kb.grenze',f=>{const e=$('#kb-g',f),z=$('[data-fehler]',f),t=e.value.trim(),g=t?P.num(t):0;if(!(g>=0&&g<=1e5)){z.textContent='Trage eine Zahl ein, zum Beispiel 5.';return}z.textContent='';e.blur();e.defaultValue=e.value;waehle({grenze:g},g?'Grenze gespeichert':'Grenze aufgehoben')});

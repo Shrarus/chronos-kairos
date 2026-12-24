@@ -64,7 +64,7 @@ For your own plan, make your own copy of this project. It takes a free GitHub ac
 | OpenRouter (models of many companies) | yes, prepaid credit | yes |
 | Own computer (Ollama, LM Studio) | none | no |
 
-- **Cost.** You pay the provider directly, by use. A subscription to the Claude or ChatGPT app does not include this. The app shows an estimate per question, counts what was used on this device and stops at a monthly limit you set.
+- **Cost.** You pay the provider directly, by use. A subscription to the Claude or ChatGPT app does not include this. Exception: the program for Windows and Linux can use your Claude subscription through Claude Code. The app shows an estimate per question, counts what was used on this device and stops at a monthly limit you set.
 - **What is sent.** Your question and the plan, or the part of it you choose, go to the provider you picked, only when you send something. With the free use of Gemini, Google may use inputs to improve its products. Web searches are separate and contain only neutral questions without your plan.
 - **Without a key.** The app prepares a text that you paste into any AI chat. You paste the answer back and check the same kind of proposal.
 

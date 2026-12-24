@@ -84,7 +84,7 @@ On a laptop, Chrome and Edge offer to install the page at the right end of the a
 
 Open **KI**, then **Verbindung** (connection). Choose a provider and follow the steps there.
 
-- You need an **API key**. It is billed by use, separately from a subscription to the Claude or ChatGPT app.
+- You need an **API key**. It is billed by use, separately from a subscription to the Claude or ChatGPT app. Only the program for Windows and Linux works without one: it can use your Claude subscription through Claude Code on the same computer.
 - Set a limit in two places: in the app under **Verbrauch und Grenze** (usage and limit), and on the provider's own billing page.
 - Without a key, **Ohne Schlüssel arbeiten** prepares a text that you paste into any AI chat. You then paste the answer back and get the same proposals to check.
 - A model on your own computer (Ollama, LM Studio) costs nothing. The server has to allow the address of your page: in Ollama through the variable `OLLAMA_ORIGINS`, in LM Studio with **Enable CORS**. Enter the address of your page there, not `*`, because `*` lets every website use your model. This works only on the same computer, not on the phone, and not in Safari.
