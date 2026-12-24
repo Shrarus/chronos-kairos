@@ -54,7 +54,9 @@ const kontrast = look => async () => {
           if (
             e.closest('canvas,script,style,option,svg,[hidden],:disabled,[aria-disabled=true]') ||
             s.visibility !== 'visible' ||
-            s.backgroundClip === 'text' ||
+            /* Zahlen, die der Hintergrund in Buchstabenform malt. Ältere Browser melden background-clip dabei anders. */
+            /text/.test(s.backgroundClip) ||
+            (/, 0\)$/.test(s.webkitTextFillColor) && !/, 0\)$/.test(s.backgroundColor)) ||
             !e.checkVisibility()
           )
             continue;
