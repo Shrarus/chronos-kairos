@@ -1,5 +1,5 @@
 # Builds the programs for Windows, Linux and Android, installs them on real machines and in the emulator, starts them and takes pictures of them.
-# Something is published only on request: a tag v2.1.0 creates the release, see “Publish” at the very bottom. A manual start with “probe” or a branch probe/… attaches packages and pictures
+# Something is published only on request: a tag v2.1.0, also one made on the website under “Releases”, creates the release, see “Publish” at the very bottom. A manual start with “probe” or a branch probe/… attaches packages and pictures
 # to a pre-release to look at. Everything else only builds and checks.
 name: Programs
 
@@ -312,6 +312,9 @@ jobs:
     outputs:
       fertig: ${{ steps.signiere.outputs.fertig }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: android-unsigned
@@ -323,14 +326,20 @@ jobs:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'kairos' }}
-          ERWARTET: ${{ vars.ANDROID_CERTIFICATE }}
+          # The fingerprint is in every app. Whoever builds with a key of their own stores theirs as a variable.
+          ERWARTET: ${{ vars.ANDROID_CERTIFICATE || '7d88d55161d7f880d0d808be45d955f53c89094b30ebb6ad8c92a3706635b988' }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64; umask 077; trap 'rm -f schluessel.p12' EXIT
+          tools=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -name '3[67].*' ! -name '*-rc*' | sort -V | tail -1); apk=Kairos-$FASSUNG.apk
           if [ -z "$ANDROID_KEYSTORE_B64" ] || [ -z "$ANDROID_KEYSTORE_PASS" ]; then
+            # Without a key: perhaps the signed app was attached when the release was made on the website
+            stand=3; if [ "$GITHUB_REF_TYPE" = tag ]; then stand=0; EXPECTED=$ERWARTET .github/scripts/signed-app.sh "$GITHUB_REF_NAME" paket/*.apk "$tools" || stand=$?; fi
+            [ "$stand" != 0 ] || { echo "fertig=ja" >> "$GITHUB_OUTPUT"; exit 0; }
+            [ "$stand" = 3 ] || exit 1
             echo "::warning::No key is stored (ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASS). The app stays unsigned, and Android does not install it that way."; exit 0
           fi
-          export JAVA_HOME=$JAVA_HOME_21_X64; umask 077; trap 'rm -f schluessel.p12' EXIT
           printf %s "$ANDROID_KEYSTORE_B64" | base64 -d > schluessel.p12
-          tools=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -name '3[67].*' ! -name '*-rc*' | sort -V | tail -1); apk=Kairos-$FASSUNG.apk
           "$tools/apksigner" sign --ks schluessel.p12 --ks-pass env:ANDROID_KEYSTORE_PASS --ks-key-alias "$ANDROID_KEY_ALIAS" --out "$apk" paket/*.apk
           "$tools/apksigner" verify --verbose --print-certs "$apk" | tee pruefung.txt
           abdruck=$(sed -n 's/.*certificate SHA-256 digest: //p' pruefung.txt | head -1); echo "Certificate: $abdruck"
@@ -424,16 +433,27 @@ jobs:
       # GitHub's proof that exactly this workflow built the files. To check: gh attestation verify FILE --repo Shrarus/chronos-kairos
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: pakete/*
+          # Not the app: it may have been signed elsewhere
+          subject-path: |
+            pakete/*.exe
+            pakete/*.deb
+            pakete/*.pkg.tar.zst
+            pakete/*.AppImage
       # First a draft that nobody sees. It becomes public when every file is there in full and the app is signed.
       - name: Create and fill the draft
         env:
           GH_TOKEN: ${{ github.token }}
           FASSUNG: ${{ needs.fassung.outputs.fassung }}
+          UNTERSCHRIEBEN: ${{ needs.unterschrift.outputs.fertig }}
         run: |
           node .github/scripts/notes.mjs pakete "$FASSUNG" > notes.md; cat notes.md
-          if gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2> /dev/null | grep -qx false; then echo "::error::$GITHUB_REF_NAME is already published"; exit 1; fi
-          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Kairos $FASSUNG" --notes-file notes.md
+          # A tag made on the website under “Releases” comes with a release that is already public and still empty, except for the signed app. Then the rest is added here.
+          stand=$(gh release view "$GITHUB_REF_NAME" --json isDraft,assets --jq '"\(.isDraft) \([.assets[] | select(.name | endswith(".apk") | not)] | length)"' 2> /dev/null || true)
+          case "$stand" in
+            'false 0') gh release edit "$GITHUB_REF_NAME" --draft="$([ "$UNTERSCHRIEBEN" = ja ] && echo false || echo true)" --title "Kairos $FASSUNG" --notes-file notes.md ;;
+            false*) echo "::error::$GITHUB_REF_NAME is already published"; exit 1 ;;
+          esac
+          [ -n "$stand" ] || gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Kairos $FASSUNG" --notes-file notes.md
           if [ -d unsigned ]; then mv unsigned/*.apk pakete/; fi
           .github/scripts/upload.sh "$GITHUB_REF_NAME" pakete
       - name: Publish

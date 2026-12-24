@@ -58,7 +58,7 @@ Android accepts an update only if it carries the same key as the installed app. 
 android/make-key.sh ~/kairos-key
 ```
 
-The script creates it and says what goes where. After that there are two ways.
+The script creates it and says what goes where. After that there are three ways.
 
 **Sign on your own computer.** Then there is no key on GitHub. A tag `v2.1.0` builds and checks everything and creates the release as a draft that only people with access can see. It also contains `Kairos-2.1.0-unsigned.apk`. Then:
 
@@ -67,6 +67,8 @@ android/add-apk.sh v2.1.0 ~/kairos-key
 ```
 
 The script fetches the file, signs it, compares the fingerprint, adds to `SHA256SUMS.txt` and to the text of the release, and removes the unsigned file. It publishes nothing. At the end it shows the command for that. It needs `gh`, `node` and `apksigner`. The latter is in the Android SDK under `build-tools/`, on Ubuntu you can also get it with `sudo apt install apksigner`.
+
+**Attach the signed app yourself.** If you already have the finished `Kairos-2.1.0.apk`, make the release on the website: “Releases”, “Draft a new release”, tag `v2.1.0`, drag the file into the field for attachments, “Publish release”. The workflow checks the certificate and the content of the app and adds all other files after about a quarter of an hour.
 
 **Let GitHub sign.** Then the release appears without further steps as soon as everything is green. This needs two secrets and one variable:
 
@@ -81,7 +83,7 @@ The script fetches the file, signs it, compares the fingerprint, adds to `SHA256
 
 1. Raise the number in `desktop/package.json`. For Android, `2.1.0` becomes `2010099` and `2.1.0-beta.3` becomes `2010033`. This way a preview is always below the finished version.
 2. Look for updates: Android Gradle Plugin and `androidx` in `build.gradle.kts`, Gradle in `gradle/wrapper/`. A new Gradle also changes the checksum of `gradle-wrapper.jar` in `.github/workflows/programs.yml`, it is listed on gradle.org.
-3. Set a tag `v2.1.0`. The workflow builds and checks, after that continue as described under “The key”.
+3. Set a tag `v2.1.0`, or make the release on the website. The workflow builds and checks, after that continue as described under “The key”.
 
 ## From 2027
 
