@@ -1,4 +1,11 @@
+# Eigene Pläne, Sicherungen und die Einzeldatei mit Plan gehören nie in dieses Verzeichnis
 *PRIVAT*
+/plan.json
+*sicherung*.json
+/Kairos*.html
+/woerter*.txt
+# Hilfsordner
 node_modules/
 .bild/
 __pycache__/
+.DS_Store

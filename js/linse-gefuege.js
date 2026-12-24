@@ -173,6 +173,16 @@ const bei=(L,s,d)=>{let a=0,b=s.length-1;while(b-a>1){const m=a+b>>1;s[m]<=d?a=m
 const spitze=(g,L,t,h)=>{const s=laenge(L),[x,y,w]=bei(L,s,s[s.length-1]*t);g.lineWidth=1.5;g.beginPath();g.moveTo(x-h*Math.cos(w-.6),y-h*Math.sin(w-.6));g.lineTo(x+1.5*Math.cos(w),y+1.5*Math.sin(w));g.lineTo(x-h*Math.cos(w+.6),y-h*Math.sin(w+.6));g.stroke()};
 const kuerze=(t,n)=>t.length>n?t.slice(0,n-1).replace(/[\s,;:]+\S{0,2}$/,'')+'…':t;
 
+/* Punktkreise der Welten: Tausende Punkte, als gestrichelte Bögen das Teuerste an dieser Linse. Sie entstehen deshalb als Punktwolke in einem eigenen Bild hinter den Kernen, die vordere Hälfte heller.
+   Weil sie sich sehr langsam drehen, reicht ein neues Bild, sobald die Drehung einen knappen Bildpunkt ausmacht oder sich Ausschnitt, Auswahl oder Look ändern. */
+const GF=new Staub.Feld(),GB=document.createElement('canvas');let gk='',gs=0;
+function geister(g,M,B,T,F,vorn,an,da,wahl,rh){
+ const W=M.N.welten,b=g.canvas.width,h=g.canvas.height,k=[b,h,T.a,T.e,T.f,M.auf,F.a,an,rh,wahl?1:0,...sicht.V,...W.flatMap(w=>[w.x,w.y,w.r])].join();
+ if(k===gk&&Math.abs(sicht.spin-gs)*Math.max(...W.map(w=>w.r))*T.a/B.D<1.6)return;gk=k;gs=sicht.spin;
+ const r=(B.mobil?.45:.55)*T.a,ab=(B.mobil?3.6:4.4)*T.a,k2=Math.min(1,1.5/B.D),f=GF.mass(b,h,k2);
+ for(const w of W){const c=Staub.rgb(F.bereich[w.i]),al=an*da(w.i)*(wahl?.5:1),R=w.r*M.auf*T.a,X=T.a*w.x+T.e,Y=T.d*w.y+T.f;if(X+1.3*R<0||X-1.3*R>b||Y+1.3*R<0||Y-1.3*R>h)continue;
+  for(const q of w.geist){const u=proj(w.m,q.u),v=proj(w.m,q.v),m=proj(w.m,q.m),von=vorn(w,q)-Math.PI/2;for(let a=0;a<TAU;){const C=Math.cos(von+a),S=Math.sin(von+a);f.p(X+(m[0]+u[0]*C+v[0]*S)*R,Y+(m[1]+u[1]*C+v[1]*S)*R,r,c[0],c[1],c[2],al*(a<Math.PI?.42:.2));a+=ab/Math.max(R*.12,R*Math.hypot(v[0]*C-u[0]*S,v[1]*C-u[1]*S))}}}
+ if(GB.width!==f.w||GB.height!==f.h){GB.width=f.w;GB.height=f.h}f.in(GB.getContext('2d'))}
 function male(g,M,B,t,f){
  const N=M.N,F=f.f,S=N.S,mob=B.mobil,wahl=wahlVon(M,f.wahl),T=g.getTransform();M.B=B;
  /* Langsame Drehung. Sie ruht, solange etwas gezeigt oder gewählt ist. */
@@ -187,8 +197,8 @@ function male(g,M,B,t,f){
  const vorn=(w,q)=>{const u=proj(w.m,q.u),v=proj(w.m,q.v);return Math.atan2(v[2],u[2])},fertig=()=>g.setTransform(T);
  if(zeig.tags&&!wahl)M.tags.forEach((q,k)=>{g.strokeStyle=k%2?F.gold:F.frei;g.lineWidth=2.2;g.setLineDash(TAG[k%3]);g.beginPath();for(const e of q.L){g.globalAlpha=an*.8*(rh<0||q.l[e.a].i===rh||q.l[e.b].i===rh?1:.2);zug(g,weg(M,q.l[e.a].id,q.l[e.b].id))}g.stroke()});
  /* Welten: hintere Hälfte der Ringe, Kern, vordere Hälfte */
+ geister(g,M,B,T,F,vorn,an,da,wahl,rh);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(GB,0,0,g.canvas.width,g.canvas.height);fertig();
  for(const halb of[0,1]){for(let i=0;i<6;i++){const W=M.nach[i];if(!W.length)continue;g.strokeStyle=F.bereich[i];const al=an*da(i);
-   g.globalAlpha=al*(halb?.42:.2)*(wahl?.5:1);g.lineWidth=mob?.9:1.1;g.setLineDash([.1,mob?3.6:4.4]);g.beginPath();for(const w of W)for(const q of w.geist){const e=vorn(w,q);bogen(w,q,halb?e-Math.PI/2:e+Math.PI/2,halb?e+Math.PI/2:e+Math.PI*1.5)}fertig();g.stroke();
    g.globalAlpha=al*(halb?.8:.34)*dim;g.lineWidth=(mob?1.2:1.7)*(i===3?1.3:1);g.setLineDash(mob?FOLGE[i].map(q=>q*.8):FOLGE[i]);g.beginPath();for(const w of W)for(const r of w.ringe){const e=vorn(w,r.f);bogen(w,r.f,halb?e-Math.PI/2:e+Math.PI/2,halb?e+Math.PI/2:e+Math.PI*1.5)}fertig();g.stroke()}
   g.setLineDash([]);if(!halb)for(const w of N.welten)kern(g,M,w,F,an*da(w.i)*(wahl&&!(wahl.id===w.id||[...wahl.ids].some(id=>M.ort.get(id)?.g===w))?.4:1),f)}
  /* Fäden: auf dem Ring durchgezogen, dazwischen nur auf Wunsch. Brücken zwischen Zielen sind immer da. */

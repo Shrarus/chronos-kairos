@@ -44,7 +44,7 @@ const PLATZ={bruch:[-1.19,-.62],wasser:[-1.19,.5],visier:[1.19,.5],gefuege:[1.19
 function ort(id){const m=Karte.mass;if(!m||!Karte.pr)return null;
  if(m.mobil){const n=REIHE.indexOf(id);return{x:m.W*(.1+.2*n),y:m.H*(id==='chronik'?.165:.19),s:id==='chronik'?.82:1,fern:id==='chronik'}}
  if(id==='chronik')return{x:m.W*(.755-m.yaw*.16),y:Math.max(46,m.H*(.165+(.69-m.pitch)*.1)),s:.72,fern:true};
- const p=Karte.pr(...PLATZ[id],0);return{x:M.clamp(p[0],50,m.W-50),y:M.clamp(p[1],m.H*.2,m.H-64),s:1+.12*(p[2]||0),fern:false}}
+ const p=Karte.pr(...PLATZ[id],0);return{x:M.clamp(p[0],50,m.W-50),y:M.clamp(p[1]-(m.H<340&&(id==='bruch'||id==='gefuege')?26:0),m.H*.2,m.H-64),s:1+.12*(p[2]||0),fern:false}}
 function setzen(){if(O.offen)return;for(const b of male.querySelectorAll('.mal[data-linse]')){const p=b.dataset.linse&&ort(b.dataset.linse);if(!p)continue;const o=land.offsetTop;b.style.left=Math.round(p.x)+'px';b.style.top=Math.round(p.y+o)+'px';b.style.setProperty('--s',p.s);b.classList.toggle('fern',p.fern)}}
 /* Zeichnet einen Strukturpunkt: platonischer Körper mit dem Zeichen der Linse */
 const PFAD=new Map(),pfad=d=>{if(!PFAD.has(d))PFAD.set(d,new Path2D(d));return PFAD.get(d)};
@@ -53,8 +53,8 @@ function koerper(c,l,x,y,r,t,col,a=1){const w=REIHE.indexOf(l.id);for(const[x1,y
 let mt=0;
 function malBilder(ms){for(const b of male.querySelectorAll('.mal[data-linse]')){const l=L.get(b.dataset.linse),c=b.firstElementChild;if(!l||!b.offsetWidth)continue;const D=Math.min(2,devicePixelRatio||1),n=c.clientWidth;if(c.width!==Math.round(n*D)){c.width=c.height=Math.round(n*D)}const q=c.getContext('2d');q.setTransform(D,0,0,D,0,0);q.clearRect(0,0,n,n);const f=farbe(l),t=bewegt()?ms*.001:3;
   if(l.malMal)l.malMal(q,n/2,n/2,n*.44,t,f);else koerper(q,l,n/2,n/2,n*.44,t,f);q.fillStyle=Look.f.dunkel;q.globalAlpha=.72;q.beginPath();q.arc(n/2,n/2,n*.23,0,M.TAU);q.fill();q.globalAlpha=1;zeichen(q,l,n/2,n/2,n*.2,Look.f.hell)}}
-let mraf=0;function malSchleife(ms){mraf=0;if(feld.hidden||document.hidden)return;if(ms-mt>70){mt=ms;malBilder(ms)}if(bewegt())mraf=requestAnimationFrame(malSchleife)}
-const malLauf=()=>{if(!mraf)mraf=requestAnimationFrame(malSchleife)};
+let mraf=0;function malSchleife(ms){mraf=0;if(feld.hidden||document.hidden)return;if(ms-mt>60){mt=ms;malBilder(ms)}if(bewegt())mraf=Look.spaeter(malSchleife,Look.handy()?160:80)}
+const malLauf=()=>{if(!mraf)mraf=Look.spaeter(malSchleife,0)};
 
 /* ==================== Öffnen und Schließen ==================== */
 function auf(id,knopf){
@@ -71,10 +71,12 @@ function zu(still=false){
  const l=O.offen;if(!l)return;if(l.ende)try{l.ende(O.m)}catch(_){}
  O.offen=O.m=O.wahl=O.hover=null;zone.classList.remove('linse');delete zone.dataset.linse;document.body.classList.remove('linsenblick');flaeche.hidden=tafel.hidden=tip.hidden=true;
  for(const b of male.querySelectorAll('.mal'))b.setAttribute('aria-pressed','false');
+ /* Die Chronik zeigt den Rückblick. Zurück auf der Karte gilt wieder deren Zeitraum. */
+ {const q=Karte.zustand().abschnitte,e=el('epoch'),kz=d=>d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(2,4);if(e&&q?.length)e.textContent=kz(q[0].a)+' – '+kz(q[q.length-1].b)}
  Karte.fertig=false;Karte.weiter();if(!still)male.querySelector(`[data-linse="${l.id}"]`)?.focus({preventScroll:true})}
 /* Fläche: B.x,B.y,B.w,B.h ist der freie Bereich neben der Tafel, B.W,B.H die ganze Zeichenfläche */
 function masse(){const W=flaeche.clientWidth,H=flaeche.clientHeight,D=Math.min(2,devicePixelRatio||1);if(!W||!H)return null;
- const rand=!mobil()&&!tafel.hidden?tafel.offsetWidth:0,unten=mobil()||innerWidth<=1300?102:56,w=W-rand,h0=H-unten;
+ const rand=!mobil()&&!tafel.hidden?tafel.offsetWidth:0,flach=innerHeight<=500&&innerWidth>innerHeight&&innerWidth<1200,unten=flach?52:mobil()||innerWidth<=1300||zone.clientWidth<=1120?102:56,w=W-rand,h0=H-unten;
  return{W,H,D,x:0,y:0,w,h:h0,cx:w/2,cy:h0/2,r:Math.min(w,h0)/2-(mobil()?10:18),mobil:mobil(),breit:w>=760}}
 function rechne(){
  const l=O.offen;if(!l)return;const K=O.k=kontext(),B=masse();if(!B)return;
@@ -87,7 +89,7 @@ const kopf=l=>h`<div class="lt-kopf"><h2>${l.name}</h2><p>${l.frage}</p><button 
 const reihe=(z,an)=>h`<li class="lt-z${an?' an':''}"${z.farbe?h` style="--k:${z.farbe}"`:''}><button type="button" class="lt-w" data-act="linse.wahl" data-w="${z.id}" data-k="lw${z.id}" aria-pressed="${an}"><span class="lt-t">${z.titel}</span>${z.wert!=null&&z.wert!==''?h`<span class="lt-v">${z.wert}</span>`:''}${z.info?h`<small>${z.info}</small>`:''}</button>${an&&(z.mehr||P.it(z.id))?h`<div class="lt-m">${z.mehr||''}${P.it(z.id)?h`<button type="button" class="b klein" data-ed="${z.id}">Eintrag öffnen</button>`:''}</div>`:''}</li>`;
 function schreibe(){
  const l=O.offen;if(!l||!O.m)return;const t=l.tafel(O.m,O.wahl,O.k)||{},oben=tafel.scrollTop,fok=document.activeElement?.closest?.('#linsenTafel [data-k]')?.dataset.k;
- set(tafel,h`${kopf(l)}${t.satz?h`<p class="lt-satz" aria-live="polite">${t.satz}</p>`:''}${t.werte?.length?h`<dl class="lt-werte">${t.werte.map(([n,w,tp])=>h`<div${tp?h` data-tip="${tp}"`:''}><dt>${n}</dt><dd>${w}</dd></div>`)}</dl>`:''}${t.vor||''}${t.knoepfe?.length?h`<div class="row lt-kn">${t.knoepfe.map((k,i)=>h`<button type="button" class="b klein" data-act="linse.knopf" data-w="${i}" data-k="lk${i}"${k.an!=null?h` aria-pressed="${!!k.an}"`:''}>${k.text}</button>`)}</div>`:''}${(t.gruppen||[]).map((q,i)=>h`<section class="lt-g"${q.farbe?h` style="--k:${q.farbe}"`:''}><h3>${q.id?h`<button type="button" data-act="linse.wahl" data-w="${q.id}" data-k="lg${q.id}" aria-pressed="${O.wahl===q.id}">${q.titel}</button>`:q.titel}</h3>${q.text?h`<p>${q.text}</p>`:''}<ul>${q.zeilen.slice(0,O['mehr'+i]||q.max||8).map(z=>reihe(z,O.wahl===z.id))}</ul>${q.zeilen.length>(O['mehr'+i]||q.max||8)?h`<button type="button" class="lnk" data-act="linse.mehr" data-w="${i}">Weitere ${q.zeilen.length-(O['mehr'+i]||q.max||8)} zeigen</button>`:''}</section>`)}${t.leer?h`<p class="lt-leer">${t.leer}</p>`:''}${t.nach||''}${t.rechnung?h`<details class="lt-r" data-auf="linse-${l.id}"${P.auf('linse-'+l.id)}><summary>So wird gerechnet</summary>${t.rechnung}</details>`:''}`);
+ set(tafel,h`${kopf(l)}${t.satz?h`<p class="lt-satz" aria-live="polite">${t.satz}</p>`:''}${t.werte?.length?h`<dl class="lt-werte">${t.werte.map(([n,w,tp])=>h`<div${tp?h` data-tip="${tp}"`:''}><dt>${n}</dt><dd>${w}</dd></div>`)}</dl>`:''}${t.vor||''}${t.knoepfe?.length?h`<div class="row lt-kn">${t.knoepfe.map((k,i)=>h`<button type="button" class="b klein" data-act="linse.knopf" data-w="${i}" data-k="lk${i}"${k.an!=null?h` aria-pressed="${!!k.an}"`:''}>${k.text}</button>`)}</div>`:''}${P.slots('linse',l,t)}${(t.gruppen||[]).map((q,i)=>h`<section class="lt-g"${q.farbe?h` style="--k:${q.farbe}"`:''}><h3>${q.id?h`<button type="button" data-act="linse.wahl" data-w="${q.id}" data-k="lg${q.id}" aria-pressed="${O.wahl===q.id}">${q.titel}</button>`:q.titel}</h3>${q.text?h`<p>${q.text}</p>`:''}<ul>${q.zeilen.slice(0,O['mehr'+i]||q.max||8).map(z=>reihe(z,O.wahl===z.id))}</ul>${q.zeilen.length>(O['mehr'+i]||q.max||8)?h`<button type="button" class="lnk" data-act="linse.mehr" data-w="${i}">Weitere ${q.zeilen.length-(O['mehr'+i]||q.max||8)} zeigen</button>`:''}</section>`)}${t.leer?h`<p class="lt-leer">${t.leer}</p>`:''}${t.nach||''}${t.rechnung?h`<details class="lt-r" data-auf="linse-${l.id}"${P.auf('linse-'+l.id)}><summary>So wird gerechnet</summary>${t.rechnung}</details>`:''}`);
  O.t=t;O.folge=(t.gruppen||[]).flatMap(q=>[...(q.id?[q.id]:[]),...q.zeilen.map(z=>z.id)]);tafel.scrollTop=oben;if(fok)tafel.querySelector(`[data-k="${CSS.escape(fok)}"]`)?.focus({preventScroll:true})}
 function waehle(id,zeigen=true){
  const l=O.offen;if(!l)return;O.wahl=O.wahl===id?null:id;l.gewaehlt?.(O.m,O.wahl,O.b,O.k);
@@ -96,11 +98,12 @@ function waehle(id,zeigen=true){
 P.act('linse.zu',()=>zu());P.act('linse.wahl',b=>{waehle(b.dataset.w,false)});P.act('linse.mehr',b=>{O['mehr'+b.dataset.w]=(O['mehr'+b.dataset.w]||8)+30;schreibe()});P.act('linse.knopf',b=>{const k=O.t?.knoepfe?.[+b.dataset.w];if(k){k.los(O.m,O.k);if(O.offen&&k.neu)rechne();else schreibe();O.dreck=true;lauf()}});
 
 /* ==================== Bild ==================== */
-function lauf(){if(!O.raf&&O.offen)O.raf=requestAnimationFrame(schritt)}
+function lauf(){Look.halt(O.spaet);O.spaet=null;if(!O.raf&&O.offen)O.raf=requestAnimationFrame(schritt)}
 function schritt(ms){O.raf=0;const l=O.offen;if(!l||feld.hidden||document.hidden)return;
  const auf=bewegt()?M.clamp((ms-O.start)/1150):1,laeuft=bewegt()||auf<1;
  if(O.dreck||laeuft&&ms-O.letzt>=O.takt){O.letzt=ms;O.dreck=false;const a=performance.now();bild(ms,auf);const d=performance.now()-a;O.takt=M.clamp(d*2.2,l.takt||40,140);O.dauer=d}
- if(laeuft)O.raf=requestAnimationFrame(schritt)}
+ /* Beim Öffnen flüssig, danach im gemeinsamen Takt */
+ if(auf<1||O.dreck)O.raf=requestAnimationFrame(schritt);else if(laeuft)O.spaet=Look.spaeter(ms=>{O.spaet=null;if(!O.raf)schritt(ms)},O.takt)}
 function bild(ms,auf){
  const l=O.offen,m=O.m,B=O.b;if(!m||!B||m.fehler){g.clearRect(0,0,flaeche.width,flaeche.height);return}
  const t=bewegt()?ms*.001:7.3,f={auf:M.weich(M.clamp((auf-.25)/.75)),roh:auf,hover:O.hover,wahl:O.wahl,ruhig:!bewegt(),reihe:O.k.reihe,f:Look.f,zoom:O.zz};
@@ -133,6 +136,9 @@ flaeche.addEventListener('pointercancel',()=>{if(zug?.weit)O.offen?.losgelassen?
 flaeche.addEventListener('pointerup',e=>{if(!zug||zug.id!==e.pointerId)return;const z=zug;zug=null;if(z.weit){O.offen?.losgelassen?.(O.m,O.b);O.dreck=true;lauf();return}const[x,y]=stelle(e),p=treffer(x,y,z.touch);if(p)waehle(p.id);else if(O.wahl)waehle(O.wahl)});
 flaeche.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey||!O.offen)return;e.preventDefault();zoome(Math.exp(-e.deltaY*.004))},{passive:false});
 function zoome(f){if(O.offen?.zoome){O.offen.zoome(O.m,f,O.b)}else O.zz=M.clamp(O.zz*f,.6,5);O.dreck=true;lauf()}
+/* Zwei Finger (start.js): vergrößern um f, verschieben um dx, dy, der Punkt x, y bleibt dabei unter den Fingern */
+const loslassen=()=>{if(zug?.weit)O.offen?.losgelassen?.(O.m,O.b,true);zug=null};
+function finger(f,dx,dy,x,y){const l=O.offen,B=O.b;if(!l||!B||!O.m)return;if(l.zoome){zoome(f);return}const z=O.zz;O.zz=M.clamp(z*f,.6,5);const k=O.zz/z;O.zx=(O.zx-(x-B.cx))*k+(x-B.cx)+dx;O.zy=(O.zy-(y-B.cy))*k+(y-B.cy)+dy;O.dreck=true;lauf()}
 flaeche.addEventListener('keydown',e=>{if(!O.offen)return;const F=O.folge||[];
  if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)&&F.length){e.preventDefault();e.stopPropagation();const n=F.indexOf(O.wahl),d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1;const z=F[n<0?(d>0?0:F.length-1):(n+d+F.length)%F.length];O.wahl=null;waehle(z)}
  else if(e.key==='Enter'&&O.wahl){e.preventDefault();tafel.querySelector('.lt-z.an [data-ed]')?.click()}});
@@ -143,11 +149,13 @@ for(const[id,f]of[['lessZ',()=>zoome(1/1.25)],['moreZ',()=>zoome(1.25)],['northZ
 /* ==================== Anbindung ==================== */
 Karte.nach(()=>{setzen();malLauf()});
 /* neu(): nach Änderungen am Plan, Zeitraum oder Bereich. Rechnet nur, wenn sich wirklich etwas geändert hat. */
-function neu(){if(feld.hidden)return;werte();if(!O.offen)return;const z=Karte.zustand(),k=[P.rev,P.today(),z.span,z.offset,z.reihe].join();if(k===O.k0)return;O.k0=k;for(const q in O)if(q.startsWith('mehr'))delete O[q];rechne()}
+/* Beim Start steht erst die Karte, die Kurzwerte der Linsen folgen gleich danach */
+let warm=false;
+function neu(){if(feld.hidden)return;if(warm)werte();else{warm=true;setTimeout(werte,300)}if(!O.offen)return;const z=Karte.zustand(),k=[P.rev,P.today(),z.span,z.offset,z.reihe].join();if(k===O.k0)return;O.k0=k;for(const q in O)if(q.startsWith('mehr'))delete O[q];rechne()}
 Look.neu(()=>{Muster.css();if(!L.size)return;malBilder(performance.now());malLauf();if(O.offen&&O.k){O.k.f=Look.f;O.b&&O.offen.baue?.(O.m,O.b,O.k);schreibe();O.dreck=true;lauf()}});
 new ResizeObserver(()=>{if(!O.offen||!O.m)return;const B=masse();if(B&&(!O.b||B.W!==O.b.W||B.H!==O.b.H||B.w!==O.b.w)){groesse(B);lauf()}}).observe(flaeche);
 document.addEventListener('visibilitychange',()=>{lauf();malLauf()});
 new MutationObserver(()=>{O.dreck=true;lauf();malLauf()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-mv']});
 P.hook('draw','',()=>{malLauf();if(feld.hidden&&O.offen)zu(true)});
 Muster.css();
-return{dazu,auf,zu,neu,get offen(){return O.offen},O,koerper,zeichen,kontext,roh,farbe,REIHE,AREAS}})();
+return{dazu,auf,zu,neu,finger,loslassen,get offen(){return O.offen},O,koerper,zeichen,kontext,roh,farbe,REIHE,AREAS}})();

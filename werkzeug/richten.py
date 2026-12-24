@@ -2,7 +2,7 @@
 """Trägt alle Stile und Skripte in index.html und sw.js ein und setzt die Fassung aus dem Inhalt.
 Nach jeder Änderung an css/, js/, fonts/ oder icons/ ausführen: python3 werkzeug/richten.py
 Mit --pruefen wird nichts geschrieben, nur gemeldet, ob beide Dateien aktuell sind."""
-import hashlib, json, pathlib, re, sys
+import base64, hashlib, json, pathlib, re, sys
 
 R = pathlib.Path(__file__).resolve().parent.parent
 # Die Reihenfolge zählt: erst die Grundlagen, dann die Module, dann Karte und Linsen.
@@ -16,6 +16,16 @@ SKRIPTE = ['look', 'store', 'ki', 'kern', 'dia', 'app', 'optionen', 'mod-messen'
 
 def da(ordner, namen, endung):
     return [f'{ordner}/{n}.{endung}' for n in namen if (R / ordner / f'{n}.{endung}').exists()]
+
+
+def inhalt(f):
+    """Bytes einer Datei, bei Text mit einfachen Zeilenenden. So legt Git sie ab, auch von Windows aus."""
+    b = (R / f).read_bytes()
+    return b.replace(b'\r\n', b'\n') if f.endswith(('.css', '.js', '.webmanifest')) else b
+
+
+def summe(f):
+    return 'sha256-' + base64.b64encode(hashlib.sha256(inhalt(f)).digest()).decode()
 
 
 def bau():
@@ -32,14 +42,17 @@ def bau():
     m = hashlib.sha256((ohne + kern).encode())
     for f in css + js + neben:
         m.update(f.encode())
-        m.update((R / f).read_bytes())
+        m.update(inhalt(f))
     v = m.hexdigest()[:10]
     ix = re.sub(r'<!-- stile -->.*?<!-- /stile -->', lambda _: '<!-- stile -->\n' + '\n'.join(
         f'<link rel="stylesheet" href="{f}?v={v}">' for f in css) + '\n<!-- /stile -->', ix, flags=re.S)
     ix = re.sub(r'<!-- skripte -->.*?<!-- /skripte -->', lambda _: '<!-- skripte -->\n' + '\n'.join(
         f'<script src="{f}?v={v}"></script>' for f in js) + '\n<!-- /skripte -->', ix, flags=re.S)
-    liste = '/* liste */const V=' + json.dumps(v) + ',F=' + json.dumps(
-        ['./'] + [f'{f}?v={v}' for f in css + js] + neben, ensure_ascii=False, indent=0).replace('\n', '') + ';/* /liste */'
+    # Große Symbole und die der Kurzbefehle holt nur das Betriebssystem beim Installieren, sie müssen nicht offline bereitliegen.
+    # Stile und Skripte bekommen eine Prüfsumme: Der Browser lehnt eine Datei ab, die nicht zu dieser Fassung gehört.
+    offline = [f for f in neben if not re.search(r'icons/(kurz-|maske-|512)', f)]
+    liste = '/* liste */const V=' + json.dumps(v) + ',F=[\n' + ',\n'.join(
+        json.dumps(z, ensure_ascii=False) for z in [['./']] + [[f'{f}?v={v}', summe(f)] for f in css + js] + [[f] for f in offline]) + '];/* /liste */'
     sw = re.sub(r'/\* liste \*/.*?/\* /liste \*/', lambda _: liste, sw, flags=re.S)
     return v, ix, sw
 

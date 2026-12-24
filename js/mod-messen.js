@@ -182,7 +182,7 @@ function zeigAuto(m){zf?.b.close();const platz=new Map();sheet({title:m.t,html:(
 
 /* ==================== Ein Ziel im Einzelnen ==================== */
 let off=null;
-function zeig(id,d=today()){const m=ziel(id);if(!m)return;zf?.b.close();if(off?.b.el.open){off.id=id;off.d=d;off.b.title(m.t).set(blatt);return}const o=off={id,d};o.b=sheet({title:m.t,wide:true,html:blatt,onClose:()=>{if(off===o)off=null}})}
+function zeig(id,d=today()){const m=ziel(id);if(!m)return;zf?.b.close();if(off?.b.el.open){off.id=id;off.d=d;off.b.title(m.t).set(blatt);return}const o=off={id,d};o.b=sheet({title:m.t,wide:true,html:blatt,onClose:()=>{if(off===o)off=null}});P.chart.ende(o.b.el)}
 const blatt=()=>{const m=ziel(off.id);return m?detail(m,off.d):''};
 const gesamtK=(m,s)=>h`${P.stat({name:'Soll heute',wert:zahl(m,Math.round(((+m.a0||0)+(m.so-(+m.a0||0))*s.tempo/100)*10)/10)})}${P.stat({name:'Tempo',wert:zahl(m,Math.round(s.rate*70)/10)+' je Woche',zusatz:'letzte 30 Tage'})}${P.stat({name:'Fertig etwa',wert:s.ok?'erreicht':s.ende?fD(s.ende):'noch offen',zusatz:s.ok||!s.ende?'':s.ende<=s.z.bis?'rechtzeitig':`${P.pl(diffD(s.z.bis,s.ende),'Tag','Tage')} zu spät`,tip:'Geschätzt aus dem Tempo der letzten 30 Tage'})}`;
 const gesamtV=(m,s)=>{const n=Math.min(30,s.z.tage-1)||1,x=Array.from({length:n+1},(_,i)=>addD(s.z.von,Math.round(i*(s.z.tage-1)/n))),a=+m.a0||0,h0=today();return h`<h3 class="mt">Verlauf bis zum Ziel</h3>${P.chart.line({id:'ms-g',x:x.map(t=>fDk(t)+(s.z.tage>300?t.slice(2,4):'')),series:[{name:'Stand',color:farbe(m),v:x.map(t=>t<=h0?bisTag(m,t):null)},{name:'Soll',color:'var(--mut)',v:x.map((t,i)=>a+(m.so-a)*i/n)}],fmt:v=>m.ty==='min'?fMin(v):fN(v),label:'Stand und Soll bis zum Zieldatum',h:180})}`};
@@ -250,7 +250,7 @@ P.view({id:'verlauf',fn:'messverlauf',gr:'messen',name:'Verlauf',html(){
  return h`<div class="kopf"><h2>Verlauf</h2>${P.seg('ms.vw',{12:'12 Wochen',26:'26 Wochen',52:'52 Wochen'},vw,'Zeitraum')}</div>
  ${tage.length?h`<h3 class="mb">Tagesziele im letzten Jahr</h3>${P.chart.heat({von:addD(h0,-364),bis:h0,val:d=>{const a=anteil(d);return a?{v:a[0],tip:`${fDw(d)} ${d.slice(0,4)}: ${P.fP(a[0]*100)} von ${a[1]} Zielen`}:{v:null,tip:fD(d)+': kein Ziel'}}})}`:''}
  <h3 class="mt">Erfüllung je Woche</h3>${P.chart.line({id:'ms-wo',x:wochen.map(fDk),series:[{name:'Erfüllt',color:'var(--act)',v:q}],min:0,max:100,fmt:P.fP,label:'Anteil erfüllter Ziele je Woche',kopf:'Woche ab'})}
- <h3 class="mt mb">Je Ziel</h3>${P.chart.rank(l.map(m=>({m,q:quote(m,m.per==='d'?30:12)})).filter(z=>z.q).sort((a,b)=>b.q.pc-a.q.pc).map(({m,q})=>({name:m.t,v:q.pc,color:farbe(m),tip:`${m.t}\n${P.fP(q.pc)} der letzten ${q.n} ${EINH[m.per][1]} geschafft`})),{fmt:P.fP,max:100})||''}`}});
+ <h3 class="mt mb">Je Ziel</h3>${P.chart.rank(l.map(m=>({m,q:quote(m,m.per==='d'?30:12)})).filter(z=>z.q).sort((a,b)=>b.q.pc-a.q.pc).map(({m,q})=>({name:m.t,v:q.pc,color:farbe(m),tip:`${m.t}\n${P.fP(q.pc)} der letzten ${q.n} ${EINH[m.per][1]} geschafft`})),{fmt:P.fP,max:100})||''}`},after(el,neu){if(neu)P.chart.ende(el)}});
 
 /* ==================== Verbindung zu Plan und Optimierer ==================== */
 P.slot('ziel','messziele',x=>{const l=eigene().filter(m=>m.g===x.id&&m.st!=='aus');return l.length?h`<div class="ms-an">${l.map(m=>zeile(m,stand(m),today(),true))}</div>`:''});

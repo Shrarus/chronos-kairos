@@ -1,1 +1,76 @@
-/* start */
+/* ==================== Erster Start: Auswahl, Leiste, Hinweise ==================== */
+/* Die Auswahl steht unten vor der Karte. Dahinter läuft das Beispiel weiter, deshalb kein dichter Schleier. */
+html body #anfang{--rand:0px;position:fixed;inset:auto 24px 24px calc(var(--rand) + 24px);margin:0 auto;width:auto;max-width:1120px;max-height:calc(100dvh - 48px);overflow:auto;padding:0;border:1px solid var(--line2);border-top:2px solid var(--act);background:color-mix(in srgb,var(--ground) 94%,transparent);box-shadow:0 0 0 6px var(--ground)}
+html body #anfang::backdrop{background:linear-gradient(transparent 30%,color-mix(in srgb,var(--ground) 78%,transparent) 78%);backdrop-filter:none}
+#anfang .anf-i{padding:24px 28px 18px}
+#anfang h1{font:600 clamp(20px,1.9vw,27px)/1.25 var(--fd);letter-spacing:0;text-transform:none;color:var(--ink);outline:none;text-wrap:balance}
+.anf-l{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1px;margin-top:20px;background:var(--line2);border:1px solid var(--line2)}
+.anf-w{display:grid;gap:4px;align-content:start;min-height:92px;padding:14px 16px;text-align:left;background:var(--bg);color:var(--ink);font:400 14px/1.4 var(--ft)}
+.anf-w b{font:600 17px/1.25 var(--ft)}
+.anf-w span{color:var(--mut)}
+.anf-w:hover{background:var(--soft2)}
+.anf-w:focus-visible{outline-offset:-4px}
+.anf-w.eins{background:var(--act);color:var(--actink)}
+.anf-w.eins span{color:inherit}
+.anf-w.eins:hover{background:color-mix(in srgb,var(--act) 86%,var(--ink))}
+.anf-f{margin-top:14px;color:var(--mut);font-size:14px}
+.anf-z{min-height:44px;padding:0 12px 0 0;color:var(--act);text-decoration:underline;text-underline-offset:3px;font:500 15px var(--ft)}
+@media(min-width:1200px){html body #anfang{--rand:var(--rail,180px)}}
+@media(max-width:1080px){.anf-l{grid-auto-flow:row;grid-template-columns:1fr 1fr}.anf-w:last-child:nth-child(odd){grid-column:1/-1}.anf-w{min-height:76px}}
+@media(max-width:760px){
+ html body #anfang{inset:auto 0 0;max-width:none;width:100%;max-height:calc(100dvh - 40px);border-width:2px 0 0}
+ #anfang .anf-i{padding:18px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+ #anfang h1{font-size:20px}
+ .anf-l{grid-template-columns:1fr;margin-top:14px}
+ .anf-w{min-height:62px;padding:10px 14px;gap:1px;align-content:center}
+ .anf-w b{font-size:16px}
+ .anf-f{margin-top:10px;font-size:13px}
+}
+@media(max-height:480px){#anfang .anf-i{padding-block:14px 10px}.anf-l{grid-template-columns:1fr 1fr;margin-top:10px}.anf-w{min-height:56px;padding-block:8px}}
+@media(prefers-reduced-motion:no-preference){:root[data-mv=an] #anfang[open]{animation:anf-auf .45s cubic-bezier(.2,.8,.2,1) both}@keyframes anf-auf{from{opacity:0;transform:translateY(24px)}}}
+
+/* Das erste Ziel */
+.anf-b{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.anf-b legend{padding:0;margin-bottom:4px;font:600 14px/1.3 var(--ft)}
+.anf-b label{position:relative;display:flex;align-items:center;min-height:44px;padding:4px 10px;border:1px solid var(--line2);border-left:4px solid var(--c);cursor:pointer;font-size:15px;line-height:1.2}
+.anf-b input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.anf-b label:hover{background:var(--soft)}
+.anf-b label:has(:checked){background:color-mix(in srgb,var(--c) 26%,var(--ground));border-color:var(--c);font-weight:600}
+.anf-b label:has(:focus-visible){outline:2px solid var(--act);outline-offset:2px}
+.anf-e{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:end}
+.anf-e .fe{flex:1 1 170px}
+.anf-q{display:flex;flex-wrap:wrap;gap:6px}
+.anf-q .b{min-height:44px}
+.anf-ziel .anf-z{margin-left:auto;padding:0}
+@media(max-width:560px){.anf-b{grid-template-columns:repeat(2,minmax(0,1fr))}.anf-q{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.anf-q .b{padding-inline:2px;font-size:13px;white-space:nowrap}.anf-h{max-width:78vw}.anf-ziel .anf-z{margin-left:0}}
+
+/* Leiste: sagt in jeder Ansicht, dass hier ein Beispiel zu sehen ist */
+#anf-leiste{--anf:44px;position:sticky;top:var(--ob,0px);z-index:5;display:flex;align-items:center;gap:4px 12px;min-height:var(--anf);padding:3px 14px;background:color-mix(in srgb,var(--act) 20%,var(--ground));border-bottom:1px solid var(--act);font:400 14px/1.3 var(--ft);color:var(--ink)}
+#anf-leiste[hidden]{display:none}
+#anf-leiste :is(b,.b){white-space:nowrap}
+#anf-leiste b{padding:2px 8px;background:var(--act);color:var(--actink);font-weight:600}
+#anf-leiste .b{margin-left:auto;min-height:36px}
+#anf-leiste .b+.b{margin-left:0}
+#anf-leiste.leer{background:var(--soft)}
+:root{--bdo:var(--ob)}
+.anf-an #view{--ob:calc(var(--bdo,0px) + 44px)}
+:root[data-look] .anf-an:not(.atWar) #anf-leiste{margin:0 0 14px}
+:root[data-look] .anf-an #field #theatre{--scope:clamp(540px,calc(100svh - 245px),1600px);scroll-margin-top:44px}
+:root[data-look] .anf-an #field #theatre.linse{--scope:max(516px,calc(100svh - 94px))}
+@media(max-width:760px){
+ #anf-leiste{padding-inline:10px;gap:4px 8px;font-size:13px}
+ #anf-leiste .lg{display:none}
+}
+
+/* Hinweise an den echten Knöpfen */
+#anf-hin{position:absolute;inset:0;z-index:4;pointer-events:none}
+.anf-h{position:absolute;width:max-content;max-width:min(260px,64vw);display:grid;grid-template-columns:1fr 40px;align-items:start;padding:8px 0 9px 12px;background:var(--bg);border:1px solid var(--act);color:var(--ink);font:500 14px/1.35 var(--ft);pointer-events:auto;box-shadow:0 0 0 4px var(--ground)}
+.anf-h[hidden]{display:none}
+.anf-h::before{content:"";position:absolute;left:var(--pf,20px);top:-9px;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:var(--act)}
+.anf-h.ueber::before{top:auto;bottom:-9px;border:8px solid transparent;border-bottom:0;border-top-color:var(--act)}
+.anf-h.neben{max-width:min(400px,64vw)}
+.anf-h.neben::before{left:-9px;top:50%;margin:-8px 0 0;border:8px solid transparent;border-left:0;border-right-color:var(--act)}
+#field #theatre .anf-h .zu{width:40px;height:40px;min-width:40px;min-height:40px;margin:-6px 0 -8px;color:inherit;display:grid;place-items:center;background:none;border:0}
+@media(prefers-reduced-motion:no-preference){:root[data-mv=an] .anf-h{animation:anf-hin .4s both}.anf-h:nth-child(2){animation-delay:.15s!important}.anf-h:nth-child(3){animation-delay:.3s!important}@keyframes anf-hin{from{opacity:0}}}
+#theatre:is(.linse,.oculus) #anf-hin{display:none}
+@media(max-width:760px){.anf-h{max-width:84vw;font-size:13px}}

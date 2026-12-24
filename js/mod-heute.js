@@ -525,7 +525,7 @@ view({id:'heute',fn:'heute',gr:'heute',name:'Heute',html(){
   /* Breit stehen höchstens vier Karten neben der Liste, das Raster zählt für zwei. Der Rest füllt den Platz darunter. */
   pz=innerWidth>1000?blk?2:4:99,neben=[blk,...kt.slice(0,pz)].filter(Boolean),drunter=kt.slice(pz);
  return h`<div class="kopf hz-kopf">${tagKopf(D)}${phone()?'':wz}</div><div class="hz-zwei${neben.length?'':' eins'}"><div class="hz-haupt">${haupt}${phone()?wz:''}${drunter.length?h`<div class="karten hz-drunter">${drunter}</div>`:''}</div>${neben.length?h`<aside class="hz-neben" aria-label="Karten zum Tag">${neben}</aside>`:''}</div>`}});
-act('hz.erstes',()=>P.openEd(null));
+act('hz.erstes',()=>P.erstes());
 const werkzeug=(D,l)=>h`${on('passtjetzt')?h`<button type="button" class="b klein" data-act="hz.passt">Was passt gerade?</button>`:''}${on('fokus')&&l.length?h`<button type="button" class="b klein" data-act="hz.fokus" data-id="${(laeuft()&&it(laeuft().id)&&offen(it(laeuft().id))?it(laeuft().id):l[0]).id}">Fokus öffnen</button>`:''}${on('zufall')?h`<button type="button" class="b klein" data-act="hz.zufall">Zufallsschritt</button>`:''}${on('tagesstart')?h`<button type="button" class="b klein" data-act="hz.start">Tag planen</button>`:''}${on('feierabend')?h`<button type="button" class="b klein" data-act="hz.abend">Tag abschließen</button>`:''}`;
 /* Die Wichtigsten aus der Liste des Tages wählen */
 act('hz.topwahl',async b=>{const D=okD(b.dataset.w)||today(),n=opt('top3.zahl'),l=[...satz(D).plan,...satz(D).faellig];const da=new Set(l.map(x=>x.id));
@@ -537,7 +537,7 @@ P.badge('heute',(x,wo)=>x.pd&&offen(x)&&!['heute','woche','knapp','zeitplan','me
 let sB=null;
 const stdSumme=z=>{const f=z.w.map(v=>v===''?null:clamp(num(v),0,24)),n=f.filter(v=>v===null).length,fest=sum(f,v=>v||0),r=n?Math.max(0,P.cap-fest)/n:0;return{s:fest+r*n,r,n}};
 const stdSatz=z=>{const{s:v,n,r}=stdSumme(z);return`Zusammen ${std(v)} pro Woche.`+(n&&n<7?` Auf ${n===1?'den leeren Tag entfallen':`die ${n} leeren Tage entfallen je`} ${std(r)}.`:'')};
-const stdHtml=()=>{const z=sB.z,{s:v,r}=stdSumme(z),T=today();return h`<form data-sub="hz.stdok"><p class="mut mb">Zeit neben dem Job, die du für deinen Plan hast. Leere Tage teilen sich, was von ${std(P.cap)} pro Woche übrig ist.</p>
+const stdHtml=()=>{const z=sB.z,{s:v,r}=stdSumme(z),T=today();return h`<form data-sub="hz.stdok"><p class="mut mb">Zeit, die du je Tag für deinen Plan hast. Leere Tage teilen sich, was von ${std(P.cap)} pro Woche übrig ist.</p>
  <div class="hz-st">${WTL.map((t,i)=>h`<label><span>${WT[i]}</span><input class="f" type="number" min="0" max="24" step="0.25" inputmode="decimal" value="${z.w[i]}" placeholder="${fN(r)}" data-inp="hz.stw" data-i="${i}" aria-label="Stunden am ${t}"></label>`)}</div><p class="mt" role="status" data-hz-sum>${stdSatz(z)}</p>
  ${Math.abs(v-P.cap)>.01?h`<label class="chk"><input type="checkbox" data-chg="hz.stcap"${z.cap?h` checked`:''}>Überall mit ${std(v)} statt ${std(P.cap)} pro Woche rechnen</label>`:''}
  <h3 class="mt">Feiertage</h3><label class="chk"><input type="checkbox" data-chg="hz.stft"${z.ft!==''?h` checked`:''}>An bundesweiten Feiertagen gelten eigene Stunden</label>${z.ft!==''?h`<label class="fe hz-fth"><span>Stunden an Feiertagen</span><input class="f" type="number" min="0" max="24" step="0.25" inputmode="decimal" value="${z.ft}" data-inp="hz.stfh"></label>`:''}

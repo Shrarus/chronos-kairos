@@ -16,7 +16,7 @@ function filter(parkAll,y=S.y){
 /* Für Module: gilt der Filter für diesen Eintrag? */
 P.passt=(x,o={})=>{const q=S.q.trim().toLowerCase();return(!S.a||area(x)===S.a)&&inY(x)&&(o.park||S.p||!parked(x))&&(!q||[x,...anc(x)].some(y=>hit(y,q)))&&extra()(x)};
 const goals=()=>kids('').filter(g=>vis.has(g.id)),vk=x=>kids(x.id).filter(k=>vis.has(k.id));
-const nothing=()=>P.empty(!P.loaded?'Dein Plan wird geladen.':P.items().length?'Kein Eintrag passt zu Suche und Filter.':'Noch kein Ziel. Lege mit „Neuer Eintrag“ das erste an.');
+const nothing=()=>P.empty(!P.loaded?'Dein Plan wird geladen.':P.items().length?'Kein Eintrag passt zu Suche und Filter.':'Noch kein Ziel. Lege das erste an, dann entsteht hier dein Plan.',P.loaded&&!P.items().length&&P.rw?h`<button type="button" class="b pri" data-act="erstes">Erstes Ziel anlegen</button>`:'');
 const tog=(x,has)=>h`<button class="tg${has?'':' no'}" data-tg="${x.id}" data-k="tg${x.id}" aria-expanded="${!!S.open[x.id]}" aria-label="${x.t} aufklappen"></button>`;
 const jeBereich=(g,f)=>Object.keys(AREA).map(k=>{const l=g.filter(x=>area(x)===k);return l.length?h`<div class="area cond" style="--c:var(--${k})">${AREA[k]}</div>${l.map(f)}`:''});
 
@@ -84,12 +84,12 @@ view({id:'monate',fn:'v-monate',gr:'plan',name:'Monate',filter:true,html(){
  const Y=S.y||YRS.find(y=>y===today().slice(0,4))||'2027';filter(false,Y);
  const ms=[];if(Y==='2027')ms.push('2026-12');for(let m=1;m<=12;m++)ms.push(Y+'-'+p2(m));const cap=P.cap,lim=cap*52/12;
  const all=[...vis].map(it).filter(x=>x&&x.p&&x.e&&!kids(x.id).length&&(S.p||!parked(x)));
- return h`<div class="cap"><h2>${Y}</h2><label class="row">Zeit neben dem Job <input class="f" id="cap" data-k="cap" type="number" min="1" max="80" step="0.5" value="${cap}"${dis()}> Stunden pro Woche</label><span class="mut">13 Stunden sind deine Grenze von 45 minus 32 Stunden Job. Gezählt werden nur Schritte mit Schätzung.</span></div>${P.slots('monate-kopf',Y)}<div id="mon">${ms.map(m=>{
+ return h`<div class="cap"><h2>${Y}</h2><label class="row">Zeit für deine Ziele <input class="f" id="cap" data-k="cap" type="number" min="1" max="80" step="0.5" value="${cap}"${dis()}> Stunden pro Woche</label><span class="mut">Ausgangswert sind 13 Stunden, ändere ihn hier. Gezählt werden nur Schritte mit Schätzung.</span></div>${P.slots('monate-kopf',Y)}<div id="mon">${ms.map(m=>{
   const l=all.filter(x=>x.e.startsWith(m)).sort((a,b)=>a.e.localeCompare(b.e)),H=P.sum(l.filter(x=>!parked(x)),x=>x.h),ov=H>lim;
   return h`<section class="m"><div class="hd"><h3>${MON[+m.slice(5)-1]}${m==='2026-12'?' 2026':''}</h3><span class="due${ov?' late':''}">${H?fN(H)+' von '+Math.round(lim)+' h':''}</span></div>${H?h`<div class="ld${ov?' ov':''}"><i style="width:${Math.min(100,H/lim*100)}%"></i></div>`:''}${l.length?l.map(x=>h`<div class="r${done(x)?' done':''}" style="${col(x)}">${box(x)}<span class="pt" data-tip="${AREA[area(x)]}"></span>${tit(x,'knapp')}<span class="due${late(x)?' late':''}">${fDk(x.e)}</span></div>`):h`<p class="mut">Kein Termin</p>`}</section>`})}</div>`}});
 
 view({id:'board',fn:'v-board',gr:'plan',name:'Board',filter:true,html(){
- filter(true);const l=[...vis].map(it).filter(x=>S.lv==='s'?x.p&&!kids(x.id).length:dep(x)===+S.lv).sort((a,b)=>(a.e||'9999').localeCompare(b.e||'9999'));
+ filter(true);if(!P.items().length)return nothing();const l=[...vis].map(it).filter(x=>S.lv==='s'?x.p&&!kids(x.id).length:dep(x)===+S.lv).sort((a,b)=>(a.e||'9999').localeCompare(b.e||'9999'));
  return h`<div class="seg" role="group" aria-label="Ebene">${[['0','Ziele'],['1','Etappen'],['s','Schritte']].map(([k,t])=>h`<button class="b" data-lv="${k}" aria-pressed="${S.lv===k}">${t}</button>`)}</div><div id="brett" data-scroll="board">${Object.entries(ST).map(([k,t])=>{const c=l.filter(x=>eff(x)===k);return h`<section class="col" data-ablage="board" data-w="${k}"><h2><span>${t}</span><span>${c.length}</span></h2>${c.map(x=>h`<article class="cd" data-zieh="board" data-id="${x.id}" style="${col(x)}">${x.p?h`<div class="of">${P.brk(root(x).t)}</div>`:''}${tit(x,'board')}<div>${due(x)}</div><select class="f" data-f="st" data-id="${x.id}" data-k="bs${x.id}" aria-label="Status von ${x.t}"${dis()}>${Object.entries(ST).map(([a,b])=>h`<option value="${a}"${eff(x)===a?h` selected`:''}>${b}</option>`)}</select></article>`)}</section>`})}</div>`}});
 
 /* ==================== Zeichnen ==================== */
@@ -108,7 +108,7 @@ function draw(){
  if(inV&&zuletzt===S.v&&(ae.matches('.add input,#impt,textarea')&&ae.value&&ae.value!==ae.defaultValue||ae.matches('input.f')&&ae.value!==ae.defaultValue)){ae.addEventListener('blur',later,{once:true});head();return}
  if($('#imp')&&!$('#imp').hidden&&S.v==='tabelle'){head();return}
  const zurueck=fokus(),sc=$$('[data-scroll]').map(e=>[e.dataset.scroll,e.scrollLeft,e.scrollTop]);
- let html;try{html=Store.laedt?P.empty(Store.mode==='fehler'||Store.mode==='offline'?'Dein Plan ist gerade nicht erreichbar. Er ist nicht verloren, der Planer versucht es weiter.':'Dein Plan wird geladen.',Store.mode==='fehler'||Store.mode==='offline'?h`<button type="button" class="b pri" data-act="sp.los">Noch einmal versuchen</button>`:''):V.html()}catch(e){console.error('Ansicht '+S.v+':',e);html=P.empty('Diese Ansicht konnte nicht gezeichnet werden. Deine Daten sind davon nicht betroffen.')}
+ let html;try{html=V.html()}catch(e){console.error('Ansicht '+S.v+':',e);html=P.empty('Diese Ansicht konnte nicht gezeichnet werden. Deine Daten sind davon nicht betroffen.')}
  set(box,html);box.dataset.v=S.v;head();
  if(zuletzt===S.v)for(const[n,x,y]of sc){const e=$(`[data-scroll="${CSS.escape(n)}"]`);if(e){e.scrollLeft=x;e.scrollTop=y}}
  try{V.after?.(box,zuletzt!==S.v)}catch(e){console.error('Ansicht '+S.v+':',e)}
@@ -117,15 +117,15 @@ function draw(){
   /* Der gewählte Bereich bleibt am Handy ganz zu sehen */
   const b=$('#tabs [aria-pressed=true]');if(b){const u=$('#tabs'),l=b.offsetLeft-u.offsetLeft-40,r=l+b.offsetWidth+80-u.clientWidth;u.scrollLeft=Math.min(l,Math.max(r,u.scrollLeft))}}
  P.emit('draw')}
-P.onDraw(draw);act('sp.los',()=>Store.sync());
+P.onDraw(draw);
 /* Zahl am Reiter: P.hook('zahl:minmax','funktion',()=>3) */
 const zahlen=i=>{const n=P.sum(P.hooks('zahl:'+i),f=>f());return n?h` <span class="nz">${n>99?'99+':n}</span>`:''};
 function head(){
  const n=NAVS(),g=groupOf(S.v);
- set($('#tabs'),n.map(z=>h`<button data-nav="${z.id}" aria-pressed="${z.id===g}">${z.name}${zahlen(z.id)}</button>`));
+ set($('#tabs'),n.map(z=>h`<button data-nav="${z.id}" aria-pressed="${z.id===g}">${z.name}${zahlen(z.id)}</button>`).concat(P.slots('tabs')));
  const l=g?P.views(g):[];$('#sub').hidden=l.length<2;
  set($('#sub'),l.length<2?'':l.map(i=>h`<button data-v="${i}" aria-pressed="${i===S.v}">${P.VIEW[i].name}</button>`));
- if(S.v==='funktionen'&&!S.opt){S.opt=1;keep()}$('#opt').classList.toggle('neu',!S.opt&&!P.rec('o/fn'));$('#opt').setAttribute('aria-pressed',S.v==='funktionen');$('#filter').hidden=!P.VIEW[S.v]?.filter;
+ if(S.v==='funktionen'&&!S.opt){S.opt=1;keep()}$('#opt').classList.toggle('neu',!S.opt&&!P.rec('o/fn'));$('#opt').setAttribute('aria-pressed',S.v==='funktionen');const leer=P.loaded&&!P.items().length;$('#filter').hidden=leer||!P.VIEW[S.v]?.filter;$('.queue').hidden=leer;
  const fx=P.aktiv(P.FILTER).filter(f=>f.html);set($('#fx'),fx.map(f=>f.html()));
  const L=P.steps(),d=L.filter(x=>x.st==='fertig').length,lt=L.filter(late).length;
  if(P.loaded){set($('#sum'),L.length?h`${d} von ${L.length} Schritten erledigt${lt?`, ${lt} überfällig`:''}.<span class="lg"> Große Ziele, Etappen und kleine Schritte an einem Ort.</span>`:'Hier entsteht dein Plan aus Zielen, Etappen und kleinen Schritten.');
@@ -137,8 +137,7 @@ function head(){
  const fu=P.slots('schwebend');set($('#schwebend'),fu);
  status()}
 const SY={lokal:'nur hier',sendet:'speichert',ok:'gesichert',offline:'offline',fehler:'Fehler'},SYL={lokal:'Nur auf diesem Gerät',sendet:'Speichert',ok:'Gespeichert',offline:'Offline, wird später abgeglichen',fehler:'Nicht abgeglichen'};
-function status(){const s=$('#sync');s.textContent=SY[Store.mode];s.dataset.m=Store.mode;$('#mem').dataset.tip=SYL[Store.mode];$('#undo').disabled=!P.undo.length;const f=Store.mode==='fehler';$('#bant').textContent=f?Store.msg:'';$('#ban').hidden=!f||!Store.msg;if(Store.laedt!==laedt){laedt=Store.laedt;later()}else if(laedt&&Store.mode!==laedtM)later();laedtM=Store.mode}
-let laedt=false,laedtM='';
+function status(){const s=$('#sync');s.textContent=SY[Store.mode];s.dataset.m=Store.mode;$('#mem').dataset.tip=SYL[Store.mode];$('#undo').disabled=!P.undo.length;const f=Store.mode==='fehler';$('#bant').textContent=f?Store.msg:'';$('#ban').hidden=!f||!Store.msg;}
 
 /* ==================== Eintrag bearbeiten ==================== */
 const F=['t','p','b','s','e','st','h','c','n'];let edId=null,xf=[];
@@ -155,13 +154,15 @@ function openEd(id,pid='',vals){
  for(const w of $$('#e-mehr .ids'))w.dataset.ohne=x?[x.id,...anc(x).map(a=>a.id),...desc(x).map(a=>a.id)].join(' '):'';
  set($('#e-info2'),x?h`${P.rw?aktBox(x):''}${P.slots('dialog',x)}`:'');
  $('#edh').textContent=x?(P.rw?'Bearbeiten':'Ansehen'):pid?'Neuer Unterpunkt':'Neuer Eintrag';
- $('#e-sh').value=1;$('#e-info').textContent=x?[AREA[area(x)],x.d&&'erledigt am '+fD(x.d),x.e0&&'ursprünglich bis '+fD(x.e0),x.q==='vorschlag'&&'Vorschlag von Claude, steht so nicht in deinen Unterlagen'].filter(Boolean).join('. '):'';
+ $('#e-sh').value=1;$('#e-info').textContent=x?[AREA[area(x)],x.d&&'erledigt am '+fD(x.d),x.e0&&'ursprünglich bis '+fD(x.e0),x.q==='vorschlag'&&'Vorschlag einer KI, prüfe ihn, bevor du dich darauf verlässt'].filter(Boolean).join('. '):'';
  $('#shift').hidden=$('#e-del').hidden=!x||!P.rw;$('#e-sub').hidden=!x||!P.rw||dep(x)>1;$('#e-del').textContent='Löschen';$('#e-del').dataset.a='';$('#lb').hidden=!!$('#e-p').value;
  for(const e of $('#edf').elements)if(e.id!=='e-x')e.disabled=!P.rw;
  /* Am Handy klappt sonst beim bloßen Ansehen schon die Tastatur auf */
  const nurAn=!!x&&innerWidth<700;$('#edh').toggleAttribute('autofocus',nurAn);$('#e-t').toggleAttribute('autofocus',!nurAn);
  if(!$('#ed').open)$('#ed').showModal();$('#edf').scrollTop=0}
 P.openEd=openEd;
+/* Leerer Plan: der kurze Weg zum ersten Ziel (start.js), sonst das volle Formular */
+P.erstes=()=>P.items().length||!P.mod.start?.ziel?openEd(null):P.mod.start.ziel();P.act('erstes',()=>P.erstes());
 /* Aktionen: im Eintrag, per Rechtsklick oder langem Druck auf einen Titel */
 act('aktion',b=>{const x=it(b.dataset.id),a=x&&P.aktionen(x).find(a=>a.id===b.dataset.w);b.closest('dialog')?.close();a?.run(x)});
 document.addEventListener('contextmenu',e=>{const b=e.target.closest?.('[data-ed]'),x=b&&it(b.dataset.ed);if(!x||!P.rw||b.matches('.b'))return;const l=P.aktionen(x);if(!l.length)return;e.preventDefault();
@@ -214,7 +215,7 @@ function readImp(){
 const E=s=>s.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');
 const fold=s=>{const o=[];let c='',n=0;for(const ch of s){const b=new TextEncoder().encode(ch).length;if(n+b>73){o.push(c);c=' ';n=1}c+=ch;n+=b}o.push(c);return o.join('\r\n')};
 function ics(){const l=P.open().filter(x=>x.e>=today()),st=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
- return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ChronOS Kairos//DE',...l.flatMap(x=>['BEGIN:VEVENT','UID:'+x.id+'@planer','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+x.e.replace(/-/g,''),'DTEND;VALUE=DATE:'+P.addD(x.e,1).replace(/-/g,''),'SUMMARY:'+E(x.t),'DESCRIPTION:'+E(root(x).t+(x.n?'\n'+x.n:'')),...P.hooks('ics').flatMap(f=>f(x)||[]),'END:VEVENT']),...P.hooks('ics-ende').flatMap(f=>f(st)||[]),'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'}
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ChronOS Kairos//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:ChronOS Kairos',...l.flatMap(x=>['BEGIN:VEVENT','UID:'+x.id+'@planer','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+x.e.replace(/-/g,''),'DTEND;VALUE=DATE:'+P.addD(x.e,1).replace(/-/g,''),'SUMMARY:'+E(x.t),'DESCRIPTION:'+E(root(x).t+(x.n?'\n'+x.n:'')),'TRANSP:TRANSPARENT',...P.hooks('ics').flatMap(f=>f(x)||[]),'END:VEVENT']),...P.hooks('ics-ende').flatMap(f=>f(st)||[]),'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'}
 P.ics={E,fold,datei:ics};
 let imp=null;const X={
  tsv(){navigator.clipboard.writeText(rows().map(r=>r.map(c=>quote(c,'\t')).join('\t')).join('\n')).then(()=>toast('Kopiert. In Excel in Zelle A1 einfügen.'),()=>toast('Kopieren wurde vom Browser abgelehnt.'))},
@@ -260,7 +261,9 @@ $('#opt').onclick=()=>{location.hash=S.v==='funktionen'?(gueltig(S.vor)?S.vor:st
 $('#q').oninput=e=>{S.q=e.target.value;later()};$('#fa').onchange=e=>{S.a=e.target.value;keep();draw()};$('#fy').onchange=e=>{S.y=e.target.value;keep();draw()};$('#fp').onchange=e=>{S.p=e.target.checked;keep();draw()};
 /* P.go('ziele') wechselt die Ansicht */
 P.go=v=>{if(location.hash.slice(1)!==v)location.hash=v;else if(S.v===v)draw();else route()};
-const route=()=>{const v=location.hash.slice(1)||'schlachtfeld';if(!P.VIEW[v]||v===S.v&&zuletzt===v)return;if(!gueltig(v)){const f=P.VIEW[v].fn;history.replaceState(null,'','#'+S.v);P.ask({title:P.VIEW[v].name,text:`„${P.FN[f].name}“ ist ausgeschaltet. Willst du die Funktion einschalten?`,ok:'Einschalten'}).then(ja=>{if(ja){P.schalte([f],true);P.go(v)}});return}
+/* #neu kommt vom Kurzbefehl „Neuer Eintrag“ der installierten App */
+const neuPerLink=()=>{history.replaceState(null,'','#'+S.v);if(!Store.inProbe&&!$('dialog[open]'))$('#new').click()};
+const route=()=>{const v=location.hash.slice(1)||'schlachtfeld';if(v==='neu')return neuPerLink();if(!P.VIEW[v]||v===S.v&&zuletzt===v)return;if(!gueltig(v)){const f=P.VIEW[v].fn;history.replaceState(null,'','#'+S.v);P.ask({title:P.VIEW[v].name,text:`„${P.FN[f].name}“ ist ausgeschaltet. Willst du die Funktion einschalten?`,ok:'Einschalten'}).then(ja=>{if(ja){P.schalte([f],true);P.go(v)}});return}
  if(S.v!=='funktionen')S.vor=S.v;S.v=v;const g=groupOf(v);if(g)S.gr[g]=v;keep();draw();const o=$('#oben');if(scrollY>o.offsetTop)scrollTo(0,o.offsetTop)};
 addEventListener('hashchange',route);
 let rz,bw=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth!==bw){bw=innerWidth;draw()}},200)});
@@ -269,28 +272,11 @@ let rz,bw=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeo
 const mass=()=>{const m=matchMedia('(max-width:760px)').matches,l=$('#leiste'),R=document.documentElement.style;R.setProperty('--ob',m?'0px':$('#oben').offsetHeight+'px');R.setProperty('--unten',m&&!l.hidden?l.offsetHeight+'px':'0px')};
 const ro=new ResizeObserver(mass);ro.observe($('#oben'));ro.observe($('#leiste'));
 
-/* ==================== Speicher-Dialog ==================== */
-const cm=(t,bad)=>{$('#c-msg').textContent=t||'';$('#c-msg').className='wide'+(bad?' bad':'')};
-function openCfg(){
- const c=Store.cred,host=location.hostname,n=P.items().length;
- $('#c-info').textContent=c?.ort?`${c.ort.text} ${n} Einträge. ${SYL[Store.mode]}.`:c?`Verbunden mit ${c.owner}/${c.repo}. ${n} Einträge. ${SYL[Store.mode]}.`:n?`${n} Einträge, nur auf diesem Gerät. Verbinde den Planer mit GitHub, damit du sie überall hast.`:'Verbinde den Planer mit deinem privaten Repository, oder lade zuerst deine Sicherung.';
- $('#c-o').value=c?.owner||(host.endsWith('.github.io')?host.slice(0,-10):'');$('#c-r').value=c?.repo||'kairos-daten';$('#c-k').value='';$('#c-k').placeholder=c?'Nur für einen neuen Schlüssel ausfüllen':'';$('#c-keep').checked=c?c.keep:true;$('#c-go').textContent=c?'Neu verbinden':'Verbinden';
- const o=$('#c-out');delete o.dataset.a;o.textContent='Von diesem Gerät entfernen';o.hidden=!!c?.ort||!c&&!n;$('#c-save').hidden=!n;set($('#c-mehr'),P.slots('speicher'));cm('');if(!$('#cfg').open)$('#cfg').showModal()}
-$('#mem').onclick=openCfg;$('#c-x').onclick=()=>$('#cfg').close();
-$('#cfgf').onsubmit=async e=>{e.preventDefault();const v=i=>$(i).value.trim(),c={owner:v('#c-o'),repo:v('#c-r'),key:v('#c-k'),keep:$('#c-keep').checked};
- if(!/^[\w.-]+$/.test(c.owner)||!/^[\w.-]+$/.test(c.repo)||/^\.+$/.test(c.owner)||/^\.+$/.test(c.repo)||!/^[\x21-\x7e]+$/.test(c.key))return cm('Prüfe Name, Repository und Schlüssel. Leerzeichen und Umlaute kommen darin nicht vor.',1);
- $('#c-go').disabled=true;cm('Verbindet');try{await Store.connect(c);if(Store.mode==='ok'){$('#cfg').close();toast(P.items().length?'Verbunden und abgeglichen':'Verbunden. Lade deine Sicherung oder lege einen Eintrag an.')}else{openCfg();cm(Store.msg||'Verbunden, aber GitHub ist gerade nicht erreichbar.',1)}}catch(x){cm(x.off?'GitHub ist nicht erreichbar. Prüfe die Internetverbindung.':x.message,1)}$('#c-go').disabled=false};
-$('#c-save').onclick=()=>P.dl('chronos-kairos-sicherung-'+today()+'.json',Store.pack());
-$('#c-load').onclick=()=>$('#c-file').click();
 /* Ganzen Stand übernehmen (Sicherung oder frühere Fassung), rückgängig zu machen. Fassung 1 kennt nur Einträge, dann bleibt der Rest stehen. */
 P.restore=(d,was)=>{
  const ops=[];for(const id in d.items){const x=P.norm(id,d.items[id]),o=it(id);if(!o||JSON.stringify({...x,u:0})!==JSON.stringify({...o,u:0}))ops.push([id,x])}for(const x of P.items())if(!d.items[x.id])ops.push([x.id,null]);
  if(d.v!==1){for(const k in d.x)if(k.includes('/')&&JSON.stringify(d.x[k])!==JSON.stringify(P.rec(k)))ops.push([k,d.x[k]]);for(const r of P.recs(''))if(!d.x[r.key])ops.push([r.key,null])}
  if(d.cap!==P.cap)P.setCap(d.cap);if(!ops.length)return 0;save(ops,was,{raw:true});return ops.length};
-$('#c-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=Store.unpack(await f.text()),n=Object.keys(d.items).length;
- if(!P.restore(d,`Sicherung mit ${n} Einträgen geladen`))return cm('Die Sicherung entspricht dem jetzigen Stand.');openCfg();cm(`Sicherung mit ${n} Einträgen geladen.${d.v===1&&P.recs('l/').length?' Messwerte und Einstellungen blieben unverändert, weil diese Sicherung sie noch nicht enthält.':''}`)}catch(x){cm(x.message,1)}};
-$('#c-out').onclick=e=>{const b=e.target;if(!b.dataset.a){b.dataset.a=1;b.textContent='Wirklich entfernen?';cm(!Store.cred?'Dein Plan ist nicht auf GitHub. Lade vorher eine Sicherung herunter, sonst ist er weg.':Store.dirty()?'Es gibt Änderungen, die noch nicht auf GitHub sind. Sie gehen verloren.':'Schlüssel und Plan werden hier gelöscht. Auf GitHub bleibt alles erhalten.',!Store.cred||Store.dirty());return}Store.forget();location.reload()};
-if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register(P.tt?P.tt.createScriptURL('sw.js'):'sw.js').catch(()=>{});
 
 /* ==================== Start ==================== */
 P.start=()=>{
@@ -301,6 +287,7 @@ P.start=()=>{
  P.rw=true;$('#new').disabled=false;P.take(Store.data);
  if(gueltig(hv))S.v=hv;else if(!gueltig(S.v)||!on('startseite'))S.v='schlachtfeld';
  Store.sub(d=>{if(d){P.take(d);later()}status()});P.emit('start');draw();
- if(Store.cred)Store.sync();else if(!P.items().length)openCfg()};
+ if(Store.cred)Store.sync();else if(!P.items().length&&!P.mod.geraete.wartet&&hv!=='neu')(P.mod.start?.los||P.speicher)();
+ if(hv==='neu')neuPerLink()};
 addEventListener('DOMContentLoaded',P.start);
 }

@@ -146,7 +146,7 @@ function sync(){
  text('markZ',(row<0?'Σ':two(row+1))+' × '+two(N)+' / '+nums(Math.max(...vals.map(c=>c.val)))+(prev()?'×':mode==='danger'?'!':mode==='enemy'?'P':'h'));
  text('focusZ',pool?'∅ / '+team:(col<0?layers[mode]:date(a)+(a===b?'':' – '+date(b)))+' / '+(mark||team));
  text('undatedZ','∅ '+two(waiting.length));el('undatedZ').title=waiting.length+' ohne Termin';
- if(!targets.length&&!note)note='Keine Schritte im gewählten Feld.';
+ if(!targets.length&&!note)note=P.items().length?'Keine Schritte im gewählten Feld.':'Hier wachsen Berge, sobald deine Schritte eine Frist haben.';
  if(!targets.length&&mode==='supply'&&!pool)note='Σ / '+hours(budget)+' frei.';
  if(mode==='front'&&targets.length&&!pool&&col>=0){
   note=targets.some(r=>r.over)?'!!2 / Frist vorbei · Termin prüfen':when.some(p=>p.over)?'!!2 / Engpass · '+hours(Math.max(0,used-budget))+' verteilen':flagged.length?'!!1 / Plantag oder Frist prüfen.':'';
@@ -186,7 +186,7 @@ function sync(){
  vector();redraw();if(typeof Linsen!=='undefined')Linsen.neu();
 }
 /* Volumetrische Karte. Die Punktwolke folgt denselben Zellwerten wie die Matrix. */
-let yaw=-.13,pitch=.69,zoom=1,panX=0,panY=0,points=[],drag=null,screen=false,dirty=0,pulse=0,live=false;
+let yaw=-.13,pitch=.69,zoom=1,panX=0,panY=0,points=[],drag=null,screen=false,dirty=0,pulse=0,live=false,schriftDa=false;
 const cx=canvas.getContext('2d'),terrain=document.createElement('canvas'),g=terrain.getContext('2d');
 const PI=Math.PI,TAU2=PI*2,C=Math.cos,S=Math.sin,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 let W,H,D,project,locations=[],routes=[],columns=[],flat=[],ghost=[];
@@ -728,7 +728,7 @@ function map(){
   if(n%3===0)columns.push({x,y,v:rnd(n,9),code:skyCodes.slice(k,k+9)});
  }
  text('az',Math.round(yaw*180/PI)+'° / '+Math.round(pitch*180/PI)+'°');
- if(arkan)maske();Karte.dauer=performance.now()-uhr;screen=true;Karte.fertig=true;for(const f of Karte.nachher)f(Karte.mass);paint(performance.now())
+ if(arkan)maske();Karte.dauer=performance.now()-uhr;schriftDa=document.fonts.check('500 11px "JetBrains Mono"');screen=true;Karte.fertig=true;for(const f of Karte.nachher)f(Karte.mass);paint(performance.now())
 }
 function paint(ms){
  if(!screen)return;
@@ -780,9 +780,9 @@ function paint(ms){
  cx.globalAlpha=1
 }
 let at=0;
-function flow(ms){pulse=0;if(!live||linseOffen()||field.hidden||document.hidden||document.documentElement.dataset.mv!=='an')return;
- if(Math.abs(ms-at)>=80){at=ms;paint(ms)}pulse=requestAnimationFrame(flow)}
-function startMotion(){cancelAnimationFrame(pulse);pulse=requestAnimationFrame(flow)}
+function flow(ms){pulse=null;if(!live||linseOffen()||field.hidden||document.hidden||document.documentElement.dataset.mv!=='an')return;
+ const r=canvas.getBoundingClientRect(),da=r.bottom>0&&r.top<innerHeight;if(da&&Math.abs(ms-at)>=60){at=ms;paint(ms)}pulse=Look.spaeter(flow,da?80:240)}
+function startMotion(){Look.halt(pulse);pulse=Look.spaeter(flow,0)}
 function findPoint(e){
  const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  let best=null,dd=Infinity;
@@ -882,6 +882,8 @@ new IntersectionObserver(es=>{live=es[es.length-1].isIntersecting;startMotion()}
 new MutationObserver(()=>{teams=areas.map((_,i)=>hue(i));redraw();startMotion()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-look','data-mv']});
 Karte.zustand=()=>({span,offset,start:P.addD(P.today(),span*offset),N,bins,reihe:row,modus:mode,zellen:vals,abschnitte:periods,areas});
 Karte.ort=id=>{const c=Karte.von?.get(id);return c?flat[c.i*N+c.j]||null:null};
+/* Zwei Finger (start.js): vergrößern um f, verschieben um dx, dy */
+Karte.loslassen=()=>{drag=null};Karte.finger=(f,dx,dy)=>{zoom=clamp(zoom*f,.72,1.65);panX=clamp(panX+dx/W,-.45,.45);panY=clamp(panY+dy/H,-.45,.45);redraw()};
 Karte.weiter=()=>{redraw();startMotion()};Karte.waehle=i=>select(i,-1);
 
 document.addEventListener('visibilitychange',startMotion);
@@ -889,5 +891,5 @@ document.addEventListener('visibilitychange',startMotion);
 {const m=el('male'),z=id=>{if(id===gezeigt)return;gezeigt=id;if(screen&&!linseOffen()&&document.documentElement.dataset.mv!=='an')paint(performance.now())};
  m?.addEventListener('pointerover',e=>z(e.target.closest?.('.mal')?.dataset.linse||''));m?.addEventListener('pointerleave',()=>z(''));m?.addEventListener('keyup',e=>e.key==='Tab'&&z(e.target.closest('.mal')?.dataset.linse||''));m?.addEventListener('focusout',()=>z(''))}
 P.hook('draw','',()=>{if(P.S.v==='schlachtfeld'){load();startMotion()}});
-document.fonts.ready.then(redraw);
+document.fonts.ready.then(()=>{if(!schriftDa)redraw()});
 }

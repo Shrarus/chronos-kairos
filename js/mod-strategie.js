@@ -288,7 +288,7 @@ function satz({tempo:mitT,nach=''}={}){
 const ANN=['termincheck.annahme','termincheck.aufholen','prognose.vorlauf','prognose.quelle','prognose.tempo','prognose.streu','auslastung.grenze'];
 async function annahmen(){
  const f=ANN.map(k=>{const[i,o]=k.split('.'),d=P.FN[i].opts.find(z=>z.id===o);return{...d,id:o,help:d.text,key:k,pflicht:d.type==='wahl'}}),vor=Object.fromEntries(f.map(z=>[z.id,opt(z.key)]));
- const w=await form({title:'Annahmen für alle Rechnungen',text:einfach()?'':`Deine Stunden je Woche ergeben sich aus deinen Wochentagen und freien Tagen.${stdOrt()?` Du änderst sie in den Funktionen bei „${stdOrt().name}“.`:''}`,fields:[...(einfach()?[{id:'cap',name:'Stunden je Woche neben dem Job',type:'num',min:1,max:80,step:.5,pflicht:true}]:[]),...f],values:{cap:P.cap,...vor},ok:'Übernehmen'});
+ const w=await form({title:'Annahmen für alle Rechnungen',text:einfach()?'':`Deine Stunden je Woche ergeben sich aus deinen Wochentagen und freien Tagen.${stdOrt()?` Du änderst sie in den Funktionen bei „${stdOrt().name}“.`:''}`,fields:[...(einfach()?[{id:'cap',name:'Stunden je Woche für deinen Plan',type:'num',min:1,max:80,step:.5,pflicht:true}]:[]),...f],values:{cap:P.cap,...vor},ok:'Übernehmen'});
  if(!w)return;const neu={};for(const z of f){const v=w[z.id]===''?z.std:w[z.id];if(String(v)!==String(vor[z.id]))neu[z.key]=v}
  const c=w.cap&&w.cap!==P.cap;if(Object.keys(neu).length)P.setFn(neu,'Annahmen geändert');if(c){P.setCap(w.cap);if(!Object.keys(neu).length)toast('Stunden je Woche geändert')}}
 act('st.ann',annahmen);
@@ -334,8 +334,8 @@ const mark=(t,art,tip)=>h`<span class="mk${art==='gut'?' gutt':art==='schlecht'?
 const mehr=(key,titel,inhalt,offen)=>h`<details class="mt" data-auf="${key}"${P.auf(key,offen)}><summary>${titel}</summary>${inhalt}</details>`;
 /* Verweis in eine andere Ansicht dieses Moduls, nur wenn sie an ist */
 const hin=(f,v,t,kl='b klein')=>on(f)?h`<button type="button" class="${kl}" data-v="${v}">${t}</button>`:'';
-const keinPlan=()=>P.empty(P.items().length?'Es gibt keinen offenen Schritt. Lege in einem Ziel einen Schritt an, dann rechnet der Planer damit.':'Dein Plan ist noch leer. Lege ein Ziel und darin ein paar Schritte an, dann rechnet der Planer damit.',h`<div class="row"><button type="button" class="b pri" data-act="st.neu"${rwAus()}>Neuer Eintrag</button>${P.items().length?h`<button type="button" class="b" data-v="ziele">Ziele ansehen</button>`:''}</div>`);
-act('st.neu',()=>P.openEd(null));
+const keinPlan=()=>P.empty(P.items().length?'Es gibt keinen offenen Schritt. Lege in einem Ziel einen Schritt an, dann rechnet der Planer damit.':'Dein Plan ist noch leer. Lege ein Ziel und darin ein paar Schritte an, dann rechnet der Planer damit.',h`<div class="row"><button type="button" class="b pri" data-act="st.neu"${rwAus()}>${P.items().length?'Neuer Eintrag':'Erstes Ziel anlegen'}</button>${P.items().length?h`<button type="button" class="b" data-v="ziele">Ziele ansehen</button>`:''}</div>`);
+act('st.neu',()=>P.erstes());
 
 /* ==================== Termincheck ==================== */
 /* Alle Schritte mit Termin nach Termin sortiert, Stunden aufaddiert, dagegen die Stunden bis zu diesem Tag.

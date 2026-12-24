@@ -1,0 +1,54 @@
+# Prüft jede Änderung: nichts Privates im Projekt, Dateilisten aktuell, alle Tests grün.
+# Veröffentlicht wird hier nichts. Das macht GitHub Pages selbst aus dem Zweig main.
+name: Prüfen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dateien:
+    name: Dateien
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Schlüssel, Adressen, private Dateien, Verweise
+        run: python3 werkzeug/pruefen.py
+      - name: Dateilisten und Fassung
+        run: python3 werkzeug/richten.py --pruefen
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Browser einrichten
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      # Ohne Zeitmessungen: Auf den geteilten Rechnern von GitHub sagen sie nichts aus.
+      - name: Tests
+        run: node tests/lauf.js --ohne-tempo

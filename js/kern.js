@@ -51,7 +51,7 @@ const uid=(a='e')=>a+'-'+Date.now().toString(36)+Math.random().toString(36).slic
 const S={v:'',q:'',a:'',y:'',p:false,lv:'1',so:'plan',open:{},auf:{},sp:[],fn:{},gr:{}};
 /* Auf fremden Geräten (ohne „angemeldet bleiben“) bleibt auch davon nach dem Schließen nichts zurück */
 try{const s=JSON.parse(sessionStorage.getItem('kairos2-ui')||localStorage.getItem('kairos2-ui')||'{}');for(const k in s)if(s[k]!=null&&k!=='__proto__')S[k]=s[k]}catch(_){}
-const keep=()=>{try{(Store.cred&&!Store.cred.keep?sessionStorage:localStorage).setItem('kairos2-ui',JSON.stringify(S))}catch(_){}};
+const keep=()=>{if(Store.inProbe)return;try{(Store.cred&&!Store.cred.keep?sessionStorage:localStorage).setItem('kairos2-ui',JSON.stringify(S))}catch(_){}};
 
 /* ==================== Daten ==================== */
 const AREA={beruf:'Beruf',studium:'Abschlüsse',sicht:'Sichtbarkeit',geld:'Geld',projekt:'Eigene Projekte',leben:'Leben'};
@@ -306,7 +306,7 @@ const stat=z=>h`<div class="kz"${z.tip?h` data-tip="${z.tip}" tabindex="0"`:''}>
 const seg=(aktion,opts,v,name='')=>h`<div class="seg" role="group"${name?h` aria-label="${name}"`:''}>${Object.entries(opts).map(([k,t])=>h`<button type="button" class="b klein" data-act="${aktion}" data-w="${k}" aria-pressed="${String(v)===k}" data-k="${aktion+k}">${t}</button>`)}</div>`;
 
 /* Datei zum Herunterladen */
-function dl(name,data){const u=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+function dl(name,data){const u=URL.createObjectURL(new Blob([data],{type:/\.ics$/.test(name)?'text/calendar;charset=utf-8':'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 
 return{$,$$,esc,h,join,set,link,okUrl,num,clamp,sum,fN,fP,fE,fMin,fMin2,pl,MON,WT,WTL,p2,dim,iso,today,okD,D,addD,addM,diffD,wtag,montag,kw,fD,fDk,fDw,fMon,zr,uid,
  S,keep,AREA,ST,YRS,FELD,field,rein,norm,take,index,it,kids,par,anc,dep,root,area,desc,leaves,isLeaf,prog,parked,done,eff,late,items,steps,open,rest,rec,recs,

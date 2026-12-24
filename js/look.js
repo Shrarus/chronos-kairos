@@ -13,6 +13,13 @@ const farben=()=>{const c=getComputedStyle(document.documentElement);Look.id=L.l
 const R=document.documentElement,RM=matchMedia('(prefers-reduced-motion: reduce)'),K='kairos2-look';
 let L={look:'arkan',mv:!RM.matches};try{Object.assign(L,JSON.parse(localStorage.getItem(K)||'{}'))}catch(_){}
 if(!LOOKS.includes(L.look))L.look='arkan';
+/* Gemeinsamer Takt: Regen, Karte, Auge und Linsen zeichnen auf denselben Zeitpunkten, dazwischen ruht der Browser. Am Handy ist das Raster gröber,
+   und wer eine Weile nichts berührt, bekommt weniger Bilder. Das schont den Akku. Look.spaeter(f,ms) ruft f(zeit) frühestens nach ms auf, Look.halt(x) sagt ab. */
+const HANDY=matchMedia('(pointer:coarse),(max-width:760px)');let wach=performance.now();
+for(const e of['pointerdown','pointermove','keydown','wheel','scroll'])addEventListener(e,()=>{wach=performance.now()},{passive:true,capture:true});
+Look.handy=()=>HANDY.matches;Look.tempo=()=>{if(!HANDY.matches)return 1;const r=performance.now()-wach;return r>6e4||document.querySelector('dialog[open]:not(#anfang)')?4:r>2e4?2:1};
+Look.spaeter=(f,ms)=>{const g=HANDY.matches?80:40,j=performance.now(),x={r:0};x.t=setTimeout(()=>{x.r=requestAnimationFrame(f)},Math.max(0,Math.round((j+Math.max(ms,ms&&g)*Look.tempo())/g)*g-j));return x};
+Look.halt=x=>{if(x){clearTimeout(x.t);cancelAnimationFrame(x.r)}};
 const on=()=>L.mv&&!document.hidden,$=s=>document.querySelector(s);
 const rng=s=>()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
 /* Stadt */
@@ -31,19 +38,19 @@ function city(){
  for(const s of signs){b.shadowColor=s.c;b.shadowBlur=16*D;b.fillStyle=s.c;b.globalAlpha=.85;b.fillRect(s.x,s.y,s.w,s.h);b.shadowBlur=0;b.globalAlpha=1;b.fillStyle='rgba(0,0,0,.4)';for(let k=s.y+5;k<s.y+s.h-4;k+=9)b.fillRect(s.x+2,k,s.w-4,4)}
  const n=Math.round(Math.min(240,W*H/2600));drops=Array.from({length:n},()=>({x:r()*W*1.1,y:r()*H,l:8+r()*16,v:7+r()*9,a:r()<.5?0:r()<.6?1:2}));
  cars=Array.from({length:3},(_,i)=>({x:r()*W,y:H*(.06+.24*r()),v:(.5+r())*(i%2?1:-1)}))}
-function frame(){if(!bg)return;tick++;x.drawImage(bg,0,0,W,H);
+function frame(k=1){if(!bg)return;tick++;x.drawImage(bg,0,0,W,H);
  for(const s of signs)if(Math.sin(tick*.09+s.f)<-.985){x.fillStyle='rgba(4,7,13,.7)';x.fillRect(s.x-3,s.y-3,s.w+6,s.h+6)}
- for(const c of cars){c.x+=c.v;if(c.x>W+30)c.x=-30;if(c.x<-30)c.x=W+30;x.fillStyle=(tick>>4)%2?'#ff4060':'#fff2d0';x.fillRect(c.x,c.y,3,2);x.fillStyle='rgba(255,240,210,.35)';x.fillRect(c.x+(c.v>0?-7:3),c.y,7,1)}
- x.strokeStyle='#aad2ff';x.lineWidth=1;[.12,.2,.34].forEach((a,k)=>{x.globalAlpha=a;x.beginPath();for(const d of drops)if(d.a===k){x.moveTo(d.x,d.y);x.lineTo(d.x-d.l*.18,d.y+d.l);d.y+=d.v*1.6;d.x-=d.v*.28;if(d.y>H){d.y=-20;d.x=Math.random()*W*1.15}}x.stroke()});x.globalAlpha=1}
+ for(const c of cars){c.x+=c.v*k;if(c.x>W+30)c.x=-30;if(c.x<-30)c.x=W+30;x.fillStyle=(tick>>4)%2?'#ff4060':'#fff2d0';x.fillRect(c.x,c.y,3,2);x.fillStyle='rgba(255,240,210,.35)';x.fillRect(c.x+(c.v>0?-7:3),c.y,7,1)}
+ x.strokeStyle='#aad2ff';x.lineWidth=1;[.12,.2,.34].forEach((a,k)=>{x.globalAlpha=a;x.beginPath();for(const d of drops)if(d.a===k){x.moveTo(d.x,d.y);x.lineTo(d.x-d.l*.18,d.y+d.l);d.y+=d.v*1.6*k;d.x-=d.v*.28*k;if(d.y>H){d.y=-20;d.x=Math.random()*W*1.15}}x.stroke()});x.globalAlpha=1}
 /* Glyphenregen */
 const rain=$('#rain'),y=rain.getContext('2d');let cols=[],z=17,rows=0,at=null,G='';
 function glyphs(){if(L.look==='arkan'){arkan.bau();return}
- const D=Math.min(devicePixelRatio||1,2);z=Math.round(17*D);G=L.look!=='stadt'?'0123456789§¤€$£¥¢±×÷µ°#%&<>/{}=+*ÄÖÜ':'01ABCDEF<>=+*:/7';
+ const D=Math.min(devicePixelRatio||1,HANDY.matches?1.5:2);z=Math.round(17*D);G=L.look!=='stadt'?'0123456789§¤€$£¥¢±×÷µ°#%&<>/{}=+*ÄÖÜ':'01ABCDEF<>=+*:/7';
  rain.width=innerWidth*D;rain.height=innerHeight*D;rows=Math.ceil(rain.height/z)+1;at=document.createElement('canvas');at.width=z*G.length;at.height=z*2;const a=at.getContext('2d');a.textAlign='center';a.textBaseline='middle';a.font=Math.round(z*.78)+'px '+(L.look!=='stadt'?'"Martian Mono"':'"JetBrains Mono"')+',monospace';
  [L.look==='nacht'?'#b4ffca':'#d5ffe6',L.look==='nacht'?'#00ff5a':'#3dff8f'].forEach((c,t)=>{a.fillStyle=a.shadowColor=c;a.shadowBlur=z*.45;for(let i=0;i<G.length;i++)a.fillText(G[i],i*z+z/2,t*z+z/2)});
  cols=Array.from({length:Math.ceil(rain.width/z)},()=>({y:-Math.random()*rows*1.5,v:.55+Math.random()*.6}));y.fillStyle='#000';y.fillRect(0,0,rain.width,rain.height);for(let i=0;i<rows*1.6;i++)fall()}
-function fall(){y.globalAlpha=.13;y.fillStyle='#000';y.fillRect(0,0,rain.width,rain.height);y.globalAlpha=1;
- cols.forEach((c,i)=>{const o=Math.floor(c.y);c.y+=c.v;const n=Math.floor(c.y);if(n!==o){const p=(t,r)=>y.drawImage(at,(Math.random()*G.length|0)*z,t*z,z,z,i*z,r*z,z,z);p(1,n-1);p(0,n)}if(n>rows+6&&Math.random()<.08)c.y=-Math.random()*12})}
+function fall(k=1){y.globalAlpha=.13;y.fillStyle='#000';y.fillRect(0,0,rain.width,rain.height);y.globalAlpha=1;
+ cols.forEach((c,i)=>{const o=Math.floor(c.y);c.y+=c.v*k;const n=Math.floor(c.y),p=(t,r)=>y.drawImage(at,(Math.random()*G.length|0)*z,t*z,z,z,i*z,r*z,z,z);for(let q=o+1;q<=n;q++){p(1,q-1);p(0,q)}if(n>rows+6&&Math.random()<.08)c.y=-Math.random()*12})}
 /* Arkanregen: Ketten aus Siegeln, die beim Fallen zu Punkten zerstäuben. Vier Alphabete: Siegel auf dem magischen Quadrat, Lissajous-Figuren, Superformel, gespiegelte Zahlenquadrate.
    Dichteschleier aus gebrochenem Rauschen. Ab und zu verdichten sich Tropfen zu einer Figur. Selten biegt sich der Regen um eine unsichtbare Julia-Menge:
    Ihre Außenseite lässt sich winkeltreu auf die Außenseite eines Kreises abbilden (Böttcher), und um den Kreis ist die Strömung bekannt. */
@@ -73,8 +80,8 @@ const FIG=[
  M=>{const p=[];for(const[a,b]of M.pflasterung(7,3,110)){const g=M.geodaete(a,b,5);g.slice(1).forEach(([x,y],i)=>p.push([x,y,1+3.4*Math.hypot(x,y)**2-(i===4?.9:0)]))}return p},
  M=>{const p=[];for(const c of M.apollonius(.055,60)){const n=Math.max(5,Math.round(c.r*46));for(let i=0;i<n;i++){const w=M.TAU*i/n;p.push([c.x+c.r*Math.cos(w),c.y+c.r*Math.sin(w),1.4+3*(1-c.r)])}}return p}];
 const figur=i=>{if(!F.has(i))F.set(i,FIG[i](Mathe));return F.get(i)};
-function bau(){if(typeof Mathe==='undefined')return;if(!Z)Z=Array.from({length:NZ},(_,k)=>zeichen(k));const d=Math.min(devicePixelRatio||1,1.5),neu=d!==D||!A.length;D=d;B=innerWidth;H=innerHeight;rain.width=Math.round(B*D);rain.height=Math.round(H*D);if(neu)vorrat();
- S=LAGEN.map((l,i)=>Array.from({length:Math.ceil(B/l.b)},(_,k)=>k).filter(k=>h2(k+3,i*31+5)<l.n).map(k=>({x:(k+.5)*l.b+(h2(k,i+90)-.5)*l.b*.3,v:l.v*(.7+.6*h2(k,i+17)),n:Math.round(l.k*(.6+.7*h2(k,i+41))),o:h2(k,i+77)*1e4,k})));
+function bau(){if(typeof Mathe==='undefined')return;if(!Z)Z=Array.from({length:NZ},(_,k)=>zeichen(k));const d=Math.min(devicePixelRatio||1,HANDY.matches?1.15:1.5),neu=d!==D||!A.length;D=d;B=innerWidth;H=innerHeight;rain.width=Math.round(B*D);rain.height=Math.round(H*D);if(neu)vorrat();
+ S=LAGEN.map((l,i)=>Array.from({length:Math.ceil(B/l.b)},(_,k)=>k).filter(k=>h2(k+3,i*31+5)<l.n*(HANDY.matches?.85:1)).map(k=>({x:(k+.5)*l.b+(h2(k,i+90)-.5)*l.b*.3,v:l.v*(.7+.6*h2(k,i+17)),n:Math.round(l.k*(.6+.7*h2(k,i+41))),o:h2(k,i+77)*1e4,k})));
  male(on()?performance.now()*.001:STILL)}
 const STILL=44.2,weich=t=>t<=0?0:t>=1?1:t*t*(3-2*t),TAKT=13,SELTEN=71,DAUER=19;
 /* Koeffizienten der Umkehrung von Böttchers Karte: ψ(w)=w·Σ aₖ w^(−2k) mit ψ(w)²+c=ψ(w²) */
@@ -99,11 +106,17 @@ function male(t){if(!A.length)return;const t0=performance.now(),M=Mathe,g=y;g.se
  g.globalAlpha=1;dauer+=(performance.now()-t0-dauer)*.1;Look.regen=dauer}
 const verdeckt=()=>typeof Linsen!=='undefined'&&!!Linsen.offen;
 Look.probe=t=>male(t);return{bau,male,verdeckt}})();
-let t1=0,t2=0,run=false;function loop(t){if(!on()){run=false;return}requestAnimationFrame(loop);if(L.look==='stadt'&&t-t1>32&&scrollY<H){t1=t;frame()}if(L.look==='arkan'){if(t-t2>(arkan.verdeckt()?160:48)){t2=t;arkan.male(t*.001)}}else if(t-t2>(L.look!=='stadt'?50:80)){t2=t;fall()}}
+let t1=0,t2=0,run=false;
+/* Hinter Linsen und Listen ist vom Regen wenig zu sehen, dort reichen weniger Bilder */
+const ruhig=()=>arkan.verdeckt()||HANDY.matches&&!document.body.classList.contains('atWar');
+function loop(t){if(!on()){run=false;return}
+ if(L.look==='stadt'&&scrollY<H){frame(Math.min(3,Math.max(1,(t-t1)/40)));t1=t}
+ if(L.look==='arkan')arkan.male(t*.001);else if(t-t2>(L.look==='stadt'?75:36)){fall(Math.min(3,Math.max(1,(t-t2)/(L.look==='stadt'?80:50))));t2=t}
+ Look.spaeter(loop,ruhig()?160:L.look==='stadt'&&scrollY>=H?80:40)}
 const go=()=>{if(!run&&on()){run=true;requestAnimationFrame(loop)}};
 function apply(){R.dataset.look=L.look;farben();R.dataset.mv=L.mv?'an':'aus';$('#lk').textContent='Look: '+NAME[L.look];$('meta[name=theme-color]').content=THEMA[L.look];$('#mv').textContent=L.mv?'Bewegung an':'Bewegung aus';$('#mv').setAttribute('aria-pressed',L.mv);city();frame();glyphs();go();Look.melde()}
 const keep=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(_){}};
 $('#lk').onclick=()=>{L.look=LOOKS[(LOOKS.indexOf(L.look)+1)%LOOKS.length];keep();apply()};$('#mv').onclick=()=>{L.mv=!L.mv;keep();apply()};
 document.addEventListener('visibilitychange',go);let w0=0;new ResizeObserver(()=>{if(sky.clientWidth!==W||Math.abs(sky.clientHeight-H)>1){city();frame()}}).observe(sky);addEventListener('resize',()=>{if(innerWidth!==w0){w0=innerWidth;glyphs()}});
-w0=innerWidth;apply();document.fonts?.ready.then(glyphs);addEventListener('DOMContentLoaded',()=>{if(L.look==='arkan')glyphs()});
+w0=innerWidth;apply();document.fonts?.ready.then(()=>{if(L.look!=='arkan')glyphs()});addEventListener('DOMContentLoaded',()=>{if(L.look==='arkan')glyphs()});
 }

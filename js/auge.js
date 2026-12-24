@@ -291,8 +291,8 @@ const clamp01=v=>v<0?0:v>1?1:v;
 field.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||Look.id!=='arkan')return;const b=orbit.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/innerWidth,y=(e.clientY-b.top-b.height/2)/innerHeight;blick.zx=Math.max(-15,Math.min(15,x*42));blick.zy=Math.max(-7,Math.min(9,y*22))});
 field.addEventListener('pointerleave',()=>{blick.zx=blick.zy=0});
 function running(){return visible&&!field.hidden&&!document.hidden&&document.documentElement.dataset.mv==='an'}
-function loop(ts){raf=0;if(!running())return;if(ts-last>78){t+=Math.min(.15,(ts-last)*.001);last=ts;render()}raf=requestAnimationFrame(loop)}
-function run(){if(!running()){cancelAnimationFrame(raf);raf=0}else if(!raf)raf=requestAnimationFrame(loop)}
+function loop(ts){raf=0;if(!running())return;if(ts-last>60){t+=Math.min(.15,(ts-last)*.001);last=ts;render()}raf=Look.spaeter(loop,80)}
+function run(){if(!running()){Look.halt(raf);raf=0}else if(!raf)raf=Look.spaeter(loop,0)}
 groups.forEach((el,i)=>{el.addEventListener('pointerenter',()=>{active=i;render()});el.addEventListener('pointerleave',()=>{active=-1;render()})});
 new ResizeObserver(size).observe(orbit);
 new IntersectionObserver(es=>{visible=es[es.length-1].isIntersecting;run()}).observe(orbit);
