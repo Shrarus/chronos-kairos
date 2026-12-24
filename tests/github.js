@@ -2,7 +2,9 @@
    const gh=new GitHub(); T.auf({netz:gh.netz,lager:{'kairos2-zugang':ZU}}) */
 const crypto = require('crypto');
 const KOPF = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization, if-none-match, content-type, x-github-api-version', 'access-control-allow-methods': 'GET,PUT,POST', 'access-control-expose-headers': 'ETag, Retry-After, X-RateLimit-Remaining, X-RateLimit-Reset' };
-const sha = b => crypto.createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex');
+/* Neue Repositories benennen Dateien mit SHA-256, ältere mit SHA-1. Ohne Angabe gilt SHA-256, mit SHA1=1 davor das alte Verfahren. */
+const ART = process.env.SHA1 ? 'sha1' : 'sha256';
+const sha = b => crypto.createHash(ART).update(`blob ${b.length}\0`).update(b).digest('hex');
 const KEY = 'github_pat_TEST0000000000000000000000', ZU = { owner: 'mara-test', repo: 'kairos-daten', key: KEY, keep: true };
 
 class GitHub {
@@ -13,7 +15,7 @@ class GitHub {
   }
   get plan() { return this.repo.datei ? JSON.parse(this.repo.datei.toString()) : null; }
   leg(plan) { const b = Buffer.from(typeof plan === 'string' ? plan : JSON.stringify({ v: 2, cap: 13, x: {}, ...plan })); this.commit(b); }
-  commit(b) { this.repo.leer = false; this.repo.datei = b; this.repo.commits.unshift({ sha: crypto.randomBytes(20).toString('hex'), b, commit: { committer: { date: new Date().toISOString() } } }); }
+  commit(b) { this.repo.leer = false; this.repo.datei = b; this.repo.commits.unshift({ sha: crypto.randomBytes(ART === 'sha1' ? 20 : 32).toString('hex'), b, commit: { committer: { date: new Date().toISOString() } } }); }
   antwort(m, u, kopf, body) {
     const s = this.schluessel[(kopf.authorization || '').replace('Bearer ', '')], R = this.repo, J = (st, o, h = {}) => [st, o, h];
     if (!s || s.abgelaufen) return J(401, { message: 'Bad credentials' });

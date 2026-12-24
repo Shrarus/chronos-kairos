@@ -140,10 +140,12 @@ async function schreib(c,d,sha){
  return{ok:p.ok,w}}
 async function kennung(t){
  const E=new TextEncoder(),u=E.encode(t),k=E.encode('blob '+u.length+'\0'),b=new Uint8Array(k.length+u.length);b.set(k);b.set(u,k.length);
- try{return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',b)),z=>z.toString(16).padStart(2,'0')).join('')}catch(_){return''}}
+ /* Ältere Repositories benennen mit SHA-1, neue mit SHA-256. Vor der ersten Datei ist das nicht zu sehen, darum beide, mit Leerzeichen dazwischen. */
+ try{const l=[];for(const art of['SHA-1','SHA-256'])l.push(Array.from(new Uint8Array(await crypto.subtle.digest(art,b)),z=>z.toString(16).padStart(2,'0')).join(''));return l.join(' ')}catch(_){return''}}
+const heisst=(w,sha)=>!!sha&&w.split(' ').includes(sha);
 /* Liegt die Datei w bei GitHub, ist sie der letzte gemeinsame Stand, auch wenn ein anderes Gerät inzwischen weitergeschrieben hat */
 async function ankam(c,g,w){
- let R=g.sha===w?g.R:null;if(!R){const b=await call(c,'/git/blobs/'+w);if(b.ok)R=unpack(un64((await b.json()).content||''))}
+ let R=heisst(w,g.sha)?g.R:null;const id=w.split(' ').find(z=>z.length===g.sha.length);if(!R&&id){const b=await call(c,'/git/blobs/'+id);if(b.ok)R=unpack(un64((await b.json()).content||''))}
  if(cred!==c)return;load();if(W!==w)return;if(R)B=kopie(R);W='';store()}
 /* neu: beim Verbinden. Dann entsteht die Datei auch für einen leeren Plan, und fehlende Rechte fallen sofort auf. */
 async function round(c,neu){
@@ -157,7 +159,7 @@ async function round(c,neu){
   load();
   if(g&&W){await ankam(c,g,W);if(cred!==c)return}
   /* Beim Wiederholen: Der Versuch davor galt als abgelehnt, liegt aber dort */
-  if(mein&&g?.sha===mein){B=kopie(R);store()}
+  if(heisst(mein,g?.sha)){B=kopie(R);store()}
   const O=R?merge(B,D,R):D,neues=!same(D,O);
   if(R&&same(O,R)){D=O;B=kopie(R);store();if(neues||!n)fire(D);return}
   if(!R&&!neu&&!Object.keys(O.items).length&&!Object.keys(O.x).length){fire(D);return}
@@ -243,6 +245,6 @@ return{
  /* Frühere Fassungen aus dem Verlauf des privaten Repositorys */
  /* bis: nur Fassungen bis zu diesem Zeitpunkt (ISO). seite ab 1, neueste zuerst. */
  async verlauf({bis='',seite=1,zahl=60}={}){if(!cred)return[];const r=await call(cred,'/commits?'+new URLSearchParams({path:FILE,per_page:zahl,page:seite,...(bis?{until:bis}:{})}));if(r.status===409||r.status===404)return[];if(!r.ok)throw Error('Der Verlauf ließ sich nicht laden.');return(await r.json()).map(c=>({sha:String(c.sha),zeit:String(c.commit?.committer?.date||'')}))},
- async fassung(sha){if(!cred||!/^[0-9a-f]{40}$/.test(sha))throw Error('Diese Fassung ist nicht erreichbar.');const g=await lies(cred,'?ref='+sha);if(!g)throw Error('Diese Fassung ist nicht erreichbar.');return g.R},
+ async fassung(sha){if(!cred||!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(sha))throw Error('Diese Fassung ist nicht erreichbar.');const g=await lies(cred,'?ref='+sha);if(!g)throw Error('Diese Fassung ist nicht erreichbar.');return g.R},
  pack:()=>pack(D),unpack,merge}
 })();

@@ -15,6 +15,8 @@ const HELFER = ['lauf', 'lib'];
 const FAELLE = {
   alle: [{args: ['1440', 'arkan']}, {args: ['390', 'arkan']}, {args: ['844', 'nacht', '390']}],
   klick: [{}, {env: {HANDY: '1'}}, {env: {LEER: '1'}}],
+  abgleich: [{}, {env: {SHA1: '1'}}],
+  notfall: [{}, {env: {SHA1: '1'}}],
 };
 
 const wahl = process.argv.slice(2).filter(a => !a.startsWith('--')),
@@ -31,7 +33,7 @@ function auftraege(n, teile) {
     const da = spawnSync(process.execPath, [path.join(__dirname, n + '.js'), '--teile'], {encoding: 'utf8'})
       .stdout.trim()
       .split(' ');
-    return (teile || da).map(t => ({n, args: [t], name: n + ' ' + t, tempo: t === 'tempo'}));
+    return (FAELLE[n] || [{}]).flatMap(f => (teile || da).map(t => ({n, ...f, args: [t], name: [n, t, ...Object.keys(f.env || {})].join(' '), tempo: t === 'tempo'})));
   }
   return (FAELLE[n] || [{}]).map(f => ({n, ...f, name: [n, ...(f.args || []), ...Object.keys(f.env || {})].join(' ')}));
 }
