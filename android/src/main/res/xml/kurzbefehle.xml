@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dieselben vier wie in manifest.webmanifest -->
+<!-- The same four as in manifest.webmanifest -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:shortcutId="schlachtfeld"

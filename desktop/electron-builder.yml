@@ -1,0 +1,84 @@
+# Build plan for the packages, see README.md. The page itself exists only once in the repository: in the folder above this one.
+appId: io.github.shrarus.kairos
+productName: ChronOS Kairos
+copyright: Shrarus
+directories:
+  output: dist
+files:
+  - main.js
+  - preload.js
+  - claude.js
+  - package.json
+  - from: ..
+    to: web
+    filter: [index.html, manifest.webmanifest, 'css/*', 'js/*', 'fonts/*', 'icons/*']
+asar: true
+npmRebuild: false
+publish: null
+# Only English, so that a system in another language does not mix its own words into the page
+electronLanguages: [en-GB, en-US]
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+  loadBrowserProcessSpecificV8Snapshot: false
+  enableCookieEncryption: false
+
+win:
+  icon: icons/kairos.ico
+  executableName: Kairos
+  target: [nsis, portable]
+nsis:
+  artifactName: Kairos-Setup-${version}.${ext}
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  packElevateHelper: false
+  allowToChangeInstallationDirectory: true
+  installerLanguages: [en_US]
+  language: '1033'
+  shortcutName: Kairos
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  uninstallDisplayName: ChronOS Kairos
+  deleteAppDataOnUninstall: false
+  differentialPackage: false
+  include: windows/installer.nsh
+portable:
+  artifactName: Kairos-${version}-portable.${ext}
+
+linux:
+  icon: icons/linux
+  executableName: kairos
+  category: Office
+  maintainer: Shrarus (https://github.com/Shrarus/chronos-kairos)
+  synopsis: Goal planner for several years
+  description: Map of your plan, day plan, forecast and review. The plan stays on your devices.
+  target: [deb, pacman, AppImage]
+  desktop:
+    entry:
+      Name: Kairos
+      GenericName: Goal planner
+      Keywords: Planner;Goals;Calendar;Tasks;ChronOS;
+      StartupWMClass: kairos
+deb:
+  artifactName: kairos_${version}_amd64.${ext}
+  packageName: kairos
+  packageCategory: utils
+  depends: [libgtk-3-0, libnss3, libgbm1, libasound2, libcups2, libatspi2.0-0, libnotify4, xdg-utils]
+  recommends: []
+pacman:
+  artifactName: kairos-${version}-x86_64.pkg.tar.zst
+  packageName: kairos
+  compression: zstd
+  # Otherwise the description would have two lines, and pacman knows only one
+  fpm: ['--description=Goal planner for several years']
+  depends: [gtk3, nss, alsa-lib, libcups, mesa, at-spi2-core, libnotify, xdg-utils]
+# The newer runtime is part of the file itself and no longer needs libfuse2
+toolsets:
+  appimage: 1.0.3
+appImage:
+  artifactName: Kairos-${version}-x86_64.${ext}

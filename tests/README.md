@@ -1,66 +1,67 @@
 # Tests
 
-Alle Tests laufen in Chromium gegen die echte Seite, mit einem erfundenen Plan. Keiner spricht mit GitHub oder einem KI-Anbieter, beide werden nachgespielt.
+All tests run in Chromium against the real page, with an invented plan. None of them talks to GitHub or to an AI provider, both are simulated.
 
-## Einrichten
+## Set up
 
-Du brauchst Node 22 oder neuer und Python 3.10 oder neuer. Im Ordner des Projekts:
+You need Node 22 or later and Python 3.10 or later. In the folder of the project:
 
 ```sh
 npm install --no-save playwright@1.63.0
 npx playwright install chromium
 ```
 
-## Ausführen
+## Run
 
 ```sh
-node tests/lauf.js                    # alles, höchstens zwei Browser zugleich
-node tests/lauf.js --ohne-tempo       # ohne Zeitmessungen, für langsame Rechner
-node tests/lauf.js bruch ki           # nur diese Dateien
-node tests/lauf.js bruch:zonen,netz   # nur diese Teile einer Datei
-node tests/bruch.js zonen             # ein Teil direkt, mit allen Meldungen
+node tests/run.js                    # everything, at most two browsers at a time
+node tests/run.js --no-timing       # without time measurements, for slow computers
+node tests/run.js bruch ki           # only these files
+node tests/run.js bruch:zonen,netz   # only these parts of one file
+node tests/faults.js zonen             # one part directly, with all messages
 ```
 
-Gezeigt werden nur Fehler und eine Zusammenfassung. Der Rückgabewert ist 1, sobald etwas fehlschlägt.
+Only errors and a summary are shown. The exit code is 1 as soon as something fails.
 
-## Was wo geprüft wird
+## What is checked where
 
-| Datei | Inhalt |
+| File | Content |
 |---|---|
-| `alle.js`, `klick.js` | jede Ansicht ohne Meldung und ohne seitlichen Überlauf, echte Klicks und Tipps |
-| `karte.js`, `rahmen.js` | Schlachtfeld und der gemeinsame Rahmen der Linsen |
-| `bruch.js`, `wasser.js`, `visier.js`, `gefuege.js`, `chronik.js` | die fünf Linsen, mit kleinen Plänen, deren Ergebnis von Hand feststeht |
-| `mathe.js`, `wasser-rechnung.js` | Rechenwerk ohne Browser |
-| `look.js` | drei Looks: Breite, Kontrast, Bewegung |
-| `ki.js`, `ki-plan.js`, `mod-ki.js`, `auswertung.js` | Anbieter, Prüfung der Vorschläge, Gespräch, Auswertung |
-| `abo.js` | Claude-Abo über Claude Code: Seite „Verbindung“ in allen Zuständen, Gespräch, Fehler. Die Verbindung selbst prüft `programm/tests/claude.js` |
-| `abgleich.js`, `geraete.js`, `offline.js` | GitHub, weiteres Gerät, Installation, neue Fassungen |
-| `notfall.js` | Funkloch beim Speichern, offene Fenster, alte Sicherungen, volle Speicher, kaputte `plan.json` |
-| `programm.js` | `js/programm.js`: im Browser ändert sich nichts, mit nachgespieltem Programm fehlt, was nur im Browser Sinn ergibt |
-| `start.js`, `handy.js` | erster Start, Bedienung am Handy |
-| `android.js` | die Brücke zwischen Seite und Android-App, mit einer nachgespielten App. Die App selbst prüft `android/pruefung/` im Emulator |
-| `jahre.js` | Jahre folgen dem Plan, auch 2031, mit altem Plan und nach einem Tippfehler |
-| `einzeldatei.js`, `pruefen.js` | die Werkzeuge `einzeldatei.py` und `pruefen.py` |
-| `doku.js` | die Beispiele aus `docs/aufbau.md` laufen wirklich |
+| `views.js`, `clicks.js` | every view without a message and without sideways overflow, real clicks and taps |
+| `input.js` | quick entry and search in English and German: every line of a group must mean the same |
+| `map.js`, `frame.js` | battlefield and the shared frame of the lenses |
+| `faults.js`, `resources.js`, `targeting.js`, `lattice.js`, `chronicle.js` | the five lenses, with small plans whose result was worked out by hand |
+| `maths.js`, `resources-maths.js` | calculations without a browser |
+| `look.js` | three looks: width, contrast, motion |
+| `ai.js`, `ai-plan.js`, `mod-ai.js`, `evaluation.js` | providers, checking of proposals, chat, evaluation |
+| `subscription.js` | Claude subscription through Claude Code: the page “Connection” in all states, chat, errors. The connection itself is checked by `desktop/tests/claude.js` |
+| `sync.js`, `devices.js`, `offline.js` | GitHub, second device, installation, new versions |
+| `recovery.js` | no signal while saving, open windows, old backups, full storage, a broken `plan.json` |
+| `shell.js` | `js/shell.js`: nothing changes in the browser, and with a simulated program everything is missing that makes sense only in a browser |
+| `start.js`, `phone.js` | first start, use on the phone |
+| `android.js` | the bridge between the page and the Android app, with a simulated app. The app itself is checked by `android/check/` in the emulator |
+| `years.js` | years follow the plan, also in 2031, with an old plan and after a typo |
+| `onefile.js`, `check.js` | the tools `onefile.py` and `check.py` |
+| `docs.js` | the examples from `docs/architecture.md` really run |
 
-Hilfen: `lib.js` (Server, Browser, `ok`), `daten.js` und `daten-reich.js` (erfundene Pläne), `ki-server.js` (nachgespielte KI-Anbieter), `github.js` (nachgespieltes GitHub).
+Helpers: `lib.js` (server, browser, `ok`), `data.js` and `data-rich.js` (invented plans), `ai-server.js` (simulated AI providers), `github.js` (simulated GitHub).
 
-## Einen Test schreiben
+## Write a test
 
 ```js
 const T = require('./lib'), {ok, D} = T;
 T.teile({
   zahl: async () => {
     const t = await T.auf({w: 390, h: 844, touch: true, plan: D.plan({n: 60}), jetzt: D.HEUTE + 'T10:00:00', ansicht: 'heute'});
-    ok('zeigt den ersten Schritt', await t.p.evaluate(() => P.open().length > 0));
-    ok('kein Überlauf', await t.ueber() <= 0);
+    ok('shows the first step', await t.p.evaluate(() => P.open().length > 0));
+    ok('no overflow', await t.ueber() <= 0);
   },
 });
 ```
 
-- Jede Warnung in der Konsole und jede Anfrage an einen fremden Rechner lässt den Test scheitern. Anfragen beantwortet die Angabe `netz`.
-- `jetzt` hält die Uhr an. Weiter geht sie mit `t.p.clock.runFor(ms)`.
-- Mit leerem Plan zeigt die Karte zuerst die Auswahl für den Start. `ui: {start: {weg: 1}}` lässt sie weg.
-- Bilder landen in `.bild/`, das nicht ins Repository kommt: `await t.bild('name')`.
-- Prüfe Verhalten und Zahlen, nicht das Aussehen eines Bildes. Rechne kleine Pläne von Hand nach.
-- Nur erfundene Daten. Was wie ein Schlüssel aussieht, setzt der Test erst im Speicher zusammen, sonst meldet es `werkzeug/pruefen.py`.
+- Every warning in the console and every request to another host makes the test fail. The option `netz` answers requests.
+- `jetzt` stops the clock. `t.p.clock.runFor(ms)` moves it on.
+- With an empty plan the map first shows the choice for the start. `ui: {start: {weg: 1}}` leaves it out.
+- Pictures go to `.bild/`, which is not committed: `await t.bild('name')`.
+- Check behavior and numbers, not the look of a picture. Work out small plans by hand.
+- Invented data only. Anything that looks like a key is put together by the test in memory, otherwise `tools/check.py` reports it.
