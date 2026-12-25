@@ -12,8 +12,9 @@
 /* ---- One real button per mission, for keyboard and screen reader. The pointer goes to the light below. ---- */
 .mb-t{position:absolute;left:0;top:0;pointer-events:none;border-radius:50%;background:none;border:0;min-height:0;min-width:0;padding:0;will-change:transform}
 .mb-t:focus-visible{outline:2px solid var(--act);outline-offset:4px}
-.mb-t>span{position:absolute;top:calc(100% + 6px);left:50%;translate:-50% 0;width:max-content;max-width:154px;padding:4px 8px;text-align:center;background:color-mix(in srgb,var(--ground) 84%,transparent);border-top:1px solid var(--c)}
-.mb-t em,.mb-t i{font-style:normal}.mb-t b{display:block;font:600 13px/1.2 var(--fd);color:var(--ink);text-wrap:balance}.mb-t small{font:500 12px/1.3 var(--fm);color:var(--mut)}.mb-t small.late{color:var(--feind)}
+/* With Logos a plate only gets its number, always in the same size. The words are in the panel and in the pop-up (css/board-ritual.css). */
+.mb-t>span{position:absolute;left:50%;top:100%;translate:-50% 3px;min-width:26px;padding:2px 6px;text-align:center;font:600 14px/1.45 var(--ft);color:var(--ink);background:color-mix(in srgb,var(--ground) 88%,transparent);border:1px solid var(--c)}
+.mb-t[aria-pressed=true]{z-index:1}
 /* ---- The consoles ---- */
 .mb-k,.mb-lg{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:46px;height:46px;padding:0;color:var(--act);background:color-mix(in srgb,var(--ground) 80%,transparent);border:1px solid var(--mbs);cursor:pointer}
 .mb-k>span{display:none}.mb-k svg,.mb-h svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.mb-k .zs-b,.mb-h .zs-b,.mb-om .zs-b,.mb-key .zs-b{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -60,7 +61,6 @@
 .mb-wege{display:grid;gap:8px;margin-top:12px}
 @media(max-width:1500px){.mb.logos:has(.mb-wahl:not([hidden])) #mbDreh{display:none}}
 @media(max-width:1000px){.mb-logos{width:min(400px,54%)}.mb.logos :is(.mb-or,.mb-un){right:calc(min(400px,54%) + 12px)}.mb.logos .mb-wahl{left:calc((100% - min(400px,54%))/2)}}
-.viel .mb-t:not([aria-pressed=true])>span{padding:1px 5px;top:100%}.viel .mb-t:not([aria-pressed=true]) :is(em,i){display:none}.mb-t[aria-pressed=true]{z-index:1}
 /* ---- Phone ---- */
 @media(max-width:760px){
  .mb-ol{left:8px;top:8px}.mb-or{right:8px;top:8px;gap:6px}.mb-k{min-width:44px;height:44px}.mb-lg{height:44px;padding:0 14px}
@@ -68,9 +68,7 @@
  .mb-probeL{top:62px;left:8px;right:8px;bottom:auto;translate:none;width:auto;flex-direction:row;align-items:center;gap:4px;padding:5px 7px}.mb-probeL .mb-k{width:auto;flex:1;min-width:40px}.mb-vgl{height:36px;flex:1.2;min-width:44px}.mb-h{display:flex;align-items:center}.mb-h .mb-pf{min-width:40px;height:40px}.mb-h svg{display:none}
  .mb-logos,.mb.logos .mb-logos{left:0;right:0;top:auto;width:auto;height:58%;padding-inline:16px;border-left:0;border-top:1px solid var(--act)}.mb-lh{margin-inline:-16px;padding-inline:16px}
  .mb.logos :is(.mb-or){right:8px}.mb.logos .mb-un{right:8px;bottom:calc(58% + 8px)}.mb.logos .mb-wahl{left:auto;right:60px;bottom:calc(58% + 8px)}
- .mb-t>span{max-width:none;padding:1px 5px;top:100%}.mb-t b{font-size:12px}.mb-t b em{display:none}.mb-t small{font-size:11px}.mb-t small i{display:none}.mb-t[aria-pressed=true]{z-index:1}.mb-t[aria-pressed=true]>span{max-width:130px}.mb-t[aria-pressed=true] b em{display:inline}
 }
 @media(max-height:500px) and (min-width:560px){.mb-logos,.mb.logos .mb-logos{left:auto;top:0;height:auto;width:50%;border-top:0;border-left:1px solid var(--mbs)}.mb{height:max(260px,calc(100dvh - var(--mbo,0px) - var(--unten,0px)))}.mb.logos :is(.mb-or,.mb-un){right:calc(50% + 8px);bottom:auto}.mb.logos .mb-un{bottom:8px}.mb-probeL{top:62px;translate:none;left:8px;width:56px;flex-direction:column;align-items:stretch;gap:2px;padding:3px 5px}.mb-probeL .mb-k{height:40px;border:0;clip-path:none}.mb-vgl,.mb-h svg{display:none}.mb-h{display:grid}.mb-h .mb-pf{width:100%;height:36px}
- #mbDreh{display:none}.mb-ol{left:8px;top:8px}.mb-or{right:8px;top:8px}.mb-un{right:8px;bottom:8px}.mb-wahl{bottom:8px}.mb.logos .mb-wahl{left:calc(25% + 14px)}
- .mb-t:not([aria-pressed=true])>span{padding:1px 5px;top:100%}.mb-t:not([aria-pressed=true]) :is(em,i){display:none}}
+ #mbDreh{display:none}.mb-ol{left:8px;top:8px}.mb-or{right:8px;top:8px}.mb-un{right:8px;bottom:8px}.mb-wahl{bottom:8px}.mb.logos .mb-wahl{left:calc(25% + 14px)}}
 @media(prefers-reduced-transparency:reduce){.mb-logos,.mb-k,.mb-probeL{background:var(--ground)}.mb-raster{display:none}}
