@@ -25,7 +25,7 @@ const quasi=(x,y,n=7,phase=0)=>{let s=0;for(let k=0;k<n;k++){const a=Math.PI*k/n
 /* Gielis superformula: radius for an angle */
 const superformel=(w,m,n1,n2,n3,a=1,b=1)=>{const r=Math.pow(Math.pow(Math.abs(Math.cos(m*w/4)/a),n2)+Math.pow(Math.abs(Math.sin(m*w/4)/b),n3),-1/n1);return isFinite(r)?r:0};
 /* Seal from a text: letters become numbers and are connected on a magic square (order 3, 5 or 7), like old planetary seals.
-   Result: polyline of [x,y] in −1..1, first point a circle, last point a crossbar. */
+   Result: polyline of [x,y] in −1..1, first point a circle, last point a crossbar. The square of order 5 is the one of Mars in Agrippa. */
 const QUADRAT={3:[4,9,2,3,5,7,8,1,6],5:[11,24,7,20,3,4,12,25,8,16,17,5,13,21,9,10,18,1,14,22,23,6,19,2,15],
  7:[22,47,16,41,10,35,4,5,23,48,17,42,11,29,30,6,24,49,18,36,12,13,31,7,25,43,19,37,38,14,32,1,26,44,20,21,39,8,33,2,27,45,46,15,40,9,34,3,28]};
 const siegel=(text,ord=5,max=9)=>{const q=QUADRAT[ord],n=ord*ord,z=[];let h=0;
@@ -169,6 +169,6 @@ const logistisch=(X,y,w,m0,s0)=>{const n=m0.length,b=Float64Array.from(m0);let L
  return{b,L}};
 /* Probability for the features x with its 80% range. Uncertain weights pull it towards the middle (MacKay). */
 const logitWert=({b,L},x)=>{let m=0;for(let i=0;i<b.length;i++)m+=b[i]*x[i];const v=loese(L,x);let s=0;for(let i=0;i<b.length;i++)s+=v[i]*x[i];const d=1.2816*Math.sqrt(s);return{p:sigmoid(m/Math.sqrt(1+Math.PI*s/8)),u:sigmoid(m-d),o:sigmoid(m+d),m}};
-return{TAU,PHI,GOLD,clamp,mix,weich,aus,einaus,hash,rng,halton,rauschen,fbm,grat,phyllotaxis,quasi,superformel,siegel,abst,delaunay,kantenAus,voronoi,flaeche,imVieleck,huelle,aura,
+return{TAU,PHI,GOLD,QUADRAT,clamp,mix,weich,aus,einaus,hash,rng,halton,rauschen,fbm,grat,phyllotaxis,quasi,superformel,siegel,abst,delaunay,kantenAus,voronoi,flaeche,imVieleck,huelle,aura,
  vereinigung,spannbaum,persistenz,haeufungen,gelenke,spektral,dichte,isolinien,stroemung,rk4,mal,durch,moebius,hypAbst,hypRadius,geodaete,pflasterung,julia,mandelbrot,kardioide,bruchlinie,apollonius,lorenz,hopf,koerper,drehe,koerperLinien,wilson,quantil,entropie,normal,normalInv,gemeinsam,cholesky,loese,sigmoid,logistisch,logitWert};
 })();

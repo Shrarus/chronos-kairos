@@ -2014,8 +2014,6 @@ dialog{background:var(--bg);box-shadow:0 10px 60px #000b}
 #theatre #detailZ{font-size:12px;text-transform:uppercase;letter-spacing:.02em;color:var(--mut)}
 #theatre #clearZ{color:var(--act);min-width:43px;min-height:43px}
 #theatre.expanded{--scope:calc(100svh - 50px)!important}
-#theatre.expanded .fieldgrid{opacity:0;visibility:hidden}
-#field #theatre.expanded #land{top:-13%}
 @media(max-width:1199px){
  #field #theatre{--scope:clamp(540px,calc(100svh - 262px),1100px)}
  #field .fieldgrid .sector{grid-template-columns:30px 34px 1fr auto;gap:2px 4px;padding-inline:6px}
@@ -2094,7 +2092,6 @@ dialog{background:var(--bg);box-shadow:0 10px 60px #000b}
 #theatre #warClock{bottom:7px}
 #theatre #intel{bottom:46px}
 #theatre #intel:not([hidden]){display:flex}
-#field #theatre.expanded #land{top:-13%}
 #field #theatre .sector{min-height:0}
 #field #theatre .sector[aria-pressed=true]::after{right:1px;font-size:9px}
 @media(max-width:760px){

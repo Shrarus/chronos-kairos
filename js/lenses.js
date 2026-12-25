@@ -49,7 +49,7 @@ function ort(id){const m=Karte.mass;if(!m||!Karte.pr)return null;
  if(m.mobil){const n=REIHE.indexOf(id);return{x:m.W*(.1+.2*n),y:m.H*(id==='chronik'?.165:.19),s:id==='chronik'?.82:1,fern:id==='chronik'}}
  if(id==='chronik')return{x:m.W*(.755-m.yaw*.16),y:Math.max(46,m.H*(.165+(.69-m.pitch)*.1)),s:.72,fern:true};
  const p=Karte.pr(...PLATZ[id],0);return{x:M.clamp(p[0],50,m.W-50),y:M.clamp(p[1]-(m.H<340&&(id==='bruch'||id==='gefuege')?26:0),m.H*.2,m.H-64),s:1+.12*(p[2]||0),fern:false}}
-function setzen(){if(O.offen)return;for(const b of male.querySelectorAll('.mal[data-linse]')){const p=b.dataset.linse&&ort(b.dataset.linse);if(!p)continue;const o=land.offsetTop;b.style.left=Math.round(p.x)+'px';b.style.top=Math.round(p.y+o)+'px';b.style.setProperty('--s',p.s);b.classList.toggle('fern',p.fern)}}
+function setzen(){if(O.offen)return;for(const b of male.querySelectorAll('.mal[data-linse]')){const p=b.dataset.linse&&ort(b.dataset.linse);if(!p)continue;const o=land.offsetTop;b.style.left=Math.round(p.x)+'px';b.style.top=Math.round(p.y+o)+'px';b.style.setProperty('--s',p.s);b.classList.toggle('fern',p.fern);const l=L.get(b.dataset.linse),w=l.hinweis?.();if(w){b.dataset.tip=l.name+'\n'+l.frage+'\n'+w;b.setAttribute('aria-description',w)}}}
 /* Draws a structure point: platonic solid with the sign of the lens */
 const PFAD=new Map(),pfad=d=>{if(!PFAD.has(d))PFAD.set(d,new Path2D(d));return PFAD.get(d)};
 function zeichen(c,l,x,y,r,col){c.save();c.translate(x,y);c.scale(r/12,r/12);c.translate(-12,-12);c.strokeStyle=c.fillStyle=col;c.lineWidth=1.7;c.lineJoin=c.lineCap='round';if(l.zeichenFuellung)c.fill(pfad(l.zeichenFuellung));if(l.zeichen)c.stroke(pfad(l.zeichen));c.restore()}

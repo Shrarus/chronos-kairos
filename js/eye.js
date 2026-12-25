@@ -191,7 +191,7 @@ function render(){
  }
  for(let i=0;i<4;i++){c.save();c.rotate(i*TAU/4);line([[-5,-168],[0,-151],[5,-168],[0,-164],[-5,-168]],red,.92,1.4);line([[0,-148],[0,-83]],a,.5);c.restore()}
   /* ASCII grid with a curved lid and a mechanical iris turning the other way */
- const blink=1-.93*Math.pow(Math.max(0,Math.cos(t*.56+2.6)),105),shift=5*Math.sin(t*.43)*Math.sin(t*.9),pupil=10+1.4*Math.sin(t*1.32);
+ const blink=1-.93*Math.pow(Math.max(0,Math.cos(t*.56+2.6)),105),shift=5*Math.sin(t*.43)*Math.sin(t*.9)*(1-Math.abs(blick.zx)/16)+(blick.x+=(blick.zx-blick.x)*.14),pupil=10+1.4*Math.sin(t*1.32);
  const step=scale<.72?4.2:3.38,sy=step*1.5;
  c.textAlign='center';c.textBaseline='middle';c.font='600 '+(step*1.66)+'px "JetBrains Mono",Zeichen, monospace';
  for(let j=-Math.ceil(59/sy);j<=59/sy;j++){
@@ -314,13 +314,20 @@ function arkan(){
   for(const[b,x0,x1,y,f,lit]of texte){const br=abs(x1-x0);if(br<64)continue;c.fillStyle=f;for(let k=0;k<8;k++){c.globalAlpha=lit?1:b[k]==='1'?.85:.38;c.fillText(b[k],x0+(x1-x0)*(.33+.66*k/7),y)}}}
  c.globalAlpha=1}
 const clamp01=v=>v<0?0:v>1?1:v;
-field.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||Look.id!=='arkan')return;const b=orbit.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/innerWidth,y=(e.clientY-b.top-b.height/2)/innerHeight;blick.zx=Math.max(-15,Math.min(15,x*42));blick.zy=Math.max(-7,Math.min(9,y*22))});
+field.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const b=orbit.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/innerWidth,y=(e.clientY-b.top-b.height/2)/innerHeight;blick.zx=Math.max(-15,Math.min(15,x*42));blick.zy=Math.max(-7,Math.min(9,y*22))});
 field.addEventListener('pointerleave',()=>{blick.zx=blick.zy=0});
 Auge.schau=(x,y)=>{blick.zx=x*15;blick.zy=y*8};
 function running(){return visible&&!field.hidden&&!document.hidden&&document.documentElement.dataset.mv==='an'&&!Look.spar}
 function loop(ts){raf=0;if(!running())return;if(ts-last>60){t+=Math.min(.15,(ts-last)*.001);last=ts;render()}raf=Look.spaeter(loop,80)}
 function run(){if(!running()){Look.halt(raf);raf=0}else if(!raf)raf=Look.spaeter(loop,0)}
 groups.forEach((el,i)=>{el.addEventListener('pointerenter',()=>{active=i;render()});el.addEventListener('pointerleave',()=>{active=-1;render()})});
+/* Pointing at the ring: the area whose arc lies there lights up and its name appears as a tip. In the full view the panels beside the eye are missing, there this is the way to the names.
+   richtung: middle of the arc of area i and half the angle that belongs to it, first half of the areas on the left, the rest on the right */
+const richtung=i=>{const L=Math.ceil(groups.length/2),li=i<L,m=li?L:groups.length-L,j=li?i:i-L;return[(li?Math.PI:0)+(li?-1:1)*(j-(m-1)/2)*2.52/m,1.26/m]},titel=orbit.title;
+function ringBei(x,y){const R=Math.min(h*.482,w*.474),r=Math.hypot(x,y)/R,p=Math.atan2(y,x);if(w<130||r<.8||r>1.08)return-1;return groups.findIndex((_,i)=>{const[a,b]=richtung(i);return Math.abs(Math.atan2(Math.sin(p-a),Math.cos(p-a)))<=b})}
+const ringAn=i=>{if(i===active)return;active=i;const n=counts[i]?.n;if(i<0){delete orbit.dataset.tip;orbit.title=titel}else{orbit.dataset.tip=P.AREA[groups[i].dataset.sector]+(n==null?'':'\n'+P.pl(n,'open step','open steps'));orbit.title=''}render()};
+orbit.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const b=orbit.getBoundingClientRect();ringAn(ringBei(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2))});
+orbit.addEventListener('pointerleave',()=>ringAn(-1));
 new ResizeObserver(size).observe(orbit);
 new IntersectionObserver(es=>{visible=es[es.length-1].isIntersecting;run()}).observe(orbit);
 new MutationObserver(()=>{size();run()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-look','data-mv']});

@@ -64,6 +64,7 @@ The app started in German. The interface, the comments and the documents are Eng
 | `js/ai.js`, `js/ai-plan.js`, `js/mod-ai.js`, `js/mod-evaluation.js` | the AI, see below |
 | `js/maths.js` | pure math: geometry, statistics, networks, fractals |
 | `js/eye.js`, `js/map.js` | the battlefield |
+| `js/aim.js` | the apparatus of Targeting on the battlefield, on a canvas of its own above the map. `js/map.js` hands over the projection with `Visier.ruhe(K)` after every redraw and says with `Visier.zeige(true)` that somebody points at it |
 | `js/mod-forecast.js` | how likely each deadline is missed, learned from the earlier ones, and what is deliberately not part of it |
 | `js/signs.js` | the alchemical signs of the arcane rain, origins in `docs/signs.md` |
 | `js/rain.js` | the arcane rain: falling signs, edges they break at, what is highlighted, the cards and how one is chosen, see `docs/signs.md` |

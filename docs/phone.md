@@ -50,6 +50,8 @@ How firmly you have to shake can be set in three levels. Walking, typing, drivin
 
 **Tilting** moves the landscape and the lenses a little, and the eye looks to where the phone leans. In Targeting you can steer the sight this way if you turn that on.
 
+**Keeping a finger on Targeting** below the map shows its astrolabe, the seal around the first step and the course through the next ones. A short tap opens the lens as before.
+
 **Face down** (off at first): put the phone on its face, and the timer for the current step starts. Turn it back, and the timer pauses.
 
 ## Only in the Android app

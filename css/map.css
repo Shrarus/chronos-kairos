@@ -6,7 +6,7 @@
 /* Structure points lie above the terrain, their names stay easy to read */
 #male .mal>span{border-radius:2px}
 #male .mal.fern>span{font-size:14px}#male .mal.fern>b{font-size:15px}
-/* Large view: no eye, the map starts higher up */
+/* Large view: the panels beside the eye are gone, the key moves up (eye: css/aim.css) */
 #theatre.expanded #keyZ{top:60px}
 /* Only on the phone: sentence, tools and card from below (js/map-phone.js) */
 #lageZ,#werkZ,#karteZ{display:none}
@@ -95,7 +95,7 @@
  :root[data-look] body.atWar.mit-ban #field #theatre:not(.linse){--ot:0px;top:var(--ban,0px)}
  /* Large view: only the landscape and its tools */
  :root[data-look] #field #theatre.expanded:not(.linse){--zr:0px;--lr:0px;inset:0;z-index:12}
- #field #theatre.expanded:not(.linse) :is(#male,#signalZ,.spans,.layers,#lageZ,.fieldgrid){display:none!important}
+ #field #theatre.expanded:not(.linse) :is(#male,#signalZ,.spans,.layers,#lageZ){display:none!important}
  #field #theatre.expanded:not(.linse) :is(#cameraZ,#werkZ){bottom:calc(8px + env(safe-area-inset-bottom,0px))}
  :root[data-look] #field #theatre.expanded:not(.linse) #cameraZ #expandZ{background:var(--act);color:var(--actink);border-radius:50%}
  body.karte-gross{--unten:0px}body.karte-gross :is(#tabs,#hn-bar,#new){visibility:hidden}
