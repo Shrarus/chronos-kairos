@@ -1,8 +1,8 @@
 /* The areas of the plan: own ones, names, colors, order, symbols, moving goals, undo, two devices, and one to twelve areas in every view.
    Parts: node tests/areas.js alt,daten,blatt,umzug,symbole,wahl,sync,text,feld,feld2,breit,handy,brett,looks,farben */
 const T=require('./lib'),{ok,D}=T,{GitHub,ZU}=require('./github'),jetzt=D.HEUTE+'T10:00:00',SECHS=['beruf','studium','sicht','geld','projekt','leben'];
-/* The clock of the page is simulated, but a dialog reports its closing in real time */
-const lauf=async(p,ms=300)=>{await p.clock.runFor(ms);await p.waitForTimeout(30);await p.clock.runFor(60)};
+/* The clock of the page is simulated, but a dialog reports its closing in real time, on a busy computer late. A closed sheet that is still in the page has not reported yet. */
+const lauf=async(p,ms=300)=>{await p.clock.runFor(ms);await p.waitForTimeout(30);for(let i=0;i<200&&await p.evaluate(()=>!!document.querySelector('dialog:not([open]):not([id])'));i++)await p.waitForTimeout(20);await p.clock.runFor(60)};
 /* The order of properties does not count, the order of lists does */
 const J=JSON.stringify,glatt=o=>Array.isArray(o)?o.map(glatt):o&&typeof o==='object'?Object.keys(o).sort().map(k=>[k,glatt(o[k])]):o,gleich=(a,b)=>J(glatt(a))===J(glatt(b));
 /* Two sets that exist only here: signs from js/signs.js. The real ones are in js/symbols-1.js to symbols-3.js and may change without touching this test. */
