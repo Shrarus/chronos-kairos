@@ -177,6 +177,15 @@ T.teile({
     ok('the page says nothing about it', !/tarot|arcana|reversed|upright/i.test(hinweis), hinweis.match(/.{30}(tarot|arcana|reversed|upright).{30}/i)?.[0]);
     ok('the document says that the meaning is not written down', /deliberately not written down/.test(fs.readFileSync(path.join(T.WURZEL, 'docs/signs.md'), 'utf8')));
   },
+  /* The highlight moves on: the card of the first thing goes, the next one gets its own */
+  wechsel: async () => {
+    const {p} = await auf({ansicht: 'schlachtfeld', plan: LEICHT()}), ph = () => p.evaluate(() => Regen.karte?.ph || ''), nr = id => p.evaluate(id => {const w = Regen.wahl(Regen.lage({art: 'bereich', id})); return [w.n, w.um].join()}, id), da = () => p.evaluate(() => Regen.karte && [Regen.karte.n, Regen.karte.um].join());
+    await lauf(p, 6500); await p.hover('.sector[data-sector="leben"]'); for (let i = 0; i < 50 && await ph() !== 'steht'; i++) await p.clock.runFor(200);
+    ok('the first area has its card', await ph() === 'steht' && await da() === await nr('leben'), [await ph(), await da(), await nr('leben')]);
+    await p.hover('.sector[data-sector="geld"]'); await lauf(p, 1600); ok('it goes when another area is highlighted', ['faellt', ''].includes(await ph()), await ph());
+    for (let i = 0; i < 120 && await ph() !== 'steht'; i++) await p.clock.runFor(200);
+    ok('the other area gets its own', await ph() === 'steht' && await da() === await nr('geld') && await nr('geld') !== await nr('leben'), [await ph(), await da(), await nr('geld')]);
+  },
   /* Above an open sheet, and in the other looks */
   blatt: async () => {
     const {p, c} = await auf(); await lauf(p, 6500);

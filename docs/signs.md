@@ -34,7 +34,7 @@ If something stays highlighted, the pixels over it can form a card: one of the 2
 
 The cards are computed from the state of what you highlight. The same state gives the same card, upright or reversed. Chance has no part in it. What each card stands for is deliberately not written down, neither here nor in the app.
 
-A card lies in a free place, leaves all text and buttons clear, takes no click and disappears after a few seconds, or at once when you type, click or scroll. There is never more than one, and half a minute of rest follows, less when you highlight something new for longer. In power saving there are none. Without motion the card simply stands there for a moment.
+A card lies in a free place, leaves all text and buttons clear, takes no click and disappears after a few seconds, or at once when you type, click, scroll or highlight something else. There is never more than one, and half a minute of rest follows, less when you highlight something new for longer. In power saving there are none. Without motion the card simply stands there for a moment.
 
 Apart from these cards the rain means nothing for your plan. On the [Mission Board](mission-board.md#the-omens) some of the same signs do have a meaning. The signs of the six areas, in the eye and on the peaks, are something else: the app computes them from the name of the area.
 

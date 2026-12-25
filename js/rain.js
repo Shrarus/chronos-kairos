@@ -228,6 +228,8 @@ function was(){const j=jetzt();if(Zg.maus&&Zg.x>=0){if(j-Zg.t<.4)return Hl.maus?
 /* About five times a second: which zone is it, and is it time for a card. One at a time; after a card PAUSE seconds of rest, less when something new stays highlighted, the same thing not again before NOCHMAL. */
 const PAUSE=30,NOCHMAL=90;
 function schau(){const j=jetzt(),w=was();if(!w){if(Hl.key)Hl={key:'',seit:j,th:null,r:null}}else{const key=(w.th?.art||'')+w.key;Hl={...w,key:w.key,k2:key,seit:key===Hl.k2?Hl.seit:j}}
+ /* A card belongs to what was highlighted when it began. Whoever has moved on to something else must not take it for the card of that */
+ if(Ka&&Ka.key!=='zeig'&&Hl.th&&Hl.k2!==Ka.key&&j-Hl.seit>.6)loese(true);
  const r=Hl.r;Zn=r&&r.y1>8&&r.y0<H-8?{x0:Math.max(0,r.x0),x1:Math.min(B,r.x1),y0:Math.max(6,r.y0),y1:Math.min(H,r.y1)}:null;
  if(!Ka&&Zn&&Hl.th&&darf(j)){const f=lage(Hl.th);if(f){const w=wahl(f);beginne(w.n,w.um)}else zuletzt={key:Hl.k2,t:j-PAUSE}}}
 function darf(j){if(Zg.druck||j-Zg.tipp<15||j-start0<6||document.body.classList.contains('zieht')||$('#anfang[open]'))return false;const d=j-Hl.seit,s=j-zuletzt.t;return Hl.k2===zuletzt.key?s>NOCHMAL&&d>2.5:s>PAUSE?d>1.6:s>12&&d>4.5}
