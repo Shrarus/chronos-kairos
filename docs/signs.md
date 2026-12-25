@@ -20,15 +20,20 @@ Rules for this list:
 | China | 27 | The eight trigrams, among them true yang (lead) and true yin (mercury). The twelve sovereign hexagrams, which set the phases of the fire: yang grows line by line and recedes again. The characters for cinnabar and elixir, for mercury and for the five agents | Fabrizio Pregadio, [Alchemy and cosmology](https://goldenelixir.com/jindan/jindan_intro_2.html), [fire phases](https://goldenelixir.com/jindan/ill_firephases.html) |
 | Buddhist Asia | 2 | The five elements stacked as a tower (gorintō, stupa) and the jewel for the ether. Signs of the elements, not a table of alchemy | [Gorintō](https://en.wikipedia.org/wiki/Gorint%C5%8D) |
 
-Now and then the falling drops gather into one of six emblems:
+## How they fall
 
-1. The ouroboros, the serpent that eats its tail, after Cleopatra the Alchemist.
-2. Circle, square, triangle, circle: the stone of the philosophers after Michael Maier, Atalanta fugiens, 1618, [emblem 21](https://furnaceandfugue.org/essays/oosterhoff).
-3. The twelve fire phases as a ring of hexagrams, with water above fire in the middle.
-4. The square of three, its numbers as dots: 4 9 2, 3 5 7, 8 1 6.
-5. Sulfur, mercury and salt, the three primes of Paracelsus.
-6. The seven metals around a star with seven points, in the order of their planets.
+The calculation is in `js/rain.js`.
 
-Emblems 3, 5 and 6 are arrangements made for this app out of the historical signs.
+- Every sign falls alone. It has its own size, depth, speed and a slight swing. Gravity against air resistance gives the final speed, the wind comes from a field without sources, so it never sweeps the signs together. Slow veils of fractional noise decide where many fall and where few.
+- The signs of the two front layers meet what the page really shows: the upper edges of panels and buttons, headings, the circle of the eye, the bodies of the lenses, the ridge of the terrain on the battlefield. There a sign breaks into the pieces of its own strokes. At a hard edge they jump and stay lying, on something round they slide along, at a heading only drops are left.
+- Over what you highlight, signs break into square pixels instead. Highlighted is what the mouse rests on, what the keyboard has focused, what is selected, and the entry of an open sheet.
 
-The rain means nothing for your plan. On the [Mission Board](mission-board.md#the-omens) some of the same signs do have a meaning. The signs of the six areas, in the eye and on the peaks, are something else: the app computes them from the name of the area.
+## The cards
+
+If something stays highlighted, the pixels over it can form a card: one of the 22 numbered cards of the deck by Arthur Edward Waite and Pamela Colman Smith, London 1909. The pixels do not fade in, they travel. Which pixel becomes which point of the card is calculated as optimal transport: all ways together, squared, are as short as possible. On the way an eddy bends each path, and the picture fills in along Hilbert's curve.
+
+The cards are computed from the state of what you highlight. The same state gives the same card, upright or reversed. Chance has no part in it. What each card stands for is deliberately not written down, neither here nor in the app.
+
+A card lies in a free place, leaves all text and buttons clear, takes no click and disappears after a few seconds, or at once when you type, click or scroll. There is never more than one, and half a minute of rest follows, less when you highlight something new for longer. In power saving there are none. Without motion the card simply stands there for a moment.
+
+Apart from these cards the rain means nothing for your plan. On the [Mission Board](mission-board.md#the-omens) some of the same signs do have a meaning. The signs of the six areas, in the eye and on the peaks, are something else: the app computes them from the name of the area.

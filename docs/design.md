@@ -4,7 +4,7 @@ A tool for every day that looks encoded to others and reads precisely for the pe
 
 ## Principles
 
-1. **Meaning first.** Every position, height, line, color and movement stands for something in the plan and can be explained in one sentence. What means nothing stays quietly in the background.
+1. **Meaning first.** Every position, height, line, color and movement stands for something in the plan and can be explained in one sentence. What means nothing stays quietly in the background. One exception is deliberate: the cards that sometimes form from the arcane rain are computed from the plan like everything else, but what each of them stands for is not explained anywhere. You find out by using the app, see [signs.md](signs.md#the-cards).
 2. **Work starts in the instrument.** No greeting in front of the map, no explanatory text above it. Explanations are behind the question mark and in the labels for screen readers.
 3. **Impressive at first glance, exact at the second.** The answer can be found within a few seconds, with the real numbers.
 4. **Honest.** Missing estimates and small numbers are stated. Examples are recognizable as examples. The plan is described, the person is not judged.
@@ -14,7 +14,7 @@ A tool for every day that looks encoded to others and reads precisely for the pe
 
 | Look | Id | Character |
 |---|---|---|
-| Arcane rain | `arkan` | The default. Deep black, violet and ultraviolet light made of dot patterns. Alchemical signs fall behind the pages, see [signs.md](signs.md) |
+| Arcane rain | `arkan` | The default. Deep black, violet and ultraviolet light made of dot patterns. Alchemical signs fall one by one behind the pages and break at their edges, see [signs.md](signs.md) |
 | Code rain | `nacht` | Black and green, falling characters, narrow bold headings |
 | Neon city | `stadt` | Night blue and cyan, a city in the rain |
 

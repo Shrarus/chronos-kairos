@@ -54,7 +54,7 @@ The app started in German. The interface, the comments and the documents are Eng
 |---|---|
 | `index.html` | page skeleton, Content Security Policy (CSP), list of styles and scripts |
 | `sw.js` | service worker: the app starts without a connection and switches to a new version only when asked |
-| `js/look.js`, `js/patterns.js` | three looks with their colors, rain, dot patterns |
+| `js/look.js`, `js/patterns.js` | three looks with their colors, code rain and city, dot patterns, the shared clock for all drawing |
 | `js/store.js` | storage on the device and sync with GitHub |
 | `js/core.js` | `P`, the core |
 | `js/charts.js` | charts: `P.chart` |
@@ -66,6 +66,7 @@ The app started in German. The interface, the comments and the documents are Eng
 | `js/eye.js`, `js/map.js` | the battlefield |
 | `js/mod-forecast.js` | how likely each deadline is missed, learned from the earlier ones, and what is deliberately not part of it |
 | `js/signs.js` | the alchemical signs of the arcane rain, origins in `docs/signs.md` |
+| `js/rain.js` | the arcane rain: falling signs, edges they break at, what is highlighted, the cards and how one is chosen, see `docs/signs.md` |
 | `js/pieces.js` | the six chess pieces of the enemies, for canvas and page |
 | `js/enemies.js` | the forecast on the battlefield: enemies, shields, attack, defense, explosions |
 | `js/hologram.js` | camera, light pens and shapes in space on an ordinary canvas. Knows nothing about the plan |

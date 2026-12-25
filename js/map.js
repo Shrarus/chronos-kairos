@@ -943,6 +943,7 @@ new IntersectionObserver(es=>{live=es[es.length-1].isIntersecting;startMotion()}
 new MutationObserver(()=>{teams=areas.map((_,i)=>hue(i));redraw();startMotion()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-look','data-mv']});let gespart=false;Look.neu(()=>{if(gespart!==Look.spar){gespart=Look.spar;startMotion()}});
 Karte.zustand=()=>({span,offset,start:P.addD(P.today(),Math.round(span*offset)),N,bins,reihe:row,modus:mode,zellen:vals,abschnitte:periods,areas});
 Karte.ort=id=>{const c=Karte.von?.get(id);return c?flat[c.i*N+c.j]||null:null};
+Karte.gipfel=()=>({orte:locations,rand:Tiefe.rand,s:Tiefe.s});/* upper edge of the terrain per column of s px, for js/rain.js */
 /* Two fingers (start.js): zoom by f, move by dx, dy */
 Karte.loslassen=()=>{drag=null};Karte.finger=(f,dx,dy,x,y)=>{if(fremd())return Karte.handy.finger(f,dx,dy,x,y);zoom=clamp(zoom*f,.72,1.65);panX=clamp(panX+dx/W,-.45,.45);panY=clamp(panY+dy/H,-.45,.45);redraw()};
 /* For js/map-phone.js */
