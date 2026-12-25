@@ -1,6 +1,6 @@
 /* Makes the pictures in docs/pictures/ again, all from the invented example plan (js/example.js).
    node tools/pictures.js                all of them, which takes two to three minutes
-   node tools/pictures.js map phone      only these: map board lens lenses ai phone
+   node tools/pictures.js map phone      only these: map board targeting lens lenses ai phone
    Needs Playwright like the tests, see tests/README.md. The answer of the AI is in the script below, nobody is asked. */
 const T = require('../tests/lib'),
   S = require('../tests/ai-server'),
@@ -119,18 +119,25 @@ const drehbuch = nr => {
 };
 
 const BILD = {
-  // The Mission Board from the front and turned, next to each other
+  // The Mission Board: trees from the front and turned, below them the church drawing and the microchip
   board: async () => {
     const t = await auf({ansicht: 'missionen', h: 1000}),
-      ab = {clip: {x: 180, y: 0, width: 1260, height: 1000}};
+      ab = {clip: {x: 180, y: 0, width: 1260, height: 1000}},
+      teile = [],
+      dazu = async () => teile.push({bild: await foto(t, ab), x: (teile.length % 2) * 1290, y: teile.length < 2 ? 0 : 1028, b: 1270, h: 1008, rund: 14});
     await ruhe(t);
-    const a = await foto(t, ab);
+    await dazu();
     await t.p.evaluate(() => P.mod.board.drehe(-42, -13));
     await ruhe(t);
-    await blatt('board', 2560, 1008, [
-      {bild: a, x: 0, y: 0, b: 1270, h: 1008, rund: 14},
-      {bild: await foto(t, ab), x: 1290, y: 0, b: 1270, h: 1008, rund: 14},
-    ]);
+    await dazu();
+    for (const blick of [-30, 34]) {
+      await t.p.click('[data-act="mb.stil"]');
+      await t.p.mouse.move(700, 990);
+      await t.p.evaluate(b => P.mod.board.drehe(b, -11), blick);
+      await ruhe(t);
+      await dazu();
+    }
+    await blatt('board', 2560, 2036, teile);
   },
   map: async () => {
     const t = await auf({h: 1000});
@@ -139,6 +146,20 @@ const BILD = {
     const height = await t.p.evaluate(() => Math.round(document.querySelector('#theatre .layers').getBoundingClientRect().bottom)),
       h = Math.round((height * 2400) / 1440);
     await blatt('map', 2400, h, [{bild: await foto(t, {clip: {x: 0, y: 0, width: 1440, height}}), x: 0, y: 0, b: 2400, h}]);
+  },
+
+  /* The large map while the pointer rests on Targeting */
+  targeting: async () => {
+    const t = await auf({});
+    await t.p.click('#expandZ');
+    await ruhe(t);
+    await t.p.hover('[data-linse="visier"]');
+    await t.p.clock.runFor(2600);
+    const clip = await t.p.evaluate(() => {
+      const r = document.getElementById('theatre').getBoundingClientRect();
+      return {x: r.x, y: r.y, width: r.width, height: Math.min(r.height, innerHeight - r.y)};
+    });
+    await blatt('targeting', 2400, Math.round((clip.height * 2400) / clip.width), [{bild: await foto(t, {clip}), x: 0, y: 0, b: 2400, h: Math.round((clip.height * 2400) / clip.width)}]);
   },
 
   lens: async () => {

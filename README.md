@@ -24,6 +24,8 @@ Every lens says in one sentence what it found and explains its calculation.
 
 Targeting also works on the map itself. Point at it, and an astrolabe aims at the step that comes first, with a ring for every day that is left, a seal of the next four weeks and a course through the steps after it.
 
+![The large map with the pointer on Targeting: an astrolabe with a magic square throws a beam on the first step, from there curves lead through the seven steps after it, and the eye watches from above](docs/pictures/targeting.webp)
+
 ![The lens Targeting: a sight with you in the center, the steps around it by importance, and beside it the list of what is due first](docs/pictures/lens.webp)
 
 The other four, top left to bottom right: Fault zones, Lattice, Resources, Chronicle.
@@ -38,7 +40,7 @@ The other four, top left to bottom right: Fault zones, Lattice, Resources, Chron
 
 **Mission Board.** All goals as a hologram. From the front it is a structured board, turned a little it opens into the depth of time with every sub-goal behind it. Drag a mission closer to the middle, and its priority changes in the whole app. Drop one on another, and they are linked. Alchemical signs show what goes wrong: too few hours, collisions, a date that will not hold. A button changes how all of it is drawn: as moving trees of descent, as the plan of a cathedral, or as the lines of a microchip. In a trial you try everything out first and see the consequences, calculated in the app without an AI: [how it works](docs/mission-board.md).
 
-![The Mission Board: on the left from the front, with glowing seals around a core and signs beside them, on the right turned, with stages, steps and months in the depth](docs/pictures/board.webp)
+![The Mission Board four times: drawn as trees from the front, with glowing seals around a core, and turned, with stages, steps and months in the depth, below that as the plan of a cathedral and as the lines of a microchip](docs/pictures/board.webp)
 
 **Your own areas.** The plan starts with six areas of life. Rename them, reorder them, add your own, up to twelve, and choose their symbols from 50 sets, from the seals of the planets to runes, Vodou vèvè and star maps of China: [all sets and their sources](docs/symbols.md). Own areas get a color, a dot pattern, a ridge on the map and a field beside the eye like the others.
 

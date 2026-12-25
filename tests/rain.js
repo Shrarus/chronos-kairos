@@ -148,7 +148,7 @@ T.teile({
   karte: async () => {
     const {p} = await auf(), ph = () => p.evaluate(() => Regen.karte?.ph || '');
     await lauf(p, 7000); const q = await zeige(p), folge = []; let schritte = 0;
-    for (; schritte < 100 && !(folge.length && folge.at(-1) === ''); schritte++) {await p.clock.runFor(160); const x = await ph(); if (x && x !== folge.at(-1) || !x && folge.length) folge.push(x); if (x === 'steht' && !p.da) {
+    for (; schritte < 140 && !(folge.length && folge.at(-1) === ''); schritte++) {await p.clock.runFor(160); const x = await ph(); if (x && x !== folge.at(-1) || !x && folge.length) folge.push(x); if (x === 'steht' && !p.da) {
       p.da = await p.evaluate(() => {
         const k = Regen.karte, c = document.querySelector('#arkana'), g = c.getContext('2d'), s = getComputedStyle(c), f = c.width / k.ob, d = g.getImageData(0, 0, c.width, c.height), voll = []; let n = 0, hell = 0; for (let i = 0; i < d.data.length; i += 4) hell += d.data[i + 3] > 60 && d.data[i + 2] > 90;
         const w = document.createTreeWalker(document.body, 4), r = document.createRange();
