@@ -23,7 +23,7 @@ const ZIELE=[
   ['Check the heights and level them',5,2,{a:[8],n:7,s:90}]]],
  ['Assembly',[
   ['Ask for helpers on two weekends',3,.5,{p:0,n:8,j:7}],
-  ['Stain the boards',31,9,{n:5,j:4,b:7,c:13}],
+  ['Stain the boards',31,5,{n:5,j:4,b:4,c:8}],
   ['Lay the floor frame',30,4,{a:[9],n:7}],
   ['Put up the walls',44,10,{a:[10,12],n:8,r:5,s:80,b:7,c:15,x:1}],
   ['Fit the roof beams and panels',58,9,{a:[13],n:8,r:6,b:7,c:14}],
@@ -45,12 +45,12 @@ const ZIELE=[
  ['Speaking and listening',[
   ['Find a tandem partner',-150,2,{f:20,z:.9}],
   ['Have ten tandem conversations',26,10,{z:.7,a:[6],n:8,j:8,b:8,c:14}],
-  ['Listen to three audiobooks in Spanish',30,12,{z:.3,n:6,j:7}],
+  ['Listen to three audiobooks in Spanish',30,6,{z:.3,n:6,j:7}],
   ['Write five letters and have them corrected',33,6,{v:1,n:7,j:4}]]],
  ['Exam',[
   ['Register for the exam',-3,.5,{p:0,k:190,n:10,r:9,s:95,m:1,i:'The form asks for a copy of your ID card.'}],
   ['Take practice test 1 against the clock',20,3,{a:[5],n:9,s:85}],
-  ['Review mistakes and close gaps',40,8,{a:[11],n:9,b:5,c:14}],
+  ['Review mistakes and close gaps',40,5,{a:[11],n:9,b:3,c:9}],
   ['Take practice test 2 against the clock',56,3,{a:[12],n:8}],
   ['Rehearse the oral exam',64,5,{a:[7],n:8,r:6}],
   ['Take the exam',75,4,{a:[10,13,14],n:10,r:8,s:70,m:1,x:1}]]]]],
@@ -59,8 +59,8 @@ const ZIELE=[
   ['See a sports doctor for a checkup',-172,1,{f:8,k:90}],
   ['Buy running shoes with expert advice',-160,1.5,{f:-4,z:.8,k:140}],
   ['Run 5 kilometers without a break',-130,10,{f:-6,z:.75}],
-  ['Run 10 kilometers without a break',-70,18,{f:-2,z:.7}],
-  ['Run 15 kilometers without a break',-12,20,{f:-1,z:.75}],
+  ['Run 10 kilometers without a break',-70,18,{f:-2,z:1.1}],
+  ['Run 15 kilometers without a break',-12,20,{f:-1,z:1.15}],
   ['Choose strength exercises for twice a week',-20,1,{v:4,n:6,j:2}]]],
  ['Race',[
   ['Secure a starting place',-40,.5,{f:-9,z:.5,k:55}],
@@ -121,7 +121,7 @@ const ZIELE=[
  ['Write a guide',[
   ['Agree on the outline with management',-18,1,{f:0,z:1}],
   ['Write the chapter for the first week',6,6,{z:.45,p:1,a:[4],n:8,j:6,b:4,c:9}],
-  ['Write the chapter for the first month',36,8,{a:[5],n:7}],
+  ['Write the chapter for the first month',36,5,{a:[5],n:7}],
   ['Checklist for accounts and devices',38,2,{n:8}],
   ['Have two people proofread it',48,1,{a:[6,7],n:7}]]],
  ['Trial run',[
@@ -163,6 +163,8 @@ function plan(heute=P.today()){
  x['m/bsp-ruecklage']={t:'Saved',per:'g',ty:'n',so:3000,un:'€',sch:50,b:'geld',g:id('spa2'),s:tag(-205),e:tag(240),ord:4};
  for(const[d,w]of[[-203,150],[-172,150],[-142,150],[-120,85],[-111,150],[-81,150],[-50,150],[-28,120],[-20,150]]){const t=tag(d),k='l/bsp-ruecklage/'+t.slice(0,7);x[k]??={};x[k][t.slice(8)]=w}
  for(const[d,t]of TAGEBUCH)x['j/'+tag(d)]={t};
+ /* Mission Board: exam and race stand together in a group of its own, everything else in its area */
+ x['mb/c/bsp-tage']={t:'Big days',x:-125,y:420};for(const z of['spa','lau'])x['mb/n/'+id(z)]={k:'bsp-tage'};
  x['o/std']={w1:1.5,w2:1.5,w3:1.5,w4:1.5,w5:0,w6:4,w7:2};
  return{items,x,cap:12}}
 return{plan}})();

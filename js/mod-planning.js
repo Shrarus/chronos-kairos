@@ -260,6 +260,11 @@ function rechne(z=LEER,R0=0){
  r.mit=mit.length;r.gut=mit.length-sp.length;r.max=sp.length?Math.max(...sp.map(g=>g.dif)):0;r.nie=sp.some(g=>g.p50>=LANG);r.tage=sum(sp,g=>g.dif);r.ch=mit.length?sum(mit,g=>g.ch)/mit.length:null;r.von=new Map(r.ziele.map(g=>[g.id,g]));
  c.set(key,r);return r}
 
+/* The same runs seen from the single step: for each one the end in every run, sorted. Predecessors, hours per day, pace and how far estimates can be off are all in it.
+   ab(tage) tells in which share of the runs the step is done only after its deadline plus so many days. As everywhere here, the next seven days count as one week. */
+const jeSchritt=()=>memo('st-js',()=>{const A=aufgaben(),n=A.y.length,M=new Map();if(!n||keineStd())return M;const R=clamp(Math.round(6e4/n),80,300),v=ruest(A.l,kapaz()),m=simuliere(v,A.st,tempoR(R),A.l.map((_,i)=>i<n?i:-1),n,null);
+ A.y.forEach((y,i)=>{const e=m.ende[i].sort(),f=y.e??y.ee;M.set(y.id,{frist:f,R,p50:e[R>>1],ab(tage=0){if(f===null||f+tage<0)return f===null?null:1;const g=Math.max(f+tage,6);let k=0;while(k<R&&e[k]<=g)k++;return 1-k/R}})});return M});
+
 /* ==================== Shared parts ==================== */
 const tg=n=>n===null||n>=LANG?'':dat(lage().t0+n);
 const dt=n=>n>=LANG?'in more than ten years':fD(tg(n)),fertigT=n=>n>=LANG?'will probably take more than ten years':`done around ${dt(n)}`;
@@ -1123,5 +1128,5 @@ P.cmd({fn:'abhaengig',name:'Chain steps one after another',run:kettNeu});
 P.cmd({fn:'abhaengig',name:'Choose predecessors',run:vorNeu});
 P.cmd({fn:'basis',name:'Freeze a snapshot',run:friere});
 
-P.mod.strategie={auslast:AL,plane,kern:{nr,dat,netz,ruest,lauf,rueck,luecke,simuliere,LANG,OHNE},lage,aufgaben,grund,check,gehtAuf,hilfe,bisDahin,rechne,saub,szNeu,tempo,last,lastJetzt,zeitraeume,imZr,woche,glaette,einplanen,stand,posten,sparen,konflikte,kreisUeber,graph,fenst,luft,spaetAb,staende,drift,kalib,meilen};
+P.mod.strategie={auslast:AL,jeSchritt,LEER,plane,kern:{nr,dat,netz,ruest,lauf,rueck,luecke,simuliere,LANG,OHNE},lage,aufgaben,grund,check,gehtAuf,hilfe,bisDahin,rechne,saub,szNeu,tempo,last,lastJetzt,zeitraeume,imZr,woche,glaette,einplanen,stand,posten,sparen,konflikte,kreisUeber,graph,fenst,luft,spaetAb,staende,drift,kalib,meilen};
 }

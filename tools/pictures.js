@@ -1,6 +1,6 @@
 /* Makes the pictures in docs/pictures/ again, all from the invented example plan (js/example.js).
    node tools/pictures.js                all of them, which takes two to three minutes
-   node tools/pictures.js map phone      only these: map lens lenses ai phone
+   node tools/pictures.js map phone      only these: map board lens lenses ai phone
    Needs Playwright like the tests, see tests/README.md. The answer of the AI is in the script below, nobody is asked. */
 const T = require('../tests/lib'),
   S = require('../tests/ai-server'),
@@ -81,7 +81,7 @@ const drehbuch = nr => {
   const frist = (id, wert, grund) => ({nr: nr[id], felder: [{feld: 'ende', wert}], grund});
   return [
     {
-      text: 'From mid-October to early November you need 64 hours and have 48. The garden shed, the exam and the guide fall into the same weeks. Two things can wait without any goal missing its deadline.',
+      text: 'From mid-October to early November you need 50 hours and have 48. The garden shed, the exam and the guide fall into the same weeks. Two things can wait without any goal missing its deadline.',
       rufe: [
         {
           name: 'plan_aendern',
@@ -93,7 +93,7 @@ const drehbuch = nr => {
             aendern: [
               frist('bsp-bau-11', '2027-11-20', 'No other step is waiting for the boards.'),
               frist('bsp-ein-e2', '2027-11-16', 'There is still enough time before the trial run in January.'),
-              frist('bsp-ein-6', '2027-11-10', 'Eight hours that do not fit into October.'),
+              frist('bsp-ein-6', '2027-11-10', 'Five hours that do not fit into October.'),
               frist('bsp-ein-8', '2027-11-16', 'Follows the chapter.'),
             ],
             verschieben: [],
@@ -119,6 +119,19 @@ const drehbuch = nr => {
 };
 
 const BILD = {
+  // Both modes of the Mission Board next to each other
+  board: async () => {
+    const t = await auf({ansicht: 'missionen', h: 1000}),
+      ab = {clip: {x: 180, y: 118, width: 1260, height: 860}};
+    await ruhe(t);
+    const a = await foto(t, ab);
+    await t.p.locator('[data-act="mb.art"][data-w=komplex]').click();
+    await t.p.clock.runFor(800);
+    await blatt('board', 2560, 874, [
+      {bild: a, x: 0, y: 0, b: 1270, h: 867, rund: 14},
+      {bild: await foto(t, ab), x: 1290, y: 0, b: 1270, h: 867, rund: 14},
+    ]);
+  },
   map: async () => {
     const t = await auf({h: 1000});
     await ruhe(t);

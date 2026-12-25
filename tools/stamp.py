@@ -7,11 +7,11 @@ import base64, hashlib, json, pathlib, re, sys
 R = pathlib.Path(__file__).resolve().parent.parent
 # The order matters: first the basics, then the modules, then map and lenses.
 STILE = ['fonts', 'base', 'lenses', 'map', 'arcane', 'lens-faults', 'lens-resources', 'lens-targeting', 'lens-lattice',
-         'lens-chronicle', 'mod-ai', 'start', 'devices', 'motion', 'phone',
+         'lens-chronicle', 'mod-ai', 'forecast', 'board', 'start', 'devices', 'motion', 'phone',
          'phone-views', 'phone-lenses', 'phone-system']
 SKRIPTE = ['look', 'store', 'shell', 'ai', 'core', 'charts', 'app', 'features', 'mod-metrics', 'mod-minmax', 'mod-planning', 'mod-today',
-           'mod-review', 'mod-controls', 'mod-data', 'mod-workload', 'mod-google', 'ai-plan', 'mod-ai', 'mod-evaluation',
-           'maths', 'patterns', 'motion', 'eye', 'map', 'map-phone', 'lenses', 'lens-shake', 'lens-faults', 'lens-resources', 'lens-targeting', 'lens-lattice',
+           'mod-review', 'mod-controls', 'mod-data', 'mod-workload', 'mod-google', 'ai-plan', 'mod-ai', 'mod-evaluation', 'mod-forecast',
+           'maths', 'patterns', 'motion', 'eye', 'map', 'map-phone', 'enemies', 'board', 'lenses', 'lens-shake', 'lens-faults', 'lens-resources', 'lens-targeting', 'lens-lattice',
            'lens-chronicle', 'qr', 'devices', 'example', 'start', 'phone', 'phone-touch', 'motion-views', 'phone-system']
 
 

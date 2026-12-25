@@ -1,0 +1,23 @@
+/* ==================== Forecast that learns: marks, bars, sheets, panel on the battlefield (js/mod-forecast.js, js/enemies.js) ==================== */
+:root{--feind:var(--warn)}
+/* One mark per enemy structure, the outline of the walker on the battlefield. A shield if there is none. */
+.fc-m{display:inline-flex;gap:3px;flex:none;align-items:center;vertical-align:middle}
+.fc-m i{width:15px;height:14px;background:var(--feind);clip-path:polygon(0 48%,26% 8%,50% 24%,74% 8%,100% 48%,86% 100%,70% 66%,50% 84%,30% 66%,14% 100%)}
+.fc-m.gut i{background:var(--act);clip-path:polygon(0 10%,50% 0,100% 10%,92% 62%,50% 100%,8% 62%)}
+.fc-kopf{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:14px;font-size:17px}.fc-kopf b{font:700 20px/1.2 var(--fd)}.fc-kopf:is(.druck,.fall,.weg) b{color:var(--feind)}
+.fc-blatt h3{margin:18px 0 8px}.fc-g{margin:0;padding-left:18px;display:grid;gap:5px}.fc-g li::marker{color:var(--act)}
+.fc-b{display:grid;grid-template-columns:minmax(0,11em) minmax(60px,1fr) 3.2em;gap:2px 12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.fc-b i{height:9px;background:linear-gradient(90deg,var(--feind) var(--v),var(--soft2) var(--v))}.fc-b b{font:600 14px var(--fm);text-align:right}.fc-b small{grid-column:1/-1;color:var(--mut);font-size:14px}
+.fc-t{border-collapse:collapse;width:100%;font-size:15px}.fc-t :is(th,td){text-align:left;padding:6px 14px 6px 0;border-top:1px solid var(--line);font-weight:400}.fc-t thead th{color:var(--mut);border:0}.fc-t td:nth-child(2){font-family:var(--fm);white-space:nowrap}
+@media(max-width:480px){.fc-b{grid-template-columns:minmax(0,1fr) 72px 3em}}
+/* Panel next to the map */
+#threatZ{border:1px solid var(--line2);border-left:3px solid var(--act);padding:8px 10px;margin:4px 0;font:400 14px/1.4 var(--ft);color:var(--mut)}
+#threatZ:is(.kampf,.druck,.fall,.weg){border-left-color:var(--feind)}
+#threatZ .tz-k{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center;color:var(--ink)}#threatZ .tz-k b{font:600 15px var(--ft)}#threatZ .tz-k span:last-child:not(.fc-m){margin-left:auto;font:600 14px var(--fm);color:var(--feind)}#threatZ.held .tz-k span:last-child:not(.fc-m){color:var(--act)}
+#threatZ .tz-s{margin-top:5px;overflow-wrap:anywhere}
+#theatre #threatZ .tz-b{min-height:32px;margin-top:4px;padding:0;border:0;background:none;box-shadow:none;color:var(--act);font:600 14px var(--ft);letter-spacing:0;text-transform:none;text-align:left}
+#theatre #targets button:has(.wehr){grid-template-columns:1fr auto auto}
+#targets .wehr{font:600 11px/1.6 var(--fm);color:var(--feind);border:1px solid currentColor;padding:0 5px}
+/* Card on the phone */
+#karteZ .kz-f{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;margin-top:9px;padding:6px 10px;border:1px solid var(--line2);border-left:3px solid var(--feind);text-align:left;color:var(--ink)}
+#karteZ .kz-f .fc-m{max-width:56px;flex-wrap:wrap}#karteZ .kz-f span:last-child{display:grid;min-width:0}#karteZ .kz-f b{font:600 15px/1.3 var(--ft)}#karteZ .kz-f small{color:var(--mut);font-size:13.5px}

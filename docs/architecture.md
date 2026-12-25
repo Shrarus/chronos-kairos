@@ -64,6 +64,9 @@ The app started in German. The interface, the comments and the documents are Eng
 | `js/ai.js`, `js/ai-plan.js`, `js/mod-ai.js`, `js/mod-evaluation.js` | the AI, see below |
 | `js/maths.js` | pure math: geometry, statistics, networks, fractals |
 | `js/eye.js`, `js/map.js` | the battlefield |
+| `js/mod-forecast.js` | how likely each deadline is missed, learned from the earlier ones, and what is deliberately not part of it |
+| `js/enemies.js` | the forecast on the battlefield: enemies, shields, attack, defense, explosions |
+| `js/board.js` | the Mission Board, simple and complex |
 | `js/lenses.js`, `js/lens-*.js` | shared frame and the five lenses |
 | `js/devices.js`, `js/qr.js` | “Storage” dialog, connection to GitHub, second device, installation |
 | `js/shell.js` | what differs when the page runs inside one of the programs (Windows, Linux, Android) |
@@ -119,6 +122,8 @@ Modules add fields of their own, among them `w` weight, `nu` benefit, `dr` urgen
 | `s/<id>`, `b/<id>` | scenarios, frozen plan snapshots |
 | `v/<id>`, `f/<id>`, `a/<id>` | templates, custom fields, saved views |
 | `p/<id>` | trash |
+| `mb/n/<goal>`, `mb/c/<id>` | Mission Board: place and group of a goal, groups of your own. The order is `ord` of the goals |
+| `fc/<step>` | forecast frozen two weeks before a deadline (`p` percent, `e` deadline, `d` day), `n` times moved on the last day |
 | `re/<id>`, `cl/<time>` | rules, evaluations by the AI |
 
 Unknown fields and keys are kept. An older version of the app therefore deletes nothing that a newer one has written.

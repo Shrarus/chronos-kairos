@@ -736,6 +736,7 @@ ${Object.entries(F).map(([k,f])=>`${k}: ${f.h}${f.wo==='blatt'?' (steps only)':f
 # Views of the app
 The start view “Battlefield” (schlachtfeld) is a map: time runs one way, the six areas the other, mountains show the planned hours. Its layers are called Front (load), Alarm (deadlines and overdue steps), Reserve (free hours), Elite (best phases) and Nemesis (resistance and postponed steps), its periods 7D, 28D, 12W, 1Y and 5Y. Five lenses answer one question each:
 ${LINSEN.map(([i,n,t])=>`${i} (${n}): ${t}`).join('\n')}
+Red enemy structures around a mountain mean that the app’s own forecast expects a deadline there to be missed, one to seven of them, a shield means it will probably hold. The view “Mission Board” (missionen) lists all goals in the person’s own order (simple) or as a mind map with groups (complex).
 Other views with their ids:
 ${Object.values(NAV).filter(n=>n.id!=='schlachtfeld'&&n.v.length).map(n=>`${n.name}: ${n.v.map(v=>klein(VIEW[v].name)===v?v:`${v} (${VIEW[v].name})`).join(', ')}`).join('\n')}
 Much of this can be turned on and off under “Features”. If the person asks how something works, look it up with plan_lesen (field hilfe) instead of guessing.

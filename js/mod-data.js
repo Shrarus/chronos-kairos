@@ -30,7 +30,7 @@ const pfad=x=>anc(x).map(a=>a.t).reverse().join(', ');
 
 /* ==================== Earlier versions ==================== */
 const STILL=new Set(['id','u','ord','q','e0','d']),BN={t:'Title',p:'Belongs to',b:'Area',s:'Start',e:'Deadline',st:'Status',h:'Hours',c:'Cost',n:'Note'};
-const ART=[['o/fn','Features and settings'],['m/','Metrics'],['l/','Metric values'],['t/','Tracked times'],['h/','Day plans'],['j/','Journal and letters'],['r/','Reviews'],['z/','Confidence'],['w/','Rewards'],['s/','Scenarios'],['b/','Plan snapshots'],['v/','Templates'],['f/','Custom fields'],['a/','Saved views'],['re/','Rules'],['du/','Comparisons'],['e/','Decisions'],['p/','Trash'],['','Other settings']];
+const ART=[['o/fn','Features and settings'],['m/','Metrics'],['l/','Metric values'],['t/','Tracked times'],['h/','Day plans'],['j/','Journal and letters'],['r/','Reviews'],['z/','Confidence'],['w/','Rewards'],['s/','Scenarios'],['b/','Plan snapshots'],['v/','Templates'],['f/','Custom fields'],['a/','Saved views'],['re/','Rules'],['du/','Comparisons'],['e/','Decisions'],['p/','Trash'],['mb/','Mission board'],['fc/','Forecast memory'],['','Other settings']];
 const artVon=k=>ART.findIndex(([a])=>k.startsWith(a));
 const feldName=k=>BN[k]||(Object.hasOwn(FELD,k)?FELD[k].name:k);
 function feldWert(k,v,titel){

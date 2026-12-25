@@ -147,6 +147,28 @@ const wilson=(k,n,z=1.28)=>{if(!n)return{p:0,u:0,o:1};const p=k/n,q=z*z/n,m=(p+q
 const quantil=(L,p)=>{const s=L.slice().sort((a,b)=>a-b);if(!s.length)return 0;const i=(s.length-1)*p,k=Math.floor(i);return s[k]+(s[Math.min(s.length-1,k+1)]-s[k])*(i-k)};
 /* Entropy of a distribution, 0 = everything in one place, 1 = evenly spread */
 const entropie=L=>{const s=L.reduce((a,b)=>a+b,0);if(!s||L.length<2)return 0;return-L.reduce((a,v)=>v?a+v/s*Math.log(v/s):a,0)/Math.log(L.length)};
+/* Normal distribution (Abramowitz and Stegun 7.1.26) and its inverse (Acklam) */
+const normal=x=>{const a=Math.abs(x)/Math.SQRT2,t=1/(1+.3275911*a),e=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a);return x<0?(1-e)/2:(1+e)/2};
+const normalInv=p=>{if(p<=0)return-1/0;if(p>=1)return 1/0;const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416];
+ const r=q=>(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);if(p<.02425)return r(Math.sqrt(-2*Math.log(p)));if(p>.97575)return-r(Math.sqrt(-2*Math.log(1-p)));
+ const q=p-.5,s=q*q;return(((((a[0]*s+a[1])*s+a[2])*s+a[3])*s+a[4])*s+a[5])*q/(((((b[0]*s+b[1])*s+b[2])*s+b[3])*s+b[4])*s+1)};
+/* One-factor copula (Vasicek): several things can go wrong, each with its own probability, and they tend to go wrong together (correlation rho).
+   Result: the probability that at least one does. rho=0 is the ordinary product of independent chances, rho towards 1 the largest single one. */
+const gemeinsam=(L,rho=.5)=>{const l=[];for(const p of L){if(p>=.9999)return 1;if(p>1e-6)l.push(normalInv(p))}if(!l.length)return 0;const a=Math.sqrt(rho),b=Math.sqrt(1-rho);let s=0,g=0;
+ for(let z=-5;z<=5.001;z+=.2){const w=Math.exp(-z*z/2);let q=1;for(const x of l){q*=1-normal((x+a*z)/b);if(q<1e-9)break}s+=w*q;g+=w}return clamp(1-s/g)};
+/* Cholesky factor of a symmetric positive definite matrix as rows, and the solution of A·x=b with it */
+const cholesky=A=>{const n=A.length,L=A.map(()=>new Float64Array(n));for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let s=A[i][j];for(let k=0;k<j;k++)s-=L[i][k]*L[j][k];L[i][j]=i===j?Math.sqrt(Math.max(s,1e-12)):s/L[j][j]}return L};
+const loese=(L,b)=>{const n=L.length,x=Float64Array.from(b);for(let i=0;i<n;i++){for(let k=0;k<i;k++)x[i]-=L[i][k]*x[k];x[i]/=L[i][i]}for(let i=n-1;i>=0;i--){for(let k=i+1;k<n;k++)x[i]-=L[k][i]*x[k];x[i]/=L[i][i]}return x};
+const sigmoid=x=>1/(1+Math.exp(-x));
+/* Bayesian logistic regression: X rows of features, y 0 or 1, w weight per row, m0 and s0 mean and spread of what is assumed before there is data.
+   Newton's method finds the most probable weights b, the curvature there (Laplace) tells how sure they are. L is the Cholesky factor of that curvature. */
+const logistisch=(X,y,w,m0,s0)=>{const n=m0.length,b=Float64Array.from(m0);let L;
+ for(let r=0;r<30;r++){const H=Array.from({length:n},(_,i)=>{const z=new Float64Array(n);z[i]=1/(s0[i]*s0[i]);return z}),g=Float64Array.from(b,(v,i)=>(m0[i]-v)/(s0[i]*s0[i]));
+  X.forEach((x,k)=>{let e=0;for(let i=0;i<n;i++)e+=x[i]*b[i];const p=sigmoid(e),q=w[k]*p*(1-p),d=w[k]*(y[k]-p);for(let i=0;i<n;i++){if(!x[i])continue;g[i]+=d*x[i];for(let j=0;j<=i;j++)H[i][j]+=q*x[i]*x[j]}});
+  L=cholesky(H);const d=loese(L,g);let m=0;for(let i=0;i<n;i++){const z=clamp(d[i],-2,2);b[i]+=z;m=Math.max(m,Math.abs(z))}if(m<1e-7)break}
+ return{b,L}};
+/* Probability for the features x with its 80% range. Uncertain weights pull it towards the middle (MacKay). */
+const logitWert=({b,L},x)=>{let m=0;for(let i=0;i<b.length;i++)m+=b[i]*x[i];const v=loese(L,x);let s=0;for(let i=0;i<b.length;i++)s+=v[i]*x[i];const d=1.2816*Math.sqrt(s);return{p:sigmoid(m/Math.sqrt(1+Math.PI*s/8)),u:sigmoid(m-d),o:sigmoid(m+d),m}};
 return{TAU,PHI,GOLD,clamp,mix,weich,aus,einaus,hash,rng,halton,rauschen,fbm,grat,phyllotaxis,quasi,superformel,siegel,abst,delaunay,kantenAus,voronoi,flaeche,imVieleck,huelle,aura,
- vereinigung,spannbaum,persistenz,haeufungen,gelenke,spektral,dichte,isolinien,stroemung,rk4,mal,durch,moebius,hypAbst,hypRadius,geodaete,pflasterung,julia,mandelbrot,kardioide,bruchlinie,apollonius,lorenz,hopf,koerper,drehe,koerperLinien,wilson,quantil,entropie};
+ vereinigung,spannbaum,persistenz,haeufungen,gelenke,spektral,dichte,isolinien,stroemung,rk4,mal,durch,moebius,hypAbst,hypRadius,geodaete,pflasterung,julia,mandelbrot,kardioide,bruchlinie,apollonius,lorenz,hopf,koerper,drehe,koerperLinien,wilson,quantil,entropie,normal,normalInv,gemeinsam,cholesky,loese,sigmoid,logistisch,logitWert};
 })();

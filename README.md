@@ -32,6 +32,12 @@ The other four, top left to bottom right: Fault zones, Lattice, Resources, Chron
 
 ![A proposal of the AI with single changes, each with the old and the new value, and the effect on the hours per week](docs/pictures/ai.webp)
 
+**Enemies and forecast.** Every kept or missed deadline teaches the app how likely the next one is to hold. Peaks that will probably be missed are surrounded by enemy structures, the more the worse it looks. Tap a peak to see the attack, the defense and the reasons.
+
+**Mission Board.** All goals on one board that fills itself. Simple is a list from top to bottom with a front line per goal, complex is a mind map in which you move goals and form groups.
+
+![The Mission Board: on the left the simple list with a front line per goal, on the right the mind map with groups, stages and enemies on the branches](docs/pictures/board.webp)
+
 Behind the map are ordinary views for day, week, plan, forecast, metrics and review. They contain more than 130 features, each of which can be switched off.
 
 **The phone as an instrument.** Shake it, and the ground under the plan trembles: what would not hold gives way, with the reason. Each lens and each chart reacts in its own way, from the possible future to the even spread of hours. A shake only shows and proposes, it never changes the plan. The Android app adds widgets, reminders while it is closed, the running timer in the notifications, adding from other apps, voice entry and an app lock: [on the phone](docs/phone.md).

@@ -1,8 +1,8 @@
 'use strict';
 /* Map: how the lenses reach the battlefield. zustand() time range and cells, ort(id) pixel of a step, pr(x,z,h) projection, nach(f) after every redraw,
-   davor(f) into the drawing area g before the terrain, bild(f) in every frame above the map.
+   davor(f) into the drawing area g before the terrain, bild(f) in every frame above the map, tafeln: f({liste,offen}) for the selection.
    Karte.handy (js/map-phone.js) takes over on the phone: marks, scale, gestures and card. Karte.k is the camera and Karte.innen what it needs from here. */
-const Karte={handy:null,nachher:[],vorher:[],bilder:[],nach(f){this.nachher.push(f)},davor(f){this.vorher.push(f)},bild(f){this.bilder.push(f)}};
+const Karte={handy:null,nachher:[],vorher:[],bilder:[],tafeln:[],nach(f){this.nachher.push(f)},davor(f){this.vorher.push(f)},bild(f){this.bilder.push(f)}};
 {
 const linseOffen=()=>typeof Linsen!=='undefined'&&!!Linsen.offen;
 const el=id=>document.getElementById(id),one=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
@@ -167,6 +167,7 @@ function sync(){
  const bars=el('meterZ');bars.replaceChildren();let v=periods.map((p,j)=>prev()?statsOf(cells.filter((_,i)=>row===-1||row===i).flatMap(a=>a[j].list)).rate:sum(cells.filter((_,i)=>row===-1||row===i),a=>a[j].val)),mx=Math.max(.1,...v);
  periods.forEach((p,j)=>{let b=btn('',date(p.a)+' – '+date(p.b)+' · '+nums(v[j]));b.style.setProperty('--v',(v[j]*100/mx)+'%');b.className=j===col?'sel':p.over?'hot':'';b.onclick=()=>select(row,col===j?-1:j);bars.append(b)});
  text('readZ',note);el('readZ').hidden=!note;
+ for(const f of Karte.tafeln)f({liste:prev()?[]:data,offen:showPanel});
  const list=el('targets');list.replaceChildren();
  let drawn=0;
  function page(){
@@ -177,7 +178,9 @@ function sync(){
     n.textContent=mode==='enemy'?[(r.delay>=2?r.delay+'×':''),r.overrun?Math.round(r.minutes/r.estimate/0.6)+'%':''].filter(Boolean).join(' '):prev()?hours(r.minutes/60):r.date?P.fDk(r.date):hours(r.left);
     if(mode==='danger')n.textContent=(r.over?'!!2 ':r.missed?'^ ':r.imminent?'Δ ':'▤ ')+n.textContent;
     if(!prev()&&(r.over||mode==='enemy'))b.classList.add('hostile');
-    b.append(title,n);list.append(b)
+    b.append(title,n);
+    const w=prev()?null:Karte.risiko?.(r.x);if(w?.n){const e=document.createElement('span');e.className='wehr';e.textContent=w.t;e.title=w.ueber?'Deadline missed':w.t+' chance of missing the deadline';b.append(e)}
+    list.append(b)
   }
   drawn+=25;
   if(drawn<targets.length){const more=btn('+ '+(targets.length-drawn),'More steps');more.className='more';more.onclick=page;list.append(more)}

@@ -9,23 +9,25 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kairos"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
 <!-- stile -->
-<link rel="stylesheet" href="css/fonts.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/base.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/lenses.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/map.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/arcane.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/lens-faults.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/lens-targeting.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/lens-lattice.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/lens-chronicle.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/mod-ai.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/start.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/devices.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/motion.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/phone.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/phone-views.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/phone-lenses.css?v=c0d9dc8729">
-<link rel="stylesheet" href="css/phone-system.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/fonts.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/base.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/lenses.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/map.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/arcane.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/lens-faults.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/lens-targeting.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/lens-lattice.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/lens-chronicle.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/mod-ai.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/forecast.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/board.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/start.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/devices.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/motion.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/phone.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/phone-views.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/phone-lenses.css?v=5f4e52c634">
+<link rel="stylesheet" href="css/phone-system.css?v=5f4e52c634">
 <!-- /stile -->
 </head><body>
 <canvas id="rain" aria-hidden="true"></canvas><div id="scan" aria-hidden="true"></div>
@@ -90,7 +92,7 @@
 <div id="strip"><button id="allZ" aria-label="All areas" title="Clear selection">Σ</button><button id="focusZ"></button><button id="undatedZ"></button><button id="openZ" title="View steps" aria-label="View steps">≡</button><button id="kiZ" title="Ask the AI about the plan" aria-label="Ask the AI about the plan">AI</button></div>
 <div id="intel" aria-label="Evaluated sector" role="region" hidden>
  <div id="intelTitle"><span id="icode"></span><button id="clearZ" title="Close and clear selection" aria-label="Close and clear selection">×</button></div>
- <div id="detailZ"></div><div id="stats" aria-live="polite"></div><div id="meterZ"></div><div id="readZ"></div><div id="targets"></div>
+ <div id="detailZ"></div><div id="stats" aria-live="polite"></div><div id="meterZ"></div><div id="readZ"></div><div id="threatZ" hidden></div><div id="targets"></div>
 </div>
 <div id="hiddenZ" hidden><span class="tally"><span>Open <b id="totOpen"></b></span><span>Done <b id="totDone"></b></span><span>Overdue <b id="totLate"></b></span><span>Remaining effort <b id="totHours"></b></span></span><div id="teams"></div></div>
 </div>
@@ -123,6 +125,14 @@
  <dt>Arcs</dt><dd>They lead to the next period with steps in the same area. They do not stand for dependencies.</dd>
  <dt>Matrix</dt><dd>Rounded values per area and period. The last row shows the hours that remain.</dd>
  <dt>02.06</dt><dd>02 is the area, 06 the sixth period. The number after the slash is the value on a mast, and the number of steps in the small block. The next line shows minutes and alarm level. The vertical bars encode the count and the minutes in binary.</dd>
+ </dl>
+<h3>Enemies, attack and defense</h3>
+ <dl class="zs">
+ <dt>Red structures</dt><dd>Enemies. They stand where a deadline will probably be missed, one to seven per peak: the less likely it is to hold, the more of them. The step most at risk decides for its peak. Three kinds: walkers, gun towers, and a citadel in the middle once the deadline is close to lost.</dd>
+ <dt>▼ 74%</dt><dd>Chance that this deadline is missed. “Missed” means its day has already passed.</dd>
+ <dt>Shield</dt><dd>A row of plates in front of a peak: held, a miss is less likely than not. When a shot is caught by a shield, the peak has defended itself. That happens as often as the forecast expects it to hold.</dd>
+ <dt>Explosion</dt><dd>A shot that got through. Tap a peak and its enemies fire at once. If you worked on it in the last seven days, it fires back. Complete a step and its enemies blow up.</dd>
+ <dt>Why</dt><dd>The panel, or the card on the phone, names the reasons and what would drive the enemies back. The calculation learns from every deadline you kept or missed. The Mission Board shows the same numbers per goal.</dd>
  </dl>
  <h3>The five layers</h3>
  <dl class="zs">
@@ -191,46 +201,49 @@
 <section id="c-weg" aria-labelledby="c-w-h"><h3 id="c-w-h">This device</h3><div id="c-wegt"></div><div class="row"><button class="b bad" type="button" id="c-out">Remove from this device</button></div></section>
 </div></dialog>
 <!-- skripte -->
-<script src="js/look.js?v=c0d9dc8729"></script>
-<script src="js/store.js?v=c0d9dc8729"></script>
-<script src="js/shell.js?v=c0d9dc8729"></script>
-<script src="js/ai.js?v=c0d9dc8729"></script>
-<script src="js/core.js?v=c0d9dc8729"></script>
-<script src="js/charts.js?v=c0d9dc8729"></script>
-<script src="js/app.js?v=c0d9dc8729"></script>
-<script src="js/features.js?v=c0d9dc8729"></script>
-<script src="js/mod-metrics.js?v=c0d9dc8729"></script>
-<script src="js/mod-minmax.js?v=c0d9dc8729"></script>
-<script src="js/mod-planning.js?v=c0d9dc8729"></script>
-<script src="js/mod-today.js?v=c0d9dc8729"></script>
-<script src="js/mod-review.js?v=c0d9dc8729"></script>
-<script src="js/mod-controls.js?v=c0d9dc8729"></script>
-<script src="js/mod-data.js?v=c0d9dc8729"></script>
-<script src="js/mod-workload.js?v=c0d9dc8729"></script>
-<script src="js/mod-google.js?v=c0d9dc8729"></script>
-<script src="js/ai-plan.js?v=c0d9dc8729"></script>
-<script src="js/mod-ai.js?v=c0d9dc8729"></script>
-<script src="js/mod-evaluation.js?v=c0d9dc8729"></script>
-<script src="js/maths.js?v=c0d9dc8729"></script>
-<script src="js/patterns.js?v=c0d9dc8729"></script>
-<script src="js/motion.js?v=c0d9dc8729"></script>
-<script src="js/eye.js?v=c0d9dc8729"></script>
-<script src="js/map.js?v=c0d9dc8729"></script>
-<script src="js/map-phone.js?v=c0d9dc8729"></script>
-<script src="js/lenses.js?v=c0d9dc8729"></script>
-<script src="js/lens-shake.js?v=c0d9dc8729"></script>
-<script src="js/lens-faults.js?v=c0d9dc8729"></script>
-<script src="js/lens-resources.js?v=c0d9dc8729"></script>
-<script src="js/lens-targeting.js?v=c0d9dc8729"></script>
-<script src="js/lens-lattice.js?v=c0d9dc8729"></script>
-<script src="js/lens-chronicle.js?v=c0d9dc8729"></script>
-<script src="js/qr.js?v=c0d9dc8729"></script>
-<script src="js/devices.js?v=c0d9dc8729"></script>
-<script src="js/example.js?v=c0d9dc8729"></script>
-<script src="js/start.js?v=c0d9dc8729"></script>
-<script src="js/phone.js?v=c0d9dc8729"></script>
-<script src="js/phone-touch.js?v=c0d9dc8729"></script>
-<script src="js/motion-views.js?v=c0d9dc8729"></script>
-<script src="js/phone-system.js?v=c0d9dc8729"></script>
+<script src="js/look.js?v=5f4e52c634"></script>
+<script src="js/store.js?v=5f4e52c634"></script>
+<script src="js/shell.js?v=5f4e52c634"></script>
+<script src="js/ai.js?v=5f4e52c634"></script>
+<script src="js/core.js?v=5f4e52c634"></script>
+<script src="js/charts.js?v=5f4e52c634"></script>
+<script src="js/app.js?v=5f4e52c634"></script>
+<script src="js/features.js?v=5f4e52c634"></script>
+<script src="js/mod-metrics.js?v=5f4e52c634"></script>
+<script src="js/mod-minmax.js?v=5f4e52c634"></script>
+<script src="js/mod-planning.js?v=5f4e52c634"></script>
+<script src="js/mod-today.js?v=5f4e52c634"></script>
+<script src="js/mod-review.js?v=5f4e52c634"></script>
+<script src="js/mod-controls.js?v=5f4e52c634"></script>
+<script src="js/mod-data.js?v=5f4e52c634"></script>
+<script src="js/mod-workload.js?v=5f4e52c634"></script>
+<script src="js/mod-google.js?v=5f4e52c634"></script>
+<script src="js/ai-plan.js?v=5f4e52c634"></script>
+<script src="js/mod-ai.js?v=5f4e52c634"></script>
+<script src="js/mod-evaluation.js?v=5f4e52c634"></script>
+<script src="js/mod-forecast.js?v=5f4e52c634"></script>
+<script src="js/maths.js?v=5f4e52c634"></script>
+<script src="js/patterns.js?v=5f4e52c634"></script>
+<script src="js/motion.js?v=5f4e52c634"></script>
+<script src="js/eye.js?v=5f4e52c634"></script>
+<script src="js/map.js?v=5f4e52c634"></script>
+<script src="js/map-phone.js?v=5f4e52c634"></script>
+<script src="js/enemies.js?v=5f4e52c634"></script>
+<script src="js/board.js?v=5f4e52c634"></script>
+<script src="js/lenses.js?v=5f4e52c634"></script>
+<script src="js/lens-shake.js?v=5f4e52c634"></script>
+<script src="js/lens-faults.js?v=5f4e52c634"></script>
+<script src="js/lens-resources.js?v=5f4e52c634"></script>
+<script src="js/lens-targeting.js?v=5f4e52c634"></script>
+<script src="js/lens-lattice.js?v=5f4e52c634"></script>
+<script src="js/lens-chronicle.js?v=5f4e52c634"></script>
+<script src="js/qr.js?v=5f4e52c634"></script>
+<script src="js/devices.js?v=5f4e52c634"></script>
+<script src="js/example.js?v=5f4e52c634"></script>
+<script src="js/start.js?v=5f4e52c634"></script>
+<script src="js/phone.js?v=5f4e52c634"></script>
+<script src="js/phone-touch.js?v=5f4e52c634"></script>
+<script src="js/motion-views.js?v=5f4e52c634"></script>
+<script src="js/phone-system.js?v=5f4e52c634"></script>
 <!-- /skripte -->
 </body></html>

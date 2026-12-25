@@ -69,7 +69,7 @@ function skala(g,F,W,H){
  /* Areas */
  g.textAlign='center';const Y=[...Array(6)].map((_,i)=>pr(k.gang-.35,i+.5,0)).map(q=>[q[0],Math.min(q[1]+6,vorn-15)]);
  /* The names stand on a dark strip, otherwise they drown in the dots of the first period */
- {const y0=Math.min(...Y.map(q=>q[1]))-34,s=g.createLinearGradient(0,y0,0,y0+17);s.addColorStop(0,F.dunkel+'00');s.addColorStop(1,F.dunkel+'e8');g.fillStyle=s;g.fillRect(0,y0,W,H-y0)}
+ {const y0=Math.min(...Y.map(q=>q[1]))-34;Hd.boden=y0+12;const s=g.createLinearGradient(0,y0,0,y0+17);s.addColorStop(0,F.dunkel+'00');s.addColorStop(1,F.dunkel+'e8');g.fillStyle=s;g.fillRect(0,y0,W,H-y0)}
  for(let i=0;i<6;i++){const[x,y]=Y[i];if(x<12||x>W-12)continue;const an=I.reihe===i,name=I.NAMEN(i),t=kurzName(i);texte.push([x,y,58,34]);
   ruhe.push({art:'bereich',i,x,y:y+4,w:56,h:44});g.globalAlpha=I.reihe<0||an?1:.45;Staub.zeichne(g,name,x,y-9,7,I.farben[i],F.hell,1.1);schrift(g,11.5,an?600:500);g.fillStyle=an?F.hell:I.farben[i];g.fillText(t,clamp(x,g.measureText(t).width/2+3,W-g.measureText(t).width/2-3),y+8);g.globalAlpha=1}
  let zuletzt=1e4;g.textAlign='left';
@@ -165,10 +165,11 @@ let bogen=null,blattH=0,K=null;
 const sortiert=c=>{const l=I.modus==='danger'?c.risks:I.modus==='enemy'?c.enemy:c.list;return(l.length?l:c.list).slice().sort((a,b)=>b.over-a.over||b.missed-a.missed||(a.date||'9').localeCompare(b.date||'9')||b.left-a.left)};
 const ausschnitt=p=>p.a===p.b?P.fDw(p.a):eins(p.a)+' – '+eins(p.b);
 function wannText(r){const x=r.x,T=P.today();return[x.e?(r.over?P.pl(P.diffD(x.e,T),'day','days')+' overdue':x.e===T?'due today':'due '+P.fDw(x.e)):'no deadline',x.pd&&x.pd!==x.e?(x.pd<T?'was planned for ':'planned for ')+(x.pd===T?'today':P.fDw(x.pd)):'']}
-function inhalt(){const r=K.l[K.n],x=r.x,g=x.p&&it(x.p),c=K.c,mehr=K.l.length>1,offen=x.st!=='fertig',blk=P.s.blockiert(x)||[],zeilen=wannText(r).filter(Boolean),std=r.estimate?(r.minutes?`${fH(r.left)} left of ${fH(r.estimate)}`:fH(r.estimate)):'no estimate';
+function inhalt(){const r=K.l[K.n],x=r.x,g=x.p&&it(x.p),c=K.c,mehr=K.l.length>1,offen=x.st!=='fertig',blk=P.s.blockiert(x)||[],wehr=offen&&Karte.risiko?.(x),zeilen=wannText(r).filter(Boolean),std=r.estimate?(r.minutes?`${fH(r.left)} left of ${fH(r.estimate)}`:fH(r.estimate)):'no estimate';
  return h`<header class="kz-k" style="${P.col(x)}"><span class="kz-b"><i></i>${I.NAMEN(r.i)}<small>${K.boden?ausschnitt(r.c.p):K.kopf}</small></span>${mehr?h`<button type="button" data-act="kz.blatt" data-n="-1" aria-label="Previous step">‹</button><span class="kz-n">${K.n+1} of ${K.l.length}</span><button type="button" data-act="kz.blatt" data-n="1" aria-label="Next step">›</button>`:''}<button type="button" class="kz-zu" data-act="kz.zu" aria-label="Close"></button></header>
  <h2>${x.t}</h2>${g?h`<p class="kz-g">${g.t}</p>`:''}
  <p class="kz-w"><b class="${r.over?'rot':''}">${zeilen[0]}</b>${zeilen[1]?h`<span>${zeilen[1]}</span>`:''}${K.boden&&!r.estimate?'':h`<span>${std}</span>`}${K.boden?r.grund?h`<span class="warn">${r.grund}</span>`:'':r.delay>=2?h`<span class="warn">postponed ${r.delay}×</span>`:''}${blk.length&&!K.boden?h`<span class="warn">waiting for ${P.pl(blk.length,'other step','other steps')}</span>`:''}</p>
+ ${wehr?.n&&!K.boden?h`<button type="button" class="kz-f" data-act="fc.zeig" data-id="${x.id}">${P.mod.vorhersage.marken(wehr.p,wehr.ueber)}<span><b>${wehr.ueber?'Deadline missed':wehr.t+' chance of missing it'}</b>${wehr.grund?h`<small>${wehr.grund}</small>`:''}</span></button>`:''}
  <div class="kz-t">${offen&&P.rw?h`<button type="button" class="b pri" data-act="kz.fertig" data-id="${x.id}">Done</button><button type="button" class="b" data-act="kz.morgen" data-id="${x.id}">Tomorrow</button>`:''}<button type="button" class="b" data-ed="${x.id}">Open</button></div>
  ${mehr?h`<h3>${K.boden?P.pl(K.l.length,'step','steps')+' on weak ground':P.pl(K.l.length,'step','steps')+' here'+(c&&c.hours?', '+fH(c.hours):'')}</h3><ul class="kz-l">${K.l.slice(0,60).map((q,i)=>h`<li><button type="button" data-act="kz.zeig" data-n="${i}"${i===K.n?h` aria-current="true"`:''}><span>${q.x.t}</span><b class="${q.over?'rot':''}">${q.date?eins(q.date):''}</b></button></li>`)}</ul>`:''}`}
 function zeigK(){set(karte,inhalt());karte.hidden=false;if(!bogen)bogen=P.mod.handy?.blatt?.(karte,{stufen:()=>[Math.min(hoeheVon(),(innerHeight)*.6),.82],stufe:0,kopf:'.kz-k,h2,.kz-g,.kz-w',onZug:px=>{blattH=px},onStufe:()=>{},onZu:()=>{zuKarte();I.select(-1,-1,false,false)},onQuer:n=>weiter(n)});else bogen.neu();blattH=bogen?bogen.hoehe():karte.offsetHeight;zone.classList.add('kz-auf');rueckMap()}
@@ -205,7 +206,7 @@ function satz(){const m=I.modus,N=I.N,L=I.zellen.flat(),n=L.reduce((s,c)=>s+c.vi
 const zahl=s=>s==='––'?'–':/^[+-]?\d+[.,]\d+$|^[+-]/.test(s)?(s[0]==='-'?'−':s[0]==='+'?'+':'')+Math.round(Math.abs(parseFloat(s.replace(',','.'))))+' h':String(+s||0);
 function kopf(){for(const b of document.querySelectorAll('button[data-layer]')){const t=I.kurz[b.dataset.layer];if(t!=null){const w=b.querySelector('b'),n=zahl(String(t));if(w.textContent!==n)w.textContent=n}}
  const[a,b]=satz();set(lageB,h`<b>${a}</b><span>${b}</span>`);lageB.classList.toggle('rot',I.modus!=='elite'&&(!!eng1().length||I.modus==='danger'&&+I.kurz.danger>0));
- set(werk,P.mod.motion?.knopf?.('')||'')}
+ set(werk,h`${P.VIEW.missionen&&P.on('missionen')&&P.items().length?h`<button type="button" class="bw-knopf mb-zu" data-v="missionen" data-k="mbzu">Mission Board</button>`:''}${P.mod.motion?.knopf?.('')||''}`)}
 /* Table and key wander into the sheet and back */
 const tafel=$('#atlasZ'),tafelPlatz=tafel.nextSibling;
 const zurueckTafel=()=>{if(tafel.parentElement!==zone)zone.insertBefore(tafel,tafelPlatz)};
