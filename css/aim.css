@@ -2,6 +2,8 @@
 #visierbild{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .22s}
 #visierbild.an{opacity:1}
 #field #theatre #visierbild[hidden],#theatre.linse #visierbild{display:none}
+/* The hints for a new user step aside while it is drawn. */
+#theatre:has(#visierbild.an) #anf-hin{visibility:hidden}
 :root:not([data-mv=an]) #visierbild{transition:none}
 /* The other structure points step back while the apparatus stands */
 #land:has(#visierbild.an)~#male .mal:not([data-linse=visier]){opacity:.32}
