@@ -34,7 +34,13 @@ Designs are made for Arcane rain first and then checked in the other two. Colors
 
 - **Six areas, six dot patterns.** Honeycomb, Fibonacci lattice, wave rings, grid, Sierpiński triangle, scattered dots. An area can be recognized without its color too.
 - **Five lenses, five bodies.** Fault zones is a tetrahedron with a radiation sign, Resources an icosahedron with a drop, Targeting an octahedron with a rifle, Lattice a cube with a knot, and Chronicle a dodecahedron with a spiral, far away on the horizon.
-- **The eye** shows the open steps and the progress of each area.
+- **Targeting on the map** (`js/aim.js`) is one instrument, not a collection of rings: an astrolabe aims, a beam counts the days, a seal on the ground holds the next days and steps, a course leads from step to step. Nothing in it is decoration:
+  - Astrolabe: the scales on the back of the old instrument in their usual order, degrees outside, then zodiac and calendar ([example in Oxford](https://www.mhs.ox.ac.uk/astrolabe/catalogue/backReport/Astrolabe_ID=120.html)). Each day of the calendar stands where the sun is on that day. A vernier shows tenths of a degree.
+  - Hours: the rulers follow the Chaldean order Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon, the first hour of a day belongs to the planet of that day ([planetary hours](https://en.wikipedia.org/wiki/Planetary_hours)). The old hours begin at sunrise and change their length. The app does not know where you are, so it counts equal hours from 6:00.
+  - Sigil: drawn the old way, as a line over the numbers of a magic square, here the square of Mars after Agrippa. The numbers are the places of the steps by deadline, the line follows the recommended order. The more tangled the line, the further the order is from a plain list of deadlines.
+  - Star: the polygon {n/k} with as many corners as there are next steps, seven at most, woven over and under.
+  - It is built stroke by stroke in about one second, then only the star, the vernier of 27 marks and the sphere turn. Without motion it stands there at once.
+- **The eye** shows the open steps and the progress of each area. In the large view of the map it stays as an instrument over the horizon. Mountains and labels leave its place free, and pointing at its ring names the areas.
 - **The Mission Board** speaks in signs. Without Logos no name and no number stands on it. Every sign tells its meaning when you point at it, and Logos writes all of it out. How serious an omen is shows in its frame: circle, diamond, spiked. Depth is time, nothing else.
 - **Red** always means that something has to be done: overdue, overloaded, postponed again and again. Red never comes alone, a shape goes with it.
 

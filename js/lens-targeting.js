@@ -374,6 +374,8 @@ const weiter=()=>document.getElementById('linse').dispatchEvent(new WheelEvent('
 Linsen.dazu({id:'visier',name:'Targeting',frage:'Where do you start now?',koerper:'oktaeder',farbe:'hell',
  zeichenFuellung:'M0.4 11L0.6 16.4 2.1 16.5 6.8 14.4 7.6 14.4 6.6 17.9 8.7 17.9 9.7 14.4 10.8 14.4 11.2 16.5 13.3 16.5 13 14.4 16.7 14 16.7 12.8 21.8 12.8 21.8 13.4 23.6 13.4 23.6 10.6 21.8 10.6 21.8 11.2 16.7 11.2 16 10.7 7.5 10.7 5.9 11.2zM5.8 6.5L7.8 6.5 8.5 7.2 11.8 7.2 12.8 6.1 15.4 6.1 15.4 9.6 12.8 9.6 11.8 8.8 8.5 8.8 7.8 9.5 5.8 9.5zM9.4 8.7L11.1 8.7 11.1 10.8 9.4 10.8z',
  wert:K=>{if(!K.offene.length)return'';const ende=P.addD(K.heute,6);return K.offene.filter(s=>!s.wartet.length&&(s.ueber||s.bald||s.plan&&s.plan<=ende)).length+' / 7D'},
+ /* The figure on the map comes from js/aim.js: picture of the structure point and the sentence in its tip */
+ malMal:(...a)=>Visier.knopf(...a),hinweis:()=>Visier.satz(),
  get takt(){return Linsen.O.m?.flug?16:45},eigenerZoom:true,
  regeln:'You are at the center. The closer a step, the sooner it is its turn. The direction shows the area of life, the size shows the open hours. Empty circles with a line are blocked and stand behind whatever has to be done first. Tap a step to bring it to the center and see what is connected with it. Escape takes you back. The closed line surrounds what fits into your free hours in the next 7 days. Paler steps lie outside the selected time range.',
  rechne,baue,male,tafel,schuettle,stoss:{name:'Next target',text:'Chambers the next of your five best targets and shows why it is in this place.',gilt:M=>M.ziele.length>0},

@@ -168,10 +168,56 @@ T.teile({
         if (w === 1440) {
           await p.hover('[data-linse="visier"]');
           await p.clock.runFor(300);
-          ok(look+' calm: pointing highlights', a !== (await bild()));
+          /* Targeting draws its apparatus on a canvas of its own (js/aim.js), the others in the map */
+          ok(look+' calm: pointing at Targeting shows the apparatus at once', await p.evaluate(() => !document.getElementById('visierbild').hidden && Visier.lage().fertig) && (await helle(p, 'visierbild')) > 6, await helle(p, 'visierbild'));
+          await p.hover('[data-linse="bruch"]');
+          await p.clock.runFor(300);
+          ok(look+' calm: pointing highlights', a !== (await bild()) && (await p.evaluate(() => document.getElementById('visierbild').hidden)));
         }
         if (look === 'arkan') await t.c.close();
       }
+  },
+  /* Large view: the eye stays, nothing lies behind it, the ring names the areas, Escape leads out step by step */
+  auge: async () => {
+    for (const [look, w, h, mv] of [['arkan', 1440, 900, true], ['nacht', 1024, 768, false], ['stadt', 1920, 1080, true]]) {
+      const t = await auf({w, h, look, mv, ui: {start: {weg: 1}}}),
+        p = t.p,
+        kl = () => p.evaluate(() => document.getElementById('theatre').className.split(/\s+/).filter(c => ['expanded', 'oculus'].includes(c)).sort().join()),
+        ort = () => p.evaluate(() => { const r = document.getElementById('orbit').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round) });
+      await p.clock.runFor(500);
+      const vor = await ort(), m0 = await p.evaluate(() => Karte.pr(0, 0, 0).map(Math.round).join());
+      await p.click('#expandZ');
+      await p.clock.runFor(600);
+      const m = await p.evaluate(() => {
+        const o = document.getElementById('orbit').getBoundingClientRect(), l = document.getElementById('land').getBoundingClientRect(), z = document.getElementById('theatre').getBoundingClientRect(),
+          x = o.left + o.width / 2, y = o.top + o.height / 2, da = e => !!e?.closest('#orbit'), X = x - l.left, Y = y - l.top, r = Math.min(o.width, o.height) / 2,
+          frei = (a, b, w, h) => Math.hypot(Math.max(0, Math.abs(a - X) - w / 2), Math.max(0, Math.abs(b - Y) - h / 2)) >= r - 1;
+        return {h: o.height, oben: o.top - z.top, mitte: Math.abs(x - z.left - z.width / 2), treffer: [[0, 0], [r * .9, 0], [0, -r * .9], [0, r * .9]].every(([a, b]) => da(document.elementFromPoint(x + a, y + b))),
+          felder: [...document.querySelectorAll('.sect')].some(e => e.offsetParent), unter: Karte.innen.schilder.filter(q => !frei(...q)).length, spitzen: Karte.innen.orte.filter(q => !frei(q.pin[0], q.pin[1], 8, 8)).length, n: Karte.innen.schilder.length,
+          knoepfe: [...document.querySelectorAll('#male .mal,#keyZ')].filter(e => { const q = e.getBoundingClientRect(); return q.width && !frei(q.left + q.width / 2 - l.left, q.top + q.height / 2 - l.top, q.width, q.height) }).length};
+      });
+      ok(`${look} ${w}: the eye stays in the large view, in the middle at the top`, m.h >= 170 && m.h <= 320 && Math.abs(m.oben) < 2 && m.mitte < 2 && !m.felder && (await helle(p, 'iris')) > 1, m);
+      ok(`${look} ${w}: it can be hit everywhere`, m.treffer, m);
+      ok(`${look} ${w}: no label, peak or button behind it`, m.n > 5 && !m.unter && !m.spitzen && !m.knoepfe, m);
+      const [x, y, b, H] = await ort(), R = Math.min(H * .482, b * .474), namen = [];
+      for (const w of [Math.PI + .84, Math.PI, Math.PI - .84, -.84, 0, .84]) { await p.mouse.move(x + b / 2 + R * .92 * Math.cos(w), y + H / 2 + R * .92 * Math.sin(w)); namen.push(await p.evaluate(() => document.getElementById('tip').hidden ? '' : document.getElementById('tip').textContent.split('\n')[0])) }
+      const soll = await p.evaluate(() => [...document.querySelectorAll('.sector')].map(e => P.AREA[e.dataset.sector]));
+      /* The left half runs from the top down, the right half too */
+      ok(`${look} ${w}: pointing at the ring names the areas`, namen.join() === soll.join(), [namen, soll]);
+      await p.mouse.move(x + b / 2, y + H / 2);
+      ok(`${look} ${w}: no name in the middle`, await p.evaluate(() => !document.getElementById('orbit').dataset.tip));
+      await p.mouse.click(x + b / 2, y + H / 2); await p.clock.runFor(500); const a1 = await kl();
+      await p.keyboard.press('Escape'); await p.clock.runFor(500); const a2 = await kl();
+      await p.keyboard.press('Escape'); await p.clock.runFor(700); const a3 = await kl();
+      ok(`${look} ${w}: a tap opens it in full, Escape leads back step by step`, a1 === 'expanded,oculus' && a2 === 'expanded' && a3 === '', [a1, a2, a3]);
+      ok(`${look} ${w}: everything as before`, (await ort()).join() === vor.join() && (await p.evaluate(() => Karte.pr(0, 0, 0).map(Math.round).join())) === m0 && (await p.evaluate(() => [...document.querySelectorAll('.sect')].every(e => e.offsetParent))), [vor, await ort()]);
+      await t.c.close();
+    }
+    const t = await auf({w: 390, h: 844, touch: true, ui: {start: {weg: 1}}}), p = t.p;
+    await p.clock.runFor(500); await p.locator('#expandZ').click(); await p.clock.runFor(700);
+    const m = await p.evaluate(() => { const o = document.getElementById('orbit').getBoundingClientRect(), l = document.getElementById('land').getBoundingClientRect(); return {o: [o.left, o.top, o.width, o.height], da: !!document.elementFromPoint(o.left + o.width / 2, o.top + o.height / 2)?.closest('#orbit'), unter: Karte.innen.orte.filter(q => q.pin[0] + l.left < o.right && q.pin[1] + l.top < o.bottom).length} });
+    ok('phone: the small eye stays in the full view', m.da && m.o[2] >= 40 && m.o[3] >= 40 && m.o[0] < 20 && m.o[1] < 20 && !m.unter, m);
+    await t.c.close();
   },
   anomalie: async () => {
     const faelle = {puenktlich: [], spaet: [], keine: [], gemischt: []};

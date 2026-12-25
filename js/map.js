@@ -385,20 +385,23 @@ const tinte=c=>{const F=Look.f;return c.elite?F.gold:mode==='enemy'&&c.visible?F
    Second layer in the terrain, each figure shows what the lens resolves later. Pointing at a structure point fades the terrain and brings out the figure, even where a mountain hides it.
    Points: [x,y,radius,color,strength,hidden].
    bruch: cracks (broken lines) run along the shortest tree to the red fields. wasser: streamlines (potential flow) flow into periods with free hours.
-   visier: line of sight to the first step of the recommended order. gefuege: braided strands between fields whose steps wait for each other. chronik: the anomaly on the horizon. */
+   visier: sighting apparatus towards the first step of the recommended order, drawn by js/aim.js. gefuege: braided strands between fields whose steps wait for each other. chronik: the anomaly on the horizon. */
 const PLATZ={bruch:[-1.19,-.62],wasser:[-1.19,.5],visier:[1.19,.5],gefuege:[1.19,-.62]},FIGUR={bruch:3,wasser:5,visier:4,gefuege:4},FARBE={bruch:'rot',wasser:'frei',visier:'hell',gefuege:'a'};
-let ankerPunkte={},ziel=null,gezeigt='',zeigt='',hebung=0,lampenOrt=[];
+let ankerPunkte={},gezeigt='',zeigt='',hebung=0,lampenOrt=[];
 /* Pixel position of a structure point, same calculation as ort() in lenses.js */
 function platz(id){const m=Karte.mass;if(B.hand)return Karte.handy?.anomalie?.()||{x:W*.77,y:H*.2,s:.7};if(typeof Linsen!=='undefined'&&Linsen.ort)return{...Linsen.ort(id)};const n=['bruch','wasser','visier','gefuege','chronik'].indexOf(id);
  if(m.mobil)return{x:W*(.1+.2*n),y:H*(id==='chronik'?.165:.19),s:id==='chronik'?.82:1};
  if(id==='chronik')return{x:W*(.755-yaw*.16),y:Math.max(46,H*(.165+(.69-pitch)*.1)),s:.72};
  const p=Karte.pr(...PLATZ[id],0);return{x:clamp(p[0],50,W-50),y:clamp(p[1],H*.2,H-64),s:1+.12*(p[2]||0)}}
 /* Rectangles that labels keep clear of: [center x, center y, width, height] */
-function sperren(){if(B.hand)return[[W/2,(Karte.handy?.oben||60)/2,W,Karte.handy?.oben||60]];if(Karte.mass.mobil)return[[W/2,66,W,136]];return['bruch','wasser','visier','gefuege','chronik'].map(id=>{const o=platz(id);return[o.x,o.y+15*o.s,(id==='visier'?104:92)*o.s,100*o.s]})}
+/* The eye over the map: middle, lower edge and half the width in the picture. In the large view it hangs in the middle at the top, and the terrain leaves its place free. */
+function augeOrt(){const a=el('orbit').getBoundingClientRect(),b=box.getBoundingClientRect();return{x:a.left+a.width/2-b.left,y:a.bottom-b.top,r:a.width/2}}
+function sperren(){if(B.hand)return[[W/2,(Karte.handy?.oben||60)/2,W,Karte.handy?.oben||60]];if(Karte.mass.mobil)return[[W/2,66,W,136]];return['bruch','wasser','visier','gefuege','chronik'].map(id=>{const o=platz(id);return[o.x,o.y+15*o.s,(id==='visier'?104:92)*o.s,100*o.s]}).concat(expanded?(a=>[[a.x,a.y/2,2*a.r,a.y]])(augeOrt()):[])}
 function anker(F,hoehe,sichtbar){
- const pr=Karte.pr,cp=.83*W/N,rp=.156*H,schmal=Karte.mass.mobil||B.hand,aus={},welt=(u,v,h=0)=>pr(2*u/N-1,v/3-1,h),neu=id=>aus[id]=[];ziel=null;
+ const pr=Karte.pr,cp=.83*W/N,rp=.156*H,schmal=Karte.mass.mobil||B.hand,aus={},welt=(u,v,h=0)=>pr(2*u/N-1,v/3-1,h),neu=id=>aus[id]=[];
+ aus.visier=Visier.ruhe({W,H,N,pr,welt,hoehe,sichtbar,orte:locations,von:Karte.von,reihe:row,bereiche:areas,farben:teams,rueck:prev(),start:periods[0].a,bis:end,pitch,F,hand:B.hand,schmal,sperren,o:B.hand?{x:W/2,y:H+6,s:.7}:platz('visier')});
  if(schmal)return aus;
- const start={};for(const id in PLATZ){const o=platz(id),p=pr(...PLATZ[id],0),L=neu(id),clr=F[FARBE[id]];start[id]={u:(PLATZ[id][0]+1)*N/2,v:(PLATZ[id][1]+1)*3,ox:o.x-p[0],oy:o.y-p[1],o,clr};
+ const start={};for(const id in PLATZ){if(id==='visier')continue;const o=platz(id),p=pr(...PLATZ[id],0),L=neu(id),clr=F[FARBE[id]];start[id]={u:(PLATZ[id][0]+1)*N/2,v:(PLATZ[id][1]+1)*3,ox:o.x-p[0],oy:o.y-p[1],o,clr};
   /* Footprint: outline of the body on the ground, two rings, a beam upwards */
   const n=FIGUR[id],R=52,ky=.36;for(let k=0;k<n;k++){const a=M.TAU*k/n-PI/2,b=M.TAU*(k+1)/n-PI/2,m=Math.round(R*2*Math.sin(PI/n)/4.6);for(let i=0;i<m;i++){const t=i/m;L.push([o.x+R*(C(a)*(1-t)+C(b)*t),o.y+12+R*ky*(S(a)*(1-t)+S(b)*t),i?.65:1.3,clr,i?.55:.9])}}
   for(let i=0;i<72;i++)L.push([o.x+(R+11)*C(M.TAU*i/72),o.y+12+(R+11)*ky*S(M.TAU*i/72),i%6?.5:.9,clr,i%6?.35:.6]);
@@ -415,9 +418,6 @@ function anker(F,hoehe,sichtbar){
  {const s=start.wasser,q0=[s.u*cp,s.v*rp],frei=periods.map(p=>Math.max(0,p.budget-p.load)),g0=frei.reduce((a,b)=>a+b,0),Q0=[{x:q0[0],y:q0[1],q:1}];if(g0>0&&!prev())frei.forEach((f,j)=>f>0&&Q0.push({x:(j+.5)*cp,y:6.35*rp,q:-1.15*f/g0}));
   for(let r=1;r<4;r++){const n=44+r*16,R=62+r*17;for(let i=0;i<n;i++){const w=M.TAU*i/n,p=[s.o.x+R*C(w),s.o.y+12+R*.36*S(w)];if(p[0]>4&&p[1]<H-6)aus.wasser.push([...p,.62,s.clr,.44-.09*r])}}
   if(Q0.length>1)for(let k=0;k<17;k++){const w=-2+3.5*k/16;let x=q0[0]+C(w)*46,y=q0[1]+S(w)*46;const L=[];for(let i=0;i<520;i++){L.push([x/cp,y/rp,i%4?.8:1.15]);const[a,b]=M.rk4((u,v)=>M.stroemung(Q0,u,v,90),x,y,5);x=a;y=b;if(Q0.slice(1).some(z=>Math.hypot(z.x-x,z.y-y)<8)||x<-1.9*cp||x>(N+.6)*cp||y>6.7*rp||y<0)break}weg('wasser',L,.62,.46)}}
- /* Line of sight: view of the first step of the recommended order if it lies in the time range */
- {const s=start.visier,x=(P.s.naechste()||[])[0],c=x&&!prev()&&Karte.von.get(x.id),m=c&&locations.find(l=>l.cell===c);if(m){const a=[s.o.x,s.o.y],b=m.p,l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(l/6.5);for(let k=0;k<n;k++){const t=k/n;if(t*l<44||(1-t)*l<30)continue;aus.visier.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,k%8?.75:1.35,s.clr,k%8?.48:.8])}
-   for(let q=0;q<4;q++)for(let i=0;i<9;i++){const w=q*PI/2+.35+i*.107;aus.visier.push([b[0]+30*C(w),b[1]+13*S(w),.95,s.clr,.95])}for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(let i=0;i<4;i++)aus.visier.push([b[0]+dx*(34+i*3.4),b[1]+dy*(16+i*2.4),.8,s.clr,.85]);ziel={a,b,l}}}
  /* Braid */
  {const s=start.gefuege,E=new Map(),grad=new Map();if(!prev())for(const r of allRows){const zu=Karte.von.get(r.x.id);if(!zu)continue;for(const id of String(r.x.dp||'').split(/\s+/)){const ab=Karte.von.get(id);if(!ab||ab===zu)continue;const k=ab.i*N+ab.j+'>'+(zu.i*N+zu.j),e=E.get(k)||{ab,zu,n:0};e.n++;E.set(k,e)}}
   const mitte=c=>{const f=c.m0||[c.j+.5,c.i+.5];return f},L=[...E.values()].sort((a,b)=>b.n-a.n).slice(0,16);for(const e of L)for(const c of[e.ab,e.zu])grad.set(c,(grad.get(c)||0)+e.n);
@@ -484,11 +484,11 @@ function map(){
  });
  const present=focus.filter(f=>f.c.visible>0),mast=a=>hand?14+8*a:schmal?12+15*a:clamp((.038+.062*a)*H,13,70);
  for(const f of focus)f.c.m0=[f.u,f.v];
- if(zoom<=1&&!panY&&!gang&&(hand||!expanded)){
+ if(zoom<=1&&!panY&&!gang){const auge=!hand&&expanded&&augeOrt();
     // Leave room for the open eye and for the tallest beacons, on any horizon.
     for(const {u,v,a} of present){
       if(a<.03)continue;
-      const base=project(u,v,0),e0=hand?(Karte.handy?.oben||60)+16:schmal?.19*H+64:.225*H+18;
+      const base=project(u,v,0),e0=auge?Math.abs(base[0]-auge.x)<auge.r+34?auge.y+10:30:hand?(Karte.handy?.oben||60)+16:schmal?.19*H+64:.225*H+18;
       const maxAmp=(base[1]-e0-mast(a))/(a*(1+.088*base[2]));
       zamp=Math.min(zamp,Math.max((schmal?.07:.112)*H,maxAmp))
     }
@@ -826,9 +826,9 @@ function paint(ms){
     cx.fillText(l>.62?'#':l>.25?'x':'+',x,y)
    }
  }
-{/* Pointing at a structure point: terrain back, figure to the front */const an=gezeigt&&ankerPunkte[gezeigt]?.length;if(an)zeigt=gezeigt;hebung=clamp(hebung+(fixed?1:.28)*(an?1:-1),0,1);const L=ankerPunkte[zeigt];
+{/* Pointing at a structure point: terrain back, figure to the front */const an=gezeigt&&gezeigt!=='visier'&&ankerPunkte[gezeigt]?.length;if(an)zeigt=gezeigt;hebung=clamp(hebung+(fixed?1:.28)*(an?1:-1),0,1);const L=ankerPunkte[zeigt];
   if(hebung&&L){cx.globalAlpha=.66*hebung;cx.fillStyle=Look.f.dunkel;cx.fillRect(0,0,W,H);for(const[x,y,r,c,a,zu]of L){cx.globalAlpha=Math.min(1,(.35+a)*(zu?.42:1))*hebung;cx.fillStyle=c;cx.beginPath();cx.arc(x,y,r+.35,0,TAU2);cx.fill()}if(zeigt==='chronik')anomalie(cx,platz('chronik'),t,Look.f,hebung)}}
- if(ziel&&!fixed){/* Point of light on the line of sight */const k=(t*.22)%1.6;if(k<1)for(let n=0;n<7;n++){const q=k-n*.012;if(q<.05||q>.97)continue;cx.globalAlpha=.9-n*.12;cx.fillStyle=Look.f.hell;const r=1.7-n*.18;cx.fillRect(ziel.a[0]+(ziel.b[0]-ziel.a[0])*q-r,ziel.a[1]+(ziel.b[1]-ziel.a[1])*q-r,2*r,2*r)}}
+ if(!fixed)Visier.licht(cx,t);
  if(highlight&&!B.hand){
   const [x,y]=flat[highlight.i*N+highlight.j]||[-30,-30];
   cx.beginPath();cx.arc(x,y,15,0,TAU2);cx.strokeStyle=Look.f.kreuz;cx.globalAlpha=.93;cx.stroke();
@@ -948,7 +948,7 @@ Karte.loslassen=()=>{drag=null};Karte.finger=(f,dx,dy,x,y)=>{if(fremd())return K
 /* For js/map-phone.js */
 Karte.k={get yaw(){return yaw},set yaw(v){yaw=v},get pitch(){return pitch},set pitch(v){pitch=v},get zoom(){return zoom},set zoom(v){zoom=v},get x(){return panX},set x(v){panX=v},get y(){return panY},set y(v){panY=v},get gang(){return gang},set gang(v){gang=v},B,nord};
 Karte.innen={select,load,sync,redraw,tinte,NAMEN,kopf,date,hours,nums,layers,project:(...a)=>project(...a),frei,
- get orte(){return locations},get zellen(){return cells},get abschnitte(){return periods},get reihen(){return allRows},get ohneTermin(){return missing},get N(){return N},get span(){return span},get offset(){return offset},get modus(){return mode},get reihe(){return row},get spalte(){return col},get kurz(){return briefing},get farben(){return teams},
+ get orte(){return locations},get zellen(){return cells},get abschnitte(){return periods},get reihen(){return allRows},get ohneTermin(){return missing},get N(){return N},get span(){return span},get offset(){return offset},get modus(){return mode},get reihe(){return row},get spalte(){return col},get kurz(){return briefing},/* rectangles of all labels: [center x, center y, width, height] */get schilder(){return points.filter(v=>v.rect).map(v=>[v.p[0],v.p[1],...v.rect])},get farben(){return teams},
  /* Shift by whole periods. A shift within the same time range has the offset k/N. */
  schiebe(n){const o=clamp((Math.round(offset*N)+n)/N,-5,prev()?0:5),d=Math.round((o-offset)*N);if(d){offset=o;col=-1;pool=false;showPanel=false}return d},profil(){hcache.clear();profile()},
  modusSetzen(m){if(mode!==m){mode=m;offset=0;col=-1;pool=false;showPanel=false;load()}}};
@@ -957,8 +957,9 @@ Karte.zeichne=()=>{if(dirty){cancelAnimationFrame(dirty);dirty=0}map()};Karte.we
 
 document.addEventListener('visibilitychange',startMotion);
 /* Pointing at a structure point brings out its figure in the terrain */
-{const m=el('male'),z=id=>{if(id===gezeigt)return;gezeigt=id;if(screen&&!linseOffen()&&document.documentElement.dataset.mv!=='an')paint(performance.now())};
- m?.addEventListener('pointerover',e=>z(e.target.closest?.('.mal')?.dataset.linse||''));m?.addEventListener('pointerleave',()=>z(''));m?.addEventListener('keyup',e=>e.key==='Tab'&&z(e.target.closest('.mal')?.dataset.linse||''));m?.addEventListener('focusout',()=>z(''))}
+/* A tap with the finger opens the lens at once, a finger that stays shows the apparatus of Targeting first. Opening a lens ends the pointing. */
+{let zielt=0;const m=el('male'),z=(id,finger)=>{if(id===gezeigt)return;gezeigt=id;clearTimeout(zielt);const v=()=>Visier.zeige(id==='visier'&&gezeigt===id&&screen&&!linseOffen());if(finger&&id)zielt=setTimeout(v,220);else v();if(screen&&!linseOffen()&&document.documentElement.dataset.mv!=='an')paint(performance.now())};
+ m?.addEventListener('pointerover',e=>z(e.target.closest?.('.mal')?.dataset.linse||'',e.pointerType==='touch'));m?.addEventListener('click',()=>z(''));m?.addEventListener('pointerleave',()=>z(''));m?.addEventListener('keyup',e=>e.key==='Tab'&&z(e.target.closest('.mal')?.dataset.linse||''));m?.addEventListener('focusout',()=>z(''))}
 P.hook('draw','',()=>{if(P.S.v==='schlachtfeld'){load();startMotion()}});
 document.fonts.ready.then(()=>{if(!schriftDa)redraw()});
 }
