@@ -16,7 +16,7 @@ const ids = t => t.p.evaluate(() => P.mod.omen.ids().join()), lauf = async (t, n
 const chance = (t, i) => t.p.evaluate(i => P.mod.vorhersage.ziel(i).p, i);
 /* Where a mission or a part stands on the screen */
 const ort = (t, id) => t.p.evaluate(id => {const b = P.mod.board, q = b.orte().get(id), r = b.leinwand.getBoundingClientRect(), s = q ? b.kamera.p(q.x, q.y, 0) : (z => [z.x, z.y])(b.treffer().find(z => z.id === id || z.k?.x.id === id || z.art === id)); return [s[0] + r.left, s[1] + r.top]}, id);
-const ziehe = async (t, von, nach) => {const m = t.p.mouse; await m.move(...von); await m.down(); for (let i = 1; i <= 6; i++) {await m.move(von[0] + (nach[0] - von[0]) * i / 6, von[1] + (nach[1] - von[1]) * i / 6); await t.p.clock.runFor(50)} await lauf(t, 3); const tip = await t.p.locator('#tip').textContent(); await m.up(); await lauf(t, 5); return tip};
+const ziehe = async (t, von, nach) => {const m = t.p.mouse; await m.move(...von); await m.down(); for (let i = 1; i <= 6; i++) {await m.move(von[0] + (nach[0] - von[0]) * i / 6, von[1] + (nach[1] - von[1]) * i / 6); await t.p.clock.runFor(50)} await lauf(t, 3); const tip = await t.p.locator('.mr-k').textContent(); await m.up(); await lauf(t, 5); return tip};
 const zurueck = async t => {await t.p.evaluate(() => P.doUndo()); await lauf(t, 4)};
 
 T.teile({
@@ -40,7 +40,7 @@ T.teile({
     const t = await auf(); await lauf(t, 24);
     const teile = () => t.p.evaluate(() => {const z = P.mod.board.treffer(), n = a => z.filter(q => q.art === a).length; return {m: n('mission'), s: n('schritt'), e: n('monat'), k: n('kern'), o: n('omen')}});
     const a = await teile();
-    ok('from the front: every mission, the core and no steps', a.m === 3 && a.k === 1 && !a.s, a);
+    ok('from the front: every mission, the core and a tree with a leaf for each step', a.m === 3 && a.k === 1 && a.s === 12, a);
     await t.p.evaluate(() => P.mod.board.drehe(-45, -14)); await lauf(t, 14);
     const b = await teile();
     ok('turned a little the depth opens: steps and months', b.s === 12 && b.e >= 6, b);
@@ -66,7 +66,7 @@ T.teile({
     const n0 = await next(), mitte = await s.evaluate(() => {const b = P.mod.board, r = b.leinwand.getBoundingClientRect(), p = b.kamera.p(0, 0, 0); return [p[0] + r.left, p[1] + r.top]}), v = await ort(t, 'beta');
     const tip = await ziehe(t, v, [mitte[0] + (v[0] - mitte[0]) * .55, mitte[1] + (v[1] - mitte[1]) * .55]);
     ok('closer to the middle: more important', (await ids(t)) === 'beta,alpha,gamma', await ids(t));
-    ok('while dragging the tip names the consequences', /Priority 1 of 3/.test(tip) && /Beta mission: \d+% to \d+%/.test(tip), tip);
+    ok('while dragging the tip names the consequences', /Priority 1 of 3/.test(tip) && /Beta mission\d+% to \d+%/.test(tip), tip);
     ok('the goals of the plan have this order', (await s.evaluate(() => P.kids('').map(x => x.id).slice(0, 2).join())) === 'beta,alpha');
     ok('it counts in the forecast', (await chance(t, 'beta')) < vor - .03, [vor, await chance(t, 'beta')]);
     ok('and in what comes next', (await next()) !== n0 && (await next()).startsWith('beta0') && await s.evaluate(() => P.mod.minmax.beste()[0].g.some(g => g.t === 'priority 1 of 3 on the Mission Board')), [n0, await next()]);
@@ -162,8 +162,9 @@ T.teile({
     /* Without Logos no name and no number stands on the board */
     ok('nothing is written on the board', !/alpha|beta|gamma|%|\d/i.test(await s.locator('.mb').innerText()), await s.locator('.mb').innerText());
     const o = await s.evaluate(() => {const b = P.mod.board, z = b.treffer().find(z => z.art === 'omen' && z.m.id === 'beta'), r = b.leinwand.getBoundingClientRect(); return [z.x + r.left, z.y + r.top]});
-    await s.mouse.move(...o); await s.clock.runFor(50);
-    ok('hovering a sign says what it means', /Beta mission/.test(await s.locator('#tip').textContent()) && await s.locator('#tip').isVisible(), await s.locator('#tip').textContent());
+    await s.mouse.move(...o); await s.clock.runFor(150);
+    ok('hovering a sign says what it means', /Beta mission/.test(await s.locator('.mr-k').textContent()) && await s.locator('.mr-k').isVisible(), await s.locator('.mr-k').textContent());
+    ok('the pop-up does not lie over the sign', await s.evaluate(([x, y]) => {const r = document.querySelector('.mr-k').getBoundingClientRect(); return x < r.left || x > r.right || y < r.top || y > r.bottom}, o));
     const w = await s.evaluate(() => {const O = P.mod.omen, z = O.sauber({}), w = O.wege(z, 'beta'); return {jetzt: w.jetzt, l: w.l.map(q => [q.k, q.ch, !!q.knapp])}});
     ok('ways out of different kinds, each one enough', w.jetzt < 80 && w.l.length >= 3 && w.l.every(q => q[2] || q[1] >= 80), w);
     const such = await s.evaluate(() => new Promise(g => P.mod.omen.suche(P.mod.omen.sauber({}), {fertig: g})).then(r => r) , null).catch(() => null) || null;
@@ -174,7 +175,7 @@ T.teile({
     await s.locator('[data-act="mb.logos"]').click(); await lauf(t, 6);
     const x = await s.locator('.mb-logos').innerText();
     ok('names, chances and hours in words', /Alpha mission/.test(x) && /\d+% to hold/.test(x) && /average chance/.test(x) && /Parked: Delta/.test(x), x.slice(0, 500));
-    ok('names at the plates', /1\. Alpha mission/.test(await s.locator('.mb-tn').innerText()));
+    ok('at the plates only their number, the words are in the panel', (await s.locator('.mb-tn').innerText()).split(/\s+/).filter(Boolean).join() === '1,2,3', await s.locator('.mb-tn').innerText());
     await s.locator('.mb-rl [data-act="mb.mission"][data-id=beta]').first().click(); await lauf(t, 3);
     await s.locator('[data-act="mb.wege"]').click(); await lauf(t, 2);
     ok('ways out for the chosen mission', (await s.locator('.mb-wl li').count()) >= 3);
@@ -185,6 +186,46 @@ T.teile({
     ok('no sideways overflow', (await t.ueber()) <= 0);
     await s.locator('[data-act="fc.weg"]').click(); await s.clock.runFor(200);
     ok('the forecast explains the order', /priority/.test(await s.locator('dialog[open]').innerText()));
+  },
+  stil: async () => {
+    const t = await auf(), {p: s} = t; await lauf(t, 24);
+    const lage = () => s.evaluate(() => {const b = P.mod.board; return JSON.stringify([...b.orte()].map(([i, q]) => [i, Math.round(q.zu.x), Math.round(q.zu.y), +q.zu.h.toFixed(4)]))}), bild = () => s.evaluate(() => {const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 96; c.height = 64; g.drawImage(P.mod.board.leinwand, 0, 0, 96, 64); const d = g.getImageData(0, 0, 96, 64).data; let n = 0; const l = []; for (let i = 0; i < d.length; i += 4) l.push(d[i] + d[i + 1] + d[i + 2]); return l});
+    const v = await lage(), B = [], K = s.locator('[data-act="mb.stil"]'), namen = [];
+    for (let i = 0; i < 3; i++) {B.push(await bild()); namen.push(await s.evaluate(() => P.mod.board.stil)); await K.click(); await s.mouse.move(700, 895); await lauf(t, 26); ok('the drawing changes, places and numbers stay: ' + namen[i], (await lage()) === v)}
+    ok('one button, three styles, then the first again', namen.join() === 'baum,dom,chip' && (await s.evaluate(() => P.mod.board.stil)) === 'baum', namen);
+    const ab = (a, b) => a.reduce((n, w, i) => n + (Math.abs(w - b[i]) > 40 ? 1 : 0), 0) / a.length;
+    ok('the whole picture is different', ab(B[0], B[1]) > .12 && ab(B[1], B[2]) > .12 && ab(B[0], B[2]) > .08, [ab(B[0], B[1]), ab(B[1], B[2]), ab(B[0], B[2])]);
+    ok('nothing in the plan has changed', (await s.evaluate(() => P.undo.length)) === 0);
+    /* The mathematics behind the drawings */
+    const r = await s.evaluate(() => {const M = P.mod.boardStil, b = P.mod.board, w = M.stammbaum(b.C), tiefe = k => k.k ? k.k.every(q => q.h <= k.h + 1e-9 && tiefe(q)) : true, L = M.verlege({R: 300, form: () => 'kreis', M: new Map(), B: {von: new Map()}, Z: {kern: {x: 0, y: 0, r: 40}}}, [{a: [-200, 0], b: [200, 0], r: 4}, {a: [0, -200], b: [0, 200], r: 4}]), F = M.foil(5);
+      return {blaetter: w.l.length, tiefe: tiefe(w), winkel: L.every(l => l.every((p, i) => {if (!i) return true; const dx = Math.abs(p[0] - l[i - 1][0]), dy = Math.abs(p[1] - l[i - 1][1]); return dx < .5 || dy < .5 || Math.abs(dx - dy) < .5})), kern: L[0].slice(1).every((p, i) => {const q = L[0][i]; for (let k = 0; k <= 20; k++) if (Math.hypot(q[0] + (p[0] - q[0]) * k / 20, q[1] + (p[1] - q[1]) * k / 20) < 38) return false; return true}), foil: F.length === 5 && F.every((l, i) => Math.hypot(l.at(-1)[0] - F[(i + 1) % 5][0][0], l.at(-1)[1] - F[(i + 1) % 5][0][1]) < 1e-9)}});
+    ok('kinship: every mission once, joints further in lie deeper', r.blaetter === 3 && r.tiefe, r);
+    ok('lanes run in eight directions and around the core', r.winkel && r.kern, r);
+    ok('neighboring foils meet in a cusp', r.foil, r);
+  },
+  ritual: async () => {
+    const lang = 'Finish the extraordinarily long dissertation about interdisciplinary communication', t = await auf({mehr: {alpha: {t: lang, b: 'geld', st: 'offen', ord: 100, e: tag(60)}}}), {p: s} = t; await lauf(t, 24);
+    await s.mouse.click(...await ort(t, 'alpha')); await lauf(t, 8);
+    const G = s.locator('.mr-g'), x = await G.innerText();
+    ok('a click opens the large pop-up with name, date, chance and steps', x.includes(lang) && /Target date/.test(x) && /Chance of keeping it\s+\d+%/.test(x) && /0 of 4/.test(x), x);
+    const m = await s.evaluate(() => {const g = document.querySelector('.mr-g'), l = [...g.querySelectorAll('b,h3,p,dt,dd')].filter(e => e.offsetParent), gr = new Set(l.map(e => getComputedStyle(e).fontSize)), fa = new Set(l.map(e => getComputedStyle(e).fontFamily)), z = l.map(e => parseFloat(getComputedStyle(e).lineHeight) / parseFloat(getComputedStyle(e).fontSize)); let eng = 0; for (const d of g.querySelectorAll('dl>div')) {const [a, b] = [...d.children].map(e => {const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect()}); if (b.left - a.right < 14) eng++} const r = g.getBoundingClientRect(), q = P.mod.board.orte().get('alpha'), p = P.mod.board.kamera.p(q.x, q.y, 0), c = P.mod.board.leinwand.getBoundingClientRect(), X = p[0] + c.left, Y = p[1] + c.top; return {gr: [...gr], fa: fa.size, z: Math.min(...z), eng, frei: X + q.r < r.left || X - q.r > r.right, breite: g.scrollWidth - g.clientWidth}});
+    ok('one family, two sizes, wide lines', m.gr.length === 2 && m.fa === 1 && m.z >= 1.39, m);
+    ok('words keep their distance and nothing is cut off', !m.eng && m.breite <= 0, m);
+    ok('it does not cover its plate', m.frei, m);
+    const b = () => s.evaluate(() => document.querySelector('.mr-g canvas').toDataURL()), b0 = await b(); await lauf(t, 4);
+    ok('the circle turns', (await b()) !== b0);
+    ok('it is complete for a screen reader', (await G.getAttribute('aria-label')) === lang);
+    await s.locator('[data-act="mr.zu"]').click(); await lauf(t, 3);
+    ok('closed, the mission stays selected', !(await G.isVisible()) && (await s.evaluate(() => P.mod.board.wahl)) === 'alpha');
+    await s.mouse.click(...await ort(t, 'beta')); await lauf(t, 6);
+    ok('the next mission opens it again', /Beta mission/.test(await G.innerText()));
+    await s.keyboard.press('Escape'); await lauf(t, 3); ok('Escape closes it', !(await G.isVisible()));
+    await s.mouse.move(...await ort(t, 'gamma')); await s.clock.runFor(200); const k = s.locator('.mr-k');
+    ok('resting on a plate shows the small one', await k.isVisible() && /Gamma mission/.test(await k.innerText()));
+    await s.mouse.move(5, 895); await s.clock.runFor(100); ok('and it goes with the pointer', !(await k.isVisible()));
+    const h = await auf({w: 390, h: 780, touch: true}); await lauf(h, 20); await h.p.touchscreen.tap(...await ort(h, 'alpha')); await lauf(h, 10);
+    const hr = await h.p.evaluate(() => {const g = document.querySelector('.mr-g'), r = g.getBoundingClientRect(), q = P.mod.board.orte().get('alpha'), c = P.mod.board.leinwand.getBoundingClientRect(), p = P.mod.board.kamera.p(q.x, q.y, 0); return {da: !g.hidden, frei: p[1] + c.top + q.r < r.top, drin: r.left >= 0 && r.right <= innerWidth, zu: g.querySelector('.mr-x').getBoundingClientRect().height}});
+    ok('on the phone a sheet, the board makes room above it', hr.da && hr.frei && hr.drin && hr.zu >= 40 && (await h.ueber()) <= 0, hr);
   },
   ruhe: async () => {
     const t = await auf({ruhe: true, mv: false}); await lauf(t, 6);

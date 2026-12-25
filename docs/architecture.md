@@ -72,6 +72,8 @@ The app started in German. The interface, the comments and the documents are Eng
 | `js/hologram.js` | camera, light pens and shapes in space on an ordinary canvas. Knows nothing about the plan |
 | `js/omens.js` | the maths of the Mission Board: what an arrangement leads to, collisions, ways out, finding an order. Draws nothing and never changes the plan |
 | `js/board.js` | the Mission Board: scene, formations, dragging, trial. [How it works](mission-board.md) |
+| `js/board-styles.js` | how the board is drawn: phylogenetic trees, Gothic church, microchip. Shapes, clustering and the maze router |
+| `js/board-ritual.js` | the pop-up of the board: words about a sign beside a turning circle |
 | `js/board-logos.js` | the words and numbers beside it: Logos and the trial console |
 | `js/lenses.js`, `js/lens-*.js` | shared frame and the five lenses |
 | `js/devices.js`, `js/qr.js` | “Storage” dialog, connection to GitHub, second device, installation |

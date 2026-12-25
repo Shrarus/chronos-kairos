@@ -11,7 +11,7 @@ STILE = ['fonts', 'base', 'lenses', 'map', 'arcane', 'rain', 'areas', 'aim', 'le
          'phone-views', 'phone-lenses', 'phone-system']
 SKRIPTE = ['signs', 'symbols', 'symbols-1', 'symbols-2', 'symbols-3', 'look', 'store', 'shell', 'ai', 'core', 'charts', 'app', 'features', 'areas', 'mod-metrics', 'mod-minmax', 'mod-planning', 'mod-today',
            'mod-review', 'mod-controls', 'mod-data', 'mod-workload', 'mod-google', 'ai-plan', 'mod-ai', 'mod-evaluation', 'mod-forecast',
-           'maths', 'patterns', 'tarot', 'rain', 'motion', 'eye', 'aim', 'map', 'map-phone', 'pieces', 'enemies', 'hologram', 'omens', 'board-styles', 'board-ritual', 'board', 'board-logos', 'lenses', 'lens-shake', 'lens-faults', 'lens-resources', 'lens-targeting', 'lens-lattice',
+           'maths', 'patterns', 'tarot', 'rain', 'motion', 'eye', 'aim', 'map', 'map-phone', 'pieces', 'enemies', 'hologram', 'omens', 'board-styles', 'board', 'board-ritual', 'board-logos', 'lenses', 'lens-shake', 'lens-faults', 'lens-resources', 'lens-targeting', 'lens-lattice',
            'lens-chronicle', 'qr', 'devices', 'example', 'start', 'phone', 'phone-touch', 'motion-views', 'phone-system']
 
 

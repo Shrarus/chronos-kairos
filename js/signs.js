@@ -150,7 +150,7 @@ function striche(d){const r=[];for(const z of d.split(';')){const a=z[0],v=z.sli
   const q=v.split(' ').map(Number);
   if(a==='L'){const p=[];for(let i=0;i<q.length;i+=2)p.push([q[i],q[i+1]]);r.push(p)}
   else if(a==='P')r.push([[q[0],q[1]]]);
-  else{const[x,y]=q,rx=q[2],ry=a==='E'?q[3]:rx,von=a==='A'?q[3]:0,bis=a==='A'?q[4]:360,n=Math.max(4,Math.ceil(Math.abs(bis-von)*RAD*Math.max(rx,ry)/1.2));r.push(Array.from({length:n+1},(_,i)=>{const w=(von+(bis-von)*i/n)*RAD;return[x+rx*Math.cos(w),y+ry*Math.sin(w)]}))}}return r}
+  else{const[x,y]=q,rx=q[2],ry=a==='E'?q[3]:rx,von=a==='A'?q[3]:0,bis=a==='A'?q[4]:360,n=Math.max(4,Math.ceil(Math.abs(bis-von)/22.5),Math.ceil(Math.abs(bis-von)*RAD*Math.max(rx,ry)/.7));r.push(Array.from({length:n+1},(_,i)=>{const w=(von+(bis-von)*i/n)*RAD;return[x+rx*Math.cos(w),y+ry*Math.sin(w)]}))}}return r}
 /* The same as evenly spaced dots [x,y,size] in −1..1. ab  distance in units of the field */
 function punkte(d,ab=1.25){const r=[];for(const L of striche(d)){if(L.length===1){r.push([L[0][0]/10,L[0][1]/10,2]);continue}
   let s=0;const l=[0];for(let i=1;i<L.length;i++)l.push(s+=Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]));

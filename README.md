@@ -142,6 +142,10 @@ Current Chrome, Edge, Firefox and Safari, on phones Safari from iOS 16.4 and Chr
 - There is no live connection to a calendar, only a link per step and a file for everything.
 - Installed on an iPhone, the app has its own storage, separate from Safari.
 
+## Planned
+
+- **Files at goals and steps.** Photos, PDFs and other files, kept where you want them: only on your device, or in a cloud of your choice. The order is fixed: an [Obsidian](https://obsidian.md) vault first, then Google Drive, then OneDrive. Not started yet.
+
 ## License
 
 License: not chosen yet. Until then the usual copyright applies: you may look at the code and fork it on GitHub, other use needs permission. The fonts in `fonts/`, apart from the drawn symbols in `kairos-symbols.woff2`, are under the SIL Open Font License, see [fonts/OFL.txt](fonts/OFL.txt).

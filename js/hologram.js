@@ -19,7 +19,7 @@ function kamera(){const K={gier:0,nick:0,zoom:1,x:0,y:0,z:0,ox:0,oy:0,soll:{gier
 /* ==================== Shapes ==================== */
 const EINS=Array.from({length:97},(_,i)=>[Math.cos(TAU*i/96),Math.sin(TAU*i/96)]);
 /* Star polygons {corners, step}. If both have a common divisor, several figures lie on top of each other. */
-const STERN=[[6,2],[3,1],[8,3],[4,1],[5,2],[7,3]],sterne=new Map();
+const STERN=[[6,2],[3,1],[8,3],[4,1],[5,2],[7,3],[9,2],[10,3],[7,2],[12,5],[9,4],[11,4]],sterne=new Map();
 const ggt=(a,b)=>b?ggt(b,a%b):a;
 function stern(n,k){const s=n+'/'+k;if(!sterne.has(s)){const g=ggt(n,k),L=[];for(let j=0;j<g;j++){const l=[];for(let i=0;i<=n/g;i++){const w=-Math.PI/2+TAU*((j+i*k)%n)/n;l.push([Math.cos(w),Math.sin(w)])}L.push(l)}sterne.set(s,L)}return sterne.get(s)}
 const bilder=new Map(),bild=d=>{if(!bilder.has(d))bilder.set(d,Zeichen.striche(d).map(l=>l.map(([x,y])=>[x/10,y/10])));return bilder.get(d)};
