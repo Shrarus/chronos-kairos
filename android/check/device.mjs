@@ -234,7 +234,9 @@ await teil('Text from other apps', async () => {
 await teil('Tile', async () => {
   const t = `${APP}/${APP}.QuickTile`, klick = async n => { sh('cmd statusbar expand-settings'); await pause(3000); bild(n); leise(`cmd statusbar click-tile ${t}`); }, laeuft = () => s.werte(() => !!P.mod.heute.lauf());
   await nachVorn(); await seite(); leise(`cmd statusbar add-tile ${t}`); if (await laeuft()) { await s.werte(() => { P.mod.heute.stoppe(); }); await pause(800); }
-  await s.werte(() => { P.mod.heute.starte(P.items().find(x => x.t === 'Widget probe').id); }); await bis('Notification of the timer', () => mitteilung('channel=lauf'), 15000).catch(() => {}); taste(3); await pause(800); await klick('26-tile-stop'); await pause(2500);
+  await s.werte(() => { P.mod.heute.starte(P.items().find(x => x.t === 'Widget probe').id); }); await bis('Notification of the timer', () => mitteilung('channel=lauf'), 15000).catch(() => {}); taste(3); await pause(800);
+  /* Android loses a tap on a tile that it has only just added and not connected yet. The tap is repeated only while the timer is still running. */
+  for (let i = 0; i < 3 && (!i || mitteilung('channel=lauf')); i++) { await klick('26-tile-stop'); await bis('Timer stopped', () => !mitteilung('channel=lauf'), 8000).catch(() => {}); }
   ok('while the timer runs the tile stops it', !mitteilung('channel=lauf') && vorn() !== APP, vorn()); leise('cmd statusbar collapse'); await nachVorn(); await seite(); await pause(1000); ok('the plan knows', !await laeuft());
   taste(3); await pause(800); await klick('26-tile'); await bis('Kairos', () => vorn() === APP, 15000).catch(() => {}); await pause(1500);
   ok('the tile opens the entry', vorn() === APP && await s.werte(() => !!document.querySelector('dialog[open]')), vorn()); leise('cmd statusbar collapse'); leise(`cmd statusbar remove-tile ${t}`); await nachVorn(); await allesZu(); });
