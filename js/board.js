@@ -32,7 +32,7 @@ const kopf=()=>{const l=ziele(),L=l.map(x=>[x,lage(x)]).filter(([,z])=>z),halt=L
 act('mb.art',b=>{art=b.dataset.w;later()});
 const siegel=x=>h`<canvas class="mb-s" data-siegel="${P.area(x)}" width="1" height="1" aria-hidden="true"></canvas>`;
 /* The front line: what is yours on the left, what the enemies hold on the right. The line stands at the chance of keeping the date. */
-const front=z=>{const n=V().feinde(z.p),halt=1-z.p;return h`<div class="mb-f" role="img" aria-label="${z.ueber?'The date has passed':fP(halt)+' chance of keeping the date'}" style="--v:${Math.round(halt*100)}%"><i class="mb-wir"></i><i class="mb-sie"></i><i class="mb-li"></i>${n?h`<span class="fc-m">${Array.from({length:n},()=>h`<i></i>`)}</span>`:''}</div>`};
+const front=z=>{const n=V().feinde(z.p),halt=1-z.p;return h`<div class="mb-f" role="img" aria-label="${z.ueber?'The date has passed':fP(halt)+' chance of keeping the date'}" style="--v:${Math.round(halt*100)}%"><i class="mb-wir"></i><i class="mb-sie"></i><i class="mb-li"></i>${n?V().marken(z.p):''}</div>`};
 
 /* ==================== Simple ==================== */
 function zeile(x,i,n){const z=lage(x),s=naechster(x),p=P.prog(x),q=z&&V().stufe(z.p,z.ueber);
@@ -76,7 +76,7 @@ const punkt=([a,b,c,d,e,f,g,i],t)=>{const u=1-t;return[u*u*u*a+3*u*u*t*c+3*u*t*t
 const pfad=q=>`M${q[0]} ${q[1]}C${q.slice(2).join(' ')}`;
 /* Missions that wait for each other: a step here has a predecessor there */
 const bruecken=()=>{const da=new Set(bau.N.map(n=>n.id)),r=new Map();for(const n of bau.N)for(const s of P.leaves(n.x))if(s.dp&&s.st!=='fertig')for(const i of String(s.dp).split(/\s+/)){const v=it(i),g=v&&!P.done(v)&&P.root(v).id;if(g&&g!==n.id&&da.has(g))r.set(g+'>'+n.id,[g,n.id])}return[...r.values()]};
-const netz=()=>{const B=new Map(bau.N.map(n=>[n.id,n]));return h`${bau.N.map(n=>{const q=ast(n),z=lage(n.x),f=z?V().feinde(z.p):0;return h`<g style="${P.col(n.x)}"><path class="mb-a" d="${pfad(q)}"/>${Array.from({length:f},(_,i)=>{const[x,y]=punkt(q,.93-.085*i);return h`<path class="mb-x" d="M${(x-5.5).toFixed(1)} ${(y-5).toFixed(1)}h11l-5.5 10z"/>`})}</g>`})}
+const netz=()=>{const B=new Map(bau.N.map(n=>[n.id,n]));return h`${bau.N.map(n=>{const q=ast(n),z=lage(n.x),f=z?V().feinde(z.p):0;return h`<g style="${P.col(n.x)}"><path class="mb-a" d="${pfad(q)}"/>${Figuren.HEER[f].map((a,i)=>{const[x,y]=punkt(q,.93-.1*i),k=a>2?6.4:7.4;return h`<path class="mb-x" d="${Figuren.pfad(a,k,x,y+Figuren.ART[a].h*k/2)}"/>`})}</g>`})}
  ${bruecken().map(([a,b])=>{const p=B.get(a),q=B.get(b),x1=p.px+BR/2,y1=p.py+HO/2,x2=q.px+BR/2,y2=q.py+HO/2;return h`<path class="mb-br" d="M${x1} ${y1}Q${(x1+x2)/2+(y2-y1)*.12} ${(y1+y2)/2-(x2-x1)*.12} ${x2} ${y2}"/>`})}`};
 const feld=k=>{const r=huelle(k);if(!r)return'';const a=k.startsWith('a:'),leer=!bau.N.some(n=>n.k===k);return h`<div class="mb-h${a?'':' eigen'}" data-gruppe="${k}" style="left:${r[0]}px;top:${r[1]}px;width:${r[2]-r[0]}px;height:${r[3]-r[1]}px${a?`;--k:var(--${k.slice(2)})`:''}"><div class="mb-hk" data-greif="${k}"><b>${gName(k)}</b>${!a&&P.rw?h`<button type="button" data-act="mb.gruppe" data-id="${k}" data-k="mbg${k}" aria-label="Change the group ${gName(k)}">⋯</button>`:''}</div>${leer?h`<p>Drag missions in here</p>`:''}</div>`};
 const karte=n=>{const x=n.x,z=lage(x),l=links(n),q=z&&V().stufe(z.p,z.ueber),p=P.prog(x);return h`<div class="mb-n${l?' li':''}" data-karte="${x.id}" style="left:${n.px}px;top:${n.py}px;${P.col(x)}">

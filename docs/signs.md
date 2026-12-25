@@ -1,0 +1,34 @@
+# The falling signs
+
+In the look Arcane rain, signs of alchemy fall behind every page. This file says where they come from. The drawings are in `js/signs.js`, one line per sign. The app shows all of them under Battlefield, **?**, “Falling signs”.
+
+Rules for this list:
+
+- No sign is invented. Every one goes back to a source below.
+- The drawings are redrawn as simple strokes, because a sign in the rain is often only 17 to 40 pixels tall. They are not facsimiles of a manuscript.
+- Only Europe and the Greek tradition kept long tables of signs. For the other cultures the rain uses what their alchemy did use: diagrams, vessels, or the written names of the substances. The table says which.
+
+| Origin | Signs | What they are | Source |
+|---|---|---|---|
+| Europe, early modern | 70 | Substances, vessels, operations and times. Many are known from Isaac Newton's papers, several are rare | Unicode block [Alchemical Symbols](https://en.wikipedia.org/wiki/Alchemical_Symbols_(Unicode_block)), U+1F700 to U+1F773. The code points after that are astrology and asteroids and are left out |
+| Metals and planets | 7 | Gold, silver, quicksilver, copper, iron, tin and lead with the signs of Sun, Moon and the five planets | [Alchemical symbol](https://en.wikipedia.org/wiki/Alchemical_symbol) |
+| Twelve operations | 12 | Signs of the zodiac as a cipher for the steps of the work, from calcination to projection | Antoine-Joseph Pernety, Dictionnaire mytho-hermétique, 1758, listed in [Alchemical symbol](https://en.wikipedia.org/wiki/Alchemical_symbol) |
+| Greek and Byzantine | 2 | Gold as the Sun with a ray, from a Greek list of about 1100, and the ouroboros from the sheet of [Cleopatra the Alchemist](https://en.wikipedia.org/wiki/Cleopatra_the_Alchemist) | see the links |
+| Egypt | 4 | Hieroglyphs for gold, silver and electrum, and the crucible that stands for copper. Writing, not secret signs: alchemy as such is first attested in Greco-Roman Egypt | Gardiner's sign list S12, S14, S14A and N34, [Gold (hieroglyph)](https://en.wikipedia.org/wiki/Gold_(hieroglyph)) |
+| Islamic world | 3 | Two suns shining on a globe, and the full and the quarter moon, from the pictures to Ibn Umayl's Silvery Water. The square of nine fields from the tradition of Jabir ibn Hayyan | [Suns, moons and silvery water](https://alchemywebsite.com/Alchemical_Symbolism_Suns_Moons_and_Silvery_water.html), [the square of three](https://mysteriouswritings.com/geber-the-number-17-and-the-3x3-magic-square/) |
+| India | 7 | Three of the five elements of tantra: square, crescent and egg. Fire is a triangle and air a circle there, both shapes already fall as European signs. Four vessels (yantra) of Rasashastra, drawn after their descriptions | [Tattva](https://en.wikipedia.org/wiki/Tattva), [yantras](https://rasashastraclasses.blogspot.com/2021/01/yantra-prakarana.html), [Rasa Jala Nidhi](https://www.wisdomlib.org/hinduism/book/rasa-jala-nidhi-volume-1/d/doc219235.html), [Rasashala](https://artsandculture.google.com/story/VAVBaP1RF0y-KQ) |
+| China | 27 | The eight trigrams, among them true yang (lead) and true yin (mercury). The twelve sovereign hexagrams, which set the phases of the fire: yang grows line by line and recedes again. The characters for cinnabar and elixir, for mercury and for the five agents | Fabrizio Pregadio, [Alchemy and cosmology](https://goldenelixir.com/jindan/jindan_intro_2.html), [fire phases](https://goldenelixir.com/jindan/ill_firephases.html) |
+| Buddhist Asia | 2 | The five elements stacked as a tower (gorintō, stupa) and the jewel for the ether. Signs of the elements, not a table of alchemy | [Gorintō](https://en.wikipedia.org/wiki/Gorint%C5%8D) |
+
+Now and then the falling drops gather into one of six emblems:
+
+1. The ouroboros, the serpent that eats its tail, after Cleopatra the Alchemist.
+2. Circle, square, triangle, circle: the stone of the philosophers after Michael Maier, Atalanta fugiens, 1618, [emblem 21](https://furnaceandfugue.org/essays/oosterhoff).
+3. The twelve fire phases as a ring of hexagrams, with water above fire in the middle.
+4. The square of three, its numbers as dots: 4 9 2, 3 5 7, 8 1 6.
+5. Sulfur, mercury and salt, the three primes of Paracelsus.
+6. The seven metals around a star with seven points, in the order of their planets.
+
+Emblems 3, 5 and 6 are arrangements made for this app out of the historical signs.
+
+The rain means nothing for your plan. The signs of the six areas, in the eye and on the peaks, are something else: the app computes them from the name of the area.

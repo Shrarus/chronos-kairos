@@ -32,7 +32,7 @@ The other four, top left to bottom right: Fault zones, Lattice, Resources, Chron
 
 ![A proposal of the AI with single changes, each with the old and the new value, and the effect on the hours per week](docs/pictures/ai.webp)
 
-**Enemies and forecast.** Every kept or missed deadline teaches the app how likely the next one is to hold. Peaks that will probably be missed are surrounded by enemy structures, the more the worse it looks. Tap a peak to see the attack, the defense and the reasons.
+**Enemies and forecast.** Every kept or missed deadline teaches the app how likely the next one is to hold. Peaks that will probably be missed are surrounded by enemies built after chess pieces. The strongest one is the threat level, from pawn to king. Tap a peak to see the attack, the defense and the reasons.
 
 **Mission Board.** All goals on one board that fills itself. Simple is a list from top to bottom with a front line per goal, complex is a mind map in which you move goals and form groups.
 

@@ -64,7 +64,7 @@ const inReihe=ids=>memo('fc-r'+ids.join(),()=>{const S=St(),a=S.rechne().von,b=S
 
 /* ==================== In words ==================== */
 const AB=()=>opt('erfahrung.ab')/100;
-/* Number of enemy structures: none below the threshold, seven when the deadline has passed */
+/* Number of enemies (chess pieces, js/pieces.js): none below the threshold, seven when the deadline has passed */
 const feinde=p=>p===null||p===undefined||p<AB()?0:1+Math.floor(clamp((p-AB())/(1-AB()))*6.999);
 const STUFEN=[['held','Held'],['kampf','Contested'],['druck','Under attack'],['fall','Likely to be missed'],['weg','Deadline missed']];
 const stufe=(p,ueber)=>{const k=(p-AB())/(1-AB()),[id,name]=STUFEN[ueber?4:k<0?0:k<1/3?1:k<2/3?2:3];return{id,name:k<0&&!ueber&&p>AB()*.7?'Barely held':name}};
@@ -100,11 +100,11 @@ const pruefung=()=>memo('fc-p',()=>{const T=today(),L=[];for(const r of recs('fc
 const balken=(name,p,t,tip)=>h`<div class="fc-b"${tip?h` data-tip="${tip}"`:''}><span>${name}</span><i style="--v:${Math.round(p*100)}%"></i><b>${fP(p)}</b><small>${t}</small></div>`;
 const basis=()=>{const E=erfahrung();return E.n?`${pl(E.n,'earlier deadline','earlier deadlines')}, ${E.k} of them missed`:'no earlier deadlines yet, so it starts from general assumptions'};
 /* One figure for the state of a step: shield or enemy marks, the same shapes as on the battlefield */
-const marken=(p,ueber)=>{const n=feinde(p);return n?h`<span class="fc-m" aria-hidden="true">${Array.from({length:n},()=>h`<i></i>`)}</span>`:h`<span class="fc-m gut" aria-hidden="true"><i></i></span>`};
+const marken=(p,ueber)=>{const n=feinde(p);return n?h`<span class="fc-m" aria-hidden="true">${Figuren.HEER[n].map(Figuren.svg)}</span>`:h`<span class="fc-m gut" aria-hidden="true"><i></i></span>`};
 function blattHtml(id){const s=schritt(id),x=it(id);if(!x)return h`<p>This entry no longer exists.</p>`;if(!s)return h`<p>${x.st==='fertig'?'This step is done.':'There is no forecast for this entry.'}</p>`;
  if(s.p===null)return h`<p>Without a deadline there is nothing to miss, so there is no forecast. From experience a step like this would be late with ${fP(s.pE)} once it has one.</p><div class="row mt"><button type="button" class="b" data-ed="${x.id}">Set a deadline</button></div>`;
  const g=gruende(s),L=hebel(s),q=stufe(s.p,s.ueber);
- return h`<p class="fc-kopf ${q.id}">${marken(s.p,s.ueber)}<b>${q.name}</b>${s.ueber?'':h`<span>${fP(s.p)} chance of missing ${fD(x.e)}</span>`}</p>
+ return h`<p class="fc-kopf ${q.id}">${marken(s.p,s.ueber)}<b>${q.name}</b>${s.ueber?'':h`<span>${fP(s.p)} chance of missing ${fD(x.e)}</span>`}${feinde(s.p)?h`<span class="fc-l">Threat level ${Figuren.stufe(feinde(s.p))} of 6: ${Figuren.ART[Figuren.stufe(feinde(s.p))-1].name.toLowerCase()}</span>`:''}</p>
  ${g.length?h`<h3>Why</h3><ul class="fc-g">${g.slice(0,6).map(z=>h`<li>${z.t}</li>`)}</ul>`:h`<p class="mut">Nothing speaks against this deadline.</p>`}
  ${s.ueber?'':h`<h3>What it is made of</h3>${balken('Experience',s.pE,`between ${fP(s.u)} and ${fP(s.o)}`,'Learned from your earlier deadlines')}${balken('Hours',s.pK,'the time is not enough','Your plan, played through with your hours and your pace')}${balken('Predecessors',s.pV,s.vor.length?pl(s.vor.length,'step before it','steps before it'):'none','Delay that steps before it hand on')}`}
  ${L.length?h`<h3>What would drive the enemies back</h3>${L.map(z=>balken(z.t,z.p,'chance of missing it then'))}`:''}

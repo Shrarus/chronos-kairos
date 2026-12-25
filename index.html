@@ -9,25 +9,25 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kairos"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
 <!-- stile -->
-<link rel="stylesheet" href="css/fonts.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/base.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/lenses.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/map.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/arcane.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/lens-faults.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/lens-targeting.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/lens-lattice.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/lens-chronicle.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/mod-ai.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/forecast.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/board.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/start.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/devices.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/motion.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/phone.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/phone-views.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/phone-lenses.css?v=c526e44f4e">
-<link rel="stylesheet" href="css/phone-system.css?v=c526e44f4e">
+<link rel="stylesheet" href="css/fonts.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/base.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/lenses.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/map.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/arcane.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/lens-faults.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/lens-targeting.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/lens-lattice.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/lens-chronicle.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/mod-ai.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/forecast.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/board.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/start.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/devices.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/motion.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/phone.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/phone-views.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/phone-lenses.css?v=ae38395ebb">
+<link rel="stylesheet" href="css/phone-system.css?v=ae38395ebb">
 <!-- /stile -->
 </head><body>
 <canvas id="rain" aria-hidden="true"></canvas><div id="scan" aria-hidden="true"></div>
@@ -128,7 +128,7 @@
  </dl>
 <h3>Enemies, attack and defense</h3>
  <dl class="zs">
- <dt>Red structures</dt><dd>Enemies. They stand where a deadline will probably be missed, one to seven per peak: the less likely it is to hold, the more of them. The step most at risk decides for its peak. Three kinds: walkers, gun towers, and a citadel in the middle once the deadline is close to lost.</dd>
+ <dt>Red pieces</dt><dd>Enemies, built after the pieces of chess. They stand where a deadline will probably be missed. The strongest piece is the threat level of the peak, and the less likely the deadline is to hold, the larger its escort, up to seven pieces. The step most at risk decides for its peak. A tapped peak shows all of them, the others only the strongest.<ol id="figurenZ" class="fg-r"></ol></dd>
  <dt>▼ 74%</dt><dd>Chance that this deadline is missed. “Missed” means its day has already passed.</dd>
  <dt>Shield</dt><dd>A row of plates in front of a peak: held, a miss is less likely than not. When a shot is caught by a shield, the peak has defended itself. That happens as often as the forecast expects it to hold.</dd>
  <dt>Explosion</dt><dd>A shot that got through. Tap a peak and its enemies fire at once. If you worked on it in the last seven days, it fires back. Complete a step and its enemies blow up.</dd>
@@ -167,6 +167,7 @@
  <dl class="zs">
  <dt>Switch</dt><dd>“Look” switches between Arcane rain, Code rain and Neon city.</dd>
  <dt>Arcane rain</dt><dd>Each area has its own seal and its own dot pattern, in the terrain and in the lenses. Dotted lines on the slopes mark full hours. In the eye, large dots count as 1 and small ones as 0.</dd>
+ <dt>Falling signs</dt><dd>Signs of alchemy: from Europe, the Greek and Byzantine tradition, Egypt, the Islamic world, India, China and Buddhist Asia. Now and then the drops gather into an emblem, for example the serpent that eats its tail. They say nothing about your plan.<details id="zeichenZ"><summary>All signs and what they stand for</summary><div></div></details></dd>
  </dl>
  </div>
 </dialog>
@@ -201,49 +202,51 @@
 <section id="c-weg" aria-labelledby="c-w-h"><h3 id="c-w-h">This device</h3><div id="c-wegt"></div><div class="row"><button class="b bad" type="button" id="c-out">Remove from this device</button></div></section>
 </div></dialog>
 <!-- skripte -->
-<script src="js/look.js?v=c526e44f4e"></script>
-<script src="js/store.js?v=c526e44f4e"></script>
-<script src="js/shell.js?v=c526e44f4e"></script>
-<script src="js/ai.js?v=c526e44f4e"></script>
-<script src="js/core.js?v=c526e44f4e"></script>
-<script src="js/charts.js?v=c526e44f4e"></script>
-<script src="js/app.js?v=c526e44f4e"></script>
-<script src="js/features.js?v=c526e44f4e"></script>
-<script src="js/mod-metrics.js?v=c526e44f4e"></script>
-<script src="js/mod-minmax.js?v=c526e44f4e"></script>
-<script src="js/mod-planning.js?v=c526e44f4e"></script>
-<script src="js/mod-today.js?v=c526e44f4e"></script>
-<script src="js/mod-review.js?v=c526e44f4e"></script>
-<script src="js/mod-controls.js?v=c526e44f4e"></script>
-<script src="js/mod-data.js?v=c526e44f4e"></script>
-<script src="js/mod-workload.js?v=c526e44f4e"></script>
-<script src="js/mod-google.js?v=c526e44f4e"></script>
-<script src="js/ai-plan.js?v=c526e44f4e"></script>
-<script src="js/mod-ai.js?v=c526e44f4e"></script>
-<script src="js/mod-evaluation.js?v=c526e44f4e"></script>
-<script src="js/mod-forecast.js?v=c526e44f4e"></script>
-<script src="js/maths.js?v=c526e44f4e"></script>
-<script src="js/patterns.js?v=c526e44f4e"></script>
-<script src="js/motion.js?v=c526e44f4e"></script>
-<script src="js/eye.js?v=c526e44f4e"></script>
-<script src="js/map.js?v=c526e44f4e"></script>
-<script src="js/map-phone.js?v=c526e44f4e"></script>
-<script src="js/enemies.js?v=c526e44f4e"></script>
-<script src="js/board.js?v=c526e44f4e"></script>
-<script src="js/lenses.js?v=c526e44f4e"></script>
-<script src="js/lens-shake.js?v=c526e44f4e"></script>
-<script src="js/lens-faults.js?v=c526e44f4e"></script>
-<script src="js/lens-resources.js?v=c526e44f4e"></script>
-<script src="js/lens-targeting.js?v=c526e44f4e"></script>
-<script src="js/lens-lattice.js?v=c526e44f4e"></script>
-<script src="js/lens-chronicle.js?v=c526e44f4e"></script>
-<script src="js/qr.js?v=c526e44f4e"></script>
-<script src="js/devices.js?v=c526e44f4e"></script>
-<script src="js/example.js?v=c526e44f4e"></script>
-<script src="js/start.js?v=c526e44f4e"></script>
-<script src="js/phone.js?v=c526e44f4e"></script>
-<script src="js/phone-touch.js?v=c526e44f4e"></script>
-<script src="js/motion-views.js?v=c526e44f4e"></script>
-<script src="js/phone-system.js?v=c526e44f4e"></script>
+<script src="js/signs.js?v=ae38395ebb"></script>
+<script src="js/look.js?v=ae38395ebb"></script>
+<script src="js/store.js?v=ae38395ebb"></script>
+<script src="js/shell.js?v=ae38395ebb"></script>
+<script src="js/ai.js?v=ae38395ebb"></script>
+<script src="js/core.js?v=ae38395ebb"></script>
+<script src="js/charts.js?v=ae38395ebb"></script>
+<script src="js/app.js?v=ae38395ebb"></script>
+<script src="js/features.js?v=ae38395ebb"></script>
+<script src="js/mod-metrics.js?v=ae38395ebb"></script>
+<script src="js/mod-minmax.js?v=ae38395ebb"></script>
+<script src="js/mod-planning.js?v=ae38395ebb"></script>
+<script src="js/mod-today.js?v=ae38395ebb"></script>
+<script src="js/mod-review.js?v=ae38395ebb"></script>
+<script src="js/mod-controls.js?v=ae38395ebb"></script>
+<script src="js/mod-data.js?v=ae38395ebb"></script>
+<script src="js/mod-workload.js?v=ae38395ebb"></script>
+<script src="js/mod-google.js?v=ae38395ebb"></script>
+<script src="js/ai-plan.js?v=ae38395ebb"></script>
+<script src="js/mod-ai.js?v=ae38395ebb"></script>
+<script src="js/mod-evaluation.js?v=ae38395ebb"></script>
+<script src="js/mod-forecast.js?v=ae38395ebb"></script>
+<script src="js/maths.js?v=ae38395ebb"></script>
+<script src="js/patterns.js?v=ae38395ebb"></script>
+<script src="js/motion.js?v=ae38395ebb"></script>
+<script src="js/eye.js?v=ae38395ebb"></script>
+<script src="js/map.js?v=ae38395ebb"></script>
+<script src="js/map-phone.js?v=ae38395ebb"></script>
+<script src="js/pieces.js?v=ae38395ebb"></script>
+<script src="js/enemies.js?v=ae38395ebb"></script>
+<script src="js/board.js?v=ae38395ebb"></script>
+<script src="js/lenses.js?v=ae38395ebb"></script>
+<script src="js/lens-shake.js?v=ae38395ebb"></script>
+<script src="js/lens-faults.js?v=ae38395ebb"></script>
+<script src="js/lens-resources.js?v=ae38395ebb"></script>
+<script src="js/lens-targeting.js?v=ae38395ebb"></script>
+<script src="js/lens-lattice.js?v=ae38395ebb"></script>
+<script src="js/lens-chronicle.js?v=ae38395ebb"></script>
+<script src="js/qr.js?v=ae38395ebb"></script>
+<script src="js/devices.js?v=ae38395ebb"></script>
+<script src="js/example.js?v=ae38395ebb"></script>
+<script src="js/start.js?v=ae38395ebb"></script>
+<script src="js/phone.js?v=ae38395ebb"></script>
+<script src="js/phone-touch.js?v=ae38395ebb"></script>
+<script src="js/motion-views.js?v=ae38395ebb"></script>
+<script src="js/phone-system.js?v=ae38395ebb"></script>
 <!-- /skripte -->
 </body></html>

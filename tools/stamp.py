@@ -9,9 +9,9 @@ R = pathlib.Path(__file__).resolve().parent.parent
 STILE = ['fonts', 'base', 'lenses', 'map', 'arcane', 'lens-faults', 'lens-resources', 'lens-targeting', 'lens-lattice',
          'lens-chronicle', 'mod-ai', 'forecast', 'board', 'start', 'devices', 'motion', 'phone',
          'phone-views', 'phone-lenses', 'phone-system']
-SKRIPTE = ['look', 'store', 'shell', 'ai', 'core', 'charts', 'app', 'features', 'mod-metrics', 'mod-minmax', 'mod-planning', 'mod-today',
+SKRIPTE = ['signs', 'look', 'store', 'shell', 'ai', 'core', 'charts', 'app', 'features', 'mod-metrics', 'mod-minmax', 'mod-planning', 'mod-today',
            'mod-review', 'mod-controls', 'mod-data', 'mod-workload', 'mod-google', 'ai-plan', 'mod-ai', 'mod-evaluation', 'mod-forecast',
-           'maths', 'patterns', 'motion', 'eye', 'map', 'map-phone', 'enemies', 'board', 'lenses', 'lens-shake', 'lens-faults', 'lens-resources', 'lens-targeting', 'lens-lattice',
+           'maths', 'patterns', 'motion', 'eye', 'map', 'map-phone', 'pieces', 'enemies', 'board', 'lenses', 'lens-shake', 'lens-faults', 'lens-resources', 'lens-targeting', 'lens-lattice',
            'lens-chronicle', 'qr', 'devices', 'example', 'start', 'phone', 'phone-touch', 'motion-views', 'phone-system']
 
 

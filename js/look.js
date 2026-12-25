@@ -53,36 +53,36 @@ function glyphs(){faul=!frei();if(faul)return;if(L.look==='arkan'){arkan.bau();r
  cols=Array.from({length:Math.ceil(rain.width/z)},()=>({y:-Math.random()*rows*1.5,v:.55+Math.random()*.6}));y.fillStyle='#000';y.fillRect(0,0,rain.width,rain.height);for(let i=0;i<rows*1.6;i++)fall()}
 function fall(k=1){y.globalAlpha=.13;y.fillStyle='#000';y.fillRect(0,0,rain.width,rain.height);y.globalAlpha=1;
  cols.forEach((c,i)=>{const o=Math.floor(c.y);c.y+=c.v*k;const n=Math.floor(c.y),p=(t,r)=>y.drawImage(at,(Math.random()*G.length|0)*z,t*z,z,z,i*z,r*z,z,z);for(let q=o+1;q<=n;q++){p(1,q-1);p(0,q)}if(n>rows+6&&Math.random()<.08)c.y=-Math.random()*12})}
-/* Arcane rain: chains of seals that turn into dots as they fall. Four alphabets: seals on the magic square, Lissajous figures, superformula, mirrored number squares.
-   Veils of density from fractional noise. Now and then drops gather into a figure. Rarely the rain bends around an invisible Julia set:
+/* Arcane rain: chains of alchemical signs from nine groups of sources (js/signs.js, origins in docs/signs.md) that turn into dots as they fall.
+   Veils of density from fractional noise. Now and then drops gather into an emblem of alchemy. Rarely the rain bends around an invisible Julia set:
    its outside can be mapped conformally onto the outside of a circle (Böttcher), and the flow around a circle is known. */
 const arkan=(()=>{
-const WORT=['beruf','abschluss','sichtbar','geld','projekt','leben','kairos','chronos','arkan','regen','ultra','violett','tiefe','licht','zeit','stern'],TON=['#fbf6ff','#dcc2ff','#b57aff','#8f45ff','#6a26e0','#4a18ab','#32107a'],
- STREU=[0,0,.03,.09,.2,.4,.75],GR=[.066,.06,.058,.056,.052,.048,.044],LAGEN=[{b:19,h:18,s:15,v:26,n:.78,k:22,t:2.1,a:.7},{b:27,h:24,s:20,v:43,n:.72,k:18,t:.9,a:.9},{b:47,h:35,s:31,v:74,n:.5,k:13,t:0,a:1}],NZ=48;
-let B=0,H=0,D=1,Z=null,A=[],S=[],punkt=null,dauer=0,koef=null,an=null;const F=new Map();
+const TON=['#fbf6ff','#dcc2ff','#b57aff','#8f45ff','#6a26e0','#4a18ab','#32107a'],
+ STREU=[0,0,.03,.09,.2,.4,.75],GR=[.066,.06,.058,.056,.052,.048,.044],LAGEN=[{b:21,h:21,s:17,v:26,n:.7,k:19,t:2.1,a:.7},{b:32,h:30,s:25,v:43,n:.66,k:15,t:.9,a:.9},{b:58,h:46,s:40,v:74,n:.5,k:10,t:0,a:1}],NZ=Zeichen.LISTE.length,SP=24;
+let B=0,H=0,D=1,A=[],S=[],punkt=null,dauer=0,koef=null,an=null;const F=new Map();
 const h2=(i,k)=>{let h=Math.imul(i|0,374761393)+Math.imul(k|0,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
-/* Character k as dots in −1..1 */
-function zeichen(k){const M=Mathe,p=[],q=k>>2;
- if(k%4===0){const s=M.siegel(WORT[q%WORT.length],3,5);for(let i=1;i<s.length;i++){const[a,b]=s[i-1],[c,d]=s[i],n=Math.max(2,Math.round(Math.hypot(c-a,d-b)*4));for(let j=i>1?1:0;j<=n;j++)p.push([M.mix(a,c,j/n)*.8,M.mix(b,d,j/n)*.8,j%n?.8:1.5])}}
- else if(k%4===1){const[a,b]=[[1,2],[2,3],[3,4],[1,3],[3,5],[2,5]][q%6],f=(q%4)*Math.PI/8+.3;for(let i=0;i<26;i++){const w=M.TAU*i/26;p.push([.85*Math.sin(a*w+f),.85*Math.sin(b*w),.9])}}
- else if(k%4===2){const m=3+q%6;let g=0;const R=Array.from({length:24},(_,i)=>{const r=M.superformel(M.TAU*i/24,m,.6+(q%3)*.35,1.1,1.1);g=Math.max(g,r);return r});R.forEach((r,i)=>{const w=M.TAU*i/24-Math.PI/2;p.push([.92*r/g*Math.cos(w),.92*r/g*Math.sin(w),.9])});p.push([0,0,1.8])}
- else{const Q=[11,24,7,20,3,4,12,25,8,16,17,5,13,21,9,10,18,1,14,22,23,6,19,2,15];for(let y=0;y<5;y++)for(let x=0;x<3;x++){const v=Q[y*5+x]*(q*2+3)%25;if(v<14)for(const s of x<2?[-1,1]:[1])p.push([(x-2)*.42*s,(y-2)*.42,.8+v/13])}}
- return p}
-/* Stock: one image per layer, rows are the age of the chain (bright and sharp to dark and scattered) */
-function vorrat(){A=LAGEN.map(l=>{const s=Math.round((l.s+8)*D),c=document.createElement('canvas');c.width=s*NZ;c.height=s*TON.length;const g=c.getContext('2d');
-  for(let k=0;k<NZ;k++){const P=Z[k];TON.forEach((f,t)=>{g.fillStyle=f;g.shadowColor='#9a4dff';g.shadowBlur=t<2?(3-t)*2*D:0;const cx=(k+.5)*s,cy=(t+.5)*s,r=l.s*D/2;P.forEach(([x,y,d],i)=>{const u=STREU[t],w=6.283*h2(i*7+k,t+11),e=u*h2(i,k*3+t);if(t>4&&h2(i+5,k)<(t-4)*.24)return;g.beginPath();g.arc(cx+(x+Math.cos(w)*e)*r*.86,cy+(y+Math.sin(w)*e)*r*.86,Math.max(.42*D,d*GR[t]*l.s*D*.72),0,6.2832);g.fill()})})}
+/* Stock: one image per layer, 24 signs side by side, seven rows below each other are the age of the chain (bright and sharp to dark and scattered). All dots of a sign are one path, that keeps the start short. */
+function vorrat(){A=LAGEN.map(l=>{const s=Math.round((l.s+8)*D),c=document.createElement('canvas');c.width=s*SP;c.height=s*TON.length*Math.ceil(NZ/SP);const g=c.getContext('2d'),fein=l.s<20?1.9:l.s<30?1.5:1.1;
+  for(let k=0;k<NZ;k++){const P=Zeichen.punkte(Zeichen.LISTE[k].d,fein),cx=(k%SP+.5)*s,r=l.s*D/2;TON.forEach((f,t)=>{g.fillStyle=f;g.shadowColor='#9a4dff';g.shadowBlur=t<2?(3-t)*2*D:0;const cy=((k/SP|0)*TON.length+t+.5)*s;g.beginPath();P.forEach(([x,y,d],i)=>{const u=STREU[t],w=6.283*h2(i*7+k,t+11),e=u*h2(i,k*3+t);if(t>4&&h2(i+5,k)<(t-4)*.24)return;const X=cx+(x+Math.cos(w)*e)*r*.9,Y=cy+(y+Math.sin(w)*e)*r*.9,q=Math.max(.5*D,d*GR[t]*l.s*D*.52);g.moveTo(X+q,Y);g.arc(X,Y,q,0,6.2832)});g.fill()})}
   return{c,s}});
  punkt=TON.map((f,i)=>{const s=Math.ceil(14*D),c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');g.fillStyle=g.shadowColor=f;g.shadowBlur=i<3?4*D:0;g.beginPath();g.arc(s/2,s/2,1.55*D,0,6.2832);g.fill();return c})}
-/* Figures that drops gather into: [x,y,tone] in −1..1 */
+/* Emblems that drops gather into: [x,y,tone] in −1..1. setze puts strokes of js/signs.js at (x,y), k is the size */
+const setze=(p,d,x=0,y=0,k=1,ton=1,ab=.5)=>{for(const[a,b]of Zeichen.punkte(d,ab/k))p.push([x+a*k,y+b*k,ton])},zeichen=n=>Zeichen.LISTE.find(z=>z.n===n).d,kreis=(n,r,f)=>{for(let i=0;i<n;i++){const w=-Math.PI/2+Math.PI*2*i/n;f(r*Math.cos(w),r*Math.sin(w),i,w)}};
 const FIG=[
- M=>Array.from({length:230},(_,i)=>{const r=Math.sqrt((i+.5)/230),w=i*M.GOLD;return[r*Math.cos(w),r*Math.sin(w),1+r*3]}),
- M=>{const p=[];for(let y=-1;y<=1;y+=.052)for(let x=-1;x<=1;x+=.052){const r=Math.hypot(x,y),w=M.quasi(x*21,y*21,7);if(r<1&&w>.2)p.push([x,y,4-Math.min(3.4,(w-.2)*7)])}return p},
- M=>{const p=[];let R=1,o=-Math.PI/2;for(let s=0;s<4;s++){for(let k=0;k<5;k++){const a=o+M.TAU*k/5,b=o+M.TAU*(k+2)/5,n=Math.round(26*Math.sqrt(R));for(let j=0;j<n;j++)p.push([R*M.mix(Math.cos(a),Math.cos(b),j/n),R*M.mix(Math.sin(a),Math.sin(b),j/n),j?2.4:0])}R/=M.PHI*M.PHI;o+=Math.PI}return p},
- M=>{const p=[];for(let i=0;i<243;i++){let x=0,y=.12,s=.5,k=i;for(let e=0;e<5;e++){const w=-Math.PI/2+M.TAU*(k%3)/3;x+=Math.cos(w)*s;y+=Math.sin(w)*s;s/=2;k=k/3|0}p.push([x*1.02,y*1.02,1+i%3])}return p},
- M=>{const p=[];for(const[a,b]of M.pflasterung(7,3,110)){const g=M.geodaete(a,b,5);g.slice(1).forEach(([x,y],i)=>p.push([x,y,1+3.4*Math.hypot(x,y)**2-(i===4?.9:0)]))}return p},
- M=>{const p=[];for(const c of M.apollonius(.055,60)){const n=Math.max(5,Math.round(c.r*46));for(let i=0;i<n;i++){const w=M.TAU*i/n;p.push([c.x+c.r*Math.cos(w),c.y+c.r*Math.sin(w),1.4+3*(1-c.r)])}}return p}];
-const figur=i=>{if(!F.has(i))F.set(i,FIG[i](Mathe));return F.get(i)};
-function bau(){if(typeof Mathe==='undefined')return;if(!Z)Z=Array.from({length:NZ},(_,k)=>zeichen(k));const d=Math.min(devicePixelRatio||1,HANDY.matches?1.15:1.5),neu=d!==D||!A.length;D=d;B=innerWidth;H=innerHeight;rain.width=Math.round(B*D);rain.height=Math.round(H*D);if(neu)vorrat();
+ /* The serpent that eats its tail, after the sheet of Cleopatra the Alchemist */
+ ()=>{const p=[];setze(p,'A0 0 9.4 -68 250',0,0,1,.6);setze(p,'A0 0 7.4 -60 246',0,0,1,2);for(let w=-60;w<246;w+=9){const a=w*Math.PI/180;for(const r of[.79,.84,.89])p.push([r*Math.cos(a+r*.6),r*Math.sin(a+r*.6),2.6])}setze(p,'L-4 -8 -1 -10 3.5 -9 4.5 -7.6 2 -6.6 -2 -6.4 -4 -8',0,0,1,0,.4);p.push([.02,-.83,0]);return p},
+ /* Circle, square, triangle, circle: the stone of the philosophers, Michael Maier 1618, emblem 21 */
+ ()=>{const p=[];setze(p,'O0 0 10',0,0,1,1);setze(p,'L0 -10 8.66 5 -8.66 5 0 -10',0,0,1,.4);setze(p,'L-3.5 -2.6 3.5 -2.6 3.5 4.4 -3.5 4.4 -3.5 -2.6',0,0,1,2);setze(p,'O0 .9 3.5',0,0,1,.8);return p},
+ /* The twelve fire phases as hexagrams in a ring, in the middle water above fire */
+ ()=>{const p=[],L=Zeichen.LISTE.filter(z=>z.n.startsWith('fire phase'));kreis(12,.82,(x,y,i)=>setze(p,L[i].d,x,y,.175,i<6?1.7:3.2,.3));setze(p,'O0 0 6',0,0,1,3);setze(p,'T010',0,-.22,.22,1.2,.3);setze(p,'T101',0,.22,.22,1.2,.3);return p},
+ /* The square of three that Jabir built his balances on, numbers as dots */
+ ()=>{const p=[];setze(p,'L-9 -9 9 -9 9 9 -9 9 -9 -9;L-3 -9 -3 9;L3 -9 3 9;L-9 -3 9 -3;L-9 3 9 3',0,0,1,2.6);[4,9,2,3,5,7,8,1,6].forEach((n,k)=>{const x=(k%3-1)*.6,y=((k/3|0)-1)*.6;for(let i=0;i<n;i++){const w=Math.PI*2*i/n-Math.PI/2,r=n===1?0:.17;for(const d of[0,.025])p.push([x+(r+d)*Math.cos(w),y+(r+d)*Math.sin(w),0])}});return p},
+ /* Sulfur, mercury, salt: the three primes */
+ ()=>{const p=[];setze(p,'O0 0 10',0,0,1,3);setze(p,'L0 -10 8.66 5 -8.66 5 0 -10;L0 10 8.66 -5 -8.66 -5 0 10',0,0,1,2.6);setze(p,zeichen('sulfur'),0,-.36,.3,0);setze(p,zeichen('quicksilver, Mercury'),-.33,.24,.28,.3);setze(p,zeichen('salt'),.33,.24,.24,.3);return p},
+ /* The seven metals in the order of their planets, joined to the star with seven points */
+ ()=>{const p=[],L=Zeichen.LISTE.filter(z=>z.k==='metalle'),O=[6,5,4,0,3,2,1],E=[];kreis(7,.8,(x,y,i)=>{E.push([x*7,y*7]);setze(p,L[O[i]].d,x,y,.17,.3,.42)});setze(p,'L'+[0,3,6,2,5,1,4,0].map(i=>E[i].map(v=>v.toFixed(2)).join(' ')).join(' '),0,0,1,2.4);return p}];
+const figur=i=>{if(!F.has(i))F.set(i,FIG[i]());return F.get(i)};
+function bau(){if(typeof Mathe==='undefined')return;const d=Math.min(devicePixelRatio||1,HANDY.matches?1.15:1.5),neu=d!==D||!A.length;D=d;B=innerWidth;H=innerHeight;rain.width=Math.round(B*D);rain.height=Math.round(H*D);if(neu)vorrat();
  S=LAGEN.map((l,i)=>Array.from({length:Math.ceil(B/l.b)},(_,k)=>k).filter(k=>h2(k+3,i*31+5)<l.n*(HANDY.matches?.85:1)).map(k=>({x:(k+.5)*l.b+(h2(k,i+90)-.5)*l.b*.3,v:l.v*(.7+.6*h2(k,i+17)),n:Math.round(l.k*(.6+.7*h2(k,i+41))),o:h2(k,i+77)*1e4,k})));
  male(on()?performance.now()*.001:STILL)}
 const STILL=44.2,weich=t=>t<=0?0:t>=1?1:t*t*(3-2*t),TAKT=13,SELTEN=71,DAUER=19;
@@ -99,7 +99,7 @@ function male(t){if(!A.length)return;const t0=performance.now(),M=Mathe,g=y;g.se
  S.forEach((L,li)=>{const l=LAGEN[li],a=A[li],s=a.s,z=s/2;for(const c of L){const P=H+c.n*l.h+160+c.o%240,kopf=(t*c.v+c.o)%P-40,lauf=Math.floor((t*c.v+c.o)/P);
   for(let i=0;i<c.n;i++){let py=kopf-i*l.h,px=c.x;if(py<-30||py>H+30)continue;let nah=0,d=M.fbm(px*.0024+li*9,py*.0016-t*.03,3,.55);if(an){biege(px,py);px=aus[0];py=aus[1];nah=aus[2]}
    d=(d+.3)*1.9+nah*.7;if(d<.05)continue;if(d>1)d=1;let ton=(i===0?0:l.t+i/c.n*(6.4-l.t))+(1-d)*2.7-nah*2.6;
-   const k=Math.floor(h2(c.k*31+i,lauf+li*7+(i<3?Math.floor(t*1.4+c.o):0))*NZ);ton=ton<0?0:ton>6?6:ton|0;g.globalAlpha=Math.min(1,(.35+.65*d)*l.a*(1-.35*i/c.n)*Math.min(1,d*4)+nah*.4);g.drawImage(a.c,k*s,ton*s,s,s,px*D-z,py*D-z,s,s)}}});
+   const k=Math.floor(h2(c.k*31+i,lauf+li*7+(i<3?Math.floor(t*1.4+c.o):0))*NZ);ton=ton<0?0:ton>6?6:ton|0;g.globalAlpha=Math.min(1,(.35+.65*d)*l.a*(1-.35*i/c.n)*Math.min(1,d*4)+nah*.4);g.drawImage(a.c,k%SP*s,((k/SP|0)*7+ton)*s,s,s,px*D-z,py*D-z,s,s)}}});
  /* Dust on the streamlines of the anomaly */
  if(an){const z=punkt[0].width/2;for(let k=-24;k<=24;k++){const u=(k+.5)*.115;for(let i=0;i<30;i++){const v=((i+h2(k+60,4)+t*.42*(.8+.4*h2(k+60,9)))%30)*.24-3.6;biege(an.x+u*an.R,an.y+v*an.R);const q=1-Math.max(Math.abs(v)/3.6,Math.abs(u)/2.9);if(q<=0)continue;const n=aus[2];g.globalAlpha=Math.min(1,q*(.22+n));g.drawImage(punkt[Math.max(0,5-n*5.4)|0],aus[0]*D-z,aus[1]*D-z)}}}
  /* Condensation: falling dots line up, turn slowly and keep falling */

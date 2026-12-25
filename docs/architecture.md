@@ -65,6 +65,8 @@ The app started in German. The interface, the comments and the documents are Eng
 | `js/maths.js` | pure math: geometry, statistics, networks, fractals |
 | `js/eye.js`, `js/map.js` | the battlefield |
 | `js/mod-forecast.js` | how likely each deadline is missed, learned from the earlier ones, and what is deliberately not part of it |
+| `js/signs.js` | the alchemical signs of the arcane rain, origins in `docs/signs.md` |
+| `js/pieces.js` | the six chess pieces of the enemies, for canvas and page |
 | `js/enemies.js` | the forecast on the battlefield: enemies, shields, attack, defense, explosions |
 | `js/board.js` | the Mission Board, simple and complex |
 | `js/lenses.js`, `js/lens-*.js` | shared frame and the five lenses |

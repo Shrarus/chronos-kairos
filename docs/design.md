@@ -14,7 +14,7 @@ A tool for every day that looks encoded to others and reads precisely for the pe
 
 | Look | Id | Character |
 |---|---|---|
-| Arcane rain | `arkan` | The default. Deep black, violet and ultraviolet light made of dot patterns |
+| Arcane rain | `arkan` | The default. Deep black, violet and ultraviolet light made of dot patterns. Alchemical signs fall behind the pages, see [signs.md](signs.md) |
 | Code rain | `nacht` | Black and green, falling characters, narrow bold headings |
 | Neon city | `stadt` | Night blue and cyan, a city in the rain |
 

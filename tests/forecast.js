@@ -68,10 +68,17 @@ T.teile({
     const a = await f();
     ok('enemies at the late goal', a['spaet-1'] > 0, a);
     ok('shield at the punctual goal', a['puenkt-1'] === 0, a);
+    /* Chess pieces: the leader is the threat level, a tapped peak shows its whole army */
+    const heer = await t.p.evaluate(() => Figuren.HEER.map(h => [h.length, h.length ? Math.max(...h) - h[0] : 0, Figuren.stufe(h.length)]));
+    ok('one to seven pieces, the strongest leads', heer.every(([n, d], i) => n === i && d === 0), heer);
+    ok('the threat level grows from pawn to king', heer.map(h => h[2]).join() === '0,1,2,3,4,5,6,6', heer);
     const wahl = id => t.p.evaluate(id => {const z = Karte.feinde.bestand.find(z => z.o.cell.list.some(q => q.x.id === id)); Karte.innen.select(z.o.i, z.o.j)}, id);
     await wahl('spaet-1');
     await t.p.clock.runFor(1200);
     const s = await t.p.locator('#threatZ').innerText();
+    ok('the tapped peak shows all its pieces', await t.p.evaluate(() => {Karte.male(); const z = Karte.feinde.bestand.find(z => z.o.selected); return z.E.length === z.l.n && z.E.find(e => !e.k).art === Figuren.stufe(z.l.n) - 1}));
+    ok('panel names the piece and its level', /Threat level [1-6] of 6: (pawn|knight|bishop|rook|queen|king)/.test(s), s);
+    ok('symbol key explains six pieces', (await t.p.locator('#figurenZ li').count()) === 6);
     ok('panel says it in words', /will probably miss its deadline/.test(s) && /%/.test(s), s);
     await t.p.locator('#threatZ .tz-b').click();
     await t.p.clock.runFor(300);

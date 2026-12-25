@@ -1,11 +1,13 @@
 /* ==================== Forecast that learns: marks, bars, sheets, panel on the battlefield (js/mod-forecast.js, js/enemies.js) ==================== */
 :root{--feind:var(--warn)}
-/* One mark per enemy structure, the outline of the walker on the battlefield. A shield if there is none. */
-.fc-m{display:inline-flex;gap:3px;flex:none;align-items:center;vertical-align:middle}
-.fc-m i{width:15px;height:14px;background:var(--feind);clip-path:polygon(0 48%,26% 8%,50% 24%,74% 8%,100% 48%,86% 100%,70% 66%,50% 84%,30% 66%,14% 100%)}
+/* One chess piece per enemy, the leader first. A shield if there is none. */
+.fc-m{display:inline-flex;gap:1px;flex:none;align-items:flex-end;vertical-align:middle}
+.fg{height:var(--fg,26px);width:calc(var(--fg,26px)*var(--b));flex:none;fill:var(--feind);overflow:visible}.fg-l{fill:none;stroke:var(--ground);stroke-width:.2}
+.fg-r{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px 18px;--fg:76px}.fg-r .fg-k{fill:color-mix(in srgb,var(--feind) 34%,var(--ground));stroke:var(--feind);stroke-width:.06}.fg-r .fg-1{fill:color-mix(in srgb,var(--feind) 55%,var(--ground))}.fg-r .fg-2{fill:color-mix(in srgb,var(--feind) 82%,var(--ground))}.fg-r .fg-s{fill:none;stroke:var(--feind);stroke-width:.12}.fg-r .fg-l{stroke:var(--gold,#ffd45c);stroke-width:.13}.fg-r li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:center}.fg-r .fg{justify-self:center}.fg-r b{color:var(--feind)}
+.fc-m i{width:15px;height:14px}
 .fc-m.gut i{background:var(--act);clip-path:polygon(0 10%,50% 0,100% 10%,92% 62%,50% 100%,8% 62%)}
 .fc-kopf{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:14px;font-size:17px}.fc-kopf b{font:700 20px/1.2 var(--fd)}.fc-kopf:is(.druck,.fall,.weg) b{color:var(--feind)}
-.fc-blatt h3{margin:18px 0 8px}.fc-g{margin:0;padding-left:18px;display:grid;gap:5px}.fc-g li::marker{color:var(--act)}
+.fc-l{color:var(--feind);font-size:15px;width:100%}.fc-blatt h3{margin:18px 0 8px}.fc-g{margin:0;padding-left:18px;display:grid;gap:5px}.fc-g li::marker{color:var(--act)}
 .fc-b{display:grid;grid-template-columns:minmax(0,11em) minmax(60px,1fr) 3.2em;gap:2px 12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
 .fc-b i{height:9px;background:linear-gradient(90deg,var(--feind) var(--v),var(--soft2) var(--v))}.fc-b b{font:600 14px var(--fm);text-align:right}.fc-b small{grid-column:1/-1;color:var(--mut);font-size:14px}
 .fc-t{border-collapse:collapse;width:100%;font-size:15px}.fc-t :is(th,td){text-align:left;padding:6px 14px 6px 0;border-top:1px solid var(--line);font-weight:400}.fc-t thead th{color:var(--mut);border:0}.fc-t td:nth-child(2){font-family:var(--fm);white-space:nowrap}
@@ -14,6 +16,7 @@
 #threatZ{border:1px solid var(--line2);border-left:3px solid var(--act);padding:8px 10px;margin:4px 0;font:400 14px/1.4 var(--ft);color:var(--mut)}
 #threatZ:is(.kampf,.druck,.fall,.weg){border-left-color:var(--feind)}
 #threatZ .tz-k{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center;color:var(--ink)}#threatZ .tz-k b{font:600 15px var(--ft)}#threatZ .tz-k span:last-child:not(.fc-m){margin-left:auto;font:600 14px var(--fm);color:var(--feind)}#threatZ.held .tz-k span:last-child:not(.fc-m){color:var(--act)}
+#threatZ .tz-l{margin-top:4px;color:var(--feind);font:600 14px/1.4 var(--ft)}
 #threatZ .tz-s{margin-top:5px;overflow-wrap:anywhere}
 #theatre #threatZ .tz-b{min-height:32px;margin-top:4px;padding:0;border:0;background:none;box-shadow:none;color:var(--act);font:600 14px var(--ft);letter-spacing:0;text-transform:none;text-align:left}
 #theatre #targets button:has(.wehr){grid-template-columns:1fr auto auto}
