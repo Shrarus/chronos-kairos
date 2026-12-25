@@ -7,7 +7,8 @@
    Highlight    What the person points at, has focused, selected or opened. Over it signs break into pixels, and enough pixels form a tarot card (js/tarot.js) in a free place beside it.
    Which card   lage() measures the state of the highlighted part of the plan, wahl() takes the nearest profile. The same state gives the same card.
    Transport    Every pixel is assigned to one point of the card so that the sum of the squared distances gets as small as possible (optimal transport, see transport()).
-   Regen  {bau, male, takt, probe, lage, wahl, zeig, wirbel, transport, …} */
+   Regen.bau()      new size or new look: stock of signs, first picture        Regen.male(t)   one frame, t in seconds        Regen.takt()   how many ms the next frame may wait
+   Regen.lage(th), Regen.wahl(f)   state of a part of the plan and the card for it: {n number, um turned, s how well it fits}        Regen.zeig(n,um,e)   a card beside the element e at once, for tests */
 const Regen=(()=>{
 const M=Mathe,TAU=M.TAU,{clamp,mix,weich}=M,$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>e.querySelectorAll(s);
 const rain=$('#rain'),g=rain.getContext('2d'),NZ=Zeichen.LISTE.length,jetzt=()=>performance.now()*.001;
@@ -117,11 +118,11 @@ function zeichne(){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,r
  for(const z of S){const L=SCHICHT[z.l],a=A[z.l],n=z.s/L.bis*a.s/2,co=Math.cos(z.w),si=Math.sin(z.w);const al=L.a*weich(z.a)*clamp((z.l?.34:.2)+.95*(z.dicht??.6));if(al<.03)continue;g.globalAlpha=al;g.setTransform(co,si,-si,co,z.x*D,z.y*D);g.drawImage(a.c,z.k%SP*a.s,(z.k/SP|0)*a.s,a.s,a.s,-n,-n,2*n,2*n)}
  g.setTransform(D,0,0,D,0,0);g.lineCap='round';
  /* Splinters in five steps from bright to gone, each step one path */
- if(T.n)for(let k=0;k<5;k++){let q=0;g.globalAlpha=[1,.82,.6,.4,.2][k];g.strokeStyle=g.fillStyle=TON[Math.min(6,k+1)];g.lineWidth=1.35-k*.1;g.beginPath();
+ if(T.n)for(let k=0;k<5;k++){let q=0;g.globalAlpha=[1,.82,.6,.4,.2][k];g.strokeStyle=g.fillStyle=TON[k];g.lineWidth=1.6-k*.14;g.beginPath();
   for(let i=0;i<T.n;i++){const u=T.a[i]/T.d[i],s=Math.min(4,(u*4.2+T.t[i]*.28)|0);if(s!==k||T.q[i]===2)continue;q++;const l=Math.max(.05,T.l[i]*(1-.35*u)),c=Math.cos(T.w[i])*l,e=Math.sin(T.w[i])*l;g.moveTo(T.x[i]-c,T.y[i]-e);g.lineTo(T.x[i]+c,T.y[i]+e)}if(q)g.stroke();
   for(let i=0;i<T.n;i++){if(T.q[i]!==2)continue;const u=T.a[i]/T.d[i];if(Math.min(4,(u*4.2+T.t[i]*.28)|0)!==k)continue;const p=u<.18?4:2;g.fillRect(Math.round(T.x[i]/2)*2,Math.round(T.y[i]/2)*2,p-.4,p-.4)}}
  /* Where a sign has hit: a flat ring along the surface and a spark */
- for(const e of E){const u=e.a/.6,w=Math.atan2(e.nx,-e.ny);g.strokeStyle=TON[2];g.lineWidth=1;g.globalAlpha=.6*(1-u)*(1-u);g.beginPath();g.ellipse(e.x,e.y,(5+30*u)*e.k,(1.6+6*u)*e.k,w,Math.PI,TAU);g.stroke();if(u<.3){g.fillStyle=TON[0];g.globalAlpha=1-u/.3;g.beginPath();g.arc(e.x,e.y,1.7,0,TAU);g.fill()}}
+ for(const e of E){const u=e.a/.6,w=Math.atan2(e.nx,-e.ny);g.strokeStyle=TON[1];g.lineWidth=1.1;g.globalAlpha=.75*(1-u)*(1-u);g.beginPath();g.ellipse(e.x,e.y,(5+30*u)*e.k,(1.6+6*u)*e.k,w,Math.PI,TAU);g.stroke();if(u<.3){g.fillStyle=TON[0];g.globalAlpha=1-u/.3;g.beginPath();g.arc(e.x,e.y,1.7,0,TAU);g.fill()}}
  g.globalAlpha=1}
 
 /* ==================== The state of what is highlighted ====================
@@ -196,7 +197,7 @@ const passt=(f,{k,o,v,s})=>{const w=f[k];if(w!==w||w===undefined)return-9;const 
 function wahl(f){let b=null;for(const c of BILDER){const s=c.b+c.m.reduce((a,m)=>a+passt(f,m),0)/c.m.length;if(!b||s>b.s+1e-9)b={n:c.n,s,c}}const w=f[b.c.u.k];return{n:b.n,um:b.c.u.o==='>'?w>b.c.u.v:w<b.c.u.v,s:b.s}}
 /* ==================== What is highlighted ====================
    In this order: what the mouse has rested on for 0.4 s, the keyboard focus, an open sheet, what is selected in the view. thema(e) says which part of the plan an element stands for, null if none. */
-const Zg={x:-9,y:-9,t:0,maus:0,druck:0,tipp:-9,los:0,laut:0};let Hl={key:'',seit:0,th:null,r:null},Ka=null,zuletzt={key:'',t:-1e9},start0=jetzt(),schau0=0;
+const Zg={x:-9,y:-9,t:0,maus:0,druck:0,tipp:-99,laut:0};let Hl={key:'',seit:0,th:null,r:null},Ka=null,zuletzt={key:'',t:-1e9},start0=jetzt(),schau0=0;
 const TEXTFELD='textarea,select,[contenteditable=true],input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button])',grenzen=()=>document.body.classList.contains('atWar');
 const kasten=e=>{const b=e.getBoundingClientRect();return b.width&&b.height?{x0:b.left,y0:b.top,x1:b.right,y1:b.bottom}:null};
 const schluessel=e=>e.dataset?.k||e.id||e.tagName+Math.round(e.offsetTop)+'.'+Math.round(e.offsetLeft);
@@ -206,6 +207,7 @@ const feldZone=(o,c)=>{const t=$('#topo').getBoundingClientRect(),p=c.p,B_=Karte
 function feldBei(x,y){if(typeof Karte==='undefined'||typeof Linsen!=='undefined'&&Linsen.offen)return null;const t=$('#topo').getBoundingClientRect();let b=null,d=44;for(const o of Karte.innen.orte){const q=Math.hypot(t.left+o.pin[0]-x,(t.top+o.pin[1]+12-y)*.8);if(q<d){d=q;b=o}}return b&&feldZone(b,b.cell)}
 function thema(e,x,y){if(!e?.closest||e.closest('#anfang'))return null;let q;
  if(x!==undefined&&(e.id==='topo'||e.closest('#stage'))){q=feldBei(x,y);if(q)return q}
+ if(e.id==='linse'&&x!==undefined){const id=Linsen.O.hover,th=typeof id==='string'?ding(id):null;if(th)return{th,r:{x0:x-44,x1:x+44,y0:y-14,y1:y+30},key:id}}
  if(q=e.closest('[data-axis]')){const Z=Karte.zustand(),a=q.dataset.axis,[i,j]=(a.match(/\d+/g)||[]).map(Number),p=n=>Z.abschnitte[n];const th=a[0]==='p'&&p(j)?{art:'feld',id:Z.areas[i],von:p(j).a,bis:p(j).b}:a[0]==='r'&&Z.areas[i]?{art:'bereich',id:Z.areas[i]}:/^[ab]\d/.test(a)&&p(i)?{art:'zeit',von:p(i).a,bis:p(i).b}:{art:'plan'};return{th,e:q,r:kasten(q),key:a}}
  if(q=e.closest('.sector[data-sector]'))return{th:{art:'bereich',id:q.dataset.sector},e:q,r:kasten(q),key:q.dataset.sector};
  if(e.closest('#orbit'))return{th:{art:'plan'},r:(b=>b&&{...b,x0:(b.x0+b.x1)/2-90,x1:(b.x0+b.x1)/2+90,y0:(b.y0+b.y1)/2-70})(kasten($('#orbit'))),key:'plan'};
@@ -218,8 +220,8 @@ function gewaehlt(){const d=[...$$('dialog[open]')].pop();if(d){if(d.id==='anfan
  if(typeof Linsen!=='undefined'&&Linsen.offen){const e=$('.lt-z.an'),th=e&&ding(Linsen.O.wahl);return th?{th,e,r:kasten(e),key:th.id}:null}
  if(grenzen()&&typeof Karte!=='undefined'){const o=Karte.innen.orte.filter(q=>q.selected);if(o.length===1&&Karte.innen.spalte>=0)return feldZone(o[0],o[0].cell);const s=$('.sector[aria-pressed=true]');if(s)return thema(s)}
  const e=$('.mb-t[aria-pressed=true],[data-id][aria-expanded=true]');if(e)return thema(e);const f=$('#fa');if(f?.value&&f.offsetWidth)return{th:{art:'bereich',id:f.value},e:f,r:kasten(f),key:f.value};return null}
-/* Fields and buttons of an open sheet stand for the entry the sheet is about */
-const blatt=q=>{if(q.th||!$('dialog[open]'))return null;const g=gewaehlt();return g?.th?g:null};
+/* Fields and buttons of an open sheet stand for the entry the sheet is about, the drawing of an open lens for what is selected in it */
+const blatt=q=>{if(q.th||!$('dialog[open]')&&!verdeckt())return null;const g=gewaehlt();return g?.th?g:null};
 function was(){const j=jetzt();if(Zg.maus&&Zg.x>=0){if(j-Zg.t<.4)return Hl.maus?null:Hl.r?Hl:null;const q=thema(document.elementFromPoint(Zg.x,Zg.y),Zg.x,Zg.y);if(q?.r)return blatt(q)||{...q,maus:1}}
  const a=document.activeElement;if(a&&a!==document.body&&a.matches(':focus-visible')&&!a.matches('dialog,main')){const q=thema(a);if(q?.r)return blatt(q)||q}
  const g=gewaehlt();return g?.r?g:null}
@@ -228,7 +230,7 @@ const PAUSE=30,NOCHMAL=90;
 function schau(){const j=jetzt(),w=was();if(!w){if(Hl.key)Hl={key:'',seit:j,th:null,r:null}}else{const key=(w.th?.art||'')+w.key;Hl={...w,key:w.key,k2:key,seit:key===Hl.k2?Hl.seit:j}}
  const r=Hl.r;Zn=r&&r.y1>8&&r.y0<H-8?{x0:Math.max(0,r.x0),x1:Math.min(B,r.x1),y0:Math.max(6,r.y0),y1:Math.min(H,r.y1)}:null;
  if(!Ka&&Zn&&Hl.th&&darf(j)){const f=lage(Hl.th);if(f){const w=wahl(f);beginne(w.n,w.um)}else zuletzt={key:Hl.k2,t:j-PAUSE}}}
-function darf(j){if(Zg.druck||j-Zg.tipp<4||j-start0<6||document.body.classList.contains('zieht')||$('#anfang[open]'))return false;const d=j-Hl.seit,s=j-zuletzt.t;return Hl.k2===zuletzt.key?s>NOCHMAL&&d>2.5:s>PAUSE?d>1.6:s>12&&d>4.5}
+function darf(j){if(Zg.druck||j-Zg.tipp<15||j-start0<6||document.body.classList.contains('zieht')||$('#anfang[open]'))return false;const d=j-Hl.seit,s=j-zuletzt.t;return Hl.k2===zuletzt.key?s>NOCHMAL&&d>2.5:s>PAUSE?d>1.6:s>12&&d>4.5}
 
 /* ==================== A free place ====================
    The page as a grid of 6 px: text and controls are taken, pictures count by how much light is in them. A summed area table gives the cover of every possible place at once. */
@@ -335,7 +337,7 @@ const verdeckt=()=>typeof Linsen!=='undefined'&&!!Linsen.offen;
 function bau(){const d=Math.min(devicePixelRatio||1,Look.handy()?1.15:1.5),neu_=d!==D||!A.length||bau.f!==Look.f;D=d;B=innerWidth;H=innerHeight;rain.width=Math.round(B*D);rain.height=Math.round(H*D);if(neu_)vorrat();bau.f=Look.f;weg0();
  S=[];T.n=0;E=[];ST=[];mess=null;gemessen='';wannM=-9;scroll0=scrollY;letzt=null;potential();SCHICHT.forEach((L,l)=>{for(let i=wieviele(L);i--;){const z={l};S.push(z);neu(z,true);z.a=1;z.dicht=schleier(z.x,z.y,l)}});if(an())male(jetzt());else ruhe()}
 /* Without motion: one picture. Signs stand in the air, and at some edges below them others have just broken; every heap is caught at another moment. */
-function ruhe(){if(!A.length||Look.id!=='arkan')return;bau.u=B+'x'+H;zeit=44.2;r=M.rng(1909);potential();T.n=0;E=[];S.forEach(z=>{neu(z,true);z.a=1;z.w*=.8;z.dicht=schleier(z.x,z.y,z.l)});for(const _ of messen());gemessen=merkmal();scroll0=scrollY;let n=0;
+function ruhe(){if(!A.length||Look.id!=='arkan')return;zeit=44.2;r=M.rng(1909);potential();T.n=0;E=[];S.forEach(z=>{neu(z,true);z.a=1;z.w*=.8;z.dicht=schleier(z.x,z.y,z.l)});for(const _ of messen());gemessen=merkmal();scroll0=scrollY;let n=0;
  const L=S.filter(z=>z.l).sort((a,b)=>a.id-b.id);for(const z of L){if(n>=(Look.handy()?6:13))break;let s=null,d=240;for(const q of ST){if(q.r||q.rand){const y=q.r?Math.abs(z.x-q.cx)<q.r*.8?q.cy-Math.sqrt(q.r*q.r-(z.x-q.cx)**2):1e9:z.x>q.x0&&z.x<q.x1?grat(q,z.x):1e9;if(y>z.y&&y-z.y<d){d=y-z.y;s=q}}else if(z.x>q.x0&&z.x<q.x1&&q.y>z.y&&q.y-z.y<d&&!E.some(e=>Math.hypot(e.x-z.x,e.y-q.y)<90)){d=q.y-z.y;s=q}}
   if(!s)continue;const y=z.y+d;let nx=0,ny=-1;if(s.r){nx=(z.x-s.cx)/s.r;ny=(y-s.cy)/s.r}else if(s.rand){const m=neigung(s,z.x),l=Math.hypot(1,m);nx=m/l;ny=-1/l}z.y=y-z.s*.3;z.vy=z.vt;zerschelle(z,s,z.x,y,nx,ny);neu(z,true);z.a=1;z.dicht=schleier(z.x,z.y,z.l);n++;const k=1+(n*5)%7;for(let i=0;i<k;i++)fliege(.045)}
  E=E.slice(-3).map(e=>({...e,a:.2}));zeichne();letzt=null}
@@ -354,4 +356,4 @@ const rege=()=>{if(Look.id!=='arkan')return;Zg.laut=jetzt();if(!an()&&!kette)ket
  document.documentElement.addEventListener('pointerleave',()=>{Zg.maus=0});addEventListener('resize',()=>{if(Look.id==='arkan'&&A.length&&(innerHeight!==H||innerWidth!==B)&&(!Look.handy()||innerWidth!==B))bau()});P.hook('draw','',()=>{if(Ka&&(Ka.v!==P.S.v||Ka.rev!==P.rev)&&(!an()||Look.handy()))weg0();rege()});Look.neu(()=>{if(Look.id!=='arkan'||Look.spar)weg0()})}
 /* For tests and pictures: the card n beside the element e, without waiting */
 function zeig(n,um=false,e=null){weg0();const r=e?kasten(e):Zn;if(!r)return false;Zn={x0:Math.max(0,r.x0),x1:Math.min(B,r.x1),y0:Math.max(6,r.y0),y1:Math.min(H,r.y1)};Hl={...Hl,maus:0,k2:'zeig',r};beginne(n,um);if(!an()){for(let i=0;i<900&&Ka?.ph==='platz';i++)karte(0);if(Ka)Ka.seit=jetzt();zeichneKarte()}return!!Ka}
-return{bau,male,takt,ruhe,lage,wahl,zeig,transport,was,wind,BILDER,SCHICHT,T,K,get S(){return S},get ST(){return ST},get zone(){return Zn},get karte(){return Ka},get marke(){return Hl},get dt(){return dauer}}})();
+return{bau,male,takt,ruhe,lage,wahl,zeig,transport,was,wind,BILDER,SCHICHT,T,K,get S(){return S},get ST(){return ST},get zone(){return Zn},get karte(){return Ka},get marke(){return Hl}}})();

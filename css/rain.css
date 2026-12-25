@@ -4,4 +4,4 @@
 @media print{#arkana{display:none!important}}
 @media (forced-colors:active){#arkana{display:none!important}}
 /* The pages let a little more of the rain through than before: it is sparse now, and its signs break at the edges of the panels */
-:root[data-look=arkan] main.w{background:#0000006e}
+:root[data-look=arkan] main.w{background:#0000004a}
