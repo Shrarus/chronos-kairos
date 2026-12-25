@@ -169,6 +169,7 @@ T.teile({
     ok('ways out for the chosen mission', (await s.locator('.mb-wl li').count()) >= 3);
     await s.locator('[data-act="mb.weg"]').first().click(); await lauf(t, 4);
     ok('trying one opens a trial', await s.evaluate(() => P.mod.board.probe()));
+    ok('the tools for a mission cover no other button', await s.evaluate(() => document.querySelector('.mb-wahl').getBoundingClientRect().right < document.querySelector('.mb-un').getBoundingClientRect().left));
     ok('before and after in a table', /Trial/.test(await s.locator('.mb-tb').first().innerText()));
     ok('no sideways overflow', (await t.ueber()) <= 0);
     await s.locator('[data-act="fc.weg"]').click(); await s.clock.runFor(200);

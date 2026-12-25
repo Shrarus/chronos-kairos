@@ -58,6 +58,7 @@
 .mb-wl{list-style:none;margin:8px 0;padding:0}.mb-wl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.mb-wl span{grid-column:1;font-size:14.5px;color:var(--mut)}.mb-wl .b{grid-column:2;grid-row:1/3}
 .mb-vt{margin:14px 0 6px}.mb-vt svg{display:block;width:100%;height:auto;overflow:visible}.mb-vt rect{fill:var(--c)}.mb-vt rect.sp{fill:none;stroke:var(--feind);stroke-width:1.4}.mb-vt path{fill:none;stroke:var(--ink);stroke-width:1.6}.mb-vt path.g{stroke:var(--line2);stroke-width:1}.mb-vt figcaption{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}.mb-vt figcaption b{color:var(--ink);font-weight:500}
 .mb-wege{display:grid;gap:8px;margin-top:12px}
+@media(max-width:1500px){.mb.logos:has(.mb-wahl:not([hidden])) #mbDreh{display:none}}
 @media(max-width:1000px){.mb-logos{width:min(400px,54%)}.mb.logos :is(.mb-or,.mb-un){right:calc(min(400px,54%) + 12px)}.mb.logos .mb-wahl{left:calc((100% - min(400px,54%))/2)}}
 .viel .mb-t:not([aria-pressed=true])>span{padding:1px 5px;top:100%}.viel .mb-t:not([aria-pressed=true]) :is(em,i){display:none}.mb-t[aria-pressed=true]{z-index:1}
 /* ---- Phone ---- */
