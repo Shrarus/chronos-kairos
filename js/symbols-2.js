@@ -159,22 +159,22 @@ nun|letter n, serpent or fish|L-5.8 -9.2 -3 -3.2;L-3 -3.2 .4 -5.8 2.7 -7.2 3.5 -
 pe|letter p, mouth|L-5.2 -5 -4.4 -6.8 -3.8 -7.6 -2.6 -8.4 -1 -8.9 .6 -8.9 1.3 -8.8 2 -8.5 3.2 -7.5 4 -6.2 4.2 -5.1 4.3 -3.9 4.2 -2.6 3.8 -.9 2.4 3.5 0 9
 shin|letter sh, tooth or sun|L-8.4 -6.6 -6.8 -.6 -4.9 4;L-4.9 4 -3.7 3.5 -3.2 3 -2.9 2 -2 -1.4 -1.1 -3.2 1 -7;L1 -7 2.2 -.4 4.4 6.6;L4.4 6.6 6.2 1.9 7.9 -4.8
 taw|letter t, mark|L1.8 -9 .4 -4.2 -.2 -1.6 -.8 1.8 -1.8 9;L-7.4 .2 -3.5 -.6 -1.3 -.9 7.4 -1.2`});
-Symbole.dazu({id:'musnad',name:'Ancient South Arabian',gruppe:'schrift',text:'Musnad, the monumental script of the kingdoms of Saba, Qataban, Hadramawt and Main in today’s Yemen. No letter names are handed down, so each letter stands here with a Sabaic word that begins with it.',quelle:'Unicode block Old South Arabian; words after Beeston and others, Sabaic Dictionary, 1982',art:'drawn',z:`letter q|qyl: head of a leading clan|L0 -9 0 -3.1;O0 0 3.1;L0 3.1 0 9
-letter s¹|s¹ṭr: to write, inscription|L0 -9 0 -1;L-3.9 9 -3.9 -1 3.9 -1 3.9 9
-letter s²|s²ms¹: sun|L-3.8 -9 4 -4.5 -3.8 0 4 4.5 -3.8 9
-letter w|wrq: gold|O0 0 7.4;L0 -7.4 0 7.4
-letter b|bny: to build|L-3.9 9 -3.9 -9 3.9 -9 3.9 9
-letter ḥ|ḥyw: to live|L-4.4 -9 -4.4 -4.4;A-1.4 -4.4 3 90 180;L-1.4 -1.4 1.4 -1.4;A1.4 -4.4 3 0 90;L4.4 -4.4 4.4 -9;L0 -9 0 9
-letter m|mlk: king|L4 -9 4 9 -4.4 4.5 4 0 -4.4 -4.5 4 -9
-letter h|hgr: town|L-4.4 -9 -4.4 -4.4;A-1.4 -4.4 3 90 180;L-1.4 -1.4 1.4 -1.4;A1.4 -4.4 3 0 90;L4.4 -4.4 4.4 -9;L0 -1.4 0 9
-letter ʾ|ʾb: father|L-3.9 -9 -3.9 -5 0 -5 0 -1;L-3.9 9 -3.9 -1 3.9 -1 3.9 9
-letter ṣ|ṣlm: statue|O0 -6 3;L0 -3 0 9;L-4.6 9 -4.6 4.6;A-1.4 4.6 3.2 180 270;L-1.4 1.4 1.4 1.4;A1.4 4.6 3.2 270 360;L4.6 4.6 4.6 9
-letter y|ywm: day|O0 -6 3;L0 -3 0 9
-letter n|nḫl: palm grove|L-3.2 -9 -3.2 0 3.2 0 3.2 9
-letter f|fʿl: to do, to make|L0 -9 5 0 0 9 -5 0 0 -9
-letter ṯ|ṯwr: bull|O0 -6 3;O0 6 3;L0 -3 0 3
-letter ḫ|ḫrf: year|L-4.4 -9 -4.4 -5;A-1.4 -5 3 90 180;L-1.4 -2 1.4 -2;A1.4 -5 3 0 90;L4.4 -5 4.4 -9;L0 -2 0 3 4.4 3 4.4 9
-letter ḏ|ḏhb: bronze|L-3.9 -9 -3.9 9;L3.9 -9 3.9 9;L-3.9 -3 3.9 -3;L-3.9 3 3.9 3`});
+Symbole.dazu({id:'musnad',name:'Ancient South Arabian',gruppe:'schrift',text:'Musnad, the monumental script of the kingdoms of Saba, Qataban, Hadramawt and Main in today’s Yemen. No letter names are handed down; the names here are those of Unicode, each with a Sabaic word that begins with the letter.',quelle:'Unicode block Old South Arabian; words after Beeston and others, Sabaic Dictionary, 1982',art:'drawn',z:`Qoph|qyl: head of a leading clan|L0 -9 0 -3.1;O0 0 3.1;L0 3.1 0 9
+Sat|s¹ṭr: to write, inscription|L0 -9 0 -1;L-3.9 9 -3.9 -1 3.9 -1 3.9 9
+Shin|s²ms¹: sun|L-3.8 -9 4 -4.5 -3.8 0 4 4.5 -3.8 9
+Waw|wrq: gold|O0 0 7.4;L0 -7.4 0 7.4
+Beth|bny: to build|L-3.9 9 -3.9 -9 3.9 -9 3.9 9
+Heth|ḥyw: to live|L-4.4 -9 -4.4 -4.4;A-1.4 -4.4 3 90 180;L-1.4 -1.4 1.4 -1.4;A1.4 -4.4 3 0 90;L4.4 -4.4 4.4 -9;L0 -9 0 9
+Mem|mlk: king|L4 -9 4 9 -4.4 4.5 4 0 -4.4 -4.5 4 -9
+He|hgr: town|L-4.4 -9 -4.4 -4.4;A-1.4 -4.4 3 90 180;L-1.4 -1.4 1.4 -1.4;A1.4 -4.4 3 0 90;L4.4 -4.4 4.4 -9;L0 -1.4 0 9
+Alef|ʾb: father|L-3.9 -9 -3.9 -5 0 -5 0 -1;L-3.9 9 -3.9 -1 3.9 -1 3.9 9
+Sadhe|ṣlm: statue|O0 -6 3;L0 -3 0 9;L-4.6 9 -4.6 4.6;A-1.4 4.6 3.2 180 270;L-1.4 1.4 1.4 1.4;A1.4 4.6 3.2 270 360;L4.6 4.6 4.6 9
+Yodh|ywm: day|O0 -6 3;L0 -3 0 9
+Nun|nḫl: palm grove|L-3.2 -9 -3.2 0 3.2 0 3.2 9
+Fe|fʿl: to do, to make|L0 -9 5 0 0 9 -5 0 0 -9
+Thaw|ṯwr: bull|O0 -6 3;O0 6 3;L0 -3 0 3
+Kheth|ḫrf: year|L-4.4 -9 -4.4 -5;A-1.4 -5 3 90 180;L-1.4 -2 1.4 -2;A1.4 -5 3 0 90;L4.4 -5 4.4 -9;L0 -2 0 3 4.4 3 4.4 9
+Dhaleth|ḏhb: bronze|L-3.9 -9 -3.9 9;L3.9 -9 3.9 9;L-3.9 -3 3.9 -3;L-3.9 3 3.9 3`});
 Symbole.dazu({id:'etruscan',name:'Etruscan letters',gruppe:'schrift',text:'The alphabet the Etruscans took from the Greeks in the 7th century BC and passed on to Rome. The letters have no known names, so each stands here with an Etruscan word that begins with it.',quelle:'Unicode block Old Italic; words after Bonfante, The Etruscan Language, 2002',art:'drawn',z:`letter a|acil: work, a thing made|L-5.4 9 -5.4 -9;L-5.4 -9 -2 -7.3 -.4 -6.1 1.7 -4.4 3 -2.8 4.1 -.6 5 1.7 5.8 5 6.4 9;L-5.4 9 3.2 -2.4
 letter z|zich: writing, book|L0 -9 0 9;L-6 -6.4 6 -2.2;L-6 2.2 6 6.4
 letter u|usil: sun|L-7.6 -9 0 9 7.6 -9
