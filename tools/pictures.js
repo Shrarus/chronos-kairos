@@ -1,6 +1,6 @@
 /* Makes the pictures in docs/pictures/ again, all from the invented example plan (js/example.js).
    node tools/pictures.js                all of them, which takes two to three minutes
-   node tools/pictures.js map phone      only these: map board targeting lens lenses ai phone
+   node tools/pictures.js map phone      only these: map board ultra targeting lens lenses ai phone
    Needs Playwright like the tests, see tests/README.md. The answer of the AI is in the script below, nobody is asked. */
 const T = require('../tests/lib'),
   S = require('../tests/ai-server'),
@@ -19,7 +19,7 @@ const auf = async o => {
     plan = await t.p.evaluate(() => JSON.parse(JSON.stringify(Beispiel.plan())));
     await t.c.close();
   }
-  return T.auf({w: 1440, h: 900, dsf: 2, plan, jetzt: JETZT, ansicht: 'schlachtfeld', ui: UI, ...o});
+  return T.auf({w: 1440, h: 900, dsf: 2, plan, jetzt: JETZT, look: 'nacht', ansicht: 'schlachtfeld', ui: UI, ...o});
 };
 /* At this moment none of the moving figures covers a label */
 const ruhe = async t => {
@@ -53,7 +53,7 @@ async function blatt(name, breite, hoehe, teile) {
         g.drawImage(i, q.x, q.y, q.b, q.h);
         g.restore();
         if (q.rund) {
-          g.strokeStyle = '#48288c';
+          g.strokeStyle = '#3a4a52';
           g.lineWidth = 3;
           g.beginPath();
           g.roundRect(q.x + 1.5, q.y + 1.5, q.b - 3, q.h - 3, q.rund);
@@ -138,6 +138,19 @@ const BILD = {
       await dazu();
     }
     await blatt('board', 2560, 2036, teile);
+  },
+  // The buildings of the look Ultra arcane rain behind four views
+  ultra: async () => {
+    const teile = [];
+    for (const [i, ansicht] of ['schlachtfeld', 'missionen', 'heute', 'optimierer'].entries()) {
+      const t = await auf({ansicht, look: 'ultra'});
+      await t.p.clock.runFor(4000);
+      if (ansicht === 'missionen') await t.p.evaluate(() => P.mod.board.drehe(-26, -10));
+      await ruhe(t);
+      teile.push({bild: await foto(t), x: (i % 2) * 1290, y: i < 2 ? 0 : 814, b: 1270, h: 794, rund: 14});
+      await t.c.close();
+    }
+    await blatt('ultra', 2560, 1608, teile);
   },
   map: async () => {
     const t = await auf({h: 1000});

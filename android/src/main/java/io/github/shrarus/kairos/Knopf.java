@@ -44,10 +44,9 @@ final class Knopf extends Drawable {
         return b;
     }
 
-    /** The look with the dots, also as long as the page has not said anything */
+    /** The look with the dots. The app starts with another one, so as long as the page has not said anything there are none. */
     static boolean arkan(Activity app) {
-        String look = Notes.einst(app).getString("look", "");
-        return !look.equals("nacht") && !look.equals("stadt");
+        return Notes.einst(app).getString("look", "").equals("arkan");
     }
 
     @Override

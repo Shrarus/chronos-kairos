@@ -41,7 +41,7 @@ The app started in German. The interface, the comments and the documents are Eng
 | `schlachtfeld missionen heute plan minmax strategie messen rueck ki` | the nine sections of the menu: Battlefield, Mission Board, Today, Plan, Min-Max, Forecast, Measure, Review, AI |
 | `Karte`, `Auge`, `Linsen` | the map on the battlefield, the eye above it, the lenses |
 | `bruch wasser visier gefuege chronik` | the five lenses: Fault zones, Resources, Targeting, Lattice, Chronicle |
-| `arkan nacht stadt` | the three looks: Arcane rain, Code rain, Neon city |
+| `nacht ultra arkan stadt` | the four looks: Code rain, Ultra arcane rain, Arcane rain, Neon city. For styles and drawing `ultra` is `arkan`, plus `data-ultra` on the page and `Look.ultra` |
 | `Store.inProbe`, `beispiel` | the example is open, nothing is saved |
 | `geraete`, `koppeln`, `zugang` | devices, pair, access to GitHub |
 | `kairos2-daten`, `-nutzung`, `-verlauf`, `-ordner` | data, usage, history, folder |
@@ -54,7 +54,7 @@ The app started in German. The interface, the comments and the documents are Eng
 |---|---|
 | `index.html` | page skeleton, Content Security Policy (CSP), list of styles and scripts |
 | `sw.js` | service worker: the app starts without a connection and switches to a new version only when asked |
-| `js/look.js`, `js/patterns.js` | three looks with their colors, code rain and city, dot patterns, the shared clock for all drawing |
+| `js/look.js`, `js/patterns.js` | four looks with their colors, code rain and city, dot patterns, the shared clock for all drawing |
 | `js/store.js` | storage on the device and sync with GitHub |
 | `js/core.js` | `P`, the core |
 | `js/charts.js` | charts: `P.chart` |
@@ -69,6 +69,7 @@ The app started in German. The interface, the comments and the documents are Eng
 | `js/aim.js` | the apparatus of Targeting on the battlefield, on a canvas of its own above the map. `js/map.js` hands over the projection with `Visier.ruhe(K)` after every redraw and says with `Visier.zeige(true)` that somebody points at it |
 | `js/mod-forecast.js` | how likely each deadline is missed, learned from the earlier ones, and what is deliberately not part of it |
 | `js/signs.js` | the alchemical signs of the arcane rain, origins in `docs/signs.md` |
+| `js/ultra.js` | the buildings of the look Ultra arcane rain: slabs, camera, light as dots, waves, see `docs/design.md` |
 | `js/rain.js` | the arcane rain: falling signs, edges they break at, what is highlighted, the cards and how one is chosen, see `docs/signs.md` |
 | `js/tarot.js` | 22 cards as dots of light, `Tarot.karte(n)`, origin in `docs/signs.md`. Written by `tools/tarot.py` |
 | `js/pieces.js` | the six chess pieces of the enemies, for canvas and page |
@@ -354,7 +355,7 @@ Among other things, `K` contains `offene` (open steps), `fertige` (done), `gepar
 
 There is a faster way to try it out: give the new lens the id of an existing one, and it replaces that one.
 
-Check every lens at 1440 and 390 pixels, in all three looks, with an empty plan, with 5 and with 300 steps, and without estimates. `rechne` and `baue` together take less than 250 ms, `male` less than 14 ms. Anything expensive is painted once onto a canvas of its own. `Muster.fuellung(g, area, color)` fills larger surfaces with dots, with a different pattern for each area.
+Check every lens at 1440 and 390 pixels, in all four looks, with an empty plan, with 5 and with 300 steps, and without estimates. `rechne` and `baue` together take less than 250 ms, `male` less than 14 ms. Anything expensive is painted once onto a canvas of its own. `Muster.fuellung(g, area, color)` fills larger surfaces with dots, with a different pattern for each area.
 
 ## The AI
 

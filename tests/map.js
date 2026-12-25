@@ -136,7 +136,7 @@ T.teile({
   nacht: feld('nacht'),
   stadt: feld('stadt'),
   ruhig: async () => {
-    for (const look of ['arkan', 'nacht', 'stadt'])
+    for (const look of ['arkan', 'ultra', 'nacht', 'stadt'])
       for (const w of [1440, 1024, 390, 340]) {
         const t = await auf({
             w,

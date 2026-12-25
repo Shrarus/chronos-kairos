@@ -10,15 +10,16 @@ A tool for every day that looks encoded to others and reads precisely for the pe
 4. **Honest.** Missing estimates and small numbers are stated. Examples are recognizable as examples. The plan is described, the person is not judged.
 5. **Calm.** Motion is slow and has a purpose. Nothing blinks all the time. Without motion the picture is complete.
 
-## Three looks
+## Four looks
 
 | Look | Id | Character |
 |---|---|---|
-| Arcane rain | `arkan` | The default. Deep black, violet and ultraviolet light made of dot patterns. Alchemical signs fall one by one behind the pages and break at their edges, see [signs.md](signs.md) |
-| Code rain | `nacht` | Black and green, falling characters, narrow bold headings |
+| Code rain | `nacht` | The default. Black and green, falling characters, faint behind text, clear behind the map and the Mission Board |
+| Ultra arcane rain | `arkan` with `data-ultra` | Arcane rain with a building behind every view, see [below](#ultra-arcane-rain) |
+| Arcane rain | `arkan` | Deep black, violet and ultraviolet light made of dot patterns. Alchemical signs fall one by one behind the pages and break at their edges, see [signs.md](signs.md) |
 | Neon city | `stadt` | Night blue and cyan, a city in the rain |
 
-Designs are made for Arcane rain first and then checked in the other two. Colors are never fixed in the code. Styles use the variables from `css/base.css`, canvases use the palette `Look.f`.
+A design is checked in all four. Colors are never fixed in the code. Styles use the variables from `css/base.css`, canvases use the palette `Look.f`.
 
 | Variable | Role |
 |---|---|
@@ -30,6 +31,25 @@ Designs are made for Arcane rain first and then checked in the other two. Colors
 | `--beruf` to `--leben` | the six areas in text and borders, with `--m-` in front as surfaces in charts. An own area has the same two variables with its id |
 | `--fk-1` to `--fk-16` | the tones an area can have, `--fkm-` as surfaces. The first six are those of the six areas |
 | `--fd`, `--ft`, `--fm` | fonts for headings, text and numbers |
+
+### Ultra arcane rain
+
+`js/ultra.js` draws one building per view, all from the same 372 slabs (150 on the phone). Change the view, and every slab flies to its place in the next building. Brightness is not gray but the size of dots, as in a printed picture.
+
+| Where | Building | What it follows |
+|---|---|---|
+| Battlefield | a gate of two rings behind the eye and a city of six quarters | the more open hours an area has, the taller its quarter. Turn, tilt and zoom of the map |
+| Mission Board, Lattice | a hypercube with 32 edges | turning the board turns it through the fourth dimension, a trial adds one more turn |
+| Today | a sundial | hours, minutes and seconds |
+| Plan | two stairs without an end | scrolling climbs them |
+| Min-Max, Fault zones | two pyramids, tip to tip | slabs sink from the upper to the lower one |
+| Forecast | five roads of gates | they part further, the further away they are |
+| Measure, Resources | a field of pillars | swings like sand on a plate |
+| Review, Chronicle | a tower with a winding road | scrolling turns it |
+| AI, Targeting | rods around a core | grows while an answer is on its way |
+| Everything else | the nave of a cathedral | scrolling walks along it |
+
+In every building: slabs near the pointer light up. A saved change sends a wave out from the place you clicked, a finished step a strong one, undo sends it back. The share of finished steps stands as light in the slabs. The area you highlight glows in its color, alarms glow red. A running timer makes the heart of the building beat. Typing and open sheets calm everything down. Falling signs break on the upper edge of the building. If a device is too slow for all of it, the glow goes first, then some of the slabs. Without motion there is one still picture per view.
 
 ## Symbols
 

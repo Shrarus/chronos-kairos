@@ -82,7 +82,7 @@ T.teile({
 
   telefon: async () => {
     /* Interface for everything that only a phone can do: kann, tu, vom */
-    const K = { fassung: '2.2.0', erlaubnis: 'default', kann: ['spueren', 'sprich'], sparsam: true }, t = await T.auf({ ...HANDY, plan: D.plan({ n: 20 }), ansicht: 'heute' }), p = t.p;
+    const K = { fassung: '2.3.0', erlaubnis: 'default', kann: ['spueren', 'sprich'], sparsam: true }, t = await T.auf({ ...HANDY, plan: D.plan({ n: 20 }), ansicht: 'heute' }), p = t.p;
     await p.addInitScript(ATTRAPPE + "window.schicke=(e,d)=>kairosHuelle.onmessage({data:JSON.stringify({nr:0,ereignis:e,daten:d})});" + HUELLE + `(${JSON.stringify(K)});schicke('hinein',{text:'early'});`); await p.reload(); await p.waitForTimeout(700);
     const was = await p.evaluate(() => rufe.map(r => r.was)); ok('the app learns that the page listens, and later that it stands', was[0] === 'bereit' && was.filter(w => w === 'da').length === 1 && was.indexOf('da') > 0, was);
     ok('only what the app offers', await p.evaluate(() => Programm.kann('spueren') && !Programm.kann('planen') && !Programm.kann('toString')));

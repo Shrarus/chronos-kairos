@@ -1,6 +1,6 @@
 # The falling signs
 
-In the look Arcane rain, signs of alchemy fall behind every page. This file says where they come from. The drawings are in `js/signs.js`, one line per sign. The app shows all of them under Battlefield, **?**, “Falling signs”.
+In the looks Arcane rain and Ultra arcane rain, signs of alchemy fall behind every page. This file says where they come from. The drawings are in `js/signs.js`, one line per sign. The app shows all of them under Battlefield, **?**, “Falling signs”.
 
 Rules for this list:
 

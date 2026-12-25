@@ -40,8 +40,8 @@ tor:{kam:{yaw:0,pitch:.05,d:25,x:0,y:5.2,z:0,ox:.5,oy:.27,f:1},herz:[0,7,-3,1.75
  platte(i,n,t){const a=floor(n*.2),b=floor(n*.13);
   if(i<a){const w=TAU*i/a+t*.012,l=i%6===0?1.5:i%2?.62:.95,r=10.6+l;ort(r*cos(w),8+r*sin(w),4,.32,l,.5+.25*(i%3));dreh(0,0,w-PI/2);sei(i%6===0?.12:0,i%6,.55+.45*i/a,i%6===0?2:0);return}
   if(i<a+b){const k=i-a,w=TAU*k/b-t*.03,r=14.4,x=r*cos(w),y=r*sin(w),ne=.42;ort(x,8+y*cos(ne),4+y*sin(ne),.2,.34+.3*(k%4===0),.2);dreh(0,ne,w-PI/2);sei(.04,k%6,.5);return}
-  const k=i-a-b,m=n-a-b,v=k%6,j=floor(k/6),q=ceilDiv(m,6),reihe=j/q,seite=v<3?-1:1,u=v%3,h0=Feld.hoch[v],z=2+13*zf(0)+u*1.5,x=seite*(6.4+u*6.6+(zf(1)-.5)*7.4),mitte=1-abs(zf(1)-.5)*1.5,h=(1.1+6.2*zf(2)**2*mitte)*(.42+h0*1.15);
-  ort(x,h-2.4,z,.42+.85*zf(0)*zf(2)+.16*u,h,.5+.7*zf(1));dreh((zf(2)-.5)*.5);sei(0,v,reihe*.5,h>2.2?zf(0)<.24?2:1:0)},
+  const k=i-a-b,m=n-a-b,v=k%6,j=floor(k/6),q=ceilDiv(m,6),h0=Feld.hoch[v],mitte=1-abs(zf(1)-.5)*1.5,w=(v-2.5)*.52+(v<3?-.14:.14)+(zf(1)-.5)*.56,r=12.5+13*zf(0),x=r*sin(w)*1.12,z=r*cos(w)-2.5,h=(1.1+6.6*zf(2)**2*mitte)*(.42+h0*1.15)*weich(((C?punkt(x,0,z)[2]:30)-10)/7);
+  /* six quarters on a wide arc, so that every turn of the map brings another one to the front. A tower that would come too close to the eye sinks into the ground */ort(x,h-2.4,z,.42+.85*zf(0)*zf(2)+.2*zf(0),h,.5+.7*zf(1));dreh(w+(zf(2)-.5)*.4);sei(0,v,j/q*.5,h>2.2?zf(0)<.24?2:1:0)},
  ringe:[[0,8,4,9.9,0,0,.7,72],[0,8,4,13.1,0,0,.4,0],[0,8,4,14.4,.42,0,.5,24],[0,8,4,18.5,.5,.35,.3,36],[0,-2.4,6,16,PI/2,0,.35,48],[0,-2.4,6,24,PI/2,0,.25,0]]},
 /* Mission Board: a hypercube. Its 32 edges are rows of slabs, its 16 corners cubes. Turn the board and it turns inside out through the fourth dimension. */
 wuerfel:{kam:{yaw:.42,pitch:.2,d:21,x:0,y:0,z:0,ox:.5,oy:.5,f:1.05},herz:[0,0,0,1.35],nebel:30,
@@ -96,12 +96,12 @@ schiff:{kam:{yaw:0,pitch:.03,d:9,x:0,y:3,z:0,ox:.5,oy:.5,f:.85},herz:[0,5,26,1.7
 const ceilDiv=(a,b)=>max(1,Math.ceil(a/b)),round=Math.round;
 const ECKEN=Array.from({length:16},(_,i)=>[0,1,2,3].map(b=>i>>b&1?1:-1)),E3=ECKEN.map(()=>[0,0,0,1]),KANTEN=[];for(let i=0;i<16;i++)for(let b=0;b<4;b++)if(!(i>>b&1))KANTEN.push([i,i|1<<b]);
 /* Which building belongs to which section, and to which lens */
-const ZU={schlachtfeld:'tor',missionen:'wuerfel',heute:'uhr',plan:'treppe',minmax:'waage',strategie:'faecher',messen:'klang',rueck:'turm',ki:'stern'},LINSE={chronik:'turm',bruch:'waage',vorrat:'klang',ziel:'stern',verband:'wuerfel'};
+const ZU={schlachtfeld:'tor',missionen:'wuerfel',heute:'uhr',plan:'treppe',minmax:'waage',strategie:'faecher',messen:'klang',rueck:'turm',ki:'stern'},LINSE={chronik:'turm',bruch:'waage',wasser:'klang',visier:'stern',gefuege:'wuerfel'};
 
 /* ==================== What is going on ==================== */
 const Feld={hoch:F32(6).fill(.5),soll:[]},Zu={name:'',alt:'',seit:-9,kam:null,anteil:0,teil:0,ruhe:0,puls:0,laeuft:false,probe:0,denkt:0,rot:0,flaeche:-1,glut:0,tipp:-99};
 let Wellen=[],Ze={x:.5,y:.5,da:0,px:-999,py:-999},Kl={x:-1,y:-1,t:-9};
-const offen=()=>typeof Linsen!=='undefined'&&Linsen.offen,welche=()=>{const v=P.S.v;if(document.body.classList.contains('atWar'))return LINSE[offen()]||'tor';return ZU[P.VIEW[v]?.gr]||ZU[v]||'schiff'};
+const offen=()=>typeof Linsen!=='undefined'&&Linsen.offen?.id,welche=()=>{const v=P.S.v;if(document.body.classList.contains('atWar'))return LINSE[offen()]||'tor';return ZU[P.VIEW[v]?.gr]||ZU[v]||'schiff'};
 /* About four times a second, and whenever something changes */
 let gelesen=-9,revL=-1;
 function lies(){gelesen=zeit;const n=welche();if(n!==Zu.name)wechsle(n);
@@ -110,15 +110,15 @@ function lies(){gelesen=zeit;const n=welche();if(n!==Zu.name)wechsle(n);
  const th=typeof Regen!=='undefined'?Regen.marke?.th:null,x=th&&P.it(th.id),b=th?x?P.area(x):P.BEREICHE.includes(th.id)?th.id:null:null;let fl=b?P.BEREICHE.indexOf(b)%6:-1;
  if(fl<0&&n==='tor'&&typeof Karte!=='undefined'&&Karte.zustand){const r=Karte.zustand().reihe;if(r>=0)fl=r%6}Zu.flaeche=fl;
  Zu.alarm=n==='tor'&&typeof Karte!=='undefined'&&/enemy|danger/.test(Karte.zustand?.().modus||'')?1:0;Zu.warKI=!!$('.ki-ein.laeuft');
- /* The middle of the eye or of the hologram is the middle of the building */const e=n==='tor'?$('#orbit'):P.S.v==='missionen'?$('#mbHolo'):null,q=e?.getBoundingClientRect(),k=P.mod.board?.kamera;Zu.anker=q?.width>100?n==='tor'?[q.x+q.width/2,q.y+q.height*.52+scrollY]:[q.x+(k?.ox||q.width/2),q.y+(k?.oy||q.height/2)+scrollY]:null}
+ /* The middle of the eye or of the hologram is the middle of the building */const e=offen()?$('#linse'):n==='tor'?$('#orbit'):P.S.v==='missionen'?$('#mbHolo'):null,q=e?.getBoundingClientRect(),k=P.mod.board?.kamera;Zu.anker=q?.width>100?n==='tor'?[q.x+q.width/2,q.y+q.height*.52+scrollY]:[q.x+(k?.ox||q.width/2),q.y+(k?.oy||q.height/2)+scrollY]:null}
 function wechsle(n){for(let i=0;i<N*10;i++)Q[i]=Pn[i];for(let i=0;i<N;i++)Eq[i]=El[i];Zu.kamAlt=Zu.name?{...Kam.g}:null;Zu.alt=Zu.name||'·';Zu.name=n;Zu.seit=zeit}
 const welle=(x,y,s=.5,um=false)=>{if(!dabei())return;Wellen.push({x,y,s,um,t:zeit});if(Wellen.length>6)Wellen.shift()};
 
 /* ==================== Camera ==================== */
 const Kam={yaw:0,pitch:0,zoom:1,sx:0,sy:0,weg:0,g:null};
 function kamera(dt){const b=BAU[Zu.name].kam,u=Zu.alt?weich((zeit-Zu.seit)/1.9):1,a=Zu.kamAlt;let yaw=0,pitch=0,zoom=1,sx=0,sy=0,schnell=2.6;
- if(Zu.name==='wuerfel'&&P.S.v==='missionen'){const k=P.mod.board?.kamera;if(k){yaw=-k.gier*.8;pitch=-k.nick*.7;zoom=k.zoom**.45;schnell=7}}
- else if(document.body.classList.contains('atWar')&&Karte.mass){const m=Karte.mass;yaw=(m.yaw+.13)*.62;pitch=(m.pitch-.69)*.34;zoom=m.zoom**.6;sx=(Karte.k?.x||0)*.5;sy=(Karte.k?.y||0)*.35;schnell=7}
+ if(Zu.name==='wuerfel'&&P.S.v==='missionen'){const k=P.mod.board?.kamera;if(k){yaw=-k.gier*.8;pitch=k.nick*.7;zoom=k.zoom**.45;schnell=7}}
+ else if(document.body.classList.contains('atWar')&&Karte.mass){const m=Karte.mass;yaw=-(m.yaw-m.y0)*.62;pitch=(m.pitch-m.p0)*.34;zoom=m.zoom**.6;sx=(Karte.k?.x||0)*.5;sy=(Karte.k?.y||0)*.35;schnell=7}
  else{const h=max(1,document.documentElement.scrollHeight-H);Kam.wegSoll=scrollY/max(900,h)*min(3,h/900)}
  if(!document.body.classList.contains('atWar')&&P.S.v!=='missionen'||Ze.da){yaw+=(Ze.x-.5)*.17;pitch+=(Ze.y-.5)*.085}
  const f=dt?1-exp(-dt*schnell):1;Kam.yaw+=(yaw-Kam.yaw)*f;Kam.pitch+=(pitch-Kam.pitch)*f;Kam.zoom+=(zoom-Kam.zoom)*f;Kam.sx+=(sx-Kam.sx)*f;Kam.sy+=(sy-Kam.sy)*f;Kam.weg+=((Kam.wegSoll||0)-Kam.weg)*(dt?1-exp(-dt*4):1);
@@ -143,8 +143,8 @@ function schritt(){const b=BAU[Zu.name],t=zeit,u0=t-Zu.seit;b.vor?.(t,N);for(I=0
 const zufall=(i,k)=>Zufall[i*3+k];
 /* What stays the same for the whole frame: turn of the camera, place of its middle, lights */
 function stelle(dt){const G=kamera(dt),t=zeit,yaw=G.yaw+Kam.yaw+sin(t*.061)*.03,pitch=clamp(G.pitch+Kam.pitch+sin(t*.043)*.012,-.5,1.35);
- C={G,b:BAU[Zu.name],cy:cos(yaw),sy:sin(yaw),cp:cos(pitch),sp:sin(pitch),d:G.d/Kam.zoom*(1+.14*Zu.ruhe)*(B<H?1.25:1),fo:G.f*min(H,(B-links)*.8)*D*1.05,ox:0,oy:0,neb:1/BAU[Zu.name].nebel,herz:null,hk:0};
- const mx=Zu.anker?Zu.anker[0]:links+(B-links)*G.ox,my=Zu.anker?Zu.anker[1]-scrollY:H*G.oy;C.ox=(mx+B*Kam.sx)*D;C.oy=(my+H*Kam.sy)*D;C.herz=punkt(...C.b.herz);C.hk=C.b.herz[3]*(1-.4*Zu.ruhe)*(1+.4*Zu.puls)}
+ C={G,b:BAU[Zu.name],cy:cos(yaw),sy:sin(yaw),cp:cos(pitch),sp:sin(pitch),d:G.d/Kam.zoom*(1+.14*Zu.ruhe)*(B<H?1.25:1),fo:G.f*(klein&&B<H?min(H*.8,B*1.3):min(H,(B-links)*.8))*D*1.05,ox:0,oy:0,neb:1/BAU[Zu.name].nebel,herz:null,hk:0};
+ const mx=Zu.anker?Zu.anker[0]:links+(B-links)*G.ox,my=Zu.anker?Zu.anker[1]-scrollY:H*(klein&&B<H&&Zu.name==='tor'?.15:G.oy);C.ox=(mx+B*Kam.sx)*D;C.oy=(my+H*Kam.sy)*D;C.herz=punkt(...C.b.herz);C.hk=C.b.herz[3]*(1-.4*Zu.ruhe)*(1+.4*Zu.puls)}
 /* A point of the building as the camera sees it: right, up, away */
 function punkt(x,y,z){x-=C.G.x;y-=C.G.y;z-=C.G.z;const z1=x*C.sy+z*C.cy;return[x*C.cy-z*C.sy,y*C.cp+z1*C.sp,z1*C.cp-y*C.sp+C.d]}
 const dunst=z=>{const v=z-C.d*.6;return v>0?exp(-v*C.neb*1.5):1};
@@ -160,7 +160,7 @@ function platte(i,dt){const k=i*10,mx=Sx[i],my=Sy[i],t=zeit,ruhig=Zu.ruhe;
  const z1=x*C.sy+z*C.cy,cx=x*C.cy-z*C.sy,cu=y*C.cp+z1*C.sp,cz=z1*C.cp-y*C.sp+C.d,nah=cz-abs(A[2])-abs(A[5])-abs(A[8]);if(nah<.6)return;
  {const s=C.fo/nah,e=(hypot(A[0],A[1])+hypot(A[3],A[4])+hypot(A[6],A[7]))*s;if(mx+e<0||mx-e>B*D||my+e<0||my-e>H*D||e<.7*D)return}
  const ne=dunst(cz),fl=Zu.fl,gl=Zu.glut,drin=fl>=0&&gl>.02&&Gr[i]===fl,satz=drin?fl+1:Zu.rot>.3&&zufall(i,2)<.34*Zu.rot?7:0,{L,T}=raster(satz),kalt=satz?L:raster(8).L,voll=Rang[i]<=Zu.anteil,
-  grund=.03+El[i]*(1+.8*Zu.puls)+(voll?.07:0)+Hz[i]*.3+we*.75+(drin?.24*gl:-.02*gl)+(satz===7?.12+.08*sin(t*2.1+zufall(i,0)*6):0),ax=round(mx),ay=round(my);g.setTransform(1,0,0,1,ax,ay);let hell=0,gr=0,gu=0,gv=0,gX=0,gY=0,gZ=0,da=false;
+  grund=(klein?.11:.03)+El[i]*(1+.8*Zu.puls)+(voll?.07:0)+Hz[i]*.3+we*.75+(drin?.24*gl:-.02*gl)+(satz===7?.12+.08*sin(t*2.1+zufall(i,0)*6):0),ax=round(mx),ay=round(my);g.setTransform(1,0,0,1,ax,ay);let hell=0,gr=0,gu=0,gv=0,gX=0,gY=0,gZ=0,da=false;
  for(let f=0;f<3;f++){const p=FL[f][0]*3,l=la[FL[f][0]],X0=A[p],Y0=A[p+1],W0=A[p+2],to=X0*cx+Y0*cu+W0*cz;if(abs(to)<=l*l)continue;const s=to>0?-1:1,X=cx+s*X0,Y=cu+s*Y0,W=cz+s*W0,nx=s*X0/l,ny=s*Y0/l,nz=s*W0/l;let u=FL[f][1],v=FL[f][2];if(la[v]>la[u])[u,v]=[v,u];const lu=la[u],lv=la[v];u*=3;v*=3;da=true;
   const sk=C.fo/W,pu=hypot(A[u],A[u+1])*2*sk,pv=hypot(A[v],A[v+1])*2*sk,n=clamp(round(pu/(30*D)),1,klein?4:7),seite=max(0,-.62*nx+.5*ny-.42*nz)*.36;let vor=-1,ab=0,h1=0,F0=L;
   for(let j=0;j<=n;j++){let st=-1;if(j<n){const e=(j+.5)/n*2-1,dx=C.herz[0]-X-A[u]*e,dy=C.herz[1]-Y-A[u+1]*e,dz=C.herz[2]-W-A[u+2]*e,dd=dx*dx+dy*dy+dz*dz,q=max(0,(nx*dx+ny*dy+nz*dz)/sqrt(dd+.01)),warm=C.hk*(q*.95+.05)/(1+dd*.022);st=clamp(floor((grund+seite+warm)*ne*(1-.25*ruhig)*STUFEN*1.15+.35),0,STUFEN);if(!j)F0=seite>warm*1.4+.05?kalt:L;if(st>h1)h1=st}
@@ -204,7 +204,7 @@ function male(t){if(!fertig||typeof P==='undefined'||!P.S?.v)return;const a=perf
  if(Zu.laeuft){const p=t%1.5;Zu.puls=exp(-(((p-.12)/.07)**2))+.6*exp(-(((p-.42)/.09)**2))}else zu('puls',0,4);
  zeit+=dt*(1-.7*Zu.ruhe);if(j-gelesen>.24)lies();Wellen=Wellen.filter(w=>zeit-w.t<2.4);schritt();zeichne(dt);dauer+=(performance.now()-a-dauer)*.06;
  /* Too slow for this device, by its own time or because frames come late: first without the glow, then with fewer slabs */
- takt_+=(dt*1000-takt_)*.05;if((dauer>14||takt_>62)&&stufe<4){if(++zuviel>60){stufe++;if(stufe>1)N=max(140,round(N*.78));zuviel=0;dauer=8;takt_=40}}else zuviel=max(0,zuviel-1)}
+ takt_+=(dt*1000-takt_)*.05;if((dauer>14||takt_>62)&&stufe<4){if(++zuviel>30){stufe++;if(stufe>1)N=max(140,round(N*.78));zuviel=0;dauer=8;takt_=40}}else zuviel=max(0,zuviel-1)}
 let zuviel=0,stufe=0,takt_=40;
 /* Without motion: one picture, drawn anew only when the view, the size or the look changes */
 function ruhe(){if(!fertig||typeof P==='undefined'||!P.S?.v)return;zeit=44;letzt=null;lies();Zu.alt='';Zu.seit=-99;Zu.anteil=Zu.teil;Zu.rot=Zu.alarm||0;Zu.ruhe=Zu.puls=Zu.glut=0;Wellen=[];Hz.fill(0);Ze.da=0;schritt();zeichne(0);gemalt=[Zu.name,B,H].join()}

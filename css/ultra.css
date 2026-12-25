@@ -10,3 +10,6 @@
 :root[data-ultra] body:not(.atWar,.atBoard) #ultra{opacity:.4}
 :root[data-ultra] main.w{background:#0000005c}
 :root[data-ultra] #lks #lk{white-space:normal;text-align:left;line-height:1.3}
+/* Lenses: the building of the lens shines through its drawing */
+:root[data-ultra] body.linsenblick #ultra{opacity:.27}:root[data-ultra][data-look=arkan] body.linsenblick #rain{opacity:.22}
+:root[data-ultra][data-look=arkan] #field #theatre.linse #stage{background:none}

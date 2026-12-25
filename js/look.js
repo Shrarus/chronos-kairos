@@ -2,24 +2,25 @@
 /* Backdrop: neon city in the rain, glyph rain, arcane rain and ultra arcane rain (version 2).
    Look.f holds the colors for all drawing areas, Look.id the name of the look, Look.neu(f) calls f after every change.
    Ultra arcane rain is the arcane rain with buildings behind it (js/ultra.js). For everything that draws or is styled it is the look 'arkan', in addition Look.ultra is true and :root has the attribute data-ultra. */
-const Look=(()=>{const hoerer=[];return{id:'arkan',f:null,neu:f=>hoerer.push(f),melde(){for(const f of hoerer)f()}}})();
+const Look=(()=>{const hoerer=[];return{id:'nacht',f:null,neu:f=>hoerer.push(f),melde(){for(const f of hoerer)f()}}})();
 {
 const PAL={
  /* a lead color, hell highlight, dunkel ground, kante quiet line, rot danger, gold award and hint, frei water and free hours */
  stadt:{a:'#63d4ff',hell:'#ccedff',dunkel:'#01050b',kante:'#31688a',rot:'#ff2751',gold:'#ffd45c',frei:'#59dfff',regen:'#56fba6',puls:'#d5ffea',dunst:'#08203199',augeA:'#63e6ff',augeB:'#c3eeff',augeRot:'#ff375c',augeGlut:['#0a3341','#04100d','#02060500'],augeKern:'#ffcee0',kreuz:'#e3ffe9'},
  nacht:{a:'#56ff9a',hell:'#d8ffdf',dunkel:'#000502',kante:'#267853',rot:'#ff2751',gold:'#ffd45c',frei:'#59dfff',regen:'#56fba6',puls:'#d5ffea',dunst:'#03261599',augeA:'#61ff9a',augeB:'#b4ffd4',augeRot:'#ff375c',augeGlut:['#0c3922','#04100d','#02060500'],augeKern:'#ffcee0',kreuz:'#e3ffe9'},
  arkan:{a:'#b57aff',hell:'#f3eaff',dunkel:'#000000',kante:'#4a22a0',rot:'#ff2e88',gold:'#ffbdf0',frei:'#7388ff',regen:'#8a3dff',puls:'#ffffff',dunst:'#12043199',augeA:'#a862ff',augeB:'#e2cdff',augeRot:'#ff2e88',augeGlut:['#1d0647','#080214','#00000000'],augeKern:'#ffe0f4',kreuz:'#f3eaff'}};
-const LOOKS=['ultra','arkan','nacht','stadt'],NAME={ultra:'Ultra arcane rain',arkan:'Arcane rain',nacht:'Code rain',stadt:'Neon city'},THEMA={arkan:'#000000',nacht:'#000000',stadt:'#05070e'},art=()=>L.look==='ultra'?'arkan':L.look;
+/* The first one is the look the app starts with */
+const LOOKS=['nacht','ultra','arkan','stadt'],NAME={nacht:'Code rain',ultra:'Ultra arcane rain',arkan:'Arcane rain',stadt:'Neon city'},THEMA={arkan:'#000000',nacht:'#000000',stadt:'#05070e'},art=()=>L.look==='ultra'?'arkan':L.look;
 const farben=()=>{const c=getComputedStyle(document.documentElement);Look.id=art();Look.ultra=L.look==='ultra';Look.f={...PAL[Look.id],bereich:(typeof P==='undefined'?['beruf','studium','sicht','geld','projekt','leben']:P.BEREICHE).map(b=>c.getPropertyValue('--'+b).trim()||PAL[Look.id].a),tinte:c.getPropertyValue('--ink').trim(),matt:c.getPropertyValue('--mut').trim(),linie:c.getPropertyValue('--line2').trim()}};
 const R=document.documentElement,RM=matchMedia('(prefers-reduced-motion: reduce)'),K='kairos2-look';
-let L={look:'ultra',mv:!RM.matches};try{Object.assign(L,JSON.parse(localStorage.getItem(K)||'{}'))}catch(_){}
-if(!LOOKS.includes(L.look))L.look='ultra';
+let L={look:LOOKS[0],mv:!RM.matches};try{Object.assign(L,JSON.parse(localStorage.getItem(K)||'{}'))}catch(_){}
+if(!LOOKS.includes(L.look))L.look=LOOKS[0];
 /* Shared clock: rain, map, eye and lenses draw at the same moments, in between the browser rests. On the phone the grid is coarser,
    and if nothing is touched for a while there are fewer frames. That saves battery. Look.spaeter(f,ms) calls f(time) after ms at the earliest, Look.halt(x) cancels it. */
 const HANDY=matchMedia('(pointer:coarse),(max-width:760px),(max-height:500px) and (max-width:1199px)');let wach=performance.now();
 for(const e of['pointerdown','pointermove','keydown','wheel','scroll'])addEventListener(e,()=>{wach=performance.now()},{passive:true,capture:true});
-/* On a small screen the rain falls only over the battlefield, the buildings also stand behind the Mission Board. Everywhere else they would lie under text and cost battery, so they are not even computed. Look.sparen(true): power saving, the backdrop stands still. */
-const ENG=matchMedia('(max-width:760px),(max-height:500px) and (max-width:1199px)'),feld=()=>!ENG.matches||document.body.classList.contains('atWar'),frei=()=>feld()||L.look==='ultra'&&document.body.classList.contains('atBoard');let faul=false;
+/* On a small screen the rain falls only over the battlefield, the buildings and the characters of the code rain are also behind the Mission Board. Everywhere else they would lie under text and cost battery, so they are not even computed. Look.sparen(true): power saving, the backdrop stands still. */
+const ENG=matchMedia('(max-width:760px),(max-height:500px) and (max-width:1199px)'),feld=()=>!ENG.matches||document.body.classList.contains('atWar'),frei=()=>feld()||['ultra','nacht'].includes(L.look)&&document.body.classList.contains('atBoard');let faul=false;
 Look.spar=false;Look.handy=()=>HANDY.matches;Look.tempo=()=>{if(Look.spar)return 4;if(!HANDY.matches)return 1;const r=performance.now()-wach;return r>6e4||document.querySelector('dialog[open]:not(#anfang)')?4:r>2e4?2:1};
 Look.spaeter=(f,ms)=>{const g=HANDY.matches?80:40,j=performance.now(),x={r:0};x.t=setTimeout(()=>{x.r=requestAnimationFrame(f)},Math.max(0,Math.round((j+Math.max(ms,ms&&g)*Look.tempo())/g)*g-j));return x};
 Look.halt=x=>{if(x){clearTimeout(x.t);cancelAnimationFrame(x.r)}};

@@ -321,15 +321,15 @@ function anomalie(g,ort,t,F,staerke=1,alt=false){if(!ort||ort.x<-200)return;cons
  /* Ring of light, brighter on the approaching side */
  const E=1.16*Math.min(66,H*.115);if(W>=760&&!B.hand)for(let i=0;i<150;i++){const w=M.TAU*i/150+t*.03,l=.5+.5*Math.cos(w+2.5),x=b/2+E*Math.cos(w),y=h/2+E*Math.sin(w)/1.35;if(rand){const X=x+ox;if(X<0||X>=W||y+oy>=rand[X/2|0])continue}const c=i%25?A:HL;f.p(x,y,i%25?.55:1.1,c[0],c[1],c[2],(.12+.6*l*l)*staerke)}
  fernbild.width=f.w;fernbild.height=f.h;f.in(fernbild.getContext('2d'));g.globalAlpha=1;g.drawImage(fernbild,ox,oy,b,h)}
-/* The arcane rain falls above the battlefield too: strong in the sky behind the terrain, only as a veil in front of it. The mask follows the silhouette. The buildings of the ultra arcane rain (js/ultra.js) stand in the same sky. */
+/* The arcane rain falls above the battlefield too: strong in the sky behind the terrain, only as a veil in front of it. The mask follows the silhouette, for the characters of the code rain it is a fixed line. The buildings of the ultra arcane rain (js/ultra.js) stand in the same sky. */
 const regenbild=document.createElement('canvas'),regenmaske=document.createElement('canvas'),regenquelle=el('rain'),bauquelle=el('ultra');
-function maske(){const b=regenmaske.width=Math.max(1,W>>1),h=regenmaske.height=Math.max(1,H>>1),c=regenmaske.getContext('2d'),I=c.createImageData(b,h),d=I.data,R=Tiefe.rand,m=W<760;
- for(let x=0;x<b;x++){const r=Math.min(H*.62,R[x]??H*.4);for(let y=0;y<h;y++){const Y=y*2,o=Math.min(1,Math.max(0,(Y-(m?H*.27:0))/26)),v=Y<r?1:Math.max(0,.36*(1-(Y-r)/(H*.62)));d[(y*b+x)*4+3]=255*o*(Y<r?v:v*Math.min(1,.55+r/H))}}
+function maske(){const b=regenmaske.width=Math.max(1,W>>1),h=regenmaske.height=Math.max(1,H>>1),c=regenmaske.getContext('2d'),I=c.createImageData(b,h),d=I.data,R=Look.id==='arkan'&&Tiefe.rand||[],m=W<760;
+ for(let x=0;x<b;x++){const r=Math.min(H*.62,R[x]??H*.4);for(let y=0;y<h;y++){const Y=y*2,o=Math.min(1,Math.max(0,(Y-(m?H*(Look.ultra?.17:.27):0))/26)),v=Y<r?1:Math.max(0,.36*(1-(Y-r)/(H*.62)));d[(y*b+x)*4+3]=255*o*(Y<r?v:v*Math.min(1,.55+r/H))}}
  c.putImageData(I,0,0)}
 function regen(c){const q=regenquelle,r=canvas.getBoundingClientRect();if(!q.width||r.bottom<0||r.top>innerHeight)return;const k=q.width/innerWidth,b=regenbild.width=W,h=regenbild.height=H,g=regenbild.getContext('2d');
  if(Look.ultra&&bauquelle.width>1){const f=bauquelle.width/innerWidth;g.globalAlpha=.78;g.drawImage(bauquelle,r.left*f,r.top*f,r.width*f,r.height*f,0,0,b,h);g.globalAlpha=1;g.globalCompositeOperation='lighter'}
  g.drawImage(q,r.left*k,r.top*k,r.width*k,r.height*k,0,0,b,h);g.globalCompositeOperation='destination-in';g.drawImage(regenmaske,0,0,b,h);
- c.globalCompositeOperation='lighter';c.globalAlpha=1;c.drawImage(regenbild,0,0,W,H);c.globalCompositeOperation='source-over';c.globalAlpha=1}
+ c.globalCompositeOperation='lighter';c.globalAlpha=Look.id==='nacht'?.55:1;c.drawImage(regenbild,0,0,W,H);c.globalCompositeOperation='source-over';c.globalAlpha=1}
 /* Points of the world onto the screen. Distance lies in haze, silhouettes glow. */
 function gelaende(w,cy,sy,ax,az,zamp,fast){
  const f=lichtfeld,flink=f.D===1&&B.hand&&!!Karte.handy?.fluss,{ux,vz,pk}=B,xm=W*(B.mx+panX),ym=H*(B.my+panY),Z=Tiefe.v,zw=Tiefe.w,zh=Tiefe.h,zs=Tiefe.s,zt=zs>2?.10:.055,schritt=flink&&Karte.grob?18:fast&&!B.hand&&Karte.dauer>45?18:9,be=B.hand&&Karte.handy?.be||null,RO=rgb(Look.f.rot),ist=c=>(row<0||row===c.i)&&(col<0||col===c.j)&&!pool,an=vals.map(ist);
@@ -477,7 +477,7 @@ function map(){
  if(!arkan){const shade=g.createLinearGradient(0,0,0,H);
  shade.addColorStop(0,'transparent');shade.addColorStop(.21,F.dunst);shade.addColorStop(.55,dark);shade.addColorStop(1,dark);
  g.fillStyle=shade;g.fillRect(0,0,W,H)}
- Karte.pr=pr;Karte.mass={W,H,D,yaw,pitch,zoom,mobil:W<760};for(const f of Karte.vorher)f(g,Karte.mass);
+ Karte.pr=pr;Karte.mass={W,H,D,yaw,pitch,zoom,y0:B.y0,p0:B.p0,mobil:W<760};for(const f of Karte.vorher)f(g,Karte.mass);
  const active=c=>c&&(row<0||row===c.i)&&(col<0||col===c.j)&&!pool;
  const ink=c=>c.elite?gold:mode==='enemy'&&c.visible?red:mode==='danger'&&c.alarm?(c.alarm===2?red:gold):mode==='supply'?(c.p.over?red:F.frei):teams[c.i];
  const glyphs=' .:;=+*!^#%$@';
@@ -794,14 +794,14 @@ function map(){
   if(n%3===0)columns.push({x,y,v:rnd(n,9),code:skyCodes.slice(k,k+9)});
  }
  if(!hand)text('az',Math.round(yaw*180/PI)+'° / '+Math.round(pitch*180/PI)+'°');
- if(arkan&&!eilig)maske();Karte.dauer=performance.now()-uhr;schriftDa=document.fonts.check('500 11px "JetBrains Mono"');screen=true;Karte.fertig=true;if(!eilig)for(const f of Karte.nachher)f(Karte.mass);paint(performance.now())
+ if((arkan||Look.id==='nacht')&&!eilig)maske();Karte.dauer=performance.now()-uhr;schriftDa=document.fonts.check('500 11px "JetBrains Mono"');screen=true;Karte.fertig=true;if(!eilig)for(const f of Karte.nachher)f(Karte.mass);paint(performance.now())
 }
 function paint(ms){
  if(!screen)return;
  cx.setTransform(D,0,0,D,0,0);cx.globalAlpha=1;if(!direkt){cx.clearRect(0,0,W,H);cx.drawImage(terrain,0,0,W,H)}
  const fixed=document.documentElement.dataset.mv!=='an'||Look.spar;if(fixed)ms=2300;
  const t=ms*.001,arkan=Look.id==='arkan';
- const eilig=B.hand&&!!Karte.handy?.fluss;if(arkan&&!eilig)regen(cx);
+ const eilig=B.hand&&!!Karte.handy?.fluss;if((arkan||Look.id==='nacht')&&!eilig)regen(cx);
  {const o=platz('chronik');if(W<760&&!B.hand)o.y+=14;const ng=B.hand&&Karte.handy?.neig;if(ng){o.x-=ng.x*9;o.y-=ng.y*5}anomalie(cx,o,t,Look.f,arkan?1:.62,eilig)}cx.globalAlpha=1;
  for(const r of routes){
   const k=Math.floor(((t*.24+r.path[0][0]*.013)%1+1)%1*50);

@@ -160,6 +160,7 @@ T.teile({
         await p.evaluate(() => localStorage.removeItem('kairos2-look'));
         await p.reload();
         await p.clock.runFor(1500);
+        ok(n+': the app starts with the code rain', await p.evaluate(() => Look.id === 'nacht' && !Look.ultra && document.querySelector('#lk').textContent === 'Look: Code rain'));
       }
       await stilDazu(p, 'body>*:not(#rain),body>*:not(#rain) *{visibility:hidden!important}#rain{opacity:1!important}');
       const a = await p.screenshot();

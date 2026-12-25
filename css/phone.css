@@ -73,7 +73,7 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:color-mix(in srgb,var
  body.linsenblick #hn-bar{display:none}
  .hn-weg{display:none!important}
  /* ---------- Backdrop ---------- The rain belongs to the battlefield. Elsewhere there is one still mark after the last line of the view, never under text. */
- body:not(.atWar) :is(#rain,#scan){display:none}
+ body:not(.atWar) :is(#rain,#scan){display:none}:root[data-look=nacht] body.atBoard #rain{display:block}
  #view:not(:empty)::after{content:"";display:block;height:14px;margin:34px auto 6px;width:min(220px,60%);background:radial-gradient(circle,var(--line2) 1.6px,transparent 2.1px) 50% 50%/14px 14px repeat-x;-webkit-mask:linear-gradient(90deg,transparent,#000 50%,transparent);mask:linear-gradient(90deg,transparent,#000 50%,transparent)}
  /* ---------- Views of the section: slim, they scroll away with the page ---------- */
  :root[data-look] #sub{padding:0 max(2px,calc(var(--edge) - 8px));gap:0;border-bottom:1px solid var(--line);background:none;scroll-snap-type:x proximity;overscroll-behavior-inline:contain;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),#0003);mask:linear-gradient(90deg,#000 calc(100% - 28px),#0003)}

@@ -100,7 +100,7 @@ T.teile({
       ok(name, m.da && m.fertig && f(m) && (await voll(t.p)) > 150, m); await t.c.close();
     }
     /* With motion it is built stroke by stroke, in every look */
-    for (const look of ['arkan', 'nacht', 'stadt']) {
+    for (const look of ['arkan', 'ultra', 'nacht', 'stadt']) {
       t = await karte(S, {look, mv: true}); await t.p.clock.runFor(400); await t.p.hover('[data-linse="visier"]'); const n = [];
       for (const ms of [120, 300, 1200]) { await t.p.clock.runFor(ms); n.push(await voll(t.p)) }
       ok(look+': built stroke by stroke', n[0] < n[1] && n[1] < n[2] && n[2] > 400 && (await t.p.evaluate(() => Visier.lage().fertig)), n); await t.c.close();

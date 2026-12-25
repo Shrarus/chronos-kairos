@@ -2,7 +2,7 @@
 
 A planner for goals that take years. Goals, stages and steps with hours, dates and dependencies become a map: time runs from left to right, each area of life is a ridge, and a mountain is as high as the work that lies there. You see where work piles up, where hours run out and what has to be done first, and you open the step behind it with one tap. It is a web page without a server of its own. It runs on phone and laptop, works offline, and keeps the plan on your devices and, if you want, in your own private GitHub repository.
 
-![The map: six rows of dotted mountains over one year, with an eye above them that shows open steps per area, and five signs that open the lenses](docs/pictures/map.webp)
+![The map: six rows of glowing mountains over one year under falling green characters, with an eye above them that shows open steps per area, and five signs that open the lenses](docs/pictures/map.webp)
 
 All pictures show an invented plan. The answer of the AI in the picture below was written for it as an example.
 
@@ -44,7 +44,13 @@ The other four, top left to bottom right: Fault zones, Lattice, Resources, Chron
 
 **Your own areas.** The plan starts with six areas of life. Rename them, reorder them, add your own, up to twelve, and choose their symbols from 50 sets, from the seals of the planets to runes, Vodou vèvè and star maps of China: [all sets and their sources](docs/symbols.md). Own areas get a color, a dot pattern, a ridge on the map and a field beside the eye like the others.
 
-**Arcane rain.** In the look the app starts with, old signs of alchemy fall behind the page, one by one, and break where they hit something. Over what you highlight, something else can form out of the pieces. The app does not say what it means. Whoever uses it for a while will find out.
+**Four looks.** The app starts with Code rain: green characters fall behind the map, the Mission Board and the pages. One tap at the lower left (on the phone under “More”) changes to Ultra arcane rain, Arcane rain or Neon city.
+
+**Ultra arcane rain.** Behind every view stands a building of black slabs, from a gate with a city whose quarters grow with the open hours of each area to a hypercube behind the Mission Board and a sundial that shows the time. It turns when you turn the map or the board, answers with a wave to what you save, and carries as much light as you have finished: [what stands where](docs/design.md#ultra-arcane-rain).
+
+![Ultra arcane rain four times: the gate and the city behind the map, the hypercube behind the Mission Board, the sundial behind Today, the hourglass behind Min-Max](docs/pictures/ultra.webp)
+
+**Arcane rain.** In both arcane looks old signs of alchemy fall behind the page, one by one, and break where they hit something. Over what you highlight, something else can form out of the pieces. The app does not say what it means. Whoever uses it for a while will find out.
 
 Behind the map are ordinary views for day, week, plan, forecast, metrics and review. They contain more than 130 features, each of which can be switched off.
 
@@ -157,4 +163,4 @@ Current Chrome, Edge, Firefox and Safari, on phones Safari from iOS 16.4 and Chr
 
 ## License
 
-License: not chosen yet. Until then the usual copyright applies: you may look at the code and fork it on GitHub, other use needs permission. The fonts in `fonts/`, apart from the drawn symbols in `kairos-symbols.woff2`, are under the SIL Open Font License, see [fonts/OFL.txt](fonts/OFL.txt).
+All rights reserved, see [LICENSE](LICENSE). You may read the code, fork it on GitHub, use the app and keep your own copy for your own plan as the [setup](docs/setup.md) describes. Any other use needs permission. The fonts in `fonts/`, apart from the drawn symbols in `kairos-symbols.woff2`, are under the SIL Open Font License, see [fonts/OFL.txt](fonts/OFL.txt).

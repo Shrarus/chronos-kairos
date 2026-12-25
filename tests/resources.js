@@ -456,7 +456,7 @@ T.teile({
       [1024, 768],
       [390, 844, true],
     ])
-      for (const look of ['arkan', 'nacht', 'stadt']) {
+      for (const look of ['arkan', 'ultra', 'nacht', 'stadt']) {
         const t = await T.auf({w, h, touch, look, plan: D.plan({n: 260}), jetzt: H + 'T10:00:00', linse: 'wasser'}),
           d = await drin(t.p);
         ok(w+' '+look+': inside the area, without overlap', d.n > 90 && !d.aus && !d.seen && !d.ueber, d);

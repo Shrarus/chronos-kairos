@@ -152,7 +152,7 @@ async handy(){await ueberall(360,740)},
 async brett(){for(const[w,h]of[[1440,900],[360,740]])for(const n of[1,12]){const t=await auf({w,h,touch:w<1000,plan:plan(n),ansicht:'missionen'});await lauf(t.p,1500);ok(`${n} at ${w}, Mission Board: no message`,!t.log.length,t.log.splice(0).slice(0,3));await t.c.close()}},
 
 /* Three looks with twelve areas: colors, patterns and names in all of them, changed while the page is open */
-async looks(){const t=await auf({plan:plan(12),ansicht:'schlachtfeld'}),p=t.p;for(const l of['nacht','stadt','arkan']){await p.click('#lk');await lauf(p,600);const r=await p.evaluate(()=>({l:document.documentElement.dataset.look,f:Look.f.bereich.map(c=>c.toLowerCase()),t:P.BEREICHE.map((b,i)=>getComputedStyle(document.documentElement).getPropertyValue('--fk-'+(i+1)).trim().toLowerCase())}));
+async looks(){const t=await auf({plan:plan(12),ansicht:'schlachtfeld'}),p=t.p;for(const l of['stadt','nacht','ultra','arkan']){await p.click('#lk');await lauf(p,600);const r=await p.evaluate(()=>({l:document.documentElement.dataset.look,f:Look.f.bereich.map(c=>c.toLowerCase()),t:P.BEREICHE.map((b,i)=>getComputedStyle(document.documentElement).getPropertyValue('--fk-'+(i+1)).trim().toLowerCase())}));
   ok(l+': the twelve tones of this look',r.l===l&&gleich(r.f,r.t)&&new Set(r.f).size===12,r);for(const v of['ziele','uebersicht','schlachtfeld']){await p.evaluate(v=>{location.hash=v},v);await lauf(p,500)}ok(l+': no message',!t.log.length,t.log.splice(0).slice(0,3))}
  const m=await p.evaluate(()=>Array.from({length:12},(_,i)=>getComputedStyle(document.documentElement).getPropertyValue('--mu'+i)).filter(Boolean));ok('twelve patterns, all different',m.length===12&&new Set(m).size===12,m.map(x=>x.length))},
 

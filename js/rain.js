@@ -2,7 +2,7 @@
 /* The arcane rain: single alchemical signs that fall behind the pages in the look of the same name. js/look.js starts it and calls male(t) for every frame.
    Signs        Each one falls alone (js/signs.js, origins in docs/signs.md): own size, depth and speed. Gravity against quadratic drag gives the terminal speed, the wind is the curl of a noise
                 potential and so free of divergence. Veils of fractional noise decide where signs appear and how bright they are.
-   Structures   The upper edges, headings and circles that the page really shows, on the battlefield also the ridge of the terrain (Karte.gipfel). A sign of the front layers that meets one breaks into
+   Structures   The upper edges, headings and circles that the page really shows, on the battlefield also the ridge of the terrain (Karte.gipfel), in the ultra arcane rain the upper edge of its buildings (Ultra.rand). A sign of the front layers that meets one breaks into
                 the pieces of its own strokes. Restitution e, friction mu and what the pieces look like depend on the kind of structure, the calculation is always the same.
    Highlight    What the person points at, has focused, selected or opened. Over it signs break into pixels, and enough pixels form a tarot card (js/tarot.js) in a free place beside it.
    Which card   lage() measures the state of the highlighted part of the plan, wahl() takes the nearest profile. The same state gives the same card.
@@ -60,6 +60,7 @@ function*messen(){const N=[],oben=[...$$('dialog[open]')].pop(),da=[[oben||docum
   if(o?.width>130)N.push({cx:o.x+o.width/2,cy:o.y+o.height/2,r:Math.min(o.height*.482,o.width*.474),art:'rund',p:.9,fest:false});
   if(typeof Karte!=='undefined'&&t?.width&&!Linsen.offen){for(const m of $$('#male .mal')){const b=m.getBoundingClientRect();if(b.width>20)N.push({cx:b.x+b.width/2,cy:b.y+Math.min(b.width,b.height)/2,r:Math.min(b.width,b.height)*.4,art:'rund',p:.85,fest:false})}
    const q=Karte.gipfel?.();if(q?.rand)N.push({rand:q.rand,s:q.s||2,x0:t.left,x1:t.right,y0:t.top,h:t.height,art:'grat',p:.62,fest:false})}}
+ /* The buildings of the ultra arcane rain: signs break on their upper edge */if(Look.ultra&&!oben&&typeof Ultra!=='undefined'&&Ultra.rand)N.push({rand:Ultra.rand,s:8,x0:0,x1:B,y0:0,h:H,art:'grat',p:.34,fest:true});
  ST=N}
 /* A new look at the page only when something it depends on has changed, and then not more often than about twice a second */
 function gelten(){const y=scrollY,dy=scroll0-y;if(dy){scroll0=y;for(const s of ST)if(!s.fest){if(s.y!==undefined)s.y+=dy;if(s.cy!==undefined)s.cy+=dy;if(s.y0!==undefined)s.y0+=dy}for(let i=0;i<T.n;i++)if(T.o[i]&&!T.o[i].fest)T.y[i]+=dy;for(const e of E)if(!e.fest)e.y+=dy}

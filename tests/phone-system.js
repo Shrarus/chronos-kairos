@@ -16,7 +16,7 @@ const PLAN = (extra = {}) => ({ cap: 20, items: {
   x: { 'o/fn': { heute: 1, timer: 1, kapazitaet: 1, zeitbloecke: 1, fokus: 1, tagesstart: 1, feierabend: 1, schnell: 1, ...extra }, 'o/std': { w1: 3, w2: 3, w3: 3, w4: 3, w5: 3, w6: 0, w7: 0 } } });
 async function app(o = {}) {
   const t = await T.auf({ w: o.w || 412, h: o.h || 867, touch: true, dsf: 2, mv: false, ruhe: true, jetzt: o.jetzt || JETZT, plan: o.plan || PLAN(o.fn), ansicht: o.ansicht || 'heute', look: o.look, ui: { fn: { erinnerung: 1, 'erinnerung.titel': 1, ...o.ui } } }), p = t.p;
-  await p.addInitScript(ATTRAPPE + (o.vorher || '') + HUELLE + `(${JSON.stringify({ fassung: '2.2.0', erlaubnis: o.erlaubnis || 'granted', kann: o.kann || KANN })})`);
+  await p.addInitScript(ATTRAPPE + (o.vorher || '') + HUELLE + `(${JSON.stringify({ fassung: '2.3.0', erlaubnis: o.erlaubnis || 'granted', kann: o.kann || KANN })})`);
   await p.reload(); t.zeit = ms => p.clock.runFor(ms); await t.zeit(2500);
   t.ruf = was => p.evaluate(w => rufe.filter(r => r.was === w).map(r => r.daten), was); t.letzt = async was => (await t.ruf(was)).at(-1);
   t.meldet = async (e, d) => { await p.evaluate(([e, d]) => ereignis(e, d), [e, d]); await t.zeit(900); };

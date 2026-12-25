@@ -40,7 +40,8 @@ Only errors and a summary are shown. The exit code is 1 as soon as something fai
 | `rain.js` | the arcane rain: single signs, breaking at edges, pixels over what is highlighted, the transport to the points of a card, the same state gives the same card, frame time |
 | `tarot.js` | the 22 cards as dots: names, spacing, what the first 700 dots show, size and speed, the origin in `docs/signs.md` |
 | `maths.js`, `resources-maths.js` | calculations without a browser |
-| `look.js` | three looks: width, contrast, motion |
+| `look.js` | four looks: width, contrast, motion, the look the app starts with |
+| `ultra.js` | the buildings of Ultra arcane rain: one per view and lens, turning with the map and the board, waves, still without motion, phone, frame time |
 | `ai.js`, `ai-plan.js`, `mod-ai.js`, `evaluation.js` | providers, checking of proposals, chat, evaluation |
 | `subscription.js` | Claude subscription through Claude Code: the page “Connection” in all states, chat, errors. The connection itself is checked by `desktop/tests/claude.js` |
 | `sync.js`, `devices.js`, `offline.js` | GitHub, second device, installation, new versions |
