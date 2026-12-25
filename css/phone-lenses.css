@@ -7,7 +7,7 @@
  /* Tools of the page that would lie on the lens */
  body.linsenblick :is(#schwebend .bd-fab,#oben #kn){display:none!important}
  :root[data-look] #field #theatre.linse{--scope:100%!important;--fr:44px;--zr:44px;--lr:52px;--zu:calc(var(--zr) + var(--lr));--ot:env(safe-area-inset-top,0px);position:fixed;inset:0 0 var(--unten,0px);z-index:8;overflow:hidden;border:0}
- :root[data-look] #field #theatre.linse :is(.layers,#lageZ,#werkZ,#karteZ){display:none}
+ :root[data-look] #field #theatre.linse :is(.layers,#strip,#lageZ,#werkZ,#karteZ){display:none}
  #field #theatre.linse #stage{position:absolute;inset:0;height:auto}
  :root[data-look] #field #theatre.linse .fieldgrid{top:0;height:calc(var(--fr) + var(--ot));padding:var(--ot) 0 0;grid-template:var(--fr)/1fr 1fr;align-items:stretch}
  :root[data-look] #field #theatre.linse .fieldgrid .sect,:root[data-look] #field #theatre.linse .fieldgrid .sect:last-child{height:var(--fr);grid-column:auto;grid-row:1;grid-template:var(--fr)/repeat(3,1fr)}

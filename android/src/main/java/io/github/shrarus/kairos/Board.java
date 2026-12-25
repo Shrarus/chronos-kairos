@@ -87,16 +87,20 @@ final class Board {
             if (x == null || !Rules.istTag(x.optString("d")) || !Rules.istSchritt(x.optString("id"))) continue;
             LocalDate tag = LocalDate.parse(x.optString("d"));
             boolean f = x.optBoolean("f");
+            String zeit = x.optString("z");
             JSONObject a = stand.get(x.optString("id"));
             LocalDate am = a == null || !Rules.istTag(a.optString("d")) ? heute : LocalDate.parse(a.optString("d"));
             if (a != null) switch (a.optString("art")) {
                 case "fertig": f = true; tag = am; break;
                 case "offen": f = false; break;
-                default: tag = am.plusDays(1); f = false;
+                default: // moved to tomorrow, there the time of day no longer holds. The page does the same.
+                    tag = am.plusDays(1);
+                    zeit = "";
+                    f = false;
             }
             if (f && !tag.equals(heute)) continue; // what was finished on another day is no longer interesting
             boolean spaeter = tag.isAfter(heute);
-            Zeile z = new Zeile(x.optString("id"), x.optString("t"), x.optString("z"), x.optInt("m"), f || spaeter ? 0 : (int) ChronoUnit.DAYS.between(tag, heute), f);
+            Zeile z = new Zeile(x.optString("id"), x.optString("t"), zeit, x.optInt("m"), f || spaeter ? 0 : (int) ChronoUnit.DAYS.between(tag, heute), f);
             if (spaeter) {
                 if (dannTag == null || tag.isBefore(dannTag)) {
                     dannTag = tag;

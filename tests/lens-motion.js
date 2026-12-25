@@ -388,6 +388,33 @@ T.teile({
     ok('computer: off means off', !(await p.evaluate(() => !!document.querySelector('#linsenTafel .lt-stoss'))));
     await t.c.close();
   },
+  ersatz: async () => {
+    /* A lens of one's own with the id of a built-in one replaces it, together with its shake (docs/architecture.md). */
+    for (const id of ['bruch', 'wasser', 'visier', 'gefuege', 'chronik']) {
+      const t = await auf(R(40)),
+        r = await t.p.evaluate(async id => {
+          Linsen.dazu({id, name: 'Plain', frage: 'What now?', koerper: 'wuerfel', farbe: 'a', rechne: () => ({punkte: []}), male() {}, tafel: () => ({satz: 'Plain sentence.'})});
+          Linsen.auf(id);
+          await new Promise(r => setTimeout(r, 0));
+          return {fehler: !!Linsen.O.m.fehler, satz: document.querySelector('#linsenTafel .lt-satz').textContent, knopf: !!document.querySelector('#linsenTafel .bw-knopf'), hier: P.mod.motion.hier()?.ort || null};
+        }, id);
+      ok(id + ' replaced: the new lens opens, without the old shake', !r.fehler && r.satz === 'Plain sentence.' && !r.knopf && !r.hier, r);
+      await t.c.close();
+    }
+    /* From one built-in lens to the next, each has its own shake */
+    const t = await auf(R(40)),
+      r = await t.p.evaluate(async () => {
+        const w = [];
+        for (const id of ['bruch', 'visier', 'wasser', 'visier', 'gefuege', 'visier', 'chronik', 'visier']) {
+          Linsen.auf(id);
+          await new Promise(r => setTimeout(r, 0));
+          w.push(!Linsen.O.m.fehler && P.mod.motion.hier()?.ort === 'linse:' + id && !!document.querySelector('#linsenTafel .bw-knopf'));
+        }
+        return w;
+      });
+    ok('switching between the lenses: every shake belongs to its lens', r.length === 8 && r.every(Boolean), r);
+    await t.c.close();
+  },
   tempo: async () => {
     /* 300 steps, phone: one picture in the middle of a shake, and the calculation of the answer. The processor of a phone is 4 to 6 times slower. */
     const t = await auf(R(300), null, {mv: true, dsf: 2, uhr: false, jetzt: null}),

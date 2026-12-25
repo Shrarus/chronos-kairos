@@ -123,7 +123,7 @@ function ergebnis(o){
  set(el,h`${o.titel?h`<h3>${o.titel}</h3>`:''}<p>${o.satz}</p>${o.html||''}${o.punkte?.length?h`<ul>${o.punkte.map(p=>h`<li${String(p.wert??'').length>20?h` class="lang"`:''}>${p.id&&P.it(p.id)?h`<button type="button" data-ed="${p.id}">${p.text}</button>`:h`<span>${p.text}</span>`}${p.wert!=null&&p.wert!==''?h`<b${p.rot?h` class="rot"`:''}>${p.wert}</b>`:''}</li>`)}</ul>`:''}${o.knoepfe?.length?h`<div class="row">${o.knoepfe.map((k,i)=>h`<button type="button" class="b klein${i?'':' pri'}" data-n="${i}">${k.text}</button>`)}</div>`:''}<button type="button" class="bw-zu" aria-label="Close"></button>`);
  const m={el,o,zeit:jetzt(),zu:()=>{if(K===m)zu()}};
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('bw-zu'))return m.zu();if(b.dataset.n){const k=o.knoepfe[+b.dataset.n];if(!k.bleibt)m.zu();try{k.los?.()}catch(f){console.error('Shake:',f)}}});
- (o.wo||$$('dialog[open]').pop()||document.body).append(el);K=m;const text=[o.titel,el.querySelector('p').textContent].filter(Boolean).join('. ');sag.textContent='';setTimeout(()=>{sag.textContent=text},60);
+ (o.wo||$$('dialog[open]').pop()||document.body).append(el);K=m;/* the lower edge at once, so that whoever asks for the place of the card gets the final one */P.mod.handy?.ecke?.();const text=[o.titel,el.querySelector('p').textContent].filter(Boolean).join('. ');sag.textContent='';setTimeout(()=>{sag.textContent=text},60);
  return m}
 /* Gone with the next touch elsewhere. The first moment does not count: the hand that shook still holds the glass. */
 document.addEventListener('pointerdown',e=>{if(K&&jetzt()-K.zeit>450&&!e.target.closest?.('.bw-karte,.bw-knopf,#toast'))zu()},true);

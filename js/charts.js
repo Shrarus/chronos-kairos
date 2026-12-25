@@ -13,7 +13,7 @@ const legende=l=>l.length<2?'':h`<ul class="leg">${l.map(s=>h`<li style="--k:${s
 function tabelle(id,x,series,fmt,kopf){return h`<details class="dt"${id?h` data-auf="dt-${id}"${P.auf('dt-'+id)}`:''}><summary>As a table</summary><div class="scroll"><table class="tb"><thead><tr><th>${kopf||''}</th>${series.map(s=>h`<th>${s.name}</th>`)}</tr></thead><tbody>${x.map((t,i)=>h`<tr><th>${t}</th>${series.map(s=>h`<td>${s.v[i]==null?'':fmt(s.v[i])}</td>`)}</tr>`)}</tbody></table></div></details>`}
 function rahmen({t,y,hoehe,refs,fmt,innen,x,pos,label,schritt,ch}){const a=t[0],b=t[t.length-1],Y=v=>pc((v-a)/(b-a)*100);
  const st=schritt||Math.max(1,Math.ceil(x.length/(innerWidth<760?5:10)));
- return h`<div class="dia" role="img" data-ch="${ch}" aria-label="${label||''}"><div class="dy" style="height:${hoehe}px">${t.map(v=>h`<span style="bottom:${Y(v)}%">${(y||fmt)(v)}</span>`)}</div><div class="dp" style="height:${hoehe}px">${t.map(v=>h`<i class="dg" style="bottom:${Y(v)}%"></i>`)}${innen(Y)}${(refs||[]).filter(r=>r.v>=a&&r.v<=b).map(r=>h`<i class="dr" style="bottom:${Y(r.v)}%"><b>${r.name} ${fmt(r.v)}</b></i>`)}</div><div class="dx">${x.map((s,i)=>{const p=pos(i);return i%st?'':h`<span class="${String(s).length<7?'':p<3?'an':p>97?'en':''}" style="left:${pc(p)}%">${s}</span>`})}</div></div>`}
+ return h`<div class="dia" role="img" data-ch="${ch}" aria-label="${label||''}"><div class="dy" style="height:${hoehe}px">${t.map(v=>h`<span style="bottom:${Y(v)}%">${(y||fmt)(v)}</span>`)}</div><div class="dp" style="height:${hoehe}px">${t.map(v=>h`<i class="dg" style="bottom:${Y(v)}%"></i>`)}${innen(Y)}${(refs||[]).filter(r=>r.v>=a&&r.v<=b).map(r=>h`<i class="dr" style="bottom:${Y(r.v)}%"><b>${r.name} ${fmt(r.v)}</b></i>`)}</div><div class="dx">${x.map((s,i)=>{const p=pos(i);return i%st?'':h`<span class="${String(s).length<7?'':p<3?'an':p>97?'en':p<14?'frueh':p>86?'spaet':''}" style="left:${pc(p)}%">${s}</span>`})}</div></div>`}
 const tipText=(t,series,i,fmt,refs)=>[t,...series.filter(s=>s.v[i]!=null).map(s=>fmt(s.v[i])+(series.length>1?'  '+s.name:'')),...(refs||[]).map(r=>r.name+' '+fmt(r.v))].join('\n');
 /* Lines: {id,x:['Jan',...],series:[{name,color,v:[number|null]}],refs:[{name,v}],min,max,fmt,h,label,kopf} */
 function line({id,x,series,refs,min,max,fmt=v=>fN(v),y,h:hoehe=190,label,kopf,flaeche=series.length===1}){
@@ -51,7 +51,7 @@ const meter=(p,{pace,color:c='var(--act)',name='',cls=''}={})=>h`<span class="le
 /* ---- Shaken ----
    What a shake means for a chart: its bars, dots and lines come loose, settle again exactly where they were, and the value that stands out most is lit, with one sentence and its number.
    Standing out: in a series the greatest distance from the median, measured in the usual distance (median of the distances). In a series that only rises, the largest jump. In a ranking the first against the second.
-   In a calendar the strongest day. */
+   In a calendar the strongest day. When several share the highest value, the latest of them, and the sentence says how many there are. */
 const median=l=>{const a=[...l].sort((x,y)=>x-y),m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 function auffallend(o){
  if(!o)return null;const{fmt}=o;
@@ -75,7 +75,7 @@ function loese(els,kraft=.6){
 function schuettle(root){
  const l=[...root.querySelectorAll('[data-ch],.heat')].filter(e=>e.offsetParent&&!e.closest('details:not([open])')).map(e=>{const r=e.getBoundingClientRect();return{e,d:Math.abs((r.top+r.bottom)/2-innerHeight*.42)}}).sort((a,b)=>a.d-b.d);
  for(const{e}of l){let q=null,el=null,teile=[];
-  if(e.matches('.heat')){const T=[...e.querySelectorAll('.hz[style*="--v"]')];el=T.reduce((a,b)=>!a||parseFloat(b.style.getPropertyValue('--v'))>parseFloat(a.style.getPropertyValue('--v'))?b:a,null);if(!el)continue;q={satz:`The strongest of ${T.length} days: ${(el.dataset.tip||'').split('\n')[0].replace(/\.$/,'')}.`};teile=T.slice(-120)}
+  if(e.matches('.heat')){const T=[...e.querySelectorAll('.hz[style*="--v"]')],v=z=>parseFloat(z.style.getPropertyValue('--v'))||0,mx=Math.max(0,...T.map(v)),G=T.filter(z=>v(z)===mx);el=G[G.length-1];if(!el||!mx)continue;const t=(el.dataset.tip||'').split('\n')[0].replace(/\.$/,'');q={satz:G.length>1?`${G.length} of ${T.length} days share the highest value. The latest is ${t}.`:`The strongest of ${T.length} days: ${t}.`};teile=T.slice(-120)}
   else{q=auffallend(SPEC.get(e.dataset.ch));if(!q)continue;if(e.matches('.rk')){el=e.children[q.i];teile=e.querySelectorAll('.rb i,.rz b')}else{el=e.querySelectorAll('.dp>.hc')[q.i];teile=e.querySelectorAll('.dp .sl,.dp .hc u,.dp svg path')}}
   if(el)return{satz:q.satz,el,teile}}
  return null}

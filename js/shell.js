@@ -33,6 +33,15 @@ return Object.freeze({art,system:art&&eins(K.system,['windows','linux','android'
  ordnerZeigen:()=>K.ordnerZeigen?.(),zeigen:()=>K.zeigen?.(),zahl:(n,b)=>K.zahl?.(n,b),
  kann,tu:(n,d={})=>kann(n)?Promise.resolve(K.tu(n,d)).catch(()=>null):Promise.resolve(null),vom:(n,f)=>art==='android'&&K.vom?.(n,f)||(()=>{})})})();
 
+/* What points here is the finger. The WebView asks the input devices for that, and a screen that also takes a pen counts there as a pen and nothing else:
+   (pointer:coarse) is then false on a phone, and shaking, vibration and the large buttons would be missing (seen on Android 17). The number of fingers comes from another source and is right.
+   So the answer is corrected where it is asked for: in the style files, which are all loaded by now, and in matchMedia for the scripts that follow. */
+if(Programm.art==='android'&&navigator.maxTouchPoints>0&&!matchMedia('(pointer:coarse)').matches){
+ const um=q=>String(q).replace(/\((any-)?pointer:\s*coarse\)|\(hover:\s*none\)/g,'(min-width:0px)').replace(/\(pointer:\s*fine\)|\((any-)?hover:\s*hover\)/g,'(max-width:0px)');
+ const geh=l=>{for(const r of l){if(r.media){const t=r.media.mediaText,n=um(t);if(n!==t)r.media.mediaText=n}if(r.cssRules)geh(r.cssRules)}};
+ for(const s of document.styleSheets)try{geh(s.cssRules)}catch(_){}
+ const alt=self.matchMedia;self.matchMedia=q=>alt.call(self,um(q))}
+
 if(Programm.art==='desktop'){
  /* Open items on the icon in the taskbar. The reminders use navigator.setAppBadge for this, which does not exist here otherwise.
     Windows wants a picture, Linux the number. */

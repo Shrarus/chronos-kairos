@@ -43,7 +43,7 @@ All pages under your GitHub address share one browser storage. Do not publish ot
 The app guides you through this. A laptop is easier than a phone.
 
 1. Open your page. Close the example if it is open (“End example”).
-2. Click **Storage** in the menu, then **Connect to GitHub**. On a phone, Storage is the symbol at the top left.
+2. Click **Storage** in the menu, then **Connect to GitHub**. On a phone, tap **More** at the bottom, then **Storage**.
 3. **Create repository** opens GitHub with everything filled in. Check that **Private** is selected and click **Create repository**.
 4. **Create token** opens the form for an access token. Name, lifetime and permission are filled in. You still have to:
    - under **Repository access** choose **Only select repositories** and pick `kairos-daten`

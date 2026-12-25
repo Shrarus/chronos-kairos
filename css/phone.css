@@ -37,7 +37,7 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:color-mix(in srgb,var
  #ban:not([hidden]){position:relative;z-index:7;padding-top:var(--so)}
  body:has(>#ban:not([hidden])) #hn-bar{position:sticky}
  body:has(>#ban:not([hidden])) #oben{display:contents}
- #hn-titel{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:9px;height:var(--hb);padding:0 10px 0 8px;color:var(--ink);font:600 19px/1.15 var(--ft);text-align:left}
+ #hn-titel{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:9px;height:var(--hb);padding:0 10px 0 8px;color:var(--ink);font:600 clamp(16.5px,4.6vw,19px)/1.15 var(--ft);text-align:left}
  #hn-titel b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
  #hn-titel::after{content:"";flex:none;width:7px;height:7px;margin-top:-5px;border:solid var(--act);border-width:0 2px 2px 0;transform:rotate(45deg)}
  #hn-titel:disabled::after{display:none}
@@ -93,6 +93,13 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:color-mix(in srgb,var
  /* ---------- Fixed at the lower edge ---------- The button for something new is in the bar */
  #schwebend .bd-fab{display:none!important}
  html body #toast{left:10px;right:10px;transform:none;max-width:none;justify-content:space-between}
+ /* The running time stands clear of the diamond in the bar. On the battlefield it is one line in the empty sky: name and time, a tap opens the focus with Stop and Done. A lens and the large map need the whole edge. */
+ :root[data-look] #schwebend .hz-lauf{bottom:calc(var(--lauf,20px) + var(--unten,0px))!important}
+ :root[data-look]:has(.hz-lauf) .mm-su{bottom:calc(86px + var(--unten,0px))}
+ :root[data-look] body.atWar #schwebend .hz-lauf{top:calc(var(--so) + var(--laufk,112px));bottom:auto!important}
+ body.atWar .hz-lauf:not(.frage,.pause){right:auto!important;max-width:min(64vw,340px)!important;padding:0 10px 0 12px!important;box-shadow:0 0 0 4px var(--ground)!important}
+ body.atWar .hz-lauf:not(.frage,.pause) :is(.hz-lk,small){display:none}
+ body:is(.linsenblick,.karte-gross) .hz-lauf{display:none!important}
  /* Above everything that stands at the lower edge, see “Lower edge” in js/phone.js */
  :root[data-look] body>#toast{bottom:var(--toast-u,calc(20px + var(--unten,0px)))}
  html{scroll-padding-bottom:calc(16px + var(--unten,0px))}
@@ -115,8 +122,9 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:color-mix(in srgb,var
 }
 /* Sideways: at the side, so that the height belongs to the map */
 @media(max-height:500px) and (max-width:1199px) and (orientation:landscape){
- :root{--unten:0px!important;--hr:calc(68px + env(safe-area-inset-left,0px))}
- html body #toast{left:calc(var(--hr) + 12px)}
+ :root{--unten:0px!important;--hr:calc(68px + env(safe-area-inset-left,0px));--lauf:10px;--laufk:54px}
+ :root[data-look] body.atWar #schwebend .hz-lauf{left:calc(var(--hr) + 12px)}
+ html body #toast{left:calc(var(--hr) + 12px);right:auto;min-width:300px;max-width:440px}
  :root[data-look] body{padding-left:var(--hr);padding-right:env(safe-area-inset-right,0px)}
  :root[data-look] #field #theatre{--scope:max(340px,calc(100svh - 6px))!important}
  :root[data-look] .anf-an #field #theatre{--scope:max(320px,calc(100svh - 50px))!important}
@@ -298,7 +306,9 @@ dialog.hn-blatt{width:100%;max-width:560px;margin:auto auto 0;max-height:calc(10
 @media(max-width:760px){
  :root[data-look] dialog:not(#anfang,.hz-fokus){background:var(--bg)}
  :root[data-look] :is(#cfgh,#edh,.bk){min-height:58px;padding:18px 14px 12px}
- :root[data-look] .bk{padding-right:4px}
+ :root[data-look] .bk{padding-right:4px;flex:none}
+ /* Fixed feet: what scrolls away under them does not come out again at the lower edge */
+ dialog :is(.mm-fu,.st-vf,.hz-ofuss,.hz-tsf,.rb-pf,.bd-ef,.hn-fuss,#edf .fuss,form[data-sub="form.ok"]>.row:last-child,.row:has(>[data-act="ask.ok"]),.row:has(>[data-act="pick.ok"])){box-shadow:0 40px 0 var(--bg)}
  :root[data-look] :is(#cfgh,#edh,.bk h2){font-size:20px;line-height:1.15}
  :root[data-look] #edh{margin:0 -14px;padding:20px 14px 14px}
  :root[data-look] .bk .zu{width:48px;min-height:44px;margin:-4px 0;border:0;background:none}

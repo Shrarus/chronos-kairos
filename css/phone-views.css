@@ -19,9 +19,16 @@
  :root[data-look] #view .hz-tk h2{display:flex;justify-content:center;align-items:baseline;gap:9px;flex:1;font-size:21px;line-height:1.2;white-space:nowrap}
  :root[data-look] #view .hz-tk h2 span{display:inline;margin:0;font:500 15px/1.2 var(--ft);color:var(--ink);text-transform:none;letter-spacing:0}
  :root[data-look] #view .hz-tk .hz-pf{flex:none;width:48px;height:48px}
- :root[data-look] #view .hz-tk>.b{order:-1;position:absolute;right:52px}
+ /* Back to today: a line of its own under the date, so that it never lies on it */
+ :root[data-look] #view .hz-tk{flex-wrap:wrap}
+ :root[data-look] #view .hz-tk h2{flex:1 1 0;min-width:0}
+ :root[data-look] #view .hz-tk>.b{order:9;margin:-2px auto 4px;padding:0 16px;border:0;background:none;color:var(--act)}
  #view .hz-kopf .seg{display:flex;width:100%}
  #view .hz-kopf .seg .b{flex:1}
+ /* ---------- Workbench: all four buttons in one row, clear of the diamond below ---------- */
+ :root[data-look] #view .mm-su{padding-bottom:16px}
+ :root[data-look] #view .mm-su .mm-kn{gap:6px}
+ :root[data-look] #view .mm-su .mm-kn .b{flex:1 1 auto;padding-inline:8px}
  /* ---------- Today ---------- */
  :root[data-look] #view .hz-kap.hz-kap.hz-kap{margin:0 0 4px;padding:0 0 12px;border:0;border-bottom:1px solid var(--line);background:none}
  :root[data-look] #view .hz-kz{flex-wrap:nowrap;justify-content:space-between;align-items:baseline;margin-bottom:6px}
@@ -163,9 +170,12 @@
  #view .rb-zk{gap:4px 8px}
  #view .rb-zk .rb-zs{width:70px;margin:0 0 0 16px}
  #view .rb-zk .b{margin-left:auto}
+ /* The reason is the point here, so it may take a second line */
+ :root[data-look] #view :is(.rb-pl,.rb-zk) .rt small{display:block;white-space:normal;overflow:visible;text-overflow:clip}
+ #view :is(.rb-pl,.rb-zk) .rt small .late{white-space:normal}
  /* Charts: the first and the last label stay inside; the tiles of a review leave no empty cell; the plan of the day names only the present step */
  .dx span[style="left:100%"]{transform:translateX(-100%)}
- .dx span[style="left:0%"]{transform:none}
+ .dx span[style="left:0%"]{transform:translateX(-45%)}
  .rb-rz .kzn{gap:1px;align-items:stretch}
  .rb-rz .kzn .kz:last-child:nth-child(odd){grid-column:1/-1}
  .hz-tsk li:not([aria-current]){font-size:0}
@@ -197,6 +207,8 @@
  .gross #view .st-k b{font-size:calc(22*var(--gt))}
  .gross #view .st-k :is(span,em,small){font-size:calc(14*var(--gt))}
  .gross #view .pwy{font-size:calc(14*var(--gt))}
+ .gross #view .mm-mb .mm-rr{grid-template-columns:minmax(0,1fr) auto}
+ .gross #view .mm-mb .mm-rr :is(label,small){grid-column:1/-1}
  .gross #view .mm-rl .r{flex-wrap:wrap}
  .gross #view .mm-re{display:flex;flex:1 0 100%;justify-content:flex-end;align-items:baseline;gap:12px}
  .gross #view .m .hd{flex-wrap:wrap}

@@ -24,7 +24,8 @@ Look, Store, KI          do not know each other and know nothing about the page
         P                core: data, features, templates, connection points
   modules (mod-*.js)     views and features, they register with P
   Karte, Linsen          battlefield and lenses, they register with P too
-  geraete, start         storage dialog, second device, first start, phone
+  geraete, start         storage dialog, second device, first start
+  phone, motion          the same page as an app for one thumb: bars, sheets, gestures, shaking
 ```
 
 When the page opens, `Store` reads the plan from the device, `P` takes it in and draws the current view. Then `Store` syncs with GitHub if it is connected. Every change goes through `P.save`: it lands in the undo list, on the device and shortly afterwards on GitHub. Then the view is drawn again.
@@ -66,8 +67,12 @@ The app started in German. The interface, the comments and the documents are Eng
 | `js/lenses.js`, `js/lens-*.js` | shared frame and the five lenses |
 | `js/devices.js`, `js/qr.js` | “Storage” dialog, connection to GitHub, second device, installation |
 | `js/shell.js` | what differs when the page runs inside one of the programs (Windows, Linux, Android) |
-| `js/example.js`, `js/start.js` | invented example plan, first start, use on the phone |
-| `css/` | `base.css` for everything, `arcane.css` for the look Arcane rain, the rest belongs to the script of the same name |
+| `js/example.js`, `js/start.js` | invented example plan, first start |
+| `js/phone.js`, `js/phone-touch.js` | the phone, see below: bars, menus, filters and panels from below, Back; swiping, pull to sync, selecting |
+| `js/motion.js`, `js/motion-views.js`, `js/lens-shake.js` | shaking, tilting, vibration: the sensor, what a shake shows in the views and in the lenses |
+| `js/map-phone.js` | the battlefield on the phone |
+| `js/phone-system.js` | what the Android app shows outside the page: widgets, reminders, running time, share, voice, lock |
+| `css/` | `base.css` for everything, `arcane.css` for the look Arcane rain, the rest belongs to the script of the same name. For the phone: `phone.css` frame, sheets and forms, `phone-views.css` one view after the other, `phone-lenses.css` the lenses |
 
 The order is defined in one place only: in the lists `STILE` (styles) and `SKRIPTE` (scripts) in `tools/stamp.py`. That script writes them into `index.html` and `sw.js`.
 
@@ -168,7 +173,7 @@ P.save([[x.id, {...x, st: 'geparkt'}], P.neu({t: 'Ask again', p: ziel.id})], 'Pl
 | `P.hook(name, fn, f)` | react to something: `draw`, `saved`, `ops`, `tag` (new day), `pruefen` (plan check), `badge`, `zeile` (row) |
 | `P.hint({…})` | suggestions for the optimizer |
 | `P.provide(name, fn, f)` | a better answer to a question that others ask with `P.s.name(…)`, for example `gewicht` (weight), `wert` (value), `naechste` (next steps), `blockiert` (blocked), `stundenAm` (hours on a day) |
-| `P.cmd`, `P.key`, `P.filter`, `P.column` | command, key, filter, table column |
+| `P.cmd`, `P.key`, `P.filter`, `P.column` | command, key, filter, table column. A filter with `chip: () => active && ['Name', remove]` appears on the phone as a chip that takes it off |
 
 An error in a connection point goes to the console and does not stop the rest. If a feature is switched off, all its connection points rest and its data is kept.
 
@@ -219,6 +224,20 @@ What matters:
 - Scores and forecasts explain their calculation and are called what they are. Steps without an estimate are mentioned, not silently skipped.
 - There are no grades for days or people.
 - `html()` takes less than 60 ms with 200 entries and less than 300 ms with 2,000.
+
+## The phone
+
+There is one page for every device. Up to 760 pixels wide, or on a flat screen lying on its side, `css/phone.css` turns it into the phone version, and `js/phone.js` adds what a small screen needs. The computer version has none of this.
+
+- **Which device.** `P.schmal()` asks about the width, `P.grob` about fingers instead of a mouse. Tooltips, key hints and “drag” texts depend on `P.grob`, order and size on the width.
+- **Frame.** App bar at the top with the name of the view, bar at the bottom with the button for something new in the middle. Buttons from the head of a view (`.kopf`) move into the menu of the app bar by themselves. More lines for it: `P.hook('hn-menue', feature, () => [{name, sub, run}])`.
+- **Room.** `--ob` is the height at the top, `--unten` the bar at the bottom, `--hr` the bar at the side. Everything fixed builds on them. A card at the lower edge uses `bottom: var(--frei-u)`: the first height above rows, panels and running time. The message lies above that card.
+- **Windows.** `P.sheet`, `P.form`, `P.ask` and `P.pick` open from below without extra work and close with a drag, a tap beside them or Back.
+- **Panels.** `P.mod.handy.blatt(element, {stufen: [.18, .55, .95]})` turns any element into a panel with stages that can be dragged. It returns `{stufe(n), hoehe(), neu(), zu()}`.
+- **Large text.** Android enlarges only the letters. `js/phone.js` measures this: from factor 1.3 the page has the class `gross`, and `--gross` is the factor. Text with a fixed place divides by it, all other text wraps.
+- **Focus frame.** With fingers there is none. Tab or an arrow key sets the class `tasten` and shows it.
+- **Movement.** `P.mod.handy.bewegt()` is false if motion is off or the device asks for less. View changes use the Web Animations API, because drawing is synchronous. If a device draws fewer than about 18 pictures a second, they are left out.
+- **Switches.** Features for the phone belong to the group `handy` and are registered only if the device can offer them. Every gesture repeats something that also has a button.
 
 ## Add a lens
 

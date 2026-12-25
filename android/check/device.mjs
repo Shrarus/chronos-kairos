@@ -81,6 +81,9 @@ await teil('Start', async () => {
   console.log(starte().trim()); await seite();
   const z = await s.werte(() => ({ programm: Programm.art + ' ' + Programm.fassung, chrome: navigator.userAgent.match(/Chrome\/[\d.]+/)?.[0], fenster: [innerWidth, innerHeight, devicePixelRatio], sicher: isSecureContext, bruecke: typeof kairosHuelle }));
   ok('the page runs in the app', z.programm.startsWith('android ' + (process.env.FASSUNG || '')) && z.sicher, z); laeuft = true;
+  /* What the WebView itself answers (a style sheet of its own, js/shell.js does not correct that one), what the page makes of it, and which devices Android names */
+  const finger = await s.werte(() => { const b = new CSSStyleSheet(), w = document.documentElement; b.replaceSync('@media(pointer:coarse){html{--p1:coarse}}@media(pointer:fine){html{--p1:fine}}@media(any-pointer:coarse){html{--p2:coarse}}@media(hover:hover){html{--p3:hover}}'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, b]; const c = getComputedStyle(w), r = ['--p1', '--p2', '--p3'].map(n => c.getPropertyValue(n) || '-').join(' '); document.adoptedStyleSheets = document.adoptedStyleSheets.filter(x => x !== b); return { webview: r, finger: navigator.maxTouchPoints, grob: P.grob, schuetteln: !!P.on('schuetteln') }; });
+  ok('the page knows that a finger points here', finger.grob && finger.schuetteln, finger); hinweis('Input devices', leise('dumpsys input | grep -E "^ +(Device -?[0-9]+: |Sources:)" | tr -s " \\n" " "').slice(0, 900));
   const von = Date.now(); await bis('Start window', () => s.werte(() => !!document.querySelector('#anfang[open] .anf-w')), 30000).catch(() => {});
   ok('the first start asks what to begin with', await s.werte(() => !!document.querySelector('#anfang[open] .anf-w')), `${Date.now() - von} ms after loading`); await pause(3000); bild('1-start');
 });
@@ -108,11 +111,17 @@ await teil('Edges and rotation', async () => {
   sh('settings put system user_rotation 0'); await pause(2500); ok('back to portrait', (await rand()).fenster[1] > q.fenster[1]); });
 
 await teil('Keyboard', async () => {
-  await nachVorn(); const vor = await s.werte(() => innerHeight); await s.werte(() => { document.querySelector('#new').click(); }); await pause(1500);
-  const ort = await s.werte(() => { const f = [...document.querySelectorAll('dialog[open] input:not([type]),dialog[open] input[type=text],dialog[open] input[type=search],dialog[open] textarea')].find(e => e.offsetWidth && !e.disabled); if (!f) return null; const r = f.getBoundingClientRect(); return [r.left + Math.min(40, r.width / 2), r.top + r.height / 2]; });
-  ok('there is a text field', !!ort); if (!ort) return; tippe(await imFenster(...ort));
-  const tastatur = () => /mInputShown=true/.test(leise('dumpsys input_method')); await bis('Keyboard', tastatur, 15000).catch(() => {}); await pause(1200);
-  const nach = await s.werte(() => ({ hoehe: innerHeight, feld: document.activeElement?.getBoundingClientRect().bottom })); ok('the page makes room for the keyboard, the field stays visible', nach.hoehe < vor - 100 && nach.feld <= nach.hoehe, { vor, ...nach }); bild('4-keyboard');
+  await nachVorn(); const vor = await s.werte(() => innerHeight), hoehe = () => s.werte(() => innerHeight), tastatur = () => /mInputShown=true/.test(leise('dumpsys input_method'));
+  const feld = () => s.werte(() => { const f = [...document.querySelectorAll('dialog[open] input:not([type]),dialog[open] input[type=text],dialog[open] input[type=search],dialog[open] textarea')].find(e => e.offsetWidth && !e.disabled); if (!f) return null; const r = f.getBoundingClientRect(), d = devicePixelRatio; return [(r.left + Math.min(40, r.width / 2)) * d, (r.top + r.height / 2) * d]; });
+  /* The place is measured right before the tap: a keyboard that is just opening moves the sheet away from under the finger. */
+  const insFeld = async () => { const w = await imFenster(0, 0), o = await feld(); if (o) tippe({ x: w.x + o[0], y: w.y + o[1] }); };
+  await s.werte(() => { document.querySelector('#new').click(); }); await pause(1500); const da = !!await feld(); ok('there is a text field', da); if (!da) return;
+  /* The sheet puts the cursor into its field, so the keyboard comes by itself. On a slow device this takes a while, and only if it does not come is the field tapped. */
+  let wie = 'by itself'; await bis('Keyboard', tastatur, 10000).catch(() => {}); for (let i = 1; i < 3 && !tastatur(); i++) { wie = `after tap ${i}`; await insFeld(); await bis('Keyboard', tastatur, 12000).catch(() => {}); }
+  await bis('Smaller page', async () => await hoehe() < vor - 100, 8000).catch(() => {}); await pause(800);
+  const nach = await s.werte(() => { const a = document.activeElement; return { hoehe: innerHeight, feld: a?.getBoundingClientRect().bottom, art: a?.localName }; }), gut = nach.hoehe < vor - 100 && nach.feld <= nach.hoehe && nach.art === 'input';
+  ok('the page makes room for the keyboard, the field stays visible', gut, { vor, ...nach, wie }); bild('4-keyboard'); if (!gut) hinweis('Keyboard', leise('dumpsys input_method | grep -E "mInputShown|mCurClient=|mServedView|mImeWindowVis|mShowRequested" | tr -s " \\n" " "'));
+  await insFeld(); await pause(1200); ok('a tap into the field keeps it', tastatur());
   taste(4); const seit = Date.now(); await bis('Keyboard gone', () => !tastatur(), 12000).catch(() => {}); const zeit = Date.now() - seit; await pause(600); // on slow emulators this takes more than a second
   ok('Back closes the keyboard first', !tastatur(), zeit + ' ms'); ok('the window stays open', await s.werte(() => !!document.querySelector('dialog[open]')));
   if (await s.werte(() => !!document.querySelector('dialog[open]'))) taste(4); await pause(900); ok('then the window', await s.werte(() => !document.querySelector('dialog[open]'))); });
@@ -235,11 +244,30 @@ await teil('Shake', async () => {
   await bis('Values of the sensor', () => { kraft((Math.random() * .2).toFixed(3)); return s.werte(() => P.mod.motion.sensor()); }, 10000).catch(() => {}); ok('the WebView hands over the sensor', await s.werte(() => P.mod.motion.sensor()));
   for (let i = 0; i < 12; i++) { kraft(i % 2 ? 32 : -32); await pause(90); } kraft(0); await pause(1200); const g = await s.werte(() => geschuettelt); ok('a shake is recognized', g.length > 0 && g[0][1] === 'sensor', g); bild('27-shaken'); await s.werte(() => { P.mod.motion.zu(); }); });
 
+/** Home, and to the page with the widget. Returns what is written there. */
+const zumWidget = async () => { taste(3); await pause(2500); const da = () => texte().some(t => t === 'Today'); if (!da()) { sh('input swipe 900 1200 150 1200 200'); await pause(1500); } return texte(); };
+const stelleSchrift = async f => { sh('settings put system font_scale ' + f); await pause(2500); };
+await teil('Midnight, time zone, long names, large text', async () => {
+  const lang = 'A very long name that no widget and no notification can show in full ' + 'and on and on '.repeat(6) + 'to the end'; await nachVorn(); await seite();
+  await s.werte(t => { const p = P.items().find(x => x.t === 'Test goal').id; P.save([P.neu({ t, p, pd: P.addD(P.today(), 1), pt: '18:00', h: 1 }, 1)], 'Test'); }, lang.trim()); await pause(1500);
+  /* Another time zone: six in the evening stays six in the evening */
+  const wann = () => [...leise('dumpsys alarm').matchAll(/kairos\.WECKER\/[\s\S]{0,300}?origWhen=(\S+ \d\d:\d\d)/g)].map(m => m[1]).sort()[0], zone = leise('getprop persist.sys.timezone').trim(), vorher = wann(); ok('the process is gone', await schliesse());
+  try { sh('cmd alarm set-timezone Asia/Tokyo'); await pause(4000); ok('in another time zone the reminder keeps its time of day', !!vorher && wann() === vorher, [vorher, wann(), leise('getprop persist.sys.timezone').trim()]); } finally { leise('cmd alarm set-timezone ' + zone); await pause(2500); }
+  /* Midnight passes while the app is closed */
+  const d = new Date(zeitAmGeraet()), morgen = await (async () => { const [h, m, sek] = sh('date +%H:%M:%S').trim().split(':').map(Number); return +d - ((h * 60 + m) * 60 + sek) * 1000 + 864e5; })();
+  ok('before midnight it is the step of tomorrow', !(await zumWidget()).includes('Open Kairos once, then today’s steps appear here.') && !knoten().some(k => k.sagt === 'Mark as done: Third probe')); ok('the clock moves on', await stelleUhr(morgen - 15000));
+  const k = await finde('The next day', k => k.sagt === 'Mark as done: Third probe', 90000).catch(() => null); ok('after midnight it is the step of today, without the app', !!k, k ? '' : texte()); bild('32-midnight');
+  ok('a long name takes one line', knoten().filter(k => k.text.startsWith('A very long name')).length === 1); await stelleUhr(morgen + 12 * 36e5);
+  /* A second one of the same kind, and text twice as large */
+  await nachVorn(); await seite(); const a = await s.werte(() => Programm.tu('anheften', { welches: 'neu' })); if (a?.an) { await pause(2000); tippe(await finde('Question of the home screen', k => k.an && /add to home|automatically/i.test(k.text))); await pause(2500); ok('a second widget stands next to it', (await s.werte(() => Programm.tu('lage'))).widgets === 2); }
+  try { await stelleSchrift(2); await nachVorn(); await pause(2000); const u = await s.werte(() => document.documentElement.scrollWidth - innerWidth); hinweis('Text twice as large, sticks out of the page by', String(u)); bild('33-large-page'); const t = await zumWidget(); bild('33-large-widget'); ok('the widget still shows steps with text twice as large', knoten().some(k => k.sagt.startsWith('Mark as done: ')), t); } finally { await stelleSchrift(1); } });
+
 await teil('App lock', async () => {
   await nachVorn(); await seite(); const stand = () => s.werte(() => Programm.tu('lage')), ohne = await s.werte(() => Programm.tu('sperre', { an: true, nach: 0 })); ok('without a screen lock nobody is locked out', ohne?.an === false && ohne.warum === 'ohne', ohne);
   sh('locksettings set-pin 1379'); try {
     const frage = () => /BiometricPrompt|ConfirmDeviceCredential|ConfirmLock/.test(leise('dumpsys window | grep mCurrentFocus')), gib = async n => { await bis('Question of the phone', frage, 15000).catch(() => hinweis('no question of the phone in front', leise('dumpsys window | grep mCurrentFocus'))); await pause(1500); bild(n); sh('input text 1379'); await pause(400); taste(66); await pause(2500); };
     await s.werte(() => { P.setFn({ sperre: true, 'sperre.nach': '0' }); }); await gib('28-lock-question'); ok('turned on after the code', (await stand()).sperre === true && await s.werte(() => P.on('sperre')), await stand());
+    const w = await zumWidget(); bild('28-lock-widget'); ok('widgets show no names any more', w.some(t => /^Titles are hidden/.test(t)) && !w.some(t => /probe|very long/i.test(t)), w);
     stopp(); await pause(800); starte(); await pause(3500); taste(4); await pause(1500); await nachVorn(); await pause(1000); const zu = texte(); bild('29-locked'); ok('a locked app shows nothing of the plan', zu.includes('Kairos is locked') || frage(), zu);
     const k = knoten().find(k => /^unlock$/i.test(k.text)); if (k) tippe(k); await gib('29-locked-question'); await seite(); await pause(800); ok('the code opens it', !texte().includes('Kairos is locked')); bild('30-unlocked');
     await s.werte(() => { P.setFn({ sperre: false }); }); await gib('31-lock-off'); ok('off again', (await stand()).sperre === false, await stand());

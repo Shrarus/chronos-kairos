@@ -61,6 +61,7 @@ final class Shell implements WebViewCompat.WebMessageListener {
 
     private final MainActivity app;
     private final Phone telefon;
+    private static final String SCHRIFT = "schrift";
     private final ExecutorService nebenher = Executors.newSingleThreadExecutor();
     private Future<JSONObject> vorab;
     private final List<JSONObject> wartet = new ArrayList<>();
@@ -206,6 +207,15 @@ final class Shell implements WebViewCompat.WebMessageListener {
     /** From Signals and QuickTile, on the main thread like everything here */
     static void tatenDa() { if (sager != null) sager.run(); }
 
+    /** The rows in the widgets are as high as the text of the phone is large. Android does not tell the app about a change while it is closed, so it looks when it is opened. */
+    void schriftNeu() {
+        Context c = app.getApplicationContext();
+        float jetzt = app.getResources().getConfiguration().fontScale;
+        if (Notes.einst(c).getFloat(SCHRIFT, 1) == jetzt) return;
+        Notes.einst(c).edit().putFloat(SCHRIFT, jetzt).apply();
+        nebenher.execute(() -> Widgets.alle(c));
+    }
+
     /** What the page leaves for the time without it */
     private void draussen(int nr, String was, JSONObject d) {
         Context c = app.getApplicationContext();
@@ -218,6 +228,7 @@ final class Shell implements WebViewCompat.WebMessageListener {
                     case "kurz": Phone.kurz(c, d.getJSONArray("liste")); break;
                     default: Notes.getan(c, d.getJSONArray("nrn"));
                 }
+                if (was.equals("tafel")) Reminders.raeume(c);
                 if (!was.equals("planen") && !was.equals("kurz")) Widgets.alle(c);
                 gut(nr);
                 if (was.equals("tafel")) Widgets.vorschau(c);

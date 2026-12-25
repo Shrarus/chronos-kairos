@@ -45,6 +45,7 @@ T.teile({
     ok('on, without contents on the lock screen', a.an === true && a.offen === false);
     ok('seven mornings and evenings', a.l.filter(x => x.art === 'frueh').length === 7 && a.l.filter(x => x.art === 'abend').length > 0, a.l.map(x => x.k));
     const f = z('frueh|' + H); ok('morning', f.z === H + 'T08:00' && f.b === H + 'T13:00' && f.titel === 'Your day' && f.zeilen[0].l.map(x => x.id).join('') === 'ab' && f.zeilen.at(-1).ohne === true && f.zeilen.at(-1).l.length === 1, f);
+    ok('only today’s line takes what is moved to that day outside', f.zeilen[0].tag === H && f.zeilen.slice(1).every(x => !x.tag), f.zeilen.map(x => x.tag));
     const g = a.l.find(x => x.art === 'termin'); ok('deadline three days ahead, three days at most', g.z === tag(2) + 'T08:00' && g.b === tag(5) + 'T23:59' && g.id === 'g' && g.uhr === true && g.titel === 'Hand in the form', g);
     const pl = a.l.find(x => x.art === 'plan'); ok('planned step a little earlier', pl.id === 'a' && pl.z < H + 'T09:30' && pl.b === H + 'T09:45' && pl.text === 'Planned for 09:30', pl);
     ok('in order and with unique names', a.l.every((x, i) => !i || a.l[i - 1].z <= x.z) && new Set(a.l.map(x => x.k)).size === a.l.length);
@@ -76,6 +77,18 @@ T.teile({
     await t.c.close();
     /* What arrives while the page is still loading */
     const u = await app({ vorher: `addEventListener('DOMContentLoaded',()=>ereignis('tun',{liste:[${JSON.stringify(nr(20, 'fertig', 'b'))}]}));` }); ok('it waits for the plan', (await u.it('b')).st === 'fertig' && (await u.letzt('getan')).nrn.join() === 'n20'); await u.c.close(); },
+
+  /* What a person does sooner or later with widgets, reminders and the timer */
+  grenzen: async () => {
+    const lang = 'A very long name '.repeat(20).trim(), plan = PLAN(); Object.assign(plan.items, { w: { t: 'Water the plants', p: 'e', st: 'offen', ord: 10, pd: H, e: H, rc: 'tag' }, l: { t: lang, p: 'e', st: 'offen', ord: 11, pd: tag(1), h: 1 } });
+    const t = await app({ plan }), p = t.p; ok('a very long name is cut for the outside', (await t.letzt('tafel')).l.find(x => x.id === 'l').t.length <= 121 && (await t.it('l')).t === lang, (await t.letzt('tafel')).l.find(x => x.id === 'l').t.length);
+    await t.meldet('tun', { liste: [nr(1, 'fertig', 'w')] }); let a = (await t.letzt('tafel')).l.filter(x => x.t === 'Water the plants'); ok('a repeating step ticked outside comes again tomorrow', (await t.it('w')).st === 'fertig' && a.length === 2 && a.some(x => x.f && x.d === H) && a.some(x => !x.f && x.d === tag(1)), a);
+    await p.evaluate(() => P.doUndo()); await t.zeit(900); a = (await t.letzt('tafel')).l.filter(x => x.t === 'Water the plants'); ok('taken back in one go', a.length === 1 && !a[0].f, a);
+    await p.evaluate(() => P.mod.heute.starte('c')); await t.zeit(900); ok('the timer is out there', (await t.letzt('lauf')).id === 'c');
+    await p.evaluate(() => P.save(P.items().map(x => [x.id, null]), 'Emptied')); await t.zeit(900); const b = await t.letzt('tafel'), w = await t.letzt('planen');
+    ok('an emptied plan empties the widgets and reminders', !b.l.length && b.last.plan.every(h => !h) && w.an === true && !w.l.some(x => x.id || x.zeilen?.some(z => z.l.length)), [b.l, w.l.slice(0, 3)]);
+    const v = await t.letzt('lauf'); ok('the timer of a deleted step can still be stopped', !v.id || v.t === '', v); await t.meldet('tun', { liste: [nr(2, 'fertig', 'a'), nr(3, 'stopp', 'c')] }); ok('and what was still ticked there is confirmed', (await t.letzt('getan')).nrn.join() === 'n2,n3' && !(await t.letzt('lauf')).id && !await p.evaluate(() => P.items().length), await t.letzt('lauf'));
+    await t.c.close(); },
 
   hinein: async () => {
     const t = await app(), p = t.p, feld = () => p.evaluate(() => document.querySelector('#bd-q')?.value);

@@ -47,10 +47,11 @@ function plaene(){
  const dazu=(k,art,D,ab,bis,rest,E=D)=>{if(ms(D,ab)<grenze)return;l.push({k,art,z:D+'T'+uhr(ab),b:E+'T'+uhr(Math.min(1439,bis)),...rest})};
  for(const D of tage(T,7)){
   const heute=alle.filter(x=>x.e===D||x.pd===D),ziele=P.s.messListe('d',D).filter(z=>!z.auto&&!z.limit&&!(D===T&&z.ok)),spaet=alle.filter(x=>x.e&&x.e<D&&x.pd!==D);
-  const z=(liste,eins,viele,ohne=!namen)=>liste.length?[{l:liste.slice(0,60),eins,viele,...(ohne?{ohne:true}:{})}]:[],zz=z(ziele.map(x=>n(x,'')),'daily goal','daily goals');
+  /* tag: into this line also belongs what is moved to that day outside, before the page learns of it */
+  const z=(liste,eins,viele,ohne=!namen,tag='')=>liste.length?[{l:liste.slice(0,60),eins,viele,...(ohne?{ohne:true}:{}),...(tag?{tag}:{})}]:[],zz=z(ziele.map(x=>n(x,'')),'daily goal','daily goals');
   const f=min(o('frueh')),a=min(o('abend'));
-  if(wann==='beide'||wann==='frueh'){const t=[...z(heute.map(x=>n(x)),'step for today','steps for today'),...zz,...z(spaet.map(x=>n(x)),'step overdue','steps overdue',true)];if(t.length)dazu('frueh|'+D,'frueh',D,f,f+300,{titel:'Your day',zeilen:t})}
-  if(wann==='beide'||wann==='abend'){const t=[...zz,...z(heute.map(x=>n(x)),'step','steps')];if(t.length)dazu('abend|'+D,'abend',D,a,1439,{titel:'Still open today',zeilen:t})}
+  if(wann==='beide'||wann==='frueh'){const t=[...z(heute.map(x=>n(x)),'step for today','steps for today',!namen,D),...zz,...z(spaet.map(x=>n(x)),'step overdue','steps overdue',true)];if(t.length)dazu('frueh|'+D,'frueh',D,f,f+300,{titel:'Your day',zeilen:t})}
+  if(wann==='beide'||wann==='abend'){const t=[...zz,...z(heute.map(x=>n(x)),'step','steps',!namen,D)];if(t.length)dazu('abend|'+D,'abend',D,a,1439,{titel:'Still open today',zeilen:t})}
   for(const x of alle){
    /* If the phone was off on that day, it still comes up to three days later, but not after the date itself */
    if(x.al&&x.e&&addD(x.e,-x.al)===D)dazu('termin|'+x.id+'|'+x.e,'termin',D,f,1439,{id:x.id,titel:namen?kurz(x.t,120):'Deadline coming up',text:x.e===D?'Due today':'Due on '+P.fDk(x.e),...tu},[x.e,addD(D,3)].sort()[0]);

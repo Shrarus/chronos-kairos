@@ -6,13 +6,15 @@
 .kopf>.bw-knopf{margin-left:auto}
 
 /* The result lies above the bar, within reach of the thumb. It stays until something else is touched. */
-.bw-karte{position:fixed;z-index:8;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + var(--unten,0px));max-width:560px;margin-inline:auto;padding:14px 50px 14px 16px;background:color-mix(in srgb,var(--bg) 96%,#000);border:1px solid var(--line2);border-top:2px solid var(--act);color:var(--ink);font:400 15px/1.45 var(--ft);box-shadow:0 0 0 5px var(--ground)}
+.bw-karte{position:fixed;z-index:8;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:var(--frei-u,calc(10px + var(--unten,0px)));max-width:560px;margin-inline:auto;padding:14px 50px 14px 16px;background:color-mix(in srgb,var(--bg) 96%,#000);border:1px solid var(--line2);border-top:2px solid var(--act);color:var(--ink);font:400 15px/1.45 var(--ft);box-shadow:0 0 0 5px var(--ground)}
 .bw-karte h3{font-size:16px;margin-bottom:3px;color:var(--act)}
 .bw-karte p b{font-variant-numeric:tabular-nums}
 .bw-karte ul{list-style:none;margin:9px 0 0;padding:0;margin-right:-34px;max-height:34vh;overflow-y:auto}
 .bw-karte li{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);min-height:40px;font-size:14px}
 .bw-karte li>:first-child{flex:1;text-align:left;padding-block:7px;overflow-wrap:anywhere}
 .bw-karte li button{font-weight:500}
+/* The whole row belongs to the step in it */
+.bw-karte li{position:relative}.bw-karte li button::after{content:"";position:absolute;inset:0}
 .bw-karte li b{flex:none;max-width:52%;text-align:right;font:500 12px/1.3 var(--fm);color:var(--mut)}
 .bw-karte li b.rot{color:var(--warn)}
 /* A long reason stands on its own line */
@@ -24,13 +26,19 @@
 .bw-karte.hinweis{border-top-color:var(--line2);color:var(--mut)}
 .bw-karte.drin{position:relative;inset:auto;margin:10px 0;max-width:none;box-shadow:none}
 /* Sideways the bar stands on the left */
-@media(max-height:500px) and (max-width:1199px) and (orientation:landscape){.bw-karte:not(.drin){left:calc(var(--hr,68px) + 10px);margin-right:0;max-width:440px}}
+@media(max-height:500px) and (max-width:1199px) and (orientation:landscape){.bw-karte:not(.drin){left:calc(var(--hr,68px) + 10px);margin-right:0;max-width:min(400px,46vw);max-height:calc(100dvh - 20px);overflow-y:auto;padding:10px 46px 12px 14px;font-size:14px;line-height:1.4}
+ .bw-karte.links:not(.drin){margin-inline:0 auto}.bw-karte:not(.drin) ul{max-height:82px;margin-top:6px}.bw-karte:not(.drin) :is(.row,.bw-vt){margin-top:8px}.bw-karte .bw-vt{height:36px}.bw-karte p.mut{margin-top:5px;font-size:13px}}
 @media(prefers-reduced-motion:no-preference){:root[data-mv=an] .bw-karte:not(.drin){animation:bw-auf .24s cubic-bezier(.2,.8,.3,1)}@keyframes bw-auf{from{transform:translateY(22px);opacity:0}}}
 
 /* ==================== In the views (js/motion-views.js) ==================== */
+/* A turning wheel or a loose bar must not make the page wider than the phone */
+@media(max-width:760px),(max-height:500px) and (max-width:1199px){main.w{overflow-x:clip}}
+/* With very large letters long labels at the edge of a chart lean inwards */
+.gross .dx .frueh{transform:none}.gross .dx .spaet{transform:translateX(-100%)}
 /* What the result is about */
-.bw-licht{outline:2px solid var(--act);outline-offset:3px;background-color:color-mix(in srgb,var(--act) 16%,transparent)}
-.pp.bw-licht{outline-offset:2px;border-radius:50%}
+/* A day in the calendar keeps its color, it is the value */
+.bw-licht{outline:2px solid var(--act);outline-offset:3px}.bw-licht:not(.hz,.pp){background-color:color-mix(in srgb,var(--act) 16%,transparent)}
+.pp.bw-licht{outline:0}.pp.bw-licht::before{box-shadow:0 0 0 2.5px var(--act)}
 .hc.bw-licht{outline-offset:0;outline-width:1px}
 g.bw-licht,path.bw-licht{outline:0}
 /* A thrown future on the bar of a goal: earlier throws faint, the last one as a drop */

@@ -56,20 +56,22 @@ public final class Signals extends BroadcastReceiver {
     }
 
     private static void neu(Context c) {
+        Reminders.raeume(c);
         Widgets.alle(c);
         Shell.tatenDa();
     }
 
     /** After a change of the lock or the look, a restart and the like */
     static void allesNeu(Context c) {
+        if (Lock.verdeckt(c)) Reminders.verdecke(c);
         Running.zeig(c);
         Widgets.alle(c);
     }
 
-    /** At midnight the widgets move on to the next day. It does not wake the phone, nobody looks at them then. */
+    /** Shortly after midnight the widgets move on to the next day. It does not wake the phone, nobody looks at them then. */
     static void mitternacht(Context c, boolean an) {
         AlarmManager m = c.getSystemService(AlarmManager.class);
-        if (an) m.set(AlarmManager.RTC, Rules.mitternacht(System.currentTimeMillis(), ZoneId.systemDefault()), Ways.signal(c, TAG, "", "", "", ""));
+        if (an) m.setWindow(AlarmManager.RTC, Rules.mitternacht(System.currentTimeMillis(), ZoneId.systemDefault()), 600_000, Ways.signal(c, TAG, "", "", "", "")); // without a window it could take up to an hour
         else m.cancel(Ways.signal(c, TAG, "", "", "", ""));
     }
 }

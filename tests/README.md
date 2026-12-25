@@ -31,6 +31,7 @@ Only errors and a summary are shown. The exit code is 1 as soon as something fai
 | `input.js` | quick entry and search in English and German: every line of a group must mean the same |
 | `map.js`, `frame.js` | battlefield and the shared frame of the lenses |
 | `faults.js`, `resources.js`, `targeting.js`, `lattice.js`, `chronicle.js` | the five lenses, with small plans whose result was worked out by hand |
+| `motion.js` | shaking, tilting, vibration: the detector with invented sensor values (walking, stairs, driving, putting down must not trigger), places, hint, result card, the numbers behind the shakes worked out by hand, every view with a rich, a tiny and an empty plan, face down |
 | `lens-motion.js` | the lenses in the hand: what a shake calculates, worked out by hand, that it never changes the plan, sheet, tilt, the version without motion, labels, frame time |
 | `maths.js`, `resources-maths.js` | calculations without a browser |
 | `look.js` | three looks: width, contrast, motion |

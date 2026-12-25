@@ -24,10 +24,16 @@ const dann=(ms,f)=>{const z=zug,v=P.S.v;setTimeout(()=>{if(z===zug&&P.S.v===v)f(
 const halt=(e,kf,ms,prop='translate',opt={})=>{const a=e.animate(ruhig()?[kf[kf.length-1],kf[kf.length-1]]:kf,{duration:ruhig()?1:ms,easing:'ease-out',fill:'both',...opt});HALT.push({a,e,prop});return a};
 function dunkel(){for(const e of $$('.bw-licht'))e.classList.remove('bw-licht');for(const e of $$('.bw-weg'))e.remove();
  for(const{a,e,prop}of HALT.splice(0)){const j=getComputedStyle(e)[prop];a.cancel();if(!ruhig()&&e.isConnected)e.animate([{[prop]:j},{}],{duration:340,easing:'ease-in-out'})}}
-/* Lights elements and brings the first one into the upper part, so that the card does not cover it */
-function licht(l,holen=true){l=[...l].filter(Boolean);for(const e of l)e.classList.add('bw-licht');if(!l.length||!holen)return;const r=l[0].getBoundingClientRect(),ob=innerHeight<520?70:120;
- if(r.top<ob||r.bottom>innerHeight*.52)scrollBy({top:r.top-ob-innerHeight*.06,behavior:ruhig()?'auto':'smooth'})}
-const zeig=(o,l,holen)=>{const m=M.ergebnis({...o,zu:dunkel});if(l)licht(l,holen);M.spuere('gut');return m};
+/* Brings an element between the head and the line unten, so that the card does not cover what it talks about. At the end of a page it gets room to scroll. What scrolls sideways, like the calendar of the last year, is brought into view as well. */
+function hole(e,unten=innerHeight*.45){if(!e)return;
+ for(let p=e.parentElement;p&&p!==V();p=p.parentElement)if(p.scrollWidth>p.clientWidth+4&&/auto|scroll/.test(getComputedStyle(p).overflowX)){const a=p.getBoundingClientRect(),b=e.getBoundingClientRect();if(b.width<a.width&&(b.left<a.left+4||b.right>a.right-4))p.scrollBy({left:b.left-a.left-(a.width-b.width)/2,behavior:ruhig()?'auto':'smooth'})}
+ const r=e.getBoundingClientRect(),ob=innerHeight<520?62:112;if(r.top>=ob-6&&(r.bottom<=unten||r.top<ob+40))return;
+ const w=r.top-ob-Math.max(8,Math.min(40,(unten-ob-r.height)/2)),D=document.documentElement,fehlt=w-(D.scrollHeight-innerHeight-scrollY);if(fehlt>0){const p=document.createElement('div');p.className='bw-weg';p.style.cssText=`height:${Math.ceil(fehlt)}px;flex:none;order:99`;V().after(p)}
+ scrollBy({top:w,behavior:ruhig()?'auto':'smooth'})}
+const licht=l=>{for(const e of l)e.classList.add('bw-licht')};
+/* Sideways the card takes one half of the screen, the other one belongs to what it talks about (links: the right half is needed) */
+const quer=()=>innerHeight<520&&innerWidth>innerHeight;
+const zeig=(o,l,holen=true)=>{l=(l||[]).filter(Boolean);const r=l[0]?.getBoundingClientRect(),m=M.ergebnis({...o,cls:quer()&&(o.links||r&&r.width<innerWidth*.5&&r.left+r.width/2>innerWidth*.54)?'links':'',zu:dunkel});licht(l);if(holen&&l.length)hole(l[0],m.el.getBoundingClientRect().top-12);M.spuere('gut');return m};
 const ZEILE='.r,.hz-wc,.tl,.mm-rk,.bd-qk,.st-zl,.st-kn,.cd,.bd-kz,.ms-z,.tafel,article,tr,li',zeile=id=>{for(const e of $$(`#view [data-ed="${CSS.escape(id)}"],#view [data-id="${CSS.escape(id)}"]`))if(e.offsetParent){const z=e.closest(ZEILE);return z&&V().contains(z)?z:e}return null};
 const ruettle=(q,k)=>P.chart.loese($$(q),k);
 /* A shake in a view always starts with a clean table */
@@ -48,9 +54,9 @@ sicht('heute','Another step','Suggests a step that fits into the hours left toda
 
 /* ==================== Everything else ====================
    With a chart: its bars, dots and lines come loose, settle exactly where they were, and the value that stands out most is lit, with its number (P.chart.auffallend). Without a chart: a step for now. */
-const bild=()=>!!$('#view [data-ch],#view .heat');
+const bild=()=>!!$('#view [data-ch],#view .heat'),FERN=new Set(['ki','ki-verbindung','google'])/* a chat and connections: nothing to shake there */;
 function abstehend(k){const q=bild()&&P.chart.schuettle(V());if(!q)return jetzt(k);nach(P.chart.loese(q.teile,k),()=>zeig({titel:'What stands out',satz:q.satz},[q.el]))}
-sicht('*',()=>bild()?'What stands out':'A step for now',()=>bild()?'Loosens the chart in the middle of the screen and lights the value that stands out most.':'Suggests a step that fits into the hours left today, with the reason.',abstehend,{gilt:()=>bild()||P.open().length>0});
+sicht('*',()=>bild()?'What stands out':'A step for now',()=>bild()?'Loosens the chart in the middle of the screen and lights the value that stands out most.':'Suggests a step that fits into the hours left today, with the reason.',abstehend,{gilt:()=>!FERN.has(P.S.v)&&(bild()||P.open().length>0)});
 
 /* ==================== Water: Week and Workload ==================== */
 /* The level sloshes and comes to rest at the new height, in percent of the bar */
@@ -66,7 +72,7 @@ function ebne(){
  return{F,mv}}
 sicht('woche','Level the days','The hours of the days even out like water. You see which steps would have to move, nothing moves by itself.',k=>{
  const{F,mv}=ebne(),zuviel=F.filter(f=>f.v-f.da>.25),n=mv.length,w=D=>fDw(D).split(' ')[0];
- for(const f of F){const i=$('.led i',f.e),von=parseFloat(i?.style.width)||0;if(i)wasser(i,von,f.da?clamp(f.v/f.da*100,0,100):f.v?100:0,k)}
+ hole(F[0].e);for(const f of F){const i=$('.led i',f.e),von=parseFloat(i?.style.width)||0;if(i)wasser(i,von,f.da?clamp(f.v/f.da*100,0,100):f.v?100:0,k)}
  nach(1500,()=>{const reste=zuviel.length?`Still too full: ${und(zuviel.slice(0,3).map(f=>`${w(f.D)} by ${std(f.v-f.da)}`))}.`:'Then no day is too full.',frei=[...F].sort((a,b)=>(b.da-b.v)-(a.da-a.v))[0];
   if(n)return zeig({titel:'Levelled',satz:`${n===1?'One step':fN(n)+' steps'} could go to other days of this week, ${std(sum(mv,m=>m.h))} in all. ${reste}`,punkte:mv.slice(0,6).map(m=>({id:m.x.id,text:m.x.t,wert:`${std(m.h)}, ${w(m.von)} to ${w(m.nach)}`})),
    knoepfe:P.rw?[{text:n===1?'Move this step':`Move these ${n} steps`,los:()=>P.save(mv.map(m=>[m.x.id,{...m.x,pd:m.nach,ph:''}]),n===1?`Step moved to ${fDw(mv[0].nach)}`:`${n} steps moved to other days`)}]:[]},F.filter(f=>mv.some(m=>m.nach===f.D)).map(f=>f.e));
@@ -74,7 +80,7 @@ sicht('woche','Level the days','The hours of the days even out like water. You s
   zeig({titel:'Level',satz:`No day of this week is too full. ${frei&&frei.da-frei.v>.05?`The most room is on ${tag(frei.D)}: ${std(frei.da-frei.v)}.`:'None has room left either.'}`},frei?[frei.e]:[])})},{gilt:()=>P.open().length>0&&!!$('#view .hz-wt[data-w]')});
 /* Workload. The same with whole weeks: how many weeks stop being too full if steps with slack move by whole weeks (the calculation of “Level the workload”, with its limits). */
 sicht('auslastung','Level the weeks','The hours of the weeks even out like water. You see how many full weeks could be relieved by moving steps with slack.',k=>{
- const G=P.mod.strategie,g=P.memo('bw-glatt',()=>G.glaette()),n=g.mv.length;let ms=0;
+ const G=P.mod.strategie,g=P.memo('bw-glatt',()=>G.glaette()),n=g.mv.length;let ms=0;hole($('#view .st-ar')||$('#view .au-bs')||$('#view [data-ch]'));
  for(const e of $$('#view .st-ar .st-ab>span')){const v=parseFloat(e.style.width)||0;wasser(e,v,v,k);ms=1500}
  nach(ms||ruettle('#view [data-ch] .sl,#view .au-bs i,#view .au-bs em',k),()=>{const voll=$$('#view .st-az.voll').slice(0,3),r=G.lastJetzt(),wk=z=>r.kum[z.b+1]-r.kum[z.a],grenze=P.opt('auslastung.grenze')/100,erste=G.zeitraeume('w',Math.ceil(r.bis/7)+2).find(z=>G.imZr(r.ges,z)>wk(z)*grenze+.5);
   if(n)return zeig({titel:'Levelled',satz:`${pl(g.vorher,'week is','weeks are')} too full${erste?`, ${g.vorher>1?'the first is ':''}the week of ${fD(erste.v)}`:''}. If ${n===1?'one step moves':fN(n)+' steps move'} by whole weeks, ${g.nachher?`${g.nachher} ${g.nachher===1?'is':'are'} left`:'none is left'}. Fixed dates and the ends of goals stay as they are.`,
@@ -90,7 +96,7 @@ const WURF=new WeakMap();
 function zukunft(k,n=1){
  const G=P.mod.strategie,r=P.S.v==='szenarien'?G.rechne(G.saub(P.S.stSz)):G.rechne(),LANG=G.kern.LANG,Z=r.ziele,E=r.m.ende,dat=d=>G.kern.dat(G.lage().t0+d),spaet=(g,i)=>!(g.soll>=0&&E[g.i][i]<=Math.max(g.soll,6)),mit=Z.filter(g=>g.soll!==null);if(!Z.length)return jetzt(k);
  let w=WURF.get(r);if(!w)WURF.set(r,w=[]);if(w.length+n>r.R)w.length=0;const da=new Set(w);while(n--){let i;do i=Math.floor(Math.random()*r.R);while(da.has(i));da.add(i);w.push(i)}
- const i=w[w.length-1],ende=P.memo('bw-ende'+JSON.stringify(r.z),()=>Array.from({length:r.R},(_,q)=>Math.max(...Z.map(g=>E[g.i][q])))),so=[...ende].sort((a,b)=>a-b),sk=parseInt($('#view .st-ax span')?.textContent)||52;let ms=0;
+ const i=w[w.length-1],ende=P.memo('bw-ende'+JSON.stringify(r.z),()=>Array.from({length:r.R},(_,q)=>Math.max(...Z.map(g=>E[g.i][q])))),so=[...ende].sort((a,b)=>a-b),sk=parseInt($('#view .st-ax span')?.textContent)||52;let ms=0;hole($('#view .st-zb')?.closest('.st-zl'));
  for(const g of mit){const b=$$(`#view .st-zl [data-id="${CSS.escape(g.id)}"],#view .st-zl [data-ed="${CSS.escape(g.id)}"]`)[0]?.closest('.st-zl')?.querySelector('.st-zb');if(!b)continue;
   for(const q of w.slice(-40)){const x=clamp(50+(E[g.i][q]-g.soll)/7/sk*50,1,99),e=document.createElement('i');e.className='bw-weg bw-wurf'+(q===i?' neu':'');e.style.left=x+'%';b.append(e);
    if(q===i&&!ruhig()){ms=1250;const d=b.clientWidth*(50-x)/100;e.animate([{translate:`${d}px -46px`,opacity:0},{translate:`${d*.7}px 0`,opacity:1,offset:.34,easing:'ease-out'},{translate:`${d*.35}px -13px`,offset:.52,easing:'ease-in'},{translate:`${d*.1}px 0`,offset:.72,easing:'ease-out'},{translate:`${d*.03}px -4px`,offset:.86},{translate:'0 0'}],{duration:900+Math.random()*300,easing:'ease-in'})}}}
@@ -99,25 +105,27 @@ function zukunft(k,n=1){
   /* Outline: all runs. Filled: the throws so far, on the scale of the outline as soon as there are enough */
   const lo=so[Math.floor(r.R*.01)],hi=Math.max(lo+14,so[Math.ceil(r.R*.99)-1]),B=16,fach=d=>clamp(Math.floor((d-lo)/(hi-lo)*B),0,B-1),A=new Array(B).fill(0),C=new Array(B).fill(0);for(const d of ende)A[fach(d)]++;for(const q of w)C[fach(ende[q])]++;const mx=Math.max(...A),sc=Math.max(5,w.length*mx/r.R,...C);
   const schlimm=mit.filter(g=>spaet(g,i)).sort((p,q)=>(E[q.i][i]-q.soll)-(E[p.i][i]-p.soll)).slice(0,3);
-  zeig({titel:'One possible future',satz:`${fern?'In this one, not everything gets done within ten years.':`In this one, everything is done on ${fD(dat(ende[i]))}.`} ${mit.length?`${gut?fN(gut):'None'} of ${pl(mit.length,'goal','goals')} ${gut<2?'is':'are'} on time.`:'No goal has a deadline.'}`,
+  zeig({links:true,titel:'One possible future',satz:`${fern?'In this one, not everything gets done within ten years.':`In this one, everything is done on ${fD(dat(ende[i]))}.`} ${mit.length?`${gut?fN(gut):'None'} of ${pl(mit.length,'goal','goals')} ${gut<2?'is':'are'} on time.`:'No goal has a deadline.'}`,
    html:h`<div class="bw-vt" aria-hidden="true">${A.map((v,q)=>h`<i class="${q===fach(ende[i])?'neu':''}"><s style="height:${Math.round(v/mx*100)}%"></s><u style="height:${Math.round(C[q]/sc*100)}%"></u></i>`)}</div><p class="bw-vx" aria-hidden="true"><span>${lo>=LANG?'':P.fMon(dat(lo))}</span><span>${hi>=LANG?'10 years or more':P.fMon(dat(hi))+(so[r.R-1]>hi?' or later':'')}</span></p><p class="mut">${w.length===1?`One of ${fN(r.R)} calculated futures. The outline shows all of them.`:`${fN(w.length)} thrown so far, done between ${wann(a)} and ${wann(z)}. The outline shows all ${fN(r.R)}.`}</p>`,
    punkte:schlimm.map(g=>({id:g.id,text:g.x.t,wert:E[g.i][i]>=LANG?'more than ten years':dauer(E[g.i][i]-g.soll)+' late',rot:true})),knoepfe:[nochmal('Throw another one'),{text:'Throw 20',los(){zug++;dunkel();zukunft(.6,20)}}]},[])})}
 const ZK=['Throw a future','Takes one of the calculated futures at random and shows when each goal is done in it. Every shake throws another one, and the throws add up to a distribution.',k=>zukunft(k),{gilt:()=>P.open().length>0}];
 for(const v of ['prognose','szenarien','termincheck'])sicht(v,...ZK);
 
 /* ==================== Matrix ====================
-   Points that cover each other move apart and get their names, as far as there is room. The sentence counts the first field of the list below, in “Important and urgent” that is “Do now”. */
-sicht('matrix','Spread the points','Points that cover each other move apart and get their names. The sentence says what stands in the most important field.',k=>{
+   At rest the view already keeps the points apart, just enough to hit each one (js/mod-minmax.js). A shake lets them fall back to where they really are, then they spring farther apart and get their names,
+   as far as there is room. The sentence says how many share a place, and counts the first field of the list below, in “Important and urgent” that is “Do now”. */
+sicht('matrix','Spread the points','The points fall to their real place, spring apart and get their names. The sentence says what stands in the most important field.',k=>{
  const F=$('#view .pwf'),A=F?$$('.pp',F):[];if(!A.length)return jetzt(k);const R=F.getBoundingClientRect(),W=R.width,H=R.height,ab=$('#view .mm-ml section'),vorn=new Set($$('.mm-mk',ab||V()).map(e=>e.dataset.id));
- const p=A.map(e=>{const r=e.getBoundingClientRect(),x=r.left-R.left+r.width/2,y=r.top-R.top+r.height/2;return{e,x,y,x0:x,y0:y,b:r.width,id:e.dataset.id}}),nah=p.filter((a,i)=>p.some((b,j)=>i!==j&&Math.hypot(a.x-b.x,a.y-b.y)<a.b*.9)).length;
- for(let t=0;t<80;t++)for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){const a=p[i],b=p[j],s=(a.b+b.b)/2+6;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=s)continue;if(d<.5){dx=Math.cos(i*2.4+j);dy=Math.sin(i*2.4+j);d=1}const m=(s-d)/2*.6;a.x=clamp(a.x-dx/d*m,a.b/2,W-a.b/2);a.y=clamp(a.y-dy/d*m,a.b/2+16,H-a.b/2-16);b.x=clamp(b.x+dx/d*m,b.b/2,W-b.b/2);b.y=clamp(b.y+dy/d*m,b.b/2+16,H-b.b/2-16)}
- p.forEach((q,i)=>{const dx=q.x-q.x0,dy=q.y-q.y0,w=(10+16*k),a=i*2.4;halt(q.e,[{translate:'0 0'},{translate:`${(Math.cos(a)*w).toFixed(1)}px ${(Math.sin(a)*w).toFixed(1)}px`,offset:.25},{translate:`${(dx*1.3-Math.cos(a)*w*.4).toFixed(1)}px ${(dy*1.3-Math.sin(a)*w*.4).toFixed(1)}px`,offset:.55},{translate:`${dx.toFixed(1)}px ${dy.toFixed(1)}px`}],1000)});
- nach(1050,()=>{const belegt=p.map(q=>[q.x-q.b/2,q.y-q.b/2,q.x+q.b/2,q.y+q.b/2]);
+ const p=A.map(e=>{const r=e.getBoundingClientRect(),[vx=0,vy=0]=getComputedStyle(e).translate.split(' ').map(v=>parseFloat(v)||0),x=r.left-R.left+r.width/2,y=r.top-R.top+r.height/2;return{e,x,y,vx,vy,x0:x-vx,y0:y-vy,b:parseFloat(getComputedStyle(e,'::before').width)||r.width,id:e.dataset.id}}),nah=p.filter((a,i)=>p.some((b,j)=>i!==j&&Math.hypot(a.x0-b.x0,a.y0-b.y0)<(a.b+b.b)*.45)).length;
+ /* Whoever stands at the edge cannot give way there, so its neighbour gets pushed again in the next round */
+ for(let t=0;t<260;t++)for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){const a=p[i],b=p[j],s=(a.b+b.b)/2+12;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=s)continue;if(d<.5){dx=Math.cos(i*2.4+j);dy=Math.sin(i*2.4+j);d=1}const m=(s-d)/2*.6;a.x=clamp(a.x-dx/d*m,a.b/2,W-a.b/2);a.y=clamp(a.y-dy/d*m,a.b/2+16,H-a.b/2-16);b.x=clamp(b.x+dx/d*m,b.b/2,W-b.b/2);b.y=clamp(b.y+dy/d*m,b.b/2+16,H-b.b/2-16)}
+ p.forEach((q,i)=>{const dx=q.x-q.x0,dy=q.y-q.y0,w=(10+16*k),a=i*2.4;halt(q.e,[{translate:`${q.vx}px ${q.vy}px`},{translate:`${(q.vx+Math.cos(a)*w).toFixed(1)}px ${(q.vy+Math.sin(a)*w).toFixed(1)}px`,offset:.2},{translate:'0 0',offset:.45},{translate:'0 0',offset:.58},{translate:`${(dx*1.18).toFixed(1)}px ${(dy*1.18).toFixed(1)}px`,offset:.82},{translate:`${dx.toFixed(1)}px ${dy.toFixed(1)}px`}],1300)});
+ nach(1350,()=>{const belegt=p.map(q=>[q.x-q.b/2,q.y-q.b/2,q.x+q.b/2,q.y+q.b/2]);
   for(const q of [...p].sort((a,b)=>vorn.has(b.id)-vorn.has(a.id))){const x=it(q.id);if(!x)continue;const e=document.createElement('span');e.className='bw-weg bw-schild'+(vorn.has(q.id)?' vorn':'');e.textContent=kurz(x.t,18);e.setAttribute('aria-hidden','true');F.append(e);const w=e.offsetWidth,hh=e.offsetHeight,g=q.b/2+3;
    const frei=[[q.x+g,q.y-hh/2],[q.x-g-w,q.y-hh/2],[q.x-w/2,q.y-g-hh],[q.x-w/2,q.y+g],[q.x-w+q.b/2,q.y-g-hh],[q.x-w+q.b/2,q.y+g]].find(([a,b])=>a>=1&&b>=1&&a+w<=W-1&&b+hh<=H-1&&!belegt.some(r=>a<r[2]&&a+w>r[0]&&b<r[3]&&b+hh>r[1]));
    if(!frei){e.remove();continue}e.style.left=frei[0]+'px';e.style.top=frei[1]+'px';belegt.push([frei[0],frei[1],frei[0]+w,frei[1]+hh])}
   const name=ab?$('h3',ab).firstChild.textContent.trim():'',l=[...vorn].map(it).filter(Boolean);
-  zeig({titel:'Spread out',satz:`${nah?`${pl(nah,'point','points')} covered each other. `:''}“${name}” holds ${l.length} of ${p.length}${l.length?`, first ${zt(l[0])}, ${frist(l[0])}`:''}.`,punkte:l.slice(0,4).map(x=>({id:x.id,text:x.t,wert:frist(x),rot:P.late(x)}))},p.filter(q=>vorn.has(q.id)).map(q=>q.e),false);if(R.top<90||R.top>innerHeight*.3)scrollBy({top:R.top-130,behavior:ruhig()?'auto':'smooth'})})});
+  zeig({titel:'Spread out',satz:`${nah?`${fN(nah)} points share a place with another one. `:''}“${name}” holds ${l.length} of ${p.length}${l.length?`, first ${zt(l[0])}, ${frist(l[0])}`:''}.`,punkte:l.slice(0,4).map(x=>({id:x.id,text:x.t,wert:frist(x),rot:P.late(x)}))},p.filter(q=>vorn.has(q.id)).map(q=>q.e),false);const o=quer()?14:130;if(quer()||R.top<90||R.top>innerHeight*.3)scrollBy({top:R.top-o,behavior:ruhig()?'auto':'smooth'})})});
 
 /* ==================== Ranking and Duels ==================== */
 /* Ranking. Two neighbours whose scores are almost the same: here the order says little, and a duel would decide. Every shake shows the next closest pair among the first 25. */
@@ -148,7 +156,7 @@ function faellt(k){
   alle.slice(0,n*5).forEach((x,i)=>{const e=document.createElement('span'),q=zeile(x.id),r=(q&&$$(`[data-ed="${CSS.escape(x.id)}"]`,V())[0]||q)?.getBoundingClientRect(),da=r&&r.top>60&&r.top<Hh-60;e.style.cssText=String(P.col(x));e.textContent=kurz(x.t,22);e.style.width=b+'px';
    const s=i%n,zl=Math.floor(i/n),zx=s*(b+8),zy=Hh-30*(zl+1),vx=da?clamp(r.left-10,0,W-b)-zx:(Math.random()-.5)*50,vy=(da?r.top:-40-Math.random()*80)-zy,dr=(Math.random()-.5)*26;e.style.left=zx+'px';e.style.top=zy+'px';O.append(e);
    e.animate([{translate:`${vx}px ${vy}px`,rotate:'0deg',opacity:da?.2:1},{translate:`${vx*.5}px ${vy*.86}px`,rotate:dr+'deg',opacity:1,offset:.2,easing:'cubic-bezier(.5,0,1,.6)'},{translate:'0 0',rotate:dr*.3+'deg',offset:.66,easing:'ease-out'},{translate:`0 ${-16-10*k}px`,rotate:-dr*.12+'deg',offset:.8,easing:'ease-in'},{translate:'0 0',rotate:'0deg'}],{duration:850+Math.random()*250,delay:Math.min(400,i*28),fill:'both'})})}
- nach(ms,()=>{const tagE=D&&$(`#view .bd-hz[data-w="${D}"]`),platz=D?`The next day with room is ${tag(D)}, with ${std(frei)} free.`:'No day of the next 90 has room.',std0=sum(alle,rest),oh=alle.filter(x=>!x.h).length;
+ nach(ms,()=>{const tagE=D&&$(`#view :is(.bd-hz,td)[data-w="${D}"]`),platz=D?`The next day with room is ${tag(D)}, with ${std(frei)} free.`:'No day of the next 90 has room.',std0=sum(alle,rest),oh=alle.filter(x=>!x.h).length;
   const fall=$('.bw-fall');if(fall&&!ruhig()){fall.classList.remove('bw-weg');fall.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'}).onfinish=()=>fall.remove()}
   if(!alle.length)return zeig({titel:'Nothing fell',satz:`Nothing is overdue${teil}, and every open step has a date. ${platz}`},[tagE]);
   const te=[sp.length&&`${pl(sp.length,'step is','steps are')} overdue`,ohne.length&&`${pl(ohne.length,'step has','steps have')} no date`].filter(Boolean);
@@ -165,11 +173,11 @@ sicht('gedankenkarte','Rearrange','The branches sort themselves: by the next dea
  /* Value of a branch: its own entry, or the best one below it for the areas */
  const w=li=>{const x=it(id(li));if(x)return wert(x);return[...li.querySelectorAll(':scope>ul>li')].map(w).sort(vgl)[0]??wert({})};
  const ordne=ul=>{const l=[...ul.children].filter(e=>e.matches('li'));if(l.length<2){for(const e of l){const u=e.querySelector(':scope>ul');if(u)ordne(u)}return}
-  const r=l.map(e=>e.getBoundingClientRect()),g=l.map((e,i)=>i+1<l.length?r[i+1].top-r[i].top:r[i].height),v=l.map((e,i)=>({e,i,w:it(id(e))||e.querySelector(':scope>ul')?w(e):null})),s=[...v].sort((a,b)=>vgl(a.w,b.w)||a.i-b.i);let y=r[0].top;
-  s.forEach((z,n)=>{const d=y-r[z.i].top;y+=g[z.i];halt(z.e,[{translate:'0 0'},{translate:`${(n%2?1:-1)*(8+10*k)}px ${d*.2}px`,offset:.25},{translate:`0 ${d*1.04}px`,offset:.8},{translate:`0 ${d}px`}],1100,'translate',{easing:'ease-in-out'});const x=it(id(z.e));if(x&&!x.p)alle.push({x,w:z.w,e:z.e})});
+  const r=l.map(e=>e.getBoundingClientRect()),luft=Math.max(0,r[1].top-r[0].bottom),v=l.map((e,i)=>({e,i,w:it(id(e))||e.querySelector(':scope>ul')?w(e):null})),s=[...v].sort((a,b)=>vgl(a.w,b.w)||a.i-b.i);let y=r[0].top;
+  s.forEach((z,n)=>{const d=y-r[z.i].top;y+=r[z.i].height+luft;halt(z.e,[{translate:'0 0'},{translate:`${(n%2?1:-1)*(8+10*k)}px ${d*.2}px`,offset:.25},{translate:`0 ${d*1.04}px`,offset:.8},{translate:`0 ${d}px`}],1100,'translate',{easing:'ease-in-out'});const x=it(id(z.e));if(x&&!x.p)alle.push({x,w:z.w,e:z.e})});
   for(const e of l){const u=e.querySelector(':scope>ul');if(u)ordne(u)}};
  ordne(U);alle.sort((a,b)=>vgl(a.w,b.w));
- nach(1150,()=>{const a=alle[0];zeig({titel:'Sorted '+name,satz:a?`${zt(a.x)} comes first: ${text(a.x,a.w)}. Closing this card brings back the order of the plan.`:'There is only one branch to sort.',punkte:alle.slice(0,4).map(z=>({id:z.x.id,text:z.x.t,wert:text(z.x,z.w).replace('next deadline ',''),rot:ordNr===0&&z.w<today()}))},a?[$('.bd-gt',a.e)]:[])})});
+ nach(1150,()=>{const a=alle[0];zeig({titel:'Sorted '+name,satz:a?`${zt(a.x)} comes first: ${text(a.x,a.w)}. Closing this card brings back the order of the plan.`:'There is only one branch to sort.',punkte:alle.slice(0,4).map(z=>({id:z.x.id,text:z.x.t,wert:text(z.x,z.w).replace('next deadline ',''),rot:ordNr===0&&z.w<today()}))},a?[$('.bd-gt',a.e).parentElement]:[])})});
 
 /* ==================== Correlations ====================
    Another finding for the chosen measure, exactly as calculated in the view: sentence, strength and the comparison in numbers. */
@@ -202,7 +210,7 @@ sicht('ablauf','What holds up the most','Lights the step that the most others wa
  const N=new Map();for(const x of P.open())for(const y of P.s.blockiert(x))(N.get(y.id)||N.set(y.id,[]).get(y.id)).push(x);
  const kette=id=>{const s=new Set(),l=[id];while(l.length)for(const y of N.get(l.shift())||[])if(!s.has(y.id)&&y.id!==id){s.add(y.id);l.push(y.id)}return[...s].map(it)},A=[...N.keys()].map(it).filter(x=>x&&x.st!=='fertig').map(x=>({x,id:x.id,f:kette(x.id)})).sort((a,b)=>b.f.length-a.f.length||(a.x.e||'9').localeCompare(b.x.e||'9'));if(!A.length)return jetzt(k);
  nach(ruettle('#view .st-kn',k),()=>{const q=reihum('ablauf',A),e=$$('#view .st-kn'),da=id=>e.find(n=>n.dataset.id===id),l=q.f.map(x=>da(x.id)).filter(Boolean);
-  zeig({titel:'Holds up the most',satz:`${pl(q.f.length,'step waits','steps wait')} for ${zt(q.x)}, directly or through others: ${std(sum(q.f,rest))} in all. It is ${q.x.st==='laeuft'?'in progress':'open'}, ${frist(q.x)}.`,punkte:q.f.slice(0,4).map(x=>({id:x.id,text:x.t,wert:frist(x),rot:P.late(x)})),knoepfe:P.isLeaf(q.x)&&!P.s.blockiert(q.x).length?[...heuteK(q.x),zeigen(q.x)]:[zeigen(q.x)]},[da(q.id)]);
+  zeig({titel:'Holds up the most',satz:`${pl(q.f.length,'step waits','steps wait')} for ${zt(q.x)}, directly or through others: ${std(sum(q.f,rest))} in all. It is ${q.x.st==='laeuft'?'in progress':'open'}, ${frist(q.x)}.`,punkte:q.f.slice(0,4).map(x=>({id:x.id,text:x.t,wert:frist(x),rot:P.late(x)})),knoepfe:P.isLeaf(q.x)&&!P.s.blockiert(q.x).length?[...heuteK(q.x),zeigen(q.x)]:[zeigen(q.x)]},[da(q.id)||l[0]]);
   l.slice(0,12).forEach((n,i)=>nach(260+i*140,()=>n.classList.add('bw-licht')))})},{gilt:()=>P.open().length>0});
 
 /* ==================== Goals ====================

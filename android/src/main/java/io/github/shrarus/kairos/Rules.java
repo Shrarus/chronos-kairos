@@ -190,6 +190,18 @@ final class Rules {
         }
     }
 
+    /** The step in the name of a reminder: plan|ID|day|time or termin|ID|day. Empty for all others. */
+    static String schrittAus(String marke) {
+        String[] t = marke == null ? new String[0] : marke.split("\\|");
+        return t.length > 2 && (t[0].equals("plan") || t[0].equals("termin")) && istSchritt(t[1]) ? t[1] : "";
+    }
+
+    /** After what was done with a step outside: is there still something to remind of today? Moved to tomorrow counts only on the day on which that happened. */
+    static boolean nochOffen(String art, String tag, String heute) { return art.isEmpty() || art.equals("offen") || art.equals("morgen") && !heute.equals(tag); }
+
+    /** Two days as the page writes them: does the second one follow the first? */
+    static boolean amTagDanach(String tag, String danach) { return istTag(tag) && istTag(danach) && LocalDate.parse(tag).plusDays(1).equals(LocalDate.parse(danach)); }
+
     /** Shortly after the next midnight */
     static long mitternacht(long jetzt, ZoneId zone) {
         return java.time.Instant.ofEpochMilli(jetzt).atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() + 5000;

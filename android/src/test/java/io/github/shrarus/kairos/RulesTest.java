@@ -140,6 +140,29 @@ public class RulesTest {
     }
 
     @Test
+    public void schrittInDerErinnerung() {
+        assertEquals("e-1", Rules.schrittAus("plan|e-1|2027-09-15|09:30"));
+        assertEquals("e-1", Rules.schrittAus("termin|e-1|2027-09-15"));
+        for (String m : new String[] {null, "", "lauf", "pomo", "frueh|2027-09-15", "plan|a b|2027-09-15|09:30", "plan||x"}) assertEquals("", Rules.schrittAus(m));
+    }
+
+    @Test
+    public void nochOffen() {
+        assertTrue(Rules.nochOffen("offen", "2027-09-15", "2027-09-15"));
+        assertFalse(Rules.nochOffen("fertig", "2027-09-14", "2027-09-15"));
+        assertFalse(Rules.nochOffen("morgen", "2027-09-15", "2027-09-15"));
+        assertTrue(Rules.nochOffen("morgen", "2027-09-14", "2027-09-15")); // its deadline still has to be announced
+    }
+
+    @Test
+    public void tagDanach() {
+        assertTrue(Rules.amTagDanach("2027-12-31", "2028-01-01"));
+        assertTrue(Rules.amTagDanach("2028-02-28", "2028-02-29"));
+        for (String[] t : new String[][] {{"2027-09-15", "2027-09-15"}, {"2027-09-15", "2027-09-17"}, {"2027-09-15", "2027-09-14"}, {"", "2027-09-15"}, {null, null}, {"2027-02-29", "2027-03-01"}})
+            assertFalse(Rules.amTagDanach(t[0], t[1]));
+    }
+
+    @Test
     public void naechsterTagImWidget() {
         int kopf = Rules.dannKopf(1), zeile = Rules.dannZeile(1);
         assertEquals(0, Rules.dannZeilen(kopf + zeile - 1, 5, 1)); // a heading alone says nothing

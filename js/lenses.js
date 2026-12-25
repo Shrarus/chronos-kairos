@@ -33,7 +33,7 @@ function kontext(){
 
 /* ==================== Registration and structure points ==================== */
 function dazu(l){L.set(l.id,l);malen();
- if(l.schuettle)P.mod.motion?.dazu({ort:'linse:'+l.id,name:l.stoss.name,text:l.stoss.text,schuettel:(kraft,{quelle})=>schuettle(kraft,quelle),neige:()=>{O.neigt=performance.now()+260;lauf()},hinweis:tipp,gilt:()=>!!O.m&&!O.m.fehler&&l.stoss.gilt?.(O.m,O.k)!==false})}
+ if(l.schuettle)P.mod.motion?.dazu({ort:'linse:'+l.id,name:l.stoss.name,text:l.stoss.text,schuettel:(kraft,{quelle})=>schuettle(kraft,quelle),neige:()=>{O.neigt=performance.now()+260;lauf()},hinweis:tipp,gilt:()=>/* A lens that was replaced stays registered: it must not judge the model of the new one */O.offen===l&&!!O.m&&!O.m.fehler&&l.stoss.gilt?.(O.m,O.k)!==false})}
 const da=()=>REIHE.map(id=>L.get(id)).filter(Boolean);
 const farbe=l=>typeof l.farbe==='function'?l.farbe(Look.f):Look.f[l.farbe||'a'];
 function malen(){
@@ -64,7 +64,7 @@ const malLauf=()=>{if(!mraf)mraf=Look.spaeter(malSchleife,0)};
 function auf(id,knopf){
  const l=L.get(id);if(!l||feld.hidden)return;const war=O.offen;if(war?.ende)try{war.ende(O.m)}catch(_){}
  const r=(knopf||male).getBoundingClientRect();
- O.offen=l;O.wahl=O.hover=O.e=O.fest=O.tipp=null;O.n=0;O.zx=O.zy=O.sx=O.sy=0;O.zz=1;O.k0='';O.takt=l.takt||40;
+ O.offen=l;O.m=O.wahl=O.hover=O.e=O.fest=O.tipp=null;O.n=0;O.zx=O.zy=O.sx=O.sy=0;O.zz=1;O.k0='';O.takt=l.takt||40;
  zone.classList.add('linse');zone.dataset.linse=id;zone.classList.remove('oculus');document.body.classList.add('linsenblick');
  flaeche.hidden=tafel.hidden=false;for(const b of male.querySelectorAll('.mal')){b.style.left=b.style.top='';b.setAttribute('aria-pressed',String(b.dataset.linse===id))}
  if(!war){O.flug=true}else O.flug=false;

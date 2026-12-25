@@ -15,7 +15,7 @@ let L={look:'arkan',mv:!RM.matches};try{Object.assign(L,JSON.parse(localStorage.
 if(!LOOKS.includes(L.look))L.look='arkan';
 /* Shared clock: rain, map, eye and lenses draw at the same moments, in between the browser rests. On the phone the grid is coarser,
    and if nothing is touched for a while there are fewer frames. That saves battery. Look.spaeter(f,ms) calls f(time) after ms at the earliest, Look.halt(x) cancels it. */
-const HANDY=matchMedia('(pointer:coarse),(max-width:760px)');let wach=performance.now();
+const HANDY=matchMedia('(pointer:coarse),(max-width:760px),(max-height:500px) and (max-width:1199px)');let wach=performance.now();
 for(const e of['pointerdown','pointermove','keydown','wheel','scroll'])addEventListener(e,()=>{wach=performance.now()},{passive:true,capture:true});
 /* On a small screen the rain falls only over the battlefield. Everywhere else it would lie under text and cost battery, so it is not even computed. Look.sparen(true): power saving, the backdrop stands still. */
 const ENG=matchMedia('(max-width:760px),(max-height:500px) and (max-width:1199px)'),frei=()=>!ENG.matches||document.body.classList.contains('atWar');let faul=false;

@@ -207,9 +207,9 @@ document.addEventListener('gesturestart',e=>{if(e.target.closest?.('#theatre'))e
  v?.addEventListener('resize',sicht);v?.addEventListener('scroll',lage);document.addEventListener('focusin',()=>setTimeout(sicht,250));document.addEventListener('focusout',()=>setTimeout(lage,80))}
 /* ---- Lower edge ---- One thing above the other, never on top of it: bar, rows of the battlefield, lens panel, running time, selection bar, then the hint of js/motion.js, then the message.
    --frei-u: first free height above everything that stands there. --toast-u: the same above the hint. Both are kept up to date while a hint or a message is to be seen. */
-const SOCKEL='#tabs,#male,#signalZ,#cameraZ,#werkZ,#linsenTafel.hn-bogen,.hz-lauf,.bd-wb',sieht=e=>{if(!e||e.hidden)return null;const r=e.getBoundingClientRect();return r.width&&r.height&&getComputedStyle(e).visibility!=='hidden'?r:null};
+const SOCKEL='#tabs,#male,#signalZ,#cameraZ,#werkZ,#linsenTafel.hn-bogen,.hz-lauf,.bd-wb,.mm-su',sieht=e=>{if(!e||e.hidden)return null;const r=e.getBoundingClientRect();return r.width&&r.height&&getComputedStyle(e).visibility!=='hidden'?r:null};
 const ecke=()=>{const t=sieht($('body>#toast')),e=$('body>.bw-karte'),k=sieht(e),v=(n,x)=>{if(R.style.getPropertyValue(n)!==x)x?R.style.setProperty(n,x):R.style.removeProperty(n)};if(!t&&!k)return;if(!klein.matches){v('--frei-u','');v('--toast-u','');return}
- const h=innerHeight,leiste=sieht($('#tabs'));let u=0;for(const r of $$(SOCKEL).map(sieht).filter(r=>r&&r.bottom>h*.4&&r.width>innerWidth*.3).sort((a,b)=>b.bottom-a.bottom))if(r.bottom>=h-u-16)u=Math.max(u,h-r.top);
+ const h=innerHeight,leiste=sieht($('#tabs'));let u=0;for(const r of $$(SOCKEL).map(sieht).filter(r=>r&&r.bottom>h*.4&&r.width>100).sort((a,b)=>b.bottom-a.bottom))if(r.bottom>=h-u-24)u=Math.max(u,h-r.top);
  /* The diamond of the bar stands out a little */
  const frei=Math.min(u+(leiste&&u&&u<=h-leiste.top?20:10),h-190);v('--frei-u',Math.round(frei)+'px');v('--toast-u',Math.round(Math.min(k?parseFloat(getComputedStyle(e).bottom)+e.offsetHeight+10:frei,h-76))+'px')};
 let eckZ=0;const eckig=()=>{ecke();clearTimeout(eckZ);eckZ=setTimeout(ecke,320)};

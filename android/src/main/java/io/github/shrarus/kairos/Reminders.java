@@ -7,16 +7,20 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.os.Build;
+import android.service.notification.StatusBarNotification;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Reminders while the app is closed. The page hands over the next seven days ({an, offen, l:[…]}, see js/phone-system.js), from then on nobody needs it.
@@ -83,7 +87,7 @@ final class Reminders {
 
     private static void zeige(Context c, JSONObject e, Map<String, JSONObject> stand, boolean offen) {
         String id = e.optString("id"), art = e.optString("art"), marke = e.optString("k"), titel = e.optString("titel");
-        if (!id.isEmpty() && (!Rules.istSchritt(id) || stand.containsKey(id) && !stand.get(id).optString("art").equals("offen"))) return;
+        if (!id.isEmpty() && (!Rules.istSchritt(id) || !nochOffen(stand.get(id)))) return;
         StringBuilder text = new StringBuilder(e.optString("text"));
         JSONArray zeilen = e.optJSONArray("zeilen");
         if (zeilen != null) {
@@ -91,12 +95,19 @@ final class Reminders {
                 JSONObject z = zeilen.optJSONObject(i);
                 JSONArray l = z == null ? null : z.optJSONArray("l");
                 List<String> namen = new ArrayList<>();
+                Set<String> da = new HashSet<>();
                 for (int k = 0; l != null && k < l.length(); k++) {
                     JSONObject x = l.optJSONObject(k);
                     if (x == null) continue;
-                    JSONObject a = stand.get(x.optString("id"));
-                    if (a == null || a.optString("art").equals("offen")) namen.add(x.optString("t"));
+                    if (nochOffen(stand.get(x.optString("id")))) namen.add(x.optString("t"));
+                    da.add(x.optString("id"));
                 }
+                // Moved to this day from out here, and the page does not know yet
+                if (z != null && z.has("tag")) for (Map.Entry<String, JSONObject> a : stand.entrySet())
+                    if (a.getValue().optString("art").equals("morgen") && !da.contains(a.getKey()) && Rules.amTagDanach(a.getValue().optString("d"), z.optString("tag"))) {
+                        String t = Board.titel(c, a.getKey());
+                        if (!t.isEmpty()) namen.add(t);
+                    }
                 if (!namen.isEmpty()) text.append(text.length() > 0 ? "\n" : "")
                         .append(Rules.zeile(namen.size(), z.optString("eins"), z.optString("viele"), z.optBoolean("ohne") ? List.of() : namen));
             }
@@ -130,7 +141,10 @@ final class Reminders {
 
     /** With the app lock on, whoever only holds the phone in hand cannot change anything from the lock screen (from Android 12 on) */
     static Notification.Action knopf(Context c, int name, PendingIntent los) {
-        Notification.Action.Builder b = new Notification.Action.Builder(null, c.getString(name), los);
+        return sicher(c, new Notification.Action.Builder(null, c.getString(name), los));
+    }
+
+    private static Notification.Action sicher(Context c, Notification.Action.Builder b) {
         if (Build.VERSION.SDK_INT >= 31) b.setAuthenticationRequired(Lock.an(c));
         return b.build();
     }
@@ -138,4 +152,31 @@ final class Reminders {
     static void zeig(Context c, String marke, Notification.Builder n) { amt(c).notify(marke, 1, n.build()); }
 
     static void weg(Context c, String marke) { amt(c).cancel(marke, 1); }
+
+    private static boolean nochOffen(JSONObject a) { return a == null || Rules.nochOffen(a.optString("art"), a.optString("d"), LocalDate.now().toString()); }
+
+    /** Reminders of steps that have been done or moved by now go away on their own, no matter where that happened: in the app, in a widget or in another reminder */
+    static void raeume(Context c) {
+        Set<String> erledigt = new HashSet<>();
+        JSONArray l = Notes.lies(c, Notes.TAFEL).optJSONArray("l");
+        for (int i = 0; l != null && i < l.length(); i++) if (l.optJSONObject(i) != null && l.optJSONObject(i).optBoolean("f")) erledigt.add(l.optJSONObject(i).optString("id"));
+        for (Map.Entry<String, JSONObject> a : Notes.stand(c).entrySet()) {
+            if (nochOffen(a.getValue())) erledigt.remove(a.getKey());
+            else erledigt.add(a.getKey());
+        }
+        if (erledigt.isEmpty()) return;
+        for (StatusBarNotification s : amt(c).getActiveNotifications()) if (erledigt.contains(Rules.schrittAus(s.getTag()))) weg(c, s.getTag());
+    }
+
+    /** The app lock is on now: what is already standing there loses its contents, too. The way to the step stays, it leads through the lock. */
+    static void verdecke(Context c) {
+        for (StatusBarNotification s : amt(c).getActiveNotifications()) {
+            Notification alt = s.getNotification();
+            if (!KANAL.equals(alt.getChannelId()) || s.getTag() == null) continue;
+            Notification.Builder n = grund(c, KANAL).setAutoCancel(true).setOnlyAlertOnce(true).setCategory(Notification.CATEGORY_REMINDER).setContentIntent(alt.contentIntent)
+                    .setContentTitle(c.getString(R.string.kurz)).setContentText(c.getString(R.string.wartet)).setVisibility(Notification.VISIBILITY_PRIVATE);
+            if (alt.actions != null) for (Notification.Action a : alt.actions) n.addAction(sicher(c, new Notification.Action.Builder(a)));
+            zeig(c, s.getTag(), n);
+        }
+    }
 }

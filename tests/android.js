@@ -96,6 +96,20 @@ T.teile({
     ok('before getan the plan itself is in safety', await p.evaluate(async () => { P.save([[P.steps()[0].id, { ...P.steps()[0], n: 'just now' }]], 'Test'); window.kairosProgramm.tu('getan', { nrn: ['a'] }); const l = rufe.map(r => r.was), i = l.lastIndexOf('merken'); return i > 0 && i < l.lastIndexOf('getan') && rufe[i].stand.includes('just now'); }));
     await t.c.close(); },
 
+  stift: async () => {
+    /* A screen that also takes a pen: the WebView reports only a fine pointer, although fingers use it. The computer without a touch screen is the control. */
+    const lauf = async finger => {
+      const t = await T.auf({ ...HANDY, touch: false, plan: D.plan({ n: 40 }), ansicht: 'schlachtfeld' }), p = t.p;
+      await p.addInitScript(n => Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => n, configurable: true }), finger);
+      await p.addInitScript(ATTRAPPE + HUELLE + "({fassung:'2.1.0',erlaubnis:'default'})"); await p.reload(); await p.waitForTimeout(900);
+      const e = await p.evaluate(() => { const regeln = l => [...l].flatMap(r => [r.media?.mediaText || '', ...(r.cssRules ? regeln(r.cssRules) : [])]);
+        return { grob: P.grob, frage: matchMedia('(pointer:coarse)').matches, maus: matchMedia('(hover:hover) and (pointer:fine)').matches, breit: matchMedia('(max-width:760px)').matches, dunkel: matchMedia('(prefers-reduced-motion:reduce)').matches,
+          schuetteln: !!P.on('schuetteln'), ort: !!P.mod.motion.hier(), offen: [...document.styleSheets].flatMap(s => regeln(s.cssRules)).filter(m => m.includes('coarse')).length }; });
+      await t.c.close(); return e; };
+    const f = await lauf(5), m = await lauf(0);
+    ok('a phone with a pen counts as a finger', f.grob && f.frage && !f.maus, f); ok('and has the shake', f.schuetteln && f.ort, f); ok('no style asks for the finger in vain', f.offen === 0, f.offen); ok('other questions stay as they are', f.breit && f.dunkel === m.dunkel, f);
+    ok('without a touch screen nothing changes', !m.grob && !m.frage && m.maus && !m.schuetteln && m.offen > 5, m); },
+
   browser: async () => {
     const t = await T.auf({ ...HANDY, plan: 'leer', ansicht: 'heute' }), p = t.p;
     await p.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36' })); await p.reload(); await p.waitForTimeout(700);

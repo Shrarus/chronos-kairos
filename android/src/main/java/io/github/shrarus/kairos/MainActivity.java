@@ -527,6 +527,7 @@ public final class MainActivity extends Activity {
         sperre.start();
         stelleZurueck();
         if (sperre.zu()) zeige();
+        huelle.schriftNeu();
         telefon.start(an -> {
             try {
                 huelle.melde("sparsam", new JSONObject().put("an", an));
@@ -555,6 +556,7 @@ public final class MainActivity extends Activity {
     public void onConfigurationChanged(@NonNull Configuration k) {
         super.onConfigurationChanged(k);
         if (web != null) web.getSettings().setTextZoom(Math.round(100 * k.fontScale));
+        huelle.schriftNeu();
     }
 
     @Override
