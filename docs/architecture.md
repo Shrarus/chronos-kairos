@@ -54,7 +54,7 @@ The app started in German. The interface, the comments and the documents are Eng
 |---|---|
 | `index.html` | page skeleton, Content Security Policy (CSP), list of styles and scripts |
 | `sw.js` | service worker: the app starts without a connection and switches to a new version only when asked |
-| `js/look.js`, `js/patterns.js` | four looks with their colors, code rain and city, dot patterns, the shared clock for all drawing |
+| `js/look.js`, `js/patterns.js` | four looks with their colors, code rain and city, dot patterns, the shared clock for all drawing, which also measures whether the device keeps up (`Look.last`) and then pauses longer |
 | `js/store.js` | storage on the device and sync with GitHub |
 | `js/core.js` | `P`, the core |
 | `js/charts.js` | charts: `P.chart` |

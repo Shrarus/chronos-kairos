@@ -22,7 +22,10 @@ for(const e of['pointerdown','pointermove','keydown','wheel','scroll'])addEventL
 /* On a small screen the rain falls only over the battlefield, the buildings and the characters of the code rain are also behind the Mission Board. Everywhere else they would lie under text and cost battery, so they are not even computed. Look.sparen(true): power saving, the backdrop stands still. */
 const ENG=matchMedia('(max-width:760px),(max-height:500px) and (max-width:1199px)'),feld=()=>!ENG.matches||document.body.classList.contains('atWar'),frei=()=>feld()||['ultra','nacht'].includes(L.look)&&document.body.classList.contains('atBoard');let faul=false;
 Look.spar=false;Look.handy=()=>HANDY.matches;Look.tempo=()=>{if(Look.spar)return 4;if(!HANDY.matches)return 1;const r=performance.now()-wach;return r>6e4||document.querySelector('dialog[open]:not(#anfang)')?4:r>2e4?2:1};
-Look.spaeter=(f,ms)=>{const g=HANDY.matches?80:40,j=performance.now(),x={r:0};x.t=setTimeout(()=>{x.r=requestAnimationFrame(f)},Math.max(0,Math.round((j+Math.max(ms,ms&&g)*Look.tempo())/g)*g-j));return x};
+/* Look.last: how many milliseconds the device needs after a picture until it can draw the next one, on average. About 16 if it keeps up.
+   If it does not, everything that only moves by itself pauses longer, so that fingers and keys always get their turn. */
+let mess=0;Look.last=16;const miss=()=>{if(mess)return;const j=performance.now();mess=requestAnimationFrame(()=>{mess=0;const d=performance.now()-j;if(d<1500)Look.last+=(Math.min(d,400)-Look.last)*.2})};
+Look.spaeter=(f,ms)=>{const g=HANDY.matches?80:40,j=performance.now(),x={r:0},zaeh=Look.last>45?Math.min(4,Look.last/30):1;x.t=setTimeout(()=>{x.r=requestAnimationFrame(t=>{f(t);miss()})},Math.max(0,Math.round((j+Math.max(ms,ms&&g)*Look.tempo()*zaeh)/g)*g-j,Look.last>90?Look.last*.35:0));return x};
 Look.halt=x=>{if(x){clearTimeout(x.t);cancelAnimationFrame(x.r)}};
 /* The areas or their colors are different ones: read them again and tell everybody who draws */
 Look.frisch=()=>{farben();Look.melde()};

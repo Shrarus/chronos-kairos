@@ -28,11 +28,12 @@ const IKO=(()=>{const f=(1+Math.sqrt(5))/2,l=Math.hypot(1,f),e=[];for(const a of
 
 /* ==================== Pens ====================
    Every stroke is drawn up to three times, wide and weak below, thin and strong on top. In the mode "lighter" that looks like light and needs no blur.
-   schein: color of the glow below strokes in the color kern, so that white lines burn in the color of the look. */
+   schein: color of the glow below strokes in the color kern, so that white lines burn in the color of the look.
+   sparsam: 0 to 3, for slow devices: without the wide glow, then only thick strokes glow, then none. */
 function stift(g,K){
- const zieh=(farbe,a,w,glut)=>{if(glut){g.strokeStyle=farbe===S.kern?S.schein:farbe;if(glut>=1){g.globalAlpha=Math.min(1,a*.1*glut);g.lineWidth=w*3+8;g.stroke()}g.globalAlpha=Math.min(1,a*.26*glut);g.lineWidth=w*1.9+2.2;g.stroke()}g.strokeStyle=farbe;g.globalAlpha=Math.min(1,a);g.lineWidth=w;g.stroke()};
+ const zieh=(farbe,a,w,glut)=>{if(glut&&S.sparsam<3){g.strokeStyle=farbe===S.kern?S.schein:farbe;if(glut>=1&&!S.sparsam){g.globalAlpha=Math.min(1,a*.1*glut);g.lineWidth=w*3+8;g.stroke()}if(S.sparsam<2||w>1.25){g.globalAlpha=Math.min(1,a*(S.sparsam?.34:.26)*glut);g.lineWidth=w*1.9+2.2;g.stroke()}}g.strokeStyle=farbe;g.globalAlpha=Math.min(1,a);g.lineWidth=w;g.stroke()};
  const weg=(L,zu)=>{for(let i=0;i<L.length;i++){const q=K.p(L[i][0],L[i][1],L[i][2]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}if(zu)g.closePath()};
- const S={g,K,kern:'',schein:'',
+ const S={g,K,kern:'',schein:'',sparsam:0,
   /* Polyline through space */
   strich(L,farbe,a=1,w=1.2,glut=1,strichel){if(a<.012)return;g.beginPath();weg(L);if(strichel)g.setLineDash(strichel);zieh(farbe,a,w,glut);if(strichel)g.setLineDash([])},
   /* Many polylines in one stroke */

@@ -139,3 +139,4 @@ Numbers of runs that are close together are not a real difference: with 1000 run
 - Hours without an estimate are assumed, and the omen says so.
 - Switching between many missions costs time that the calculation does not know.
 - Groups of your own and free places only order the picture. They change no number.
+- On a slow device the board draws fewer dots and less glow, in up to three steps, until it runs smoothly. It stays that way until the page is loaded again. What it shows is the same.

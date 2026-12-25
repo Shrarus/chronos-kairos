@@ -48,7 +48,9 @@ const spreiz=z=>1+Math.max(-200,z)/Holo.WEIT;
 
 /* Middle of the board on the screen. It glides aside when the large pop-up opens and there is room. */
 const heim={x:0,y:0,da:false},schub=()=>{const s=rit()?.seite()||0,p=platz();return s*clamp(p.w/2-R*1.12-6,0,130)};
-function mass(){const r=c.getBoundingClientRect();if(!r.width||!r.height)return false;W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,Look.handy()?1.75:2);const w=Math.round(W*D),k=Math.round(H*D);if(c.width!==w||c.height!==k){c.width=w;c.height=k}
+/* Too slow for this device: fewer dots and less glow, step by step, until it runs smoothly. It stays that way until the page is loaded again. */
+let leicht=0,schwer=0;function schaffbar(){if(Look.last>64){schwer+=Look.last>130?4:Look.last>90?2:1;if(schwer>9&&leicht<3){leicht++;schwer=0;Look.last=40;st.sparsam=s0.sparsam=leicht;mass()}}else if(schwer)schwer--}
+function mass(){const r=c.getBoundingClientRect();if(!r.width||!r.height)return false;W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,[Look.handy()?1.75:2,1.35,1,1][leicht]);const w=Math.round(W*D),k=Math.round(H*D);if(c.width!==w||c.height!==k){c.width=w;c.height=k}
  const p=platz();/* on the phone the sheet pushes the board up, there the consoles need their row */const o=eng()&&rit()?.hoehe()?48:0;heim.x=p.l+p.w/2;heim.y=o+(p.h-o)/2+(eng()?o?0:6:-4);if(!heim.da||ruhig()){heim.da=true;K.ox=heim.x+schub();K.oy=heim.y}R=Math.min(p.w*.5,(p.h-o)*.5)*(eng()?.98:.93)*(o?.92:1);return true}
 /* Distance from the middle for place i of n, as a share of R */
 const RA=.31,RB=.33,rad=(i,n)=>n>1?RA+RB*i/(n-1):RA;
@@ -188,7 +190,7 @@ function gezogen(t){if(!zug?.an||!zug.p)return;const f=F(),[x,y]=zug.p;if(zug.ar
  if(zug.art==='mission'&&form()==='kreis'&&zug.j!==undefined&&!zug.auf&&!zug.dock){const n=B.ids.length+(zug.neu?1:0),r=R*rad(zug.j,n);st.ring(0,0,0,r,f.hell,.6,1.3,1,[2,5])}}
 
 let leer0=true;
-function male(jetzt){lauf=null;if(S.v!=='missionen'||!c.isConnected||!B)return;frisch();const ru=ruhig(),dt=Math.min(80,jetzt-(tl||jetzt));tl=jetzt;const t=ru?9.4:jetzt*.001,zu=ru?9:(jetzt-t0)*.001;treffer=[];
+function male(jetzt){lauf=null;if(S.v!=='missionen'||!c.isConnected||!B)return;frisch();const ru=ruhig();if(!ru)schaffbar();const dt=Math.min(80,jetzt-(tl||jetzt));tl=jetzt;const t=ru?9.4:jetzt*.001,zu=ru?9:(jetzt-t0)*.001;treffer=[];
  let regt=K.geh(dt,ru);for(const q of M.values()){const f=ru?1:1-Math.exp(-dt/(zug?.an?90:170));if(zug?.an&&zug.id===q.m.id&&zug.p&&zug.art==='mission'){q.x=zug.p[0];q.y=zug.p[1];q.z=-26}else{q.x+=(q.zu.x-q.x)*f;q.y+=(q.zu.y-q.y)*f;q.z=(q.z||0)*(1-f)}q.r+=(q.zu.r-q.r)*f;q.h+=(q.zu.h-q.h)*f;q.a+=(1-q.a)*f}
  for(const k of['kern','rand'])for(const e in Z[k]){const v=Z[k][e]-SCHAU[k][e];SCHAU[k][e]+=v*(ru?1:1-Math.exp(-dt/220))}reiz*=Math.exp(-dt/260);
  if(!(zug?.an&&zug.art!=='leer')){const f=ru?1:1-Math.exp(-dt/190),x=heim.x+schub()-K.ox,y=heim.y-K.oy;K.ox+=x*f;K.oy+=y*f;if(!ru&&Math.abs(x)+Math.abs(y)>.4)regt=true}
@@ -319,6 +321,6 @@ P.mod.motion?.dazu?.({ort:'view:missionen',name:'The next sign',text:'Shaking sp
 
 P.cmd({fn:'missionen',name:'Mission Board: try a new order',run(){S.mbT=S.mbT||{z:O.sauber({})};keep();P.go('missionen')}});for(const[k,s]of Object.entries(P.mod.boardStil.STIL))P.cmd({fn:'missionen',name:'Mission Board: draw as '+s.name.toLowerCase(),run(){if(S.v==='missionen')setzStil(k);else{S.mbS=k;keep();P.go('missionen')}}});
 P.cmd({fn:'missionen',name:'Mission Board: Logos',run(){S.mbL=true;keep();P.go('missionen')}});
-P.mod.board={tue,rangZu,parke,weiter,schiebe,warte,gibAb,basis,probe,probeAn,setzProbe,zurueck,verlauf:()=>verlauf.length,waehle,tauche,front,drehe,ordnung,bildZ,gruppeVon,gName,OFARBE,
+P.mod.board={get leicht(){return leicht},tue,rangZu,parke,weiter,schiebe,warte,gibAb,basis,probe,probeAn,setzProbe,zurueck,verlauf:()=>verlauf.length,waehle,tauche,front,drehe,ordnung,bildZ,gruppeVon,gName,OFARBE,
  C,zeige,setzStil,rechne:()=>{if(B&&S.v==='missionen'&&!zug?.an)baue()},get stil(){return stilArt()},get wahl(){return wahl},get fokus(){return fokus},get bild(){return B},get blick(){return blick},treffer:()=>treffer,orte:()=>M,kamera:K,form,an,leinwand:c};
 }

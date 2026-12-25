@@ -123,7 +123,7 @@ T.teile({
   geloescht: async () => {
     const t = await auf(), {p: s} = t; await s.evaluate(() => {P.S.mbF = 'saeulen'; P.later()}); await lauf(t, 12);
     /* A frame can come between deleting and redrawing, and a sync can delete what you are just dragging */
-    await s.evaluate(() => {const r = requestAnimationFrame; window.requestAnimationFrame = f => {if (f.name === 'male') window.bildJetzt = f; return r(f)}; P.mod.board.an()}); await lauf(t, 2);
+    await s.evaluate(() => {const r = Look.spaeter; Look.spaeter = (f, ms) => {if (f.name === 'male') window.bildJetzt = f; return r(f, ms)}; P.mod.board.an()}); await lauf(t, 2);
     const fehler = await s.evaluate(() => {P.save([['gamma', null], ...[0, 1, 2, 3].map(i => ['gamma' + i, null])], 'x'); try {bildJetzt(performance.now()); return ''} catch (e) {return String(e)}});
     ok('a frame right after deleting draws without an error', !fehler, fehler); await zurueck(t);
     await lauf(t, 10); const w = await ort(t, 'gamma'); await s.mouse.move(...w); await s.mouse.down(); await s.mouse.move(w[0] - 40, w[1] - 30); await s.clock.runFor(100);
@@ -233,6 +233,13 @@ T.teile({
     const h = await auf({w: 390, h: 780, touch: true}); await lauf(h, 20); await h.p.touchscreen.tap(...await ort(h, 'alpha')); await lauf(h, 10);
     const hr = await h.p.evaluate(() => {const g = document.querySelector('.mr-g'), r = g.getBoundingClientRect(), q = P.mod.board.orte().get('alpha'), c = P.mod.board.leinwand.getBoundingClientRect(), p = P.mod.board.kamera.p(q.x, q.y, 0); return {da: !g.hidden, frei: p[1] + c.top + q.r < r.top, drin: r.left >= 0 && r.right <= innerWidth, zu: g.querySelector('.mr-x').getBoundingClientRect().height}});
     ok('on the phone a sheet, the board makes room above it', hr.da && hr.frei && hr.drin && hr.zu >= 40 && (await h.ueber()) <= 0, hr);
+  },
+  langsam: async () => {
+    const t = await auf(), st = () => t.p.evaluate(() => [P.mod.board.leicht, P.mod.board.leinwand.width]), halte = ms => t.p.evaluate(ms => {Object.defineProperty(Look, 'last', {configurable: true, get: () => ms, set() {}})}, ms);
+    await halte(16); await lauf(t, 20); const a = await st(); ok('a device that keeps up gets the full picture', a[0] === 0, a);
+    await halte(70); await lauf(t, 60); const b = await st(); ok('a slow one gets fewer dots and less glow, in steps', b[0] === 3 && b[1] <= a[1], [a, b]);
+    ok('and the pauses between two pictures become longer', await t.p.evaluate(() => {const r = window.setTimeout, z = [], von = performance.now(); window.setTimeout = (f, ms) => {z.push(ms); return 0}; Look.spaeter(() => {}, 80); Object.defineProperty(Look, 'last', {configurable: true, writable: true, value: 16}); Look.spaeter(() => {}, 80); window.setTimeout = r; return z[0] > z[1] * 1.8}));
+    await lauf(t, 4); ok('it stays light until the page is loaded again', (await st())[0] === 3); ok('the board still answers', (await t.p.evaluate(() => P.mod.board.treffer().filter(z => z.art === 'mission').length)) === 3);
   },
   ruhe: async () => {
     const t = await auf({ruhe: true, mv: false}); await lauf(t, 6);
