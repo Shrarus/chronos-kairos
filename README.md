@@ -32,7 +32,9 @@ The other four, top left to bottom right: Fault zones, Lattice, Resources, Chron
 
 ![A proposal of the AI with single changes, each with the old and the new value, and the effect on the hours per week](docs/pictures/ai.webp)
 
-Behind the map are ordinary views for day, week, plan, forecast, metrics and review. They contain more than 120 features, each of which can be switched off.
+Behind the map are ordinary views for day, week, plan, forecast, metrics and review. They contain more than 130 features, each of which can be switched off.
+
+**The phone as an instrument.** Shake it, and the ground under the plan trembles: what would not hold gives way, with the reason. Each lens and each chart reacts in its own way, from the possible future to the even spread of hours. A shake only shows and proposes, it never changes the plan. The Android app adds widgets, reminders while it is closed, the running timer in the notifications, adding from other apps, voice entry and an app lock: [on the phone](docs/phone.md).
 
 ![On the phone: the map, the day and a lens](docs/pictures/phone.webp)
 

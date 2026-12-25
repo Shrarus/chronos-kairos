@@ -21,7 +21,7 @@
  :root[data-look] #view .hz-tk .hz-pf{flex:none;width:48px;height:48px}
  /* Back to today: a line of its own under the date, so that it never lies on it */
  :root[data-look] #view .hz-tk{flex-wrap:wrap}
- :root[data-look] #view .hz-tk h2{flex:1 1 0;min-width:0}
+ :root[data-look] #view .hz-tk h2{flex:1 1 calc(100% - 100px);min-width:0}
  :root[data-look] #view .hz-tk>.b{order:9;margin:-2px auto 4px;padding:0 16px;border:0;background:none;color:var(--act)}
  #view .hz-kopf .seg{display:flex;width:100%}
  #view .hz-kopf .seg .b{flex:1}
@@ -68,8 +68,17 @@
  :root[data-look] #view .goal .r:has(>:is(.ck,.bd-wk)):not(:has(>.tg)){position:relative;flex-wrap:wrap;align-content:center;padding-block:7px;padding-left:54px;gap:2px 8px}
  #view .goal .r:not(:has(>.tg))>:is(.ck,.bd-wk){position:absolute;left:12px;top:calc(50% - 24px);margin:0!important}
  :root[data-look] #view .goal .r:has(>:is(.ck,.bd-wk)):not(:has(>.tg))>.ti{flex:1 0 100%;padding:0}
- #view .goal .r:has(>:is(.ck,.bd-wk)):not(:has(>.tg))>.due{margin:0;padding:0;text-align:left;font-size:13px;white-space:nowrap}
+ #view .goal .r:has(>:is(.ck,.bd-wk)):not(:has(>.tg))>.due{margin:0;padding:0;flex:none;max-width:none;text-align:left;font-size:13px;white-space:nowrap}
  #view .goal .r:has(>:is(.ck,.bd-wk))>:is(.mk,.bd-tg){margin:0}
+ /* A goal or stage without steps has the arrow and the check box: same order as a step, marks and date below the title */
+ :root[data-look] #view .goal .r:has(>.tg):has(>.ck){--ein:0px;position:relative;flex-wrap:wrap;align-content:center;padding:7px 0 12px calc(78px + var(--ein));gap:2px 8px}
+ :root[data-look] #view .goal .r1:has(>.tg):has(>.ck){--ein:8px;padding-bottom:7px}
+ #view .goal .r:has(>.tg):has(>.ck)>:is(.tg,.ck,.bd-wk){position:absolute;top:calc(50% - 22px);margin:0!important}
+ #view .goal .r:has(>.ck)>.tg{left:var(--ein)}#view .goal .r:has(>.tg)>.ck{left:calc(28px + var(--ein))}
+ body.bd-wahl #view .goal .r:has(>.ck)>.tg{left:calc(48px + var(--ein))}#view .goal .r:has(>.tg):has(>.ck)>.bd-wk{left:var(--ein)}
+ body.bd-wahl:not(#x) #view .goal .r:has(>.tg):has(>.ck){padding-left:calc(84px + var(--ein))}
+ :root[data-look] #view .goal .r:has(>.tg):has(>.ck)>.ti{flex:1 0 100%;padding:0}
+ #view .goal .r:has(>.tg):has(>.ck)>.due{margin:0;padding:0;flex:none;max-width:none;text-align:left;font-size:13px;white-space:nowrap}
  .gm{position:absolute;left:0;right:0;bottom:3px;height:6px;pointer-events:none;background:radial-gradient(circle,var(--line2) 1.1px,transparent 1.6px) 0 50%/7px 6px}
  .gm::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:radial-gradient(circle,var(--c) 1.9px,transparent 2.4px) 0 50%/7px 6px}
  /* ---------- Table ---------- */
@@ -155,6 +164,9 @@
  #view .rb-nv>.b:not([data-n]){order:4}
  /* ---------- Empty ---------- A smaller sign, the sentence and the button stay in reach */
  :root[data-look=arkan] #view .empty{padding:158px 0 20px;background-size:148px}
+ /* ---------- The form ---------- The strip with the points of the area lay on the first letters of a chosen entry */
+ :root[data-look] .ids .chip{min-height:40px;padding-block:0}:root[data-look=arkan] .ids .chip{padding-left:32px}
+ .ids .chip button{width:40px;height:40px}
  /* ---------- Features ---------- */
  #view .opf{display:grid;gap:8px;margin:12px 0 6px}
  #view .opf .f{max-width:none;min-height:46px}

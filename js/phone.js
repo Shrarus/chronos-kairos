@@ -173,10 +173,12 @@ function schliesse(){const o=oberstes();if(!o)return false;if(o==='linse')Linsen
 /* The Android app has no back button for the page. It calls P.zurueck() and learns whether there was something to close. */
 P.zurueck=schliesse;
 
-/* ---- Large text ---- Android enlarges only the letters, the layout stays in pixels. A line of known width tells by how much.
+/* ---- Large text ---- Android enlarges only the letters, the layout stays in pixels. Even 1em keeps its old length in the app, so real letters are
+   measured, against the same ones in a canvas, which Android leaves alone.
    From 1.3 on the class “gross” makes room; short labels in bars and charts are divided by --gross, so that they grow only as far as their place allows. */
-{const m=document.createElement('i');m.id='hn-mass';m.setAttribute('aria-hidden','true');document.body.append(m);
- const f=()=>{const g=Math.round(m.offsetWidth/10)/10||1;R.classList.toggle('gross',g>=1.3);if(g===1)R.style.removeProperty('--gross');else R.style.setProperty('--gross',g)};
+{const m=document.createElement('i'),t='0123456789'.repeat(4);m.id='hn-mass';m.textContent=t;m.setAttribute('aria-hidden','true');document.body.append(m);
+ const c=document.createElement('canvas').getContext('2d');c.font='500 10px sans-serif';const w=c.measureText(t).width;
+ const f=()=>{const g=Math.round(m.getBoundingClientRect().width/w*10)/10||1;R.classList.toggle('gross',g>=1.3);if(g===1)R.style.removeProperty('--gross');else R.style.setProperty('--gross',g)};
  if(window.ResizeObserver)new ResizeObserver(f).observe(m);f()}
 if(Programm.art!=='android'&&(klein.matches||matchMedia('(pointer:coarse)').matches)){
  let wache=null,war=false;
