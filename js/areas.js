@@ -41,19 +41,20 @@ const gewaehlt=()=>[...zeichen().values()].some(z=>z!=='siegel');
 P.bereich=id=>{const i=BEREICHE.indexOf(id),z=i<0?null:symbol(id);return i<0?null:{id,name:AREA[id],farbe:`var(--${id})`,zeichen:z?.d||'',satz:z?.s.id||'',i}};
 
 /* ---------- Drawing ---------- */
-const BILD=new Map(),linien=d=>{let l=BILD.get(d);if(!l){if(BILD.size>900)BILD.clear();l=Zeichen.striche(d);BILD.set(d,l)}return l};
+/* k: a symbol with many strokes gets thinner ones, otherwise a sigil with ten times the line of a rune runs together when it is small */
+const BILD=new Map(),linien=d=>{let l=BILD.get(d);if(!l){if(BILD.size>900)BILD.clear();l=Zeichen.striche(d);const s=l.reduce((a,L)=>a+L.slice(1).reduce((b,p,i)=>b+Math.hypot(p[0]-L[i][0],p[1]-L[i][1]),0),0);l.k=Math.min(1,Math.max(.5,(100/(s||1))**.7));BILD.set(d,l)}return l};
 const pfad=L=>L.map(l=>l.length>1?'M'+l.map(p=>p.map(v=>+v.toFixed(2)).join(' ')).join('L'):`M${l[0].map(v=>+v.toFixed(2)).join(' ')}h.01`).join('');
 /* The six seals the planner starts with stand in index.html */
 const UR=new Map($$('.sector').map(e=>[e.dataset.sector,$('svg',e).cloneNode(true)])),SVG=new Map([...UR].map(([b,e])=>[b,$('path',e).getAttribute('d')]));
 /* Computed seal of an own area: its name as a path over the magic square, the same as in the eye */
 const siegel=n=>{const s=Staub.siegel(n);return[...[-1,1].map(v=>s.map(([x,y])=>[v*x*8.4,y*8.4])),[[0,-10],[0,10]],[[0,-10]]]};
 const strich=px=>Math.round(.36*Math.sqrt(px)*100)/100;
-const bild=(d,px)=>h`<svg class="bz" width="${px}" height="${px}" viewBox="-11.5 -11.5 23 23" style="stroke-width:${Math.round(strich(px)*230/px)/10}" aria-hidden="true"><path d="${d}"/></svg>`;
-const symBild=(z,px)=>bild(pfad(linien(z.d)),px);
+const bild=(d,px,k=1)=>h`<svg class="bz" width="${px}" height="${px}" viewBox="-11.5 -11.5 23 23" style="stroke-width:${Math.round(strich(px)*k*2300/px)/100}" aria-hidden="true"><path d="${d}"/></svg>`;
+const symBild=(z,px)=>{const l=linien(z.d);return bild(pfad(l),px,l.k)};
 const siegelBild=(b,px,name=AREA[b])=>SVG.has(b)?h`<svg class="bz" width="${px}" height="${px}" viewBox="0 0 48 48" style="stroke-width:${Math.round(strich(px)*480/px)/10}" aria-hidden="true"><path d="${SVG.get(b)}"/></svg>`:bild(pfad(siegel(name||'?')),px);
 P.bzeichen=(id,px=24,nur=false)=>{if(nur&&!gewaehlt()||!Object.hasOwn(AREA,id))return'';const z=symbol(id);return z?symBild(z,px):siegelBild(id,px)};
 /* On a canvas. The seal of a name is the one of js/eye.js, so nothing changes as long as no symbol is chosen. */
-const maleStriche=(g,d,x,y,r,farbe,lw=1.4)=>{const k=r/10;g.strokeStyle=g.fillStyle=farbe;g.lineWidth=lw;g.lineJoin=g.lineCap='round';g.setLineDash([]);g.beginPath();for(const L of linien(d)){if(L.length===1)continue;L.forEach((p,i)=>i?g.lineTo(x+p[0]*k,y+p[1]*k):g.moveTo(x+p[0]*k,y+p[1]*k))}g.stroke();
+const maleStriche=(g,d,x,y,r,farbe,lw=1.4)=>{const k=r/10;lw*=linien(d).k;g.strokeStyle=g.fillStyle=farbe;g.lineWidth=lw;g.lineJoin=g.lineCap='round';g.setLineDash([]);g.beginPath();for(const L of linien(d)){if(L.length===1)continue;L.forEach((p,i)=>i?g.lineTo(x+p[0]*k,y+p[1]*k):g.moveTo(x+p[0]*k,y+p[1]*k))}g.stroke();
  for(const L of linien(d))if(L.length===1){g.beginPath();g.arc(x+L[0][0]*k,y+L[0][1]*k,Math.max(lw*.85,r*.085),0,Math.PI*2);g.fill()}};
 P.bmale=(g,id,x,y,r,farbe,hell=farbe,lw=1.2)=>{const z=symbol(id);z?maleStriche(g,z.d,x,y,r*1.18,farbe,lw):Staub.zeichne(g,AREA[id]||String(id),x,y,r,farbe,hell,lw)};
 
@@ -168,7 +169,7 @@ function male(e){const s=Symbole.set(e.dataset.satz);if(!s)return;const alle=e.d
 /* The person's own areas with the set that is chosen right now */
 function vorschau(){const s=br.s?Symbole.set(br.s):null,m=verteile(s);set($('.bz-vor',br.b.el),h`<div class="bz-vt"><b>${s?s.name:'Computed seals'}</b>${s?.quelle?h`<small>${s.art==='computed'?'Computed: ':'After '}${s.quelle}</small>`:''}</div><ul>${BEREICHE.map(b=>{const z=m.get(b),v=z&&Symbole.von(z);return h`<li style="${P.col(b)}">${v?symBild(v,56):siegelBild(b,56)}<span>${AREA[b]}</span></li>`})}</ul><button type="button" class="b pri" data-act="bz.nutze"${!P.rw||(br.s||'')===(satzVon()?.id||'')&&!recs('ar/').some(r=>r.z&&Symbole.von(r.z)?.s.id!==br.s)?h` disabled`:''}>${s?'Use this set':'Use the seals'}</button>`)}
 function browser(ein,fertig){br={q:'',s:satzVon()?.id||'',ein,fertig};const x=br;br.b=sheet({title:ein?'Any symbol':'Symbols',wide:true,cls:'bz-br'+(ein?' ein':''),onClose:()=>{x.io?.disconnect();if(br===x)br=null},
-  html:h`<div class="bz-zwei"><div class="bz-li"><input class="f" type="search" placeholder="Search sets and symbols" aria-label="Search sets and symbols" data-inp="bz.q">${ein?h`<p class="mut mt">Symbols of one set belong together. A single one from another set can still be the right one for you.</p>`:''}<div class="bz-sl"${ein?'':h` role="radiogroup" aria-label="Sets of symbols"`}></div></div>${ein?'':h`<div class="bz-vor" aria-live="polite"></div>`}</div>`});zeige();if(!ein){vorschau();if(br.s)$('.bz-sl input:checked',br.b.el)?.closest('label').scrollIntoView({block:'center'})}}
+  html:h`<div class="bz-zwei"><div class="bz-li"><div class="bz-su"><input class="f" type="search" placeholder="Search sets and symbols" aria-label="Search sets and symbols" data-inp="bz.q"></div>${ein?h`<p class="mut mt">Symbols of one set belong together. A single one from another set can still be the right one for you.</p>`:''}<div class="bz-sl"${ein?'':h` role="radiogroup" aria-label="Sets of symbols"`}></div></div>${ein?'':h`<div class="bz-vor" aria-live="polite"></div>`}</div>`});zeige();if(!ein){vorschau();if(br.s)$('.bz-sl input:checked',br.b.el)?.closest('label').scrollIntoView({block:'center'})}}
 act('bz.saetze',()=>browser(false));act('bz.alle',()=>browser(true));
 inp('bz.q',e=>{if(!br)return;br.q=e.value;clearTimeout(br.t);br.t=setTimeout(()=>{if(br)zeige()},90)});
 chg('bz.satz',e=>{if(!br)return;br.s=Symbole.set(e.value)?e.value:'';vorschau()});
@@ -179,9 +180,10 @@ act('bz.nutze',()=>{if(!br||!P.rw)return;const s=br.s?Symbole.set(br.s):null,m=v
  br.b.close();save(ops.filter(([k,n])=>n||rec(k)),s?`Symbols: ${s.name}`:'Symbols: computed seals')});
 
 /* ==================== Ways to get here ==================== */
-P.slot('ziele-kopf','',()=>h`<button type="button" class="b hn-m" data-act="bz.auf">Areas</button>`);
+/* Beside the filter for areas, so it is there in every view that has one. On the phone it is in the menu of the view and in the sheet “Filter”. */
+P.filter({fn:'',id:'bz',test:()=>true,html:()=>h`<button type="button" class="b" data-act="bz.auf">Areas</button>`});
 P.cmd({fn:'',name:'Areas: add, rename, order',run:()=>auf()});P.cmd({fn:'',name:'New area',run:()=>form()});P.cmd({fn:'',name:'Symbols for the areas',run:()=>browser(false)});
-P.hook('hn-menue','',()=>P.VIEW[S.v]?.gr==='plan'&&S.v!=='ziele'||S.v==='schlachtfeld'?[{name:'Areas',sub:AREA&&BEREICHE.map(b=>AREA[b]).slice(0,3).join(', ')+' …',run:auf}]:[]);
+P.hook('hn-menue','',()=>P.VIEW[S.v]?.gr==='plan'||S.v==='schlachtfeld'?[{name:'Areas',sub:AREA&&BEREICHE.map(b=>AREA[b]).slice(0,3).join(', ')+' …',run:auf}]:[]);
 /* Entry form: the sign beside the field, and a new area as its last choice */
 P.slot('bereich-wahl','',()=>P.rw&&BEREICHE.length<MAXB?h`<option value="+">New area…</option>`:'');
 {const f=$('#e-b'),z=$('#e-bz');let war='';const zeig=()=>{const b=Object.hasOwn(AREA,f.value)?f.value:P.auffang();z.style.cssText=P.col(b);set(z,P.bzeichen(b,30))};
