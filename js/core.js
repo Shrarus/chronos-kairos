@@ -49,6 +49,8 @@ const fDw=v=>okD(v)?WTL[wtag(v)].slice(0,3)+' '+fDk(v):'',fMon=v=>MON[+v.slice(5
 /* Period around a day: d day, w week from Monday, m month, j year */
 const zr=(per,v)=>{const von=per==='w'?montag(v):per==='m'?v.slice(0,8)+'01':per==='j'?v.slice(0,5)+'01-01':v;
  const bis=per==='w'?addD(von,6):per==='m'?v.slice(0,8)+p2(dim(+v.slice(0,4),+v.slice(5,7))):per==='j'?v.slice(0,5)+'12-31':v;return{von,bis,tage:diffD(von,bis)+1,um:diffD(von,v)+1}};
+/* For files that other programs read (Obsidian, calendar): an id there is only letters, digits, - and _, whatever a loaded file claims */
+const idText=id=>String(id).replace(/[^A-Za-z0-9_-]/g,'-');
 const uid=(a='e')=>a+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ==================== State of this device ==================== */
@@ -359,7 +361,7 @@ const seg=(aktion,opts,v,name='')=>h`<div class="seg" role="group"${name?h` aria
 /* File to download */
 function dl(name,data){const u=URL.createObjectURL(new Blob([data],{type:/\.ics$/.test(name)?'text/calendar;charset=utf-8':'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 
-return{$,$$,esc,h,join,set,link,okUrl,num,clamp,sum,fN,fP,fE,fMin,fMin2,pl,MON,WT,WTL,p2,dim,iso,today,okD,D,addD,addM,diffD,wtag,montag,kw,fD,fDk,fDw,fMon,zr,uid,
+return{$,$$,esc,h,join,set,link,okUrl,num,clamp,sum,fN,fP,fE,fMin,fMin2,pl,MON,WT,WTL,p2,dim,iso,today,okD,D,addD,addM,diffD,wtag,montag,kw,fD,fDk,fDw,fMon,zr,uid,idText,
  S,keep,AREA,BEREICHE,ERSTE,MAXB,NAMB,nameB,okB,auffang,ST,YRS,spanne,FELD,field,rein,norm,take,index,it,kids,par,anc,dep,root,area,desc,leaves,isLeaf,prog,parked,done,eff,late,items,steps,open,rest,rec,recs,
  save,patch,put,doUndo,doRedo,neu,nextOrd,setCap,memo:memoF,
  GR,FN,group,fn,swi,on,opt,setFn,hook,hooks,emit,s,service,provide,NAV,VIEW,nav,view,views,badge,slot,slots,CMD,KEY,HINT,FILTER,COL,cmd,key,hint,filter,column,aktiv,aktion,aktionen,drop,fokus,

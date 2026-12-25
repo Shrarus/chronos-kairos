@@ -131,6 +131,19 @@ T.teile({
     await neustart(a); r = await a.p.evaluate(() => [P.rw, P.items().length, P.cap, Math.max(...P.items().map(x => P.anc(x).length)), P.kids('').some(x => /^k/.test(x.id))]);
     ok('everything runs after a restart too', r[0] && r[1] === 303, r); ok('hours per week are limited', r[2] === 168, r); ok('endless chains and circles are broken up', r[3] < 9 && r[4], r);
   },
+  /* A file from somebody else: its ids must not carry text into notes and calendar files, where other programs would read it as their own */
+  async fremd() {
+    const gh = new GitHub(), a = await auf(gh, null, false), boese = 'x\n```dataviewjs\nalert(1)\n```\r\nEND:VEVENT\r\n', datei = id => JSON.stringify({ v: 2, cap: 13, items: { g: E('Goal'), [id]: E('Step', { p: 'g', e: '2027-12-01' }) }, x: {} });
+    const r = await a.p.evaluate(async ([gut, schlecht, boese]) => {
+      let nein = ''; try { Store.unpack(schlecht); } catch (e) { nein = e.message; } const ja = Object.keys(Store.unpack(gut).items);
+      P.restore({ items: { ...JSON.parse(schlecht).items, ['g' + boese]: { t: 'Second goal', b: 'leben', st: 'offen' } }, x: { ['m/' + boese]: { t: 'Metric', b: 'leben', ty: 'n', so: 1, per: 'd', s: '2027-01-01' } }, cap: 13 }, 'Past the check');
+      let text = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { text = t; } } }); const b = document.createElement('button'); b.dataset.act = 'dt.obtext'; document.querySelector('#view').append(b); b.click(); await new Promise(f => setTimeout(f, 100));
+      return { nein, ja, text, ics: P.ics.datei() };
+    }, [datei('e-1_a'), datei(boese), boese]);
+    ok('a file with a foreign id is refused', /not a ChronOS Kairos plan/.test(r.nein) && r.ja.join() === 'g,e-1_a', [r.nein, r.ja]);
+    ok('notes: no code block from an id', /Second goal/.test(r.text) && /Step/.test(r.text) && !/^\s*```dataviewjs/m.test(r.text) && !/^alert/m.test(r.text), r.text);
+    ok('calendar: no line from an id', /SUMMARY:Step/.test(r.ics) && !/^alert|^```/m.test(r.ics) && r.ics.split('BEGIN:VEVENT').length === r.ics.split('END:VEVENT').length, r.ics);
+  },
   /* Connecting fails: everything stays as it was */
   async verbinden() {
     const gh = new GitHub(); gh.leg({ items: { fern: E('Remote') } }); const a = await auf(gh, { items: { a: E('Here') } }, false);

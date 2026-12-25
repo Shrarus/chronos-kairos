@@ -259,7 +259,7 @@ function readImp(){
 const E=s=>s.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');
 const fold=s=>{const o=[];let c='',n=0;for(const ch of s){const b=new TextEncoder().encode(ch).length;if(n+b>73){o.push(c);c=' ';n=1}c+=ch;n+=b}o.push(c);return o.join('\r\n')};
 function ics(){const l=P.open().filter(x=>x.e>=today()),st=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
- return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ChronOS Kairos//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:ChronOS Kairos',...l.flatMap(x=>['BEGIN:VEVENT','UID:'+x.id+'@planer','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+x.e.replace(/-/g,''),'DTEND;VALUE=DATE:'+P.addD(x.e,1).replace(/-/g,''),'SUMMARY:'+E(x.t),'DESCRIPTION:'+E(root(x).t+(x.n?'\n'+x.n:'')),'TRANSP:TRANSPARENT',...P.hooks('ics').flatMap(f=>f(x)||[]),'END:VEVENT']),...P.hooks('ics-ende').flatMap(f=>f(st)||[]),'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'}
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ChronOS Kairos//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:ChronOS Kairos',...l.flatMap(x=>['BEGIN:VEVENT','UID:'+P.idText(x.id)+'@planer','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+x.e.replace(/-/g,''),'DTEND;VALUE=DATE:'+P.addD(x.e,1).replace(/-/g,''),'SUMMARY:'+E(x.t),'DESCRIPTION:'+E(root(x).t+(x.n?'\n'+x.n:'')),'TRANSP:TRANSPARENT',...P.hooks('ics').flatMap(f=>f(x)||[]),'END:VEVENT']),...P.hooks('ics-ende').flatMap(f=>f(st)||[]),'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'}
 P.ics={E,fold,datei:ics};
 let imp=null;const X={
  tsv(){navigator.clipboard.writeText(rows().map(r=>r.map(c=>quote(c,'\t')).join('\t')).join('\n')).then(()=>toast('Copied. Paste it into cell A1 in Excel.'),()=>toast('The browser refused to copy.'))},

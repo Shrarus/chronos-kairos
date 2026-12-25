@@ -35,6 +35,7 @@ const fehler=(text,art,x)=>Object.assign(Error(text),{art,...x}),aus=()=>fehler(
 /* ---- File format ---- one entry per line, so that the history on GitHub stays readable */
 const zeilen=m=>'{\n'+Object.keys(m).sort().map(k=>J(k)+':'+J(m[k])).join(',\n')+'\n}';
 const pack=d=>'{"v":2,"cap":'+J(d.cap)+',"items":'+zeilen(d.items)+',"x":'+zeilen(d.x||NIX)+'}\n';
+/* The ids of the entries also go into notes and calendar files, so only the characters the planner itself uses are let in. */
 const karte=m=>!!m&&typeof m==='object'&&!Array.isArray(m)&&Object.entries(m).every(([k,i])=>k!=='__proto__'&&i&&typeof i==='object'&&!Array.isArray(i));
 /* A record is flat. Anything nested does not come from the planner and could stall it while reading, so it is dropped here. */
 const flach=m=>{for(const i of Object.values(m))for(const f of Object.keys(i))if(typeof i[f]==='object')delete i[f];return m};
@@ -42,7 +43,7 @@ const NEUER=()=>Programm.art?'Get the new version of the program.':'Reload this 
 const unpack=t=>{
  let d;try{d=JSON.parse(t)}catch(_){throw fehler('The file is damaged and cannot be read.','kaputt')}
  if(d?.v>2)throw fehler('This file comes from a newer version of the planner. '+NEUER(),'neuer');
- if((d?.v!==1&&d?.v!==2)||!karte(d.items)||(d.x!==undefined&&!karte(d.x)))throw fehler('This file is not a ChronOS Kairos plan.','kaputt');
+ if((d?.v!==1&&d?.v!==2)||!karte(d.items)||!Object.keys(d.items).every(k=>/^[A-Za-z0-9_-]{1,80}$/.test(k))||(d.x!==undefined&&!karte(d.x)))throw fehler('This file is not a ChronOS Kairos plan.','kaputt');
  return{v:d.v,items:flach(d.items),x:flach(d.v===2&&d.x||{}),cap:+d.cap||10}};
 
 /* ---- Three-way sync per field ---- b = last common state, l = this device, r = GitHub.

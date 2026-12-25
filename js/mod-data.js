@@ -97,7 +97,7 @@ const Z={bis:'\u{1F4C5}',ab:'\u{1F6EB}',plan:'\u23F3',ok:'\u2705'},AN='%% planne
 const INFO='> [!info] The planner writes this section. Put your own notes below it.',LEER='This goal is not in the planner at the moment, or it is parked or done.';
 const HINW=new Set([INFO,LEER,'> [!info] Diesen Abschnitt schreibt der Planer. Eigene Notizen gehören darunter.','Dieses Ziel steht zurzeit nicht im Planer oder ist geparkt oder erledigt.']);
 const md=t=>String(t).replace(/\s+/g,' ').trim().replace(/[\\`*_[\]<>#^|~$%]/g,'\\$&'),unmd=t=>t.replace(/\\([!-/:-@[-`{-~])/g,'$1');
-const block=id=>/^[A-Za-z0-9-]+$/.test(id)?' ^'+id:' ^'+id.replace(/_/g,'-');
+const block=id=>' ^'+P.idText(id).replace(/_/g,'-');
 const nid=n=>md(n.replace(/\r?\n/g,'\u0001')).replace(/\u0001/g,'<br>');
 const daten=x=>{const f=opt('obsidian.form'),l=[['ab',x.s,'start'],['plan',x.pd||'','scheduled'],['bis',x.e,'due'],['ok',x.st==='fertig'?x.d:'','completion']].filter(z=>z[1]);
  return f==='text'?(x.e?` (by ${fD(x.e)})`:''):l.map(([a,v,b])=>f==='tasks'?` ${Z[a]} ${v}`:` [${b}:: ${v}]`).join('')};
@@ -114,7 +114,7 @@ const ziele=()=>baum(x=>!x.p||!it(x.p)).filter(g=>!g.p||!it(g.p)).filter(mit);
 /* All notes: [{name,id,kopf,teil}] */
 function notizen(eine=opt('obsidian.teil')==='eine',dir='Planner'){
  const l=ziele(),n=new Set(['planner','planer']),T=today();
- const uebersicht=(mitLink)=>Object.keys(AREA).flatMap(a=>{const z=l.filter(g=>area(g)===a);return z.length?[`## ${AREA[a]}`,'',...z.flatMap(g=>mitLink?[`- [[${g.dn}|${md(g.t)}]]: ${zielZeile(g)}`]:[`### ${md(g.t)}`,'',`%% planner-id: ${g.id} %%`,zielZeile(g),'',...zeilen(g),'']),'']:[]});
+ const uebersicht=(mitLink)=>Object.keys(AREA).flatMap(a=>{const z=l.filter(g=>area(g)===a);return z.length?[`## ${AREA[a]}`,'',...z.flatMap(g=>mitLink?[`- [[${g.dn}|${md(g.t)}]]: ${zielZeile(g)}`]:[`### ${md(g.t)}`,'',`%% planner-id: ${P.idText(g.id)} %%`,zielZeile(g),'',...zeilen(g),'']),'']:[]});
  for(const g of l){let d=datei(g.t),i=2;while(n.has(d.toLowerCase()))d=datei(g.t)+' '+i++;n.add(d.toLowerCase());g.dn=d}
  const frage=opt('obsidian.form')==='text'?[]:['## Next 14 days','','```tasks','not done','path includes '+dir,'due before in 14 days','sort by due','```',''];
  const kopf=(o)=>['---',...Object.entries(o).filter(z=>z[1]).map(([k,v])=>`${k}: ${typeof v==='number'||okD(v)?v:JSON.stringify(v)}`),'---'];
@@ -221,10 +221,10 @@ const alarm=(text,trig)=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+P.ics.E
 P.hook('ics','kalenderdatei',x=>{const v=x.al||opt('kalenderdatei.vorher');if(v==='keine')return[];const m=uhrMin(opt('kalenderdatei.uhr'))-(+v)*1440;return alarm(x.t,(m<0?'-':'')+'PT'+Math.abs(m)+'M')});
 P.hook('ics-ende','kalenderdatei',st=>{
  const r=[],T=today(),E=P.ics.E;
- for(const x of P.open())if(x.pd&&x.pd>=T&&x.pt){const m=uhrMin(x.pt),d=clamp(Math.round((x.h||1)*60),15,480);r.push('BEGIN:VEVENT','UID:'+x.id+'-plan@planer','DTSTAMP:'+st,'DTSTART:'+lokal(x.pd,m),'DTEND:'+lokal(x.pd,m+d),'SUMMARY:'+E('Planned: '+x.t),'DESCRIPTION:'+E(root(x).t),'END:VEVENT')}
+ for(const x of P.open())if(x.pd&&x.pd>=T&&x.pt){const m=uhrMin(x.pt),d=clamp(Math.round((x.h||1)*60),15,480);r.push('BEGIN:VEVENT','UID:'+P.idText(x.id)+'-plan@planer','DTSTAMP:'+st,'DTSTART:'+lokal(x.pd,m),'DTEND:'+lokal(x.pd,m+d),'SUMMARY:'+E('Planned: '+x.t),'DESCRIPTION:'+E(root(x).t),'END:VEVENT')}
  if(opt('kalenderdatei.ziele')&&on('messziele')){const m=uhrMin(opt('kalenderdatei.zeit'));for(const z of P.mod.messen.liste()){if(z.per!=='d'||z.st==='aus'||z.e&&z.e<T||z.ri==='max')continue;const tage=z.wd?[...String(z.wd)].map(i=>+i-1):[0,1,2,3,4,5,6];let s=z.s&&z.s>T?z.s:T;
   if(z.iv>1){while(z.s&&diffD(z.s,s)%z.iv)s=addD(s,1)}else{let i=0;while(!tage.includes(wtag(s))&&i++<7)s=addD(s,1)}
-  r.push('BEGIN:VEVENT','UID:'+z.id+'-ziel@planer','DTSTAMP:'+st,'DTSTART:'+lokal(s,m),'DTEND:'+lokal(s,m+(z.ty==='min'?clamp(z.so,5,240):15)),'RRULE:'+(z.iv>1?'FREQ=DAILY;INTERVAL='+Math.round(z.iv):'FREQ=WEEKLY;BYDAY='+tage.map(i=>['MO','TU','WE','TH','FR','SA','SU'][i]).join(','))+(okD(z.e)?';UNTIL='+z.e.replace(/-/g,'')+'T235959':''),'SUMMARY:'+E(z.t),...alarm(z.t,'PT0M'),'END:VEVENT')}}
+  r.push('BEGIN:VEVENT','UID:'+P.idText(z.id)+'-ziel@planer','DTSTAMP:'+st,'DTSTART:'+lokal(s,m),'DTEND:'+lokal(s,m+(z.ty==='min'?clamp(z.so,5,240):15)),'RRULE:'+(z.iv>1?'FREQ=DAILY;INTERVAL='+Math.round(z.iv):'FREQ=WEEKLY;BYDAY='+tage.map(i=>['MO','TU','WE','TH','FR','SA','SU'][i]).join(','))+(okD(z.e)?';UNTIL='+z.e.replace(/-/g,'')+'T235959':''),'SUMMARY:'+E(z.t),...alarm(z.t,'PT0M'),'END:VEVENT')}}
  return r});
 act('dt.ics',()=>{P.export.ics();toast('Calendar file downloaded')});
 
