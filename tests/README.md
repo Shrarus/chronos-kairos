@@ -37,6 +37,7 @@ Only errors and a summary are shown. The exit code is 1 as soon as something fai
 | `board.js` | Mission Board: hologram, dragging, priorities in the whole app, trial and its numbers, omens, Logos, keyboard, phone |
 | `signs.js` | the falling signs: drawings, names, the counts in `docs/signs.md`, the key |
 | `rain.js` | the arcane rain: single signs, breaking at edges, pixels over what is highlighted, the transport to the points of a card, the same state gives the same card, frame time |
+| `tarot.js` | the 22 cards as dots: names, spacing, what the first 700 dots show, size and speed, the origin in `docs/signs.md` |
 | `maths.js`, `resources-maths.js` | calculations without a browser |
 | `look.js` | three looks: width, contrast, motion |
 | `ai.js`, `ai-plan.js`, `mod-ai.js`, `evaluation.js` | providers, checking of proposals, chat, evaluation |
