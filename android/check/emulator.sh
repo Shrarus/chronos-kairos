@@ -60,14 +60,15 @@ versuch() {
 emulator -help-gpu 2> /dev/null | head -30 || true
 ergebnis=; nr=0; for weg in "${WEGE[@]}"; do
   nr=$((nr + 1)); read -r api rest <<< "$weg"; read -ra angaben <<< "$rest"; echo; echo "##### Attempt $nr: Android API $weg"; s=0
-  versuch "$api" "$bilder" "${angaben[@]}" || s=$?
-  ende; [ $s = 3 ] || { ergebnis=$s; break; }
+  mkdir -p "$bilder/$nr"; versuch "$api" "$bilder/$nr" "${angaben[@]}" || s=$?
+  ende; [ $s = 3 ] || ergebnis=$s; [ $nr -lt 2 ] || break
 done
 [ -n "$ergebnis" ] || { echo "::error::The emulator does not last in any of the ways tried"; exit 1; }
 
 # Then also the latest Android there is as an image, with a newer WebView: first the version that is on phones (37.0), then its newest update (37.2).
 # An error there is a warning and holds up no release, because images change without us doing anything. If an image goes down, it gets a second way: these images read
 # the screen through a feature of the emulator (hasReadColorBufferDma) and crash without it, so there it is asked for by name.
+exit "${ergebnis:-1}"
 mapfile -t alle < <({ sdkmanager --list 2> /dev/null || true; } | grep -oE 'system-images;android-[0-9.]+;google_apis;x86_64' | cut -d';' -f2 | sed 's/^android-//' | sort -uV)
 neue=(); if [ ${#alle[@]} -gt 0 ]; then
   for a in "${alle[@]}"; do [ "${a%%.*}" != "${alle[-1]%%.*}" ] || { neue=("$a"); break; }; done; [ "${neue[0]}" = "${alle[-1]}" ] || neue+=("${alle[-1]}")
