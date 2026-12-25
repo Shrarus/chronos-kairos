@@ -74,7 +74,7 @@ const FIG=[
  /* Circle, square, triangle, circle: the stone of the philosophers, Michael Maier 1618, emblem 21 */
  ()=>{const p=[];setze(p,'O0 0 10',0,0,1,1);setze(p,'L0 -10 8.66 5 -8.66 5 0 -10',0,0,1,.4);setze(p,'L-3.5 -2.6 3.5 -2.6 3.5 4.4 -3.5 4.4 -3.5 -2.6',0,0,1,2);setze(p,'O0 .9 3.5',0,0,1,.8);return p},
  /* The twelve fire phases as hexagrams in a ring, in the middle water above fire */
- ()=>{const p=[],L=Zeichen.LISTE.filter(z=>z.n.startsWith('fire phase'));kreis(12,.82,(x,y,i)=>setze(p,L[i].d,x,y,.175,i<6?1.7:3.2,.3));setze(p,'O0 0 6',0,0,1,3);setze(p,'T010',0,-.22,.22,1.2,.3);setze(p,'T101',0,.22,.22,1.2,.3);return p},
+ ()=>{const p=[],L=Zeichen.LISTE.filter(z=>z.n.startsWith('fire phase'));kreis(12,.82,(x,y,i)=>setze(p,L[i].d,x,y,.175,i<6?3:4.4,.3));setze(p,'O0 0 6',0,0,1,3);setze(p,'T010',0,-.22,.22,2,.3);setze(p,'T101',0,.22,.22,2,.3);return p},
  /* The square of three that Jabir built his balances on, numbers as dots */
  ()=>{const p=[];setze(p,'L-9 -9 9 -9 9 9 -9 9 -9 -9;L-3 -9 -3 9;L3 -9 3 9;L-9 -3 9 -3;L-9 3 9 3',0,0,1,2.6);[4,9,2,3,5,7,8,1,6].forEach((n,k)=>{const x=(k%3-1)*.6,y=((k/3|0)-1)*.6;for(let i=0;i<n;i++){const w=Math.PI*2*i/n-Math.PI/2,r=n===1?0:.17;for(const d of[0,.025])p.push([x+(r+d)*Math.cos(w),y+(r+d)*Math.sin(w),0])}});return p},
  /* Sulfur, mercury, salt: the three primes */

@@ -20,6 +20,9 @@
 /* ---------- Ground ---------- */
 :root[data-look=arkan] body{background:none;scrollbar-color:var(--line2) #000}
 :root[data-look=arkan] #rain{opacity:var(--rain)}
+/* Behind text the signs are a little quieter, and small numbers in the color of an area keep a ground of their own */
+:root[data-look=arkan] body:not(.atWar) #rain{opacity:.78}
+:root[data-look=arkan] .cnt{background:#000}
 :root[data-look=arkan] :is(#scan,#sky){display:none}
 :root[data-look=arkan] ::selection{background:#6a26e0;color:#fff}
 :root[data-look=arkan] option{background:#0b0418;color:#ece4ff}
