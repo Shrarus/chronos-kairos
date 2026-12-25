@@ -209,7 +209,8 @@ let zuviel=0,stufe=0,takt_=40;
 /* Without motion: one picture, drawn anew only when the view, the size or the look changes */
 function ruhe(){if(!fertig||typeof P==='undefined'||!P.S?.v)return;zeit=44;letzt=null;lies();Zu.alt='';Zu.seit=-99;Zu.anteil=Zu.teil;Zu.rot=Zu.alarm||0;Zu.ruhe=Zu.puls=Zu.glut=0;Wellen=[];Hz.fill(0);Ze.da=0;schritt();zeichne(0);gemalt=[Zu.name,B,H].join()}
 let gemalt='';
-P.hook('draw','',()=>{if(!dabei())return;gelesen=-9;if(!an()){const n=welche();if([n,B,H].join()!==gemalt)ruhe()}});
+/* The classes of the page (battlefield, open lens) change after the view has been drawn, so they are watched too */
+const still=()=>{if(!dabei())return;gelesen=-9;if(!an()){const n=welche();if([n,B,H].join()!==gemalt)ruhe()}};P.hook('draw','',still);new MutationObserver(still).observe(document.body,{attributes:true,attributeFilter:['class']});
 /* The answers to what is done */
 let rueck=0;
 P.hook('saved','',ops=>{const um=P.undo.length<rueck,da=jetzt()-Kl.t<1.6,voll=!um&&ops.some(([,v])=>v?.st==='fertig'&&v.d===P.today());rueck=P.undo.length;gelesen=-9;if(dabei()&&an())welle(da?Kl.x:B/2,da?Kl.y:H/2,voll?1.15:.6,um)});

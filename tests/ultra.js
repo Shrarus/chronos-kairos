@@ -50,6 +50,9 @@ T.teile({
   still: async () => {
     for (const [n, o] of [['switched off', {mv: false}]]) {const t = await auf({...o}), p = t.p; await lauf(p, 1000); const a = await bild(p), s = await stand(p); await lauf(p, 3000); await p.mouse.move(400, 500); await p.clock.runFor(600); const b = await bild(p); ok(`${n}: a picture is there and stands still`, a.voll > .05 && a.s === b.s, [a, b]);
       await p.evaluate(() => {location.hash = 'missionen'}); await lauf(p, 800); const c = await bild(p); ok(`${n}: another view, another picture`, (await stand(p)).name === 'wuerfel' && c.s !== a.s && s.name === 'uhr', [a, c]); await t.c.close()}
+    /* The class of the battlefield goes only after the next view has been drawn */
+    for (const o of [{}, {w: 390, h: 844, touch: true, dsf: 2}]) {const t = await auf({mv: false, ansicht: 'schlachtfeld', ...o}), p = t.p, n = async () => (await stand(p)).name; await lauf(p, 1000); const a = await n(); await p.evaluate(() => {location.hash = 'missionen'}); await lauf(p, 600); const b = await n(); await p.evaluate(() => {location.hash = 'schlachtfeld'}); await lauf(p, 600); const c = await n();
+      ok(`${o.w ? 'phone' : 'computer'}: without motion the building changes with the view too`, [a, b, c].join() === 'tor,wuerfel,tor', [a, b, c]); await t.c.close()}
   },
   /* Phone: fewer slabs, only behind the battlefield and the board, elsewhere nothing is computed */
   handy: async () => {
