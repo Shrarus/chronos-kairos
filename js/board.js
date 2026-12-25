@@ -1,11 +1,11 @@
 'use strict';
 /* Mission Board: all goals as a hologram. From the front a simple board, turned a little it opens into the depth of time with every stage and step behind it.
-   This file holds the scene, the camera and everything you do with the pointer. The mathematics is in js/omens.js, the pens are in js/hologram.js, the words are in js/board-logos.js.
+   This file holds the scene, the camera and everything you do with the pointer. The mathematics is in js/omens.js, the pens are in js/hologram.js, the words are in js/board-logos.js and js/board-ritual.js (pop-up), how it is drawn is in js/board-styles.js.
    What you see
      Plate       one mission. Seal from its name, star of its area, ring: chance of keeping the date, beads: steps done. Rods above it: its priority. The higher the priority, the larger.
      Signs       omens around a plate, at most three. Circle: watch, diamond: problem, spiked: breaks.
-     Depth       behind every plate a strand runs to its target date: gates are stages, small shapes steps, rings the ends of the calculated runs.
-     Months      large rings in the depth, their arc is the load of the month.
+     Depth       behind every plate a strand runs to its target date. In the tree the steps are leaves, otherwise small shapes along the strand.
+     Months      large shapes in the depth, their bright part is the load of the month.
    Formations    kreis (closer to the middle: more important), saeulen (columns are categories, height is priority), strom (sideways is time, height is priority), frei (own places)
    Memory        order: field ord of the goals and mb/o. mb/n/<goal> {k group of your own, x, y place in frei from −1 to 1}, mb/c/<id> {t} group of your own, mb/v/<id> {t, z} saved trial
    Device        S.mbF formation, S.mbL Logos open, S.mbT the trial {z}, S.mbS style of the drawing: baum, dom or chip (js/board-styles.js) */
@@ -210,7 +210,7 @@ function an(){akt=performance.now();if(lauf){if(ruhig())return;Look.halt(lauf);l
 
 /* ==================== Buttons under the light ====================
    For keyboard and screen readers every mission is a real button. With Logos they show their names. */
-function tasten(){for(const b of $$('.mb-t')){const q=M.get(b.dataset.id);if(!q)continue;const p=K.p(q.x,q.y,q.z||0),r=q.r*1.3*p[2];b.style.transform=`translate(${(p[0]-r).toFixed(1)}px,${(p[1]-r).toFixed(1)}px)`;b.style.width=b.style.height=(2*r).toFixed(1)+'px'}}
+function tasten(){for(const b of $$('.mb-t')){const q=M.get(b.dataset.id);if(!q)continue;const p=K.p(q.x,q.y,q.z||0),r=q.r*1.3*p[2];b.style.transform=`translate(${(p[0]-r).toFixed(1)}px,${(p[1]-r).toFixed(1)}px)`;b.style.width=b.style.height=(2*r).toFixed(1)+'px';/* the number stands where no sign is: towards the middle, in the other formations below */if(S.mbL){const l=form()==='kreis'&&Math.hypot(q.x,q.y)||0;b.style.setProperty('--nx',(l?-q.x/l:0).toFixed(2));b.style.setProperty('--ny',(l?-q.y/l:1).toFixed(2))}}}
 const satzM=m=>`Mission ${m.rang+1}: ${m.t}. ${AREA[m.b]}. ${m.p===null?'No forecast.':m.ueber?'Its date has passed.':fP(1-m.p)+' chance of keeping '+fD(addD(today(),m.soll))+'.'} ${m.omen.filter(o=>!o.ruhig).slice(0,3).map(o=>o.name||O.ART[o.k][1]).join(', ')}`;
 
 /* ==================== Pointer ==================== */

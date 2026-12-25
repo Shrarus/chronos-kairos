@@ -96,13 +96,13 @@ function zeig(z,x,y){if(!z||z.art==='rand'&&!z.tag){weg();return}const w=wort(z)
  const zu=()=>{warten=null;const an=z.art==='rand'?[x,y,16]:[z.x,z.y,(z.r||12)+12];setzKlein(z,w,an[0],an[1],an[2])};clearTimeout(warten);if(kz)zu();else warten=setTimeout(zu,70)}
 function ziehen(zug,x,y){const w=wortZug(zug),q=C.M.get(zug.id);if(eng()&&P.grob){setzKlein({art:'zug',zug,m:q?.m},w,C.W/2-1e3,y<C.H/2?C.H:0,0);return}setzKlein({art:'zug',zug,m:q?.m},w,x,y,(q?q.r:20)+26)}
 /* Large one */
-const reihe=m=>{const l=b.zeige(m);return l.length?h`<ul>${l.slice(0,3).map(o=>h`<li class="${!o.ruhig&&o.s>=2?'late':''}">${b.bildZ(o.k,24)}<div><b>${o.name||O.ART[o.k][1]}</b><p>${o.t}</p></div></li>`)}</ul>${l.length>3&&!S.mbL?h`<button type="button" class="b klein" data-act="mb.logos">${l.length-3} more in Logos</button>`:''}`:''};
+const reihe=m=>{const l=b.zeige(m);return l.length?h`<ul>${l.slice(0,3).map(o=>h`<li class="${!o.ruhig&&o.s>=2?'late':''}">${b.bildZ(o.k,24)}<div><b>${o.name||O.ART[o.k][1]}</b><p>${o.t}</p></div></li>`)}</ul>${l.length>3?h`<button type="button" class="b klein" data-act="mb.logos">${l.length-3} more in Logos</button>`:''}`:''};
 const inhalt=(w,m)=>h`<div class="mr-kopf"><h3>${w.t}</h3><button type="button" class="mr-x" data-act="mr.zu" data-k="mrzu" aria-label="Close"></button></div>${w.u?h`<p class="mr-u">${w.u}</p>`:''}${zeilen(w)}${m?reihe(m):''}`;
 function oeffne(z,w,m){if(!rein())return;const key=z.art+satz(w)+(m?m.omen.map(o=>o.k+o.t).join():'');if(key!==gk){gk=key;if(!gz||gz.m?.id!==z.m?.id||gz.art!==z.art)gt=performance.now();set(gw,inhalt(w,m))}gz={...z,w};g0.classList.toggle('rot',!!w.rot);g0.setAttribute('aria-label',w.t);if(m)g0.style.setProperty('--c',C.bF(m));const war=g0.hidden;g0.hidden=false;platz();if(eng()&&(war||oeffne.h!==g0.offsetHeight)){oeffne.h=g0.offsetHeight;b.rechne()}los()}
 function blatt(z,w){z.art==='mission'?oeffne(z,w,z.m):oeffne(z,w,null)}
 /* The side of the board where the plate is not. In a trial and above parked missions it steps aside. */
 function platz(){if(g0.hidden||eng())return;const q=C.M.get(gz?.m?.id),p=C.platz(),li=q?C.K.p(q.zu.x,q.zu.y,0)[0]>p.l+p.w/2:false,rand=b.probe()?p.l+10:C.B.ruhend.length?62:18;g0.classList.toggle('li',li);g0.style.left=li?rand+'px':'auto';g0.style.right=li?'auto':C.W-p.l-p.w+18+'px'}
-function neu(){rein();const id=b.wahl,m=id&&C.B?.von.get(id);if(!m||C.zug?.an){if(!g0.hidden)schliess();return}if(neu.zu===id)return;if(eng()&&P.grob&&gz&&gz.art!=='mission'&&gz.m?.id===id&&!g0.hidden)return;const z={art:'mission',m};oeffne(z,wort(z),m)}
+function neu(){rein();const id=b.wahl,m=id&&C.B?.von.get(id);/* with Logos open the panel beside the board already has all of it */if(!m||C.zug?.an||S.mbL){if(!g0.hidden)schliess();return}if(neu.zu===id)return;if(eng()&&P.grob&&gz&&gz.art!=='mission'&&gz.m?.id===id&&!g0.hidden)return;const z={art:'mission',m};oeffne(z,wort(z),m)}
 const schliess=()=>{g0.hidden=true;gz=null;gk='';if(eng()&&!C.zug?.an)b.rechne()};
 act('mr.zu',()=>{neu.zu=b.wahl;schliess();C.leinwand.focus({preventScroll:true});b.an()});
 /* Thin line from the plate to the large circle, drawn by the board */

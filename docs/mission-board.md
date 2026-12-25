@@ -2,22 +2,60 @@
 
 A holographic board with all goals. From the front it is a simple, structured picture. Turned a little, it opens into the depth of time, with every stage and step behind each goal. Everything on it is calculated by the app itself, on your device. No AI is involved.
 
-The signs say what is wrong or right without a written word. Point at one to read what it means. The button **Logos** at the top right spells everything out, with chances and numbers.
+The signs say what is wrong or right without a written word. Rest on one and the [ritual pop-up](#the-ritual-pop-up) says what it means. The button **Logos** at the top right spells everything out, with chances and numbers.
+
+The button beside the crucible changes the [drawing](#three-drawings) of the whole board: phylogenetic trees, a Gothic church or a microchip.
 
 ## What you see
 
 | On the board | Meaning |
 |---|---|
 | Plate | one mission. The seal comes from its name, the star from its area. The larger the plate, the higher its priority |
-| Arc around it | chance of keeping the date |
+| Arc around it | chance of keeping the date (stones in the church, the outline in the chip) |
 | Small rods or dots at the top | place in the order |
 | Signs beside it | the most serious omens, at most three. Circle: watch. Diamond: problem. Spiked: breaks |
 | Chess piece beside it | threat level, the same as on the battlefield |
 | Line between two plates | one waits for the other. A red one breaks, or shows a fight for the same hours |
-| Strand into the depth | the way to the date: gates are stages, small shapes are steps, rings are the ends of the calculated runs |
-| Large rings in the depth | months, marked with the twelve hexagrams of the firing times. Their arc is the load |
+| Strand into the depth | the way to the date. Gates are the date itself and the ends of the calculated runs |
+| Large shapes in the depth | months, marked with the twelve hexagrams of the firing times. The bright part is the load |
 | Middle | how much of the whole plan holds |
 | Signs at the lower left | parked missions |
+
+## Three drawings
+
+All three show the same board. Places, sizes and numbers stay when you switch, only the lines change. The choice is stored on the device.
+
+| | Phylogenetic trees | Gothic church | Microchip |
+|---|---|---|---|
+| The board | a round tree of descent, always slightly in motion | a rose window with an arcade | a wafer with a bond pad for each of the next ninety days |
+| A mission | plate with the star of its area | an oculus with one foil per step, finished steps have an eye | a housing with one pin per step, finished steps are bright |
+| Its steps | leaves. A longer last piece means more hours, a bar at the end means done, a triangle overdue | marks on the way into the depth | lanes to the pad of the day they are due |
+| Its stages | nodes where the branch divides | lancets in its part of the window | gates on the way into the depth |
+| Between the missions | branches that part early or late, see below | vault ribs in the order of the priority | lanes from the core, more of them for more hours |
+| A month in the depth | a ring | a bay of the nave with piers, arch and ribs, its hexagram is the keystone | a layer of the board |
+
+From the front the leaves lie in the plane of the board. Turned, each one moves to the depth of its date, and the tree opens in space.
+
+Where the lines come from:
+
+- **Kinship of the missions.** Two missions are close when they want hours in the same months, share an area or wait for each other. The two closest are joined, again and again, and a joint lies as deep as the distance at which it was made (UPGMA, Sokal and Michener 1958). Branches with the same way are drawn as one bundle (hierarchical edge bundling, Holten 2006).
+- **Arches.** Pointed arches are struck with two centers on the springing line. The nested squares follow the rule *ad quadratum*, each has half the area of the one around it, as in Roriczer's booklet on pinnacles (1486).
+- **Lanes.** A maze router lays them (Lee 1961, here as an A* search in eight directions). Length, bends and places that are already used cost something, housings are walls.
+
+## The ritual pop-up
+
+Rest on anything on the board and a small window opens beside it, never over it. Click a mission and a large one opens on the side where its plate is not. On the phone both are one sheet at the bottom, and the board makes room above it. The text always has the same two sizes. Long names wrap, they never shrink.
+
+The turning circle beside the text says the same in shapes. In the large one, from the outside in:
+
+| Part | Meaning |
+|---|---|
+| Ticks | weeks. The bright ones lead to the target date, the diamond is the date, the triangle the probable end |
+| Three tilted hoops | only movement |
+| Inscription | the name in alchemical signs, one per letter. The omens are set into it |
+| Marks on the thin line | the steps: dot done, diamond open, triangle overdue |
+| Thick arc | chance of keeping the date. It does not turn, so it reads like a clock |
+| Star and seal | area and name |
 
 ## What you can do
 
@@ -29,9 +67,10 @@ The signs say what is wrong or right without a written word. Point at one to rea
 | Change the category | drag it to another pillar | the same | open the goal |
 | Move the date | drag it sideways in Stream | the same | ways out in Logos |
 | Link two missions | drop one on the other | the same | predecessors in the entry |
-| Move a step to another mission | turn the board, drag the step to the other plate | the same | the field above it in the entry |
+| Move a step to another mission | drag the leaf (or turn the board and drag the step) to the other plate | the same | the field above it in the entry |
 | Park and resume | drag it to the lower left and back | the same | “Park”, “Resume” |
 | Dive into one mission | double-click | tap it, “Dive in” | “Dive in” |
+| Change the drawing | button beside the crucible | the same | the same, or the command list |
 
 There are four formations: Circle, Pillars (columns are categories, your own ones too), Stream (sideways is time) and Free (put everything where you want it).
 
