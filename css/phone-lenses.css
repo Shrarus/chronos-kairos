@@ -104,15 +104,16 @@
    What has a fixed place around a lens grows only a little, as on the map. The rows and texts in the opened sheet grow as far as the phone says. */
 @media(max-width:760px),(max-height:500px) and (max-width:1199px){
  .gross #field #theatre.linse{--fs:calc(1.12/var(--gross,1))}
- .gross #field #theatre.linse #male .mal span{font-size:calc(10.5px*var(--fs))!important;line-height:1.1}
+ /* In the app Android multiplies line heights in pixels as well */
+ .gross #field #theatre #male .mal span{font-size:calc(11.5px/var(--gross,1))!important;line-height:1.1;letter-spacing:-.03em}
  .gross #field #theatre.linse #male .mal b{font-size:calc(10.5px*var(--fs))!important}
  .gross #field #theatre.linse #cameraZ button{font-size:calc(18px*var(--fs))!important}
  .gross #field #theatre.linse #signalZ button{font-size:calc(20px*var(--fs))!important}
- .gross #field #theatre.linse #signalZ #epoch{font-size:calc(10.5px*var(--fs))!important;line-height:1.3}
+ .gross #field #theatre #signalZ #epoch{font-size:calc(11px/var(--gross,1))!important;line-height:1.3;letter-spacing:-.05em}
  .gross #field #theatre.linse .commands .spans button{font-size:calc(12px*var(--fs))!important}
  .gross #field #theatre.linse .fieldgrid .sect .sector .snum{font-size:calc(14px*var(--fs))!important}
- .gross #field #theatre #linsenTafel .lt-kopf h2{font-size:calc(17px*var(--fs))}
- .gross #field #theatre #linsenTafel .lt-kopf p{font-size:calc(12.5px*var(--fs))}
+ .gross #field #theatre #linsenTafel .lt-kopf h2{font-size:calc(17px*var(--fs));line-height:1.15}
+ .gross #field #theatre #linsenTafel .lt-kopf p{font-size:calc(12.5px*var(--fs));line-height:1.3}
  .gross #field #theatre #linsenTafel .lt-kopf .bw-knopf{font-size:calc(12.5px*var(--fs))}
  .gross #field #theatre #linsenTafel .lt-zu{font-size:calc(24px*var(--fs))}
  .gross #field #theatre #linsenTafel .lt-satz{line-height:1.35}

@@ -197,7 +197,7 @@
  /* ==================== Large text ==================== See phone.js. Running text grows as far as it wants, labels in bars and charts as far as their place allows. */
  .gross{--gt:calc(1px/var(--gross,1))}
  .gross #oben #tabs button{font-size:calc(13*var(--gt))!important}
- .gross #oben #tabs .nz{font-size:calc(12*var(--gt))!important}
+ .gross #oben #tabs .nz{font-size:calc(12*var(--gt))!important;line-height:1.45!important}
  .gross #hn-titel{font-size:calc(24*var(--gt))}
  .gross[data-look] #sub button{font-size:calc(19*var(--gt))}
  .gross #leiste .ms-zk{flex-direction:column;gap:0;font-size:calc(16*var(--gt))}

@@ -35,7 +35,8 @@
 @media(max-width:760px),(max-height:500px) and (max-width:1199px){main.w{overflow-x:clip}}
 /* With very large letters long labels at the edge of a chart lean inwards */
 /* With very large letters the card scrolls instead of leaving the screen */
-.gross .bw-karte:not(.drin){max-height:min(72dvh,calc(100dvh - var(--unten,0px) - 100px));overflow-y:auto}.gross .bw-karte:not(.drin) ul{max-height:none}
+.gross .bw-fall span{font-size:calc(12.5px/var(--gross,1));line-height:calc(25px/var(--gross,1))}
+.gross .bw-karte:not(.drin){max-height:min(72dvh,calc(100dvh - var(--frei-u,calc(10px + var(--unten,0px))) - 56px));overflow-y:auto}.gross .bw-karte:not(.drin) ul{max-height:none}
 .gross .dx .frueh{transform:none}.gross .dx .spaet{transform:translateX(-100%)}
 /* What the result is about */
 /* A day in the calendar keeps its color, it is the value */
