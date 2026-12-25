@@ -175,5 +175,24 @@ ok(
   'Phyllotaxis',
   ph.every(p => Math.hypot(p.x, p.y) <= 50),
 );
+// Forecast: normal distribution, joined risks, logistic regression
+ok('Normal distribution', nah(M.normal(0), 0.5, 1e-6) && nah(M.normal(1.96), 0.975, 1e-4) && nah(M.normalInv(0.975), 1.96, 1e-3) && nah(M.normal(M.normalInv(0.123)), 0.123, 1e-5));
+ok('Independent risks multiply', nah(M.gemeinsam([0.2, 0.5], 0), 0.6, 2e-3), M.gemeinsam([0.2, 0.5], 0));
+ok('Fully linked risks count once', Math.abs(M.gemeinsam([0.2, 0.5], 0.98) - 0.5) < 0.02, M.gemeinsam([0.2, 0.5], 0.98));
+{
+  const v = M.gemeinsam([0.2, 0.5], 0.5);
+  ok('Linked risks lie in between', v > 0.5 && v < 0.6, v);
+  ok('One certain risk is enough', M.gemeinsam([1, 0.1], 0.5) > 0.999);
+  const L = M.cholesky([[4, 2], [2, 3]]);
+  ok('Cholesky', nah(L[0][0], 2) && nah(L[1][0], 1) && nah(L[1][1], Math.SQRT2), JSON.stringify(L));
+  const z = M.rng(7),
+    X = Array.from({length: 4000}, () => [1, z() * 4 - 2]),
+    y = X.map(x => +(z() < M.sigmoid(-0.5 + 1.2 * x[1]))),
+    m = M.logistisch(X, y, X.map(() => 1), [0, 0], [10, 10]);
+  ok('Logistic regression finds the weights again', nah(m.b[0], -0.5, 0.15) && nah(m.b[1], 1.2, 0.15), m.b);
+  const w = M.logitWert(m, [1, 0]);
+  ok('with a range around the estimate', w.u < w.p && w.p < w.o && w.o - w.u < 0.1, JSON.stringify(w));
+  ok('Without data the assumption stays', nah(M.logistisch([], [], [], [0.7, -1], [1, 1]).b[0], 0.7, 1e-6));
+}
 console.log(gut+' good, '+schlecht+' bad');
 process.exit(schlecht ? 1 : 0);

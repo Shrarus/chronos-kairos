@@ -3,7 +3,7 @@
    Colors only come from the program, never from data: 'var(--act)' or P.chart.color('geld') for an area. */
 P.chart=(()=>{
 const{h,fN,clamp}=P;
-const color=b=>`var(--m-${Object.hasOwn(P.AREA,b)?b:'leben'})`;
+const color=b=>`var(--m-${Object.hasOwn(P.AREA,b)?b:P.auffang()})`;
 const pc=v=>Math.round(clamp(v,-5,105)*100)/100;
 /* The numbers behind every chart that was drawn, so that a shake can say something true about it. Same numbers, same key: nothing is redrawn because of it. */
 const SPEC=new Map(),merke=o=>{const t=JSON.stringify(o,(k,v)=>typeof v==='function'?undefined:v);let a=5381;for(let i=0;i<t.length;i++)a=a*33^t.charCodeAt(i);const k=o.art[0]+(a>>>0).toString(36);SPEC.delete(k);SPEC.set(k,o);if(SPEC.size>160)SPEC.delete(SPEC.keys().next().value);return k};

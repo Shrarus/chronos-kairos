@@ -1,6 +1,6 @@
 /* Makes the pictures in docs/pictures/ again, all from the invented example plan (js/example.js).
    node tools/pictures.js                all of them, which takes two to three minutes
-   node tools/pictures.js map phone      only these: map lens lenses ai phone
+   node tools/pictures.js map phone      only these: map board ultra targeting lens lenses ai phone
    Needs Playwright like the tests, see tests/README.md. The answer of the AI is in the script below, nobody is asked. */
 const T = require('../tests/lib'),
   S = require('../tests/ai-server'),
@@ -19,7 +19,7 @@ const auf = async o => {
     plan = await t.p.evaluate(() => JSON.parse(JSON.stringify(Beispiel.plan())));
     await t.c.close();
   }
-  return T.auf({w: 1440, h: 900, dsf: 2, plan, jetzt: JETZT, ansicht: 'schlachtfeld', ui: UI, ...o});
+  return T.auf({w: 1440, h: 900, dsf: 2, plan, jetzt: JETZT, look: 'nacht', ansicht: 'schlachtfeld', ui: UI, ...o});
 };
 /* At this moment none of the moving figures covers a label */
 const ruhe = async t => {
@@ -53,7 +53,7 @@ async function blatt(name, breite, hoehe, teile) {
         g.drawImage(i, q.x, q.y, q.b, q.h);
         g.restore();
         if (q.rund) {
-          g.strokeStyle = '#48288c';
+          g.strokeStyle = '#3a4a52';
           g.lineWidth = 3;
           g.beginPath();
           g.roundRect(q.x + 1.5, q.y + 1.5, q.b - 3, q.h - 3, q.rund);
@@ -81,7 +81,7 @@ const drehbuch = nr => {
   const frist = (id, wert, grund) => ({nr: nr[id], felder: [{feld: 'ende', wert}], grund});
   return [
     {
-      text: 'From mid-October to early November you need 64 hours and have 48. The garden shed, the exam and the guide fall into the same weeks. Two things can wait without any goal missing its deadline.',
+      text: 'From mid-October to early November you need 50 hours and have 48. The garden shed, the exam and the guide fall into the same weeks. Two things can wait without any goal missing its deadline.',
       rufe: [
         {
           name: 'plan_aendern',
@@ -93,7 +93,7 @@ const drehbuch = nr => {
             aendern: [
               frist('bsp-bau-11', '2027-11-20', 'No other step is waiting for the boards.'),
               frist('bsp-ein-e2', '2027-11-16', 'There is still enough time before the trial run in January.'),
-              frist('bsp-ein-6', '2027-11-10', 'Eight hours that do not fit into October.'),
+              frist('bsp-ein-6', '2027-11-10', 'Five hours that do not fit into October.'),
               frist('bsp-ein-8', '2027-11-16', 'Follows the chapter.'),
             ],
             verschieben: [],
@@ -119,6 +119,39 @@ const drehbuch = nr => {
 };
 
 const BILD = {
+  // The Mission Board: trees from the front and turned, below them the church drawing and the microchip
+  board: async () => {
+    const t = await auf({ansicht: 'missionen', h: 1000}),
+      ab = {clip: {x: 180, y: 0, width: 1260, height: 1000}},
+      teile = [],
+      dazu = async () => teile.push({bild: await foto(t, ab), x: (teile.length % 2) * 1290, y: teile.length < 2 ? 0 : 1028, b: 1270, h: 1008, rund: 14});
+    await ruhe(t);
+    await dazu();
+    await t.p.evaluate(() => P.mod.board.drehe(-42, -13));
+    await ruhe(t);
+    await dazu();
+    for (const blick of [-30, 34]) {
+      await t.p.click('[data-act="mb.stil"]');
+      await t.p.mouse.move(700, 990);
+      await t.p.evaluate(b => P.mod.board.drehe(b, -11), blick);
+      await ruhe(t);
+      await dazu();
+    }
+    await blatt('board', 2560, 2036, teile);
+  },
+  // The buildings of the look Ultra arcane rain behind four views
+  ultra: async () => {
+    const teile = [];
+    for (const [i, ansicht] of ['schlachtfeld', 'missionen', 'heute', 'optimierer'].entries()) {
+      const t = await auf({ansicht, look: 'ultra'});
+      await t.p.clock.runFor(4000);
+      if (ansicht === 'missionen') await t.p.evaluate(() => P.mod.board.drehe(-26, -10));
+      await ruhe(t);
+      teile.push({bild: await foto(t), x: (i % 2) * 1290, y: i < 2 ? 0 : 814, b: 1270, h: 794, rund: 14});
+      await t.c.close();
+    }
+    await blatt('ultra', 2560, 1608, teile);
+  },
   map: async () => {
     const t = await auf({h: 1000});
     await ruhe(t);
@@ -126,6 +159,20 @@ const BILD = {
     const height = await t.p.evaluate(() => Math.round(document.querySelector('#theatre .layers').getBoundingClientRect().bottom)),
       h = Math.round((height * 2400) / 1440);
     await blatt('map', 2400, h, [{bild: await foto(t, {clip: {x: 0, y: 0, width: 1440, height}}), x: 0, y: 0, b: 2400, h}]);
+  },
+
+  /* The large map while the pointer rests on Targeting */
+  targeting: async () => {
+    const t = await auf({});
+    await t.p.click('#expandZ');
+    await ruhe(t);
+    await t.p.hover('[data-linse="visier"]');
+    await t.p.clock.runFor(2600);
+    const clip = await t.p.evaluate(() => {
+      const r = document.getElementById('theatre').getBoundingClientRect();
+      return {x: r.x, y: r.y, width: r.width, height: Math.min(r.height, innerHeight - r.y)};
+    });
+    await blatt('targeting', 2400, Math.round((clip.height * 2400) / clip.width), [{bild: await foto(t, {clip}), x: 0, y: 0, b: 2400, h: Math.round((clip.height * 2400) / clip.width)}]);
   },
 
   lens: async () => {

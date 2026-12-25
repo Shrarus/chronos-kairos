@@ -42,7 +42,7 @@ const netz=K=>P.memo('gefuege-netz',()=>{
  const H=new Float64Array(N),Z=new Int32Array(N),von=new Int32Array(N).fill(-1);const mehr=(h1,z1,h2,z2)=>h1>h2+1e-9||Math.abs(h1-h2)<=1e-9&&z1>z2;
  for(const v of folge){let h=0,z=0;for(const u of vor[v])if(mehr(H[u],Z[u],h,z)){h=H[u];z=Z[u];von[v]=u}const e=v<n&&offen[v];H[v]=h+(e?S[v].rest:0);Z[v]=z+(e?1:0)}
  /* Chain that ends in a step of the area (−1: in any step). It may run through other areas. */
- const ketten=Array.from({length:7},(_,q)=>{let end=-1;for(const v of folge)if(v<n&&offen[v]&&Z[v]>1&&(q===6||S[v].i===q)&&(end<0||mehr(H[v],Z[v],H[end],Z[end])))end=v;const l=[];for(let v=end;v>=0;v=von[v])if(v<n)l.unshift(v);return{l,h:end<0?0:H[end],ohne:l.filter(i=>!S[i].h).length}});
+ const nB=K.bereiche.length,ketten=Array.from({length:nB+1},(_,q)=>{let end=-1;for(const v of folge)if(v<n&&offen[v]&&Z[v]>1&&(q===nB||S[v].i===q)&&(end<0||mehr(H[v],Z[v],H[end],Z[end])))end=v;const l=[];for(let v=end;v>=0;v=von[v])if(v<n)l.unshift(v);return{l,h:end<0?0:H[end],ohne:l.filter(i=>!S[i].h).length}});
  /* Who depends on whom, across all levels: bit sets, merged backward through the order */
  const w=Math.ceil(n/32)||1,R=new Uint32Array(N*w);for(let i=folge.length-1;i>=0;i--){const v=folge[i];for(const u of nach[v]){for(let q=0;q<w;q++)R[v*w+q]|=R[u*w+q];if(u<n&&offen[u])R[v*w+(u>>5)]|=1<<(u&31)}}
  const menge=v=>{const r=[];for(let q=0;q<w;q++){let b=R[v*w+q];while(b){const k=31-Math.clz32(b&-b);r.push(q*32+k);b&=b-1}}return r};
@@ -71,7 +71,7 @@ const netz=K=>P.memo('gefuege-netz',()=>{
  const dk=[];direkt.forEach((l,i)=>l.forEach(j=>dk.push([i,j])));
  const eng=gruppen(n,dk).map(l=>{const s=new Set(l),inn=dk.filter(([i,j])=>s.has(i)&&s.has(j)).length,raus=dk.filter(([i,j])=>s.has(i)!==s.has(j)).length,g=l.slice().sort((a,b)=>grd(b)-grd(a)||a-b)[0];return{l,inn,raus,mitte:g,h:l.reduce((a,i)=>a+S[i].rest,0)}}).filter(g=>g.l.length>=4&&g.inn>=g.l.length).sort((a,b)=>b.l.length-a.l.length||b.inn-a.inn);
  function grd(i){let k=direkt[i].length;for(const[,j]of dk)if(j===i)k++;return k}
- return{an,S,n,ix,offen,ein,aus,nach,vor,kanten,aktiv:kanten.filter(e=>e.offen&&!e.kreis),kreise:kanten.filter(e=>e.offen&&e.kreis),ketten,kette:ketten[6].l,last,wartend,tragend,allein,welten,wi,wo,paare:[...paare.values()],tags:tags.sort((a,b)=>b.l.length-a.l.length||a.t.localeCompare(b.t)).slice(0,9),eng,direkt}});
+ return{an,S,n,ix,offen,ein,aus,nach,vor,kanten,aktiv:kanten.filter(e=>e.offen&&!e.kreis),kreise:kanten.filter(e=>e.offen&&e.kreis),ketten,kette:ketten[nB].l,last,wartend,tragend,allein,welten,wi,wo,paare:[...paare.values()],tags:tags.sort((a,b)=>b.l.length-a.l.length||a.t.localeCompare(b.t)).slice(0,9),eng,direkt}});
 
 /* Everything before and everything after an entry. For a stage or goal, what counts is what leads in from outside and what leads out from inside. */
 function strang(N,id){
@@ -81,7 +81,7 @@ function strang(N,id){
  return{id,eigen,vor:v,nach:d,hv:h(v),hn:h(d),kv:N.aktiv.filter(e=>V.has(a(e))&&(V.has(b(e))||eigen.has(b(e)))),kn:N.aktiv.filter(e=>D.has(b(e))&&(D.has(a(e))||eigen.has(a(e)))),ki:N.aktiv.filter(e=>eigen.has(a(e))&&eigen.has(b(e)))}}
 
 /* Earliest end of the chain if all free hours go into it only. Start dates of the steps apply. */
-const ketteVon=K=>netz(K).ketten[K.reihe>=0?K.reihe:6];
+const ketteVon=K=>netz(K).ketten[K.reihe>=0?K.reihe:K.bereiche.length];
 const ende=K=>P.memo('gefuege-ende'+K.reihe,()=>{
  const N=netz(K),kette=ketteVon(K).l;let d=K.heute,frei=K.stundenAm(d),n=0;const tage=[];
  for(const i of kette){const s=N.S[i];let r=s.rest;if(s.x.s&&s.x.s>d){d=s.x.s;frei=K.stundenAm(d)}while(r>frei+1e-9){r-=frei;d=P.addD(d,1);frei=K.stundenAm(d);if(++n>4500)return{tage,ende:'',frist:'',spiel:null}}frei-=r;tage.push(d)}
@@ -115,7 +115,7 @@ function plaetze(N,B){
  const W=N.welten,k=W.length;if(!k)return;const kette=new Set(N.kette.map(i=>N.S[i].ziel)),luft=B.mobil?5:11,x0=B.x+6,x1=B.x+B.w-6,y0=B.y+(B.mobil?6:12),y1=B.y+B.h-(B.mobil?12:18),bw=x1-x0,bh=y1-y0,cx=(x0+x1)/2,cy=(y0+y1)/2;
  const gew=W.map(g=>Math.sqrt(g.n+2.2)*(kette.has(g.id)?1.3:1)),K=[],K2=N.paare.map(p=>[p.a.nr,p.b.nr,p.dp*2+Math.min(1.5,p.g)]);
  for(let i=0;i<k;i++)for(let j=i+1;j<k;j++)if(W[i].i===W[j].i)K.push([i,j,.55]);const alle=[...K,...K2];
- const E=k>3?A.spektral(k,alle,2,160):[W.map((_,i)=>Math.cos(TAU*i/k)),W.map((_,i)=>Math.sin(TAU*i/k))],P0=W.map((g,i)=>[cx+E[0][i]*bw*.4+14*Math.cos(TAU*g.i/6+i*GOLD),cy+E[1][i]*bh*.4+14*Math.sin(TAU*g.i/6+i*GOLD)]);
+ const E=k>3?A.spektral(k,alle,2,160):[W.map((_,i)=>Math.cos(TAU*i/k)),W.map((_,i)=>Math.sin(TAU*i/k))],P0=W.map((g,i)=>[cx+E[0][i]*bw*.4+14*Math.cos(TAU*g.i/P.BEREICHE.length+i*GOLD),cy+E[1][i]*bh*.4+14*Math.sin(TAU*g.i/P.BEREICHE.length+i*GOLD)]);
  let f=.66,Q=null;const deck=(k===1?.44:k<4?.32:.29)*Math.min(bw,bh);
  for(let v=0;v<14;v++,f*=.92){const c=Math.sqrt(f*bw*bh/(Math.PI*gew.reduce((a,w)=>a+w*w,0))),R=gew.map(w=>Math.max(B.mobil?9:14,Math.min(deck,c*w)));Q=P0.map(p=>p.slice());let rest=0;
   for(let t=0;t<420;t++){const a=t<300?.09*(1-t/300):0;
@@ -145,7 +145,7 @@ function weg(M,a,b){
 /* ==================== Shaking: what hangs on nothing falls out ==================== */
 /* Places at the bottom: one heap per area of life, the largest beads below */
 function haufen(M,B,lose){
- const je=Array.from({length:6},()=>[]);for(const i of lose)je[M.p[i].i]?.push(i);const da=je.map((l,i)=>({i,l})).filter(q=>q.l.length),bo=B.h-(B.mobil?64:44),br=(B.w-16)/Math.max(1,da.length),platz=new Map();let hoch=0;
+ const je=M.K.bereiche.map(()=>[]);for(const i of lose)je[M.p[i].i]?.push(i);const da=je.map((l,i)=>({i,l})).filter(q=>q.l.length),bo=B.h-(B.mobil?64:44),br=(B.w-16)/Math.max(1,da.length),platz=new Map();let hoch=0;
  for(const[k,q]of da.entries()){q.x=8+br*(k+.5);const rm=Math.max(...q.l.map(i=>M.p[i].r)),d=2*rm+(B.mobil?2:3),n=q.l.length,frei=Math.max(1,Math.floor((Math.min(br,230)-10)/d)),spitz=Math.ceil((Math.sqrt(8*n+1)-1)/2),b=Math.min(spitz,frei);let j=0,z=0;
   q.l.sort((a,b)=>M.p[b].r-M.p[a].r||a-b);while(z<n){const m=Math.min(n-z,b<spitz?Math.max(1,b-(j&1)):Math.max(1,b-j)),r=q.l.slice(z,z+m).sort((a,b)=>M.p[a].x-M.p[b].x);r.forEach((i,u)=>platz.set(i,[q.x+(u-(m-1)/2)*d,bo-rm-j*d*.87]));z+=m;j++}
   q.h=j*d*.87+rm;hoch=Math.max(hoch,q.h)}
@@ -180,9 +180,9 @@ function schuettle(M,K,kraft){
   rechnung:P.h`<p><b>Shaking.</b> A step falls out when no link “must be done first” leads to it or away from it, neither its own nor one of its stage or goal. Completed steps do not count. The bright chain is the one with the most hours left.</p>${erklaerung()}`}}
 /* Heaps: dark ground, beads, name and number of the area */
 function haufenbild(g,M,B,F,al,f){
- const H=M.e.haufen,mob=B.mobil,kurzN={2:'Visib.',4:'Projects'},wahl=f.wahl;if(!H.da.length||al<=0)return;
+ const H=M.e.haufen,mob=B.mobil,wahl=f.wahl;if(!H.da.length||al<=0)return;
  g.save();g.textAlign='center';g.textBaseline='middle';for(const q of H.da){const c=F.bereich[q.i];g.globalAlpha=al*.8;g.strokeStyle=c;g.lineWidth=1.2;g.setLineDash(mob?FOLGE[q.i].map(v=>v*.8):FOLGE[q.i]);g.lineCap='round';const w=Math.min(H.br-8,Math.max(34,q.h*1.6));g.beginPath();g.moveTo(q.x-w/2,H.bo+3);g.lineTo(q.x+w/2,H.bo+3);g.stroke();g.setLineDash([]);
-  const gr=mob?11:12;g.globalAlpha=al;g.fillStyle=c;g.font=`600 ${gr}px "JetBrains Mono",Zeichen,monospace`;g.fillText(q.l.length,q.x,H.bo+13);g.fillStyle=F.matt;g.font=`500 ${gr}px "JetBrains Mono",Zeichen,monospace`;const nm=mob?kurzN[q.i]||M.K.namen[q.i]:M.K.namen[q.i];if(nm.length*gr*.6<H.br-2)g.fillText(nm,q.x,H.bo+27)}
+  const gr=mob?11:12;g.globalAlpha=al;g.fillStyle=c;g.font=`600 ${gr}px "JetBrains Mono",Zeichen,monospace`;g.fillText(q.l.length,q.x,H.bo+13);g.fillStyle=F.matt;g.font=`500 ${gr}px "JetBrains Mono",Zeichen,monospace`;const na=M.K.namen[q.i],nm=mob||M.K.namen.length>6&&na.length*gr*.6>=H.br-2?M.K.kurz[q.i]:na;if(nm.length*gr*.6<H.br-2)g.fillText(nm,q.x,H.bo+27)}
  for(const q of H.da)for(const i of q.l){const o=M.p[i],an=wahl===o.id,c=o.s.ueber?F.rot:F.bereich[o.i];g.globalAlpha=wahl&&!an?.4:1;g.fillStyle=F.dunkel;g.beginPath();g.arc(o.x,o.y,o.r+1.5,0,TAU);g.fill();g.fillStyle=c;g.beginPath();g.arc(o.x,o.y,o.r,0,TAU);g.fill();if(an){g.strokeStyle=F.hell;g.lineWidth=1.8;g.beginPath();g.arc(o.x,o.y,o.r+4,0,TAU);g.stroke()}}
  g.restore();g.globalAlpha=1}
 
@@ -209,7 +209,7 @@ function grundbild(M,B,f){
  g.setLineDash([]);g.globalAlpha=1}
 
 /* Dot sequence of the rings per area of life: pairs, golden ratio, dot and dash, beads, dashes, groups of three */
-const FOLGE=[[.1,3,.1,7],[.1,3.2,.1,5.2,.1,8.4],[.1,4,4,4],[.1,5.4],[5,4.2],[.1,3,.1,3,.1,8]];
+const FOLGE=[[.1,3,.1,7],[.1,3.2,.1,5.2,.1,8.4],[.1,4,4,4],[.1,5.4],[5,4.2],[.1,3,.1,3,.1,8],[8,3.4],[2.4,3.6,.1,3.6],[.1,3,.1,3,.1,3,.1,8],[7,3.6,.1,3.6],[3,3.2,3,7],[.1,8]];
 const TAG=[[.1,6],[.1,4,.1,9],[5,6]];
 const zug=(g,L,bis=1)=>{const n=Math.max(1,Math.ceil((L.length-1)*bis));g.moveTo(L[0][0],L[0][1]);for(let i=1;i<=n&&i<L.length;i++)g.lineTo(L[i][0],L[i][1])};
 const laenge=L=>{const s=[0];for(let i=1;i<L.length;i++)s.push(s[i-1]+Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]));return s};
@@ -244,7 +244,7 @@ function male(g,M,B,t,f){
  if(zeig.tags&&!wahl)M.tags.forEach((q,k)=>{g.strokeStyle=k%2?F.gold:F.frei;g.lineWidth=2.2;g.setLineDash(TAG[k%3]);g.beginPath();for(const e of q.L){g.globalAlpha=an*.8*(rh<0||q.l[e.a].i===rh||q.l[e.b].i===rh?1:.2);zug(g,weg(M,q.l[e.a].id,q.l[e.b].id))}g.stroke()});
  /* Worlds: back half of the rings, core, front half */
  geister(g,M,B,T,F,vorn,an,w=>da(w.i)*bleibt(w),wahl,rh+'|'+Math.round(ein*9),mob&&f.flink);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(GB,0,0,g.canvas.width,g.canvas.height);fertig();
- for(const halb of[0,1]){for(let j=0;j<(e?12:6);j++){const i=j%6,W=e?M.nach[i].filter(w=>e.haufen.ziel.has(w)===j>5):M.nach[i];if(!W.length)continue;g.strokeStyle=F.bereich[i];const al=an*da(i)*bleibt(W[0]);
+ for(const halb of[0,1]){const nB=M.nach.length;for(let j=0;j<(e?2*nB:nB);j++){const i=j%nB,W=e?M.nach[i].filter(w=>e.haufen.ziel.has(w)===j>=nB):M.nach[i];if(!W.length)continue;g.strokeStyle=F.bereich[i];const al=an*da(i)*bleibt(W[0]);
    g.globalAlpha=al*(halb?.8:.34)*(e&&!wahl?1:dim);g.lineWidth=(mob?1.2:1.7)*(i===3?1.3:1);g.setLineDash(mob?FOLGE[i].map(q=>q*.8):FOLGE[i]);g.beginPath();for(const w of W)for(const r of w.ringe){const e=vorn(w,r.f);bogen(w,r.f,halb?e-Math.PI/2:e+Math.PI/2,halb?e+Math.PI/2:e+Math.PI*1.5)}fertig();g.stroke()}
   g.setLineDash([]);if(!halb)for(const w of N.welten)kern(g,M,w,F,an*da(w.i)*(wahl&&!(wahl.id===w.id||[...wahl.ids].some(id=>M.ort.get(id)?.g===w))?.4:1)*bleibt(w),f)}
  /* Threads: solid on the ring, in between only on request. Bridges between goals are always there. */
@@ -384,7 +384,7 @@ Linsen.dazu({id:'gefuege',name:'Lattice',frage:'What depends on what?',koerper:'
   const N=M.N,W=N.welten;M.B=B;M.K=K;for(const g of W){formen(g);g.siegel??=A.siegel(g.titel||'x',g.titel.length>14?5:3,8)}plaetze(N,B);
   /* Each tag becomes a constellation: shortest spanning tree through all goals that carry it */
   M.tags=N.tags.map(q=>({...q,L:A.spannbaum(q.l.length,(i,j)=>Math.hypot(q.l[i].x-q.l[j].x,q.l[i].y-q.l[j].y))}));
-  M.nach=Array.from({length:6},(_,i)=>W.filter(g=>g.i===i));M.reihenfolge=W.slice().sort((a,b)=>b.kette-a.kette||b.r-a.r);M.ort=new Map();
+  M.nach=K.bereiche.map((_,i)=>W.filter(g=>g.i===i));M.reihenfolge=W.slice().sort((a,b)=>b.kette-a.kette||b.r-a.r);M.ort=new Map();
   const eng=Math.sqrt(W.reduce((a,g)=>a+g.r*g.r*Math.PI,0)/Math.max(1,N.n)),gr=clamp(eng*.17,B.mobil?2.6:3.2,7.5);
   for(const g of W){M.ort.set(g.id,{g,get x(){return g.x},get y(){return g.y}});for(const r of g.ringe){r.l.forEach((i,j)=>{const o=M.p[i];o.r=o.s.fertig?Math.max(2,gr*.5):clamp(gr*(.55+.15*Math.sqrt(o.s.rest)),B.mobil?2:2.8,gr*1.35);M.ort.set(o.id,{g,ring:r,e:r.e[j],o,get x(){return o.x},get y(){return o.y}})});if(r.id&&!M.ort.has(r.id))M.ort.set(r.id,{g,ring:r,e:r.e0,get x(){return r.x},get y(){return r.y}})}}
   /* Deeper nested stages without a ring of their own lie in the core of their goal */

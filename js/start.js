@@ -61,7 +61,7 @@ function ziel(){
  const eins=ohneZiel();
  const b=P.sheet({title:eins?'Your first goal':'New goal',cls:'anf-ziel',html:h`<form data-sub="anf.neu" class="gitter" novalidate>
  <label class="fe wide"><span>What do you want to achieve?</span><input class="f" name="t" maxlength="200" placeholder="For example: Learn Italian" autocomplete="off" enterkeyhint="next"></label>
- <fieldset class="wide anf-b"><legend>Area</legend>${Object.entries(P.AREA).map(([k,n])=>h`<label style="${P.col(k)}"><input type="radio" name="b" value="${k}"><span>${n}</span></label>`)}</fieldset>
+ <fieldset class="wide anf-b"><legend>Area</legend>${Object.entries(P.AREA).map(([k,n])=>h`<label style="${P.col(k)}"><input type="radio" name="b" value="${k}"><span>${P.bzeichen(k,22,true)}${n}</span></label>`)}</fieldset>
  <div class="wide anf-e"><label class="fe"><span>By when?</span><input class="f" type="date" name="e" min="2000-01-01" max="2099-12-31"></label><div class="anf-q" role="group" aria-label="Deadline in">${FRIST.map(([m,n])=>h`<button type="button" class="b klein" data-act="anf.frist" data-w="${m}">${n}</button>`)}</div></div>
  <label class="fe wide"><span>What will you start with?</span><input class="f" name="s" maxlength="200" placeholder="For example: Choose a course" autocomplete="off" enterkeyhint="done"><small>A small first step. It gets a deadline in one week. You can change everything later.</small></label>
  <p class="wide bad" role="alert" data-fehler></p>

@@ -306,7 +306,7 @@ public final class MainActivity extends Activity {
         int g = Rules.farbe(grund, Color.BLACK), o = Rules.farbe(oben, g), u = Rules.farbe(unten, g);
         SharedPreferences p = Notes.einst(this);
         if (Build.VERSION.SDK_INT >= 31 && !look.equals(p.getString("look", "")))
-            getSplashScreen().setSplashScreenTheme(look.equals("nacht") ? R.style.Kairos_Nacht : look.equals("stadt") ? R.style.Kairos_Stadt : R.style.Kairos);
+            getSplashScreen().setSplashScreenTheme(look.equals("arkan") ? R.style.Kairos_Arkan : look.equals("stadt") ? R.style.Kairos_Stadt : R.style.Kairos);
         p.edit().putInt(OBEN, o).putInt(UNTEN, u).putInt(GRUND, g).putString("look", look).apply();
         rand.setz(o, u, g);
         if (web != null) web.setBackgroundColor(g);

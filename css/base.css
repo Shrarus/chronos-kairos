@@ -1456,6 +1456,8 @@ header::before{mask-image:linear-gradient(to right,transparent,#000 30% 70%,tran
 :root[data-look=nacht]{--ground:#010403;--bg:#040906;--soft:#09150e;--soft2:#10281b;--ink:#d3ebdd;--mut:#8aac9b;--line:#193626;--line2:#305a42;--act:#5cff9e;--actink:#021005;--good:#7cffa0}
 :root[data-look] body{padding-left:var(--rail);font:15px/1.45 var(--ft);background:linear-gradient(90deg,transparent 98%,#1aff7106 98%) 0 0/72px 100%}
 #rain{opacity:.16}#scan{z-index:29;opacity:.10}
+/* Code rain is the look the app starts with, there one should see the characters fall: faintly behind text, clearly behind the board */
+:root[data-look=nacht] #rain{opacity:.42}:root[data-look=nacht] body.atBoard #rain{opacity:.85}:root[data-look=nacht] body:not(.atWar,.atBoard) main.w.w{--gr:color-mix(in srgb,var(--bg) 82%,transparent);background:linear-gradient(var(--gr) calc(100% - 140px),transparent)}:root[data-look=nacht] .mbrett{background:none}
 :root[data-look] :is(button.b,a.b,.f,.tafel,.area,.chip,.ms-sg,.ms-lz,.ms-st,.wk>button:first-child,.hz-kap,dialog,.bd-gn,.st-heb,.st-ur){border-radius:0;box-shadow:none}
 :root[data-look] :is(.b,.b.klein){font:500 13px/1.3 var(--fm);letter-spacing:-.03em;padding:6px 11px;background:var(--bg)}
 :root[data-look] .b.bad{background:var(--bg)}
@@ -1514,11 +1516,21 @@ header::before{mask-image:linear-gradient(to right,transparent,#000 30% 70%,tran
  #schwebend .bd-fab{right:7px;width:42px;height:42px}
 }
 @media(min-width:1600px){:root[data-look]{--rail:198px}}
-@media(min-width:1200px) and (max-height:765px){
- #oben .station{padding-block:12px}.local{padding-top:9px}
+@media(min-width:1200px) and (max-height:845px){
+ #oben .station{padding-block:9px 10px}#oben .station .ident{margin-bottom:7px}#oben .station .seal{width:28px;height:28px}#oben .station h1 span{font-size:17px}
  #clock{font-size:18px}
  :root[data-look] #tabs button,:root[data-look] #kn .b{min-height:36px}
  #tabs,#kn,#lks{padding-block:5px}
+}
+@media(min-width:1200px) and (min-height:846px) and (max-height:925px){:root[data-look] #tabs button{min-height:46px}}
+/* Small laptops with the bars of a browser: name and clock share one line, so that everything has room without scrolling */
+@media(min-width:1200px) and (max-height:735px){
+ :root[data-look] #tabs button,:root[data-look] #kn .b{min-height:32px}
+ :root[data-look] #lks button{min-height:26px}
+ :root[data-look] #kn #new{margin-top:3px;min-height:36px}
+ :root[data-look] #kn #mem{min-height:40px}
+ #oben .station>*{display:inline-block;vertical-align:bottom}#oben .station .seal,#stamp{display:none}#oben .station .ident{margin:0 11px 0 0}#oben .station .local{padding-bottom:4px}
+ :root[data-look] #oben .station #clock{font-size:16px;letter-spacing:0;line-height:21px}
 }
 #oben #leiste{background:var(--bg);border-bottom-color:var(--line2)}
 #leiste .ms-le:not(.knapp){padding-block:7px;column-gap:18px;row-gap:5px}
@@ -1617,9 +1629,6 @@ main:has(#view[data-v=heute]) .queue{order:2;margin:0}
 dialog{background:var(--bg);box-shadow:0 10px 60px #000b}
 #cfgh,#edh,.bk{background:var(--soft);font-size:20px}
 :root[data-look] .station .ident h1{font:600 11px/1.2 var(--fm);letter-spacing:.24em;white-space:nowrap}
-#oben .station .ident h1 span{font-size:23px}
-#oben .station .ident .seal{max-width:44px}
-#oben .station .ident{flex-wrap:nowrap}
 .sector .sdata{grid-column:2;white-space:nowrap;letter-spacing:-.03em}
 .sphase{grid-column:3;grid-row:3;white-space:nowrap;font:400 11px/1.5 var(--fm);opacity:.85}
 .splot span.cursor{background-color:color-mix(in srgb,currentColor 30%,transparent);outline:1px solid currentColor;outline-offset:1px}
@@ -1932,10 +1941,15 @@ dialog{background:var(--bg);box-shadow:0 10px 60px #000b}
 
 /* BATTLEFIELD */
 #tabs{counter-reset:tab -1}
+:root[data-look] #tabs button[data-nav="missionen"]{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='1.6'%3E%3Cpath d='M12 1.5L21.5 7V17L12 22.5L2.5 17V7ZM12 12L21.5 7M12 12V22.5M12 12L2.5 7'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
 :root[data-look] #tabs button[data-nav="schlachtfeld"]{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='1.6'%3E%3Cpath d='M1 12Q12 -1 23 12Q12 25 1 12Z M12 0V7M12 17V24M5 2L19 22M19 2L5 22'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3C/svg%3E");letter-spacing:-.03em}
 @media(min-width:1200px){
- #oben .station{order:2;padding:14px;border-bottom:none;border-top:1px solid var(--line);margin-top:auto}
- #oben .station .ident{display:none}
+ /* The name of the project and the clock always stay in view, also when the bar is taller than the window */
+ #oben .station{order:2;position:sticky;bottom:0;z-index:1;padding:13px 14px 14px;border-bottom:none;border-top:1px solid var(--line);margin-top:auto;background:var(--ground)}
+ #oben .station .ident{gap:10px;margin-bottom:12px}
+ #oben .station .seal{width:34px;height:34px}
+ #oben .station h1{font:500 12px/1.25 var(--fm);letter-spacing:.04em;text-transform:none}
+ #oben .station h1 span{font:600 20px/1.1 var(--fm);letter-spacing:.03em}
  #oben .station .local{padding:0}
  #oben #lks{margin-top:0}
  #oben #tabs{padding-top:0}
@@ -2013,8 +2027,6 @@ dialog{background:var(--bg);box-shadow:0 10px 60px #000b}
 #theatre #detailZ{font-size:12px;text-transform:uppercase;letter-spacing:.02em;color:var(--mut)}
 #theatre #clearZ{color:var(--act);min-width:43px;min-height:43px}
 #theatre.expanded{--scope:calc(100svh - 50px)!important}
-#theatre.expanded .fieldgrid{opacity:0;visibility:hidden}
-#field #theatre.expanded #land{top:-13%}
 @media(max-width:1199px){
  #field #theatre{--scope:clamp(540px,calc(100svh - 262px),1100px)}
  #field .fieldgrid .sector{grid-template-columns:30px 34px 1fr auto;gap:2px 4px;padding-inline:6px}
@@ -2093,7 +2105,6 @@ dialog{background:var(--bg);box-shadow:0 10px 60px #000b}
 #theatre #warClock{bottom:7px}
 #theatre #intel{bottom:46px}
 #theatre #intel:not([hidden]){display:flex}
-#field #theatre.expanded #land{top:-13%}
 #field #theatre .sector{min-height:0}
 #field #theatre .sector[aria-pressed=true]::after{right:1px;font-size:9px}
 @media(max-width:760px){
@@ -2134,3 +2145,10 @@ dialog{background:var(--bg);box-shadow:0 10px 60px #000b}
 }
 /* Lines only for a screen reader hang at the end of the page and must not make it a pixel longer */
 body>.vh{top:0;left:0}
+/* Without the bar on the left the name stands at the top right */
+@media(min-width:1000px) and (max-width:1199px){
+ #oben .station{display:block;position:absolute;right:var(--edge);top:17px}
+ #oben .station :is(.local,.seal){display:none}
+ :root[data-look] #oben .station .ident h1{display:flex;align-items:baseline;gap:7px;font:500 12px/1.2 var(--fm);letter-spacing:.02em;text-transform:none;white-space:nowrap}
+ :root[data-look] #oben .station .ident h1 span{font:600 17px/1.2 var(--fm);letter-spacing:.03em}
+}

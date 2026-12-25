@@ -8,7 +8,7 @@ T.run(async()=>{
  /* ---------- Frame in all sizes ---------- */
  for(const[w,h,look]of[[360,740,'arkan'],[390,844,'nacht'],[430,932,'stadt'],[844,390,'arkan']]){
   const t=await T.auf({w,h,look,touch:true,dsf:2,plan:PLAN,warte:500,mv:false,ruhe:true}),p=t.p,n=w+'×'+h+' ',quer=w>h,V=await p.evaluate(()=>[...document.querySelectorAll('#tabs button')].filter(b=>b.getClientRects().length&&b.id!=='hn-plus').map(b=>b.textContent.trim().replace(/\s+\d+\+?$/,'')));
-  ok(n+'five places',V.length===5&&V[0]==='Battlefield'&&V[1]==='Today'&&V[4]==='More',V);const L=await box(p,'#tabs');ok(n+(quer?'bar at the side':'bar at the bottom'),quer?L.x===0&&L.h===h&&L.w<90:Math.abs(L.b-h)<1&&L.w===w&&L.h>=56,L);
+  ok(n+'five places',V.length===5&&V.join()==='Battlefield,Mission Board,Today,Plan,More',V);const L=await box(p,'#tabs');ok(n+(quer?'bar at the side':'bar at the bottom'),quer?L.x===0&&L.h===h&&L.w<90:Math.abs(L.b-h)<1&&L.w===w&&L.h>=56,L);
   ok(n+'map stays free',await p.evaluate(()=>document.querySelector('#topo').clientHeight)>150);
   for(const v of['heute','zeitplan','werkbank','prognose','messziele','funktionen']){await p.evaluate(v=>location.hash=v,v);await warte(p,150);ok(n+v+' without overflow',await t.ueber()<=0,await t.ueber())}
   if(!quer){await p.evaluate(()=>{location.hash='heute'});await warte(p,200);const f=await box(p,'#hn-plus'),z=await box(p,'#tabs');ok(n+'the button for something new is in the middle of the bar, there is no other',f&&Math.abs(f.x+f.w/2-w/2)<1&&f.h>=56&&!await box(p,'.bd-fab'),{f,z});await p.evaluate(()=>scrollTo(0,1e6));await warte(p,120);const e=await box(p,'#view');ok(n+'nothing stays under the bar',e.b<=z.y+1,{e,z})}

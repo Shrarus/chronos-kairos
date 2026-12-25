@@ -29,15 +29,16 @@ function netz(l){
   while(da[erst])erst++;const weg=new Set();let i=erst;while(!weg.has(i)){weg.add(i);i=vor[i].find(k=>!da[k])}
   const j=vor[i].find(k=>!da[k]);kreis.push([i,j]);vor[i]=vor[i].filter(k=>k!==j);nach[j]=nach[j].filter(k=>k!==i);if(!--grad[i]){da[i]=1;o.push(i)}}
  return{vor,nach,o,kreis}}
-/* Preparation: deadline, value and rank move on to the predecessors. Whatever holds up something urgent is urgent itself.
+/* reihe: 'frist' by deadline, 'rang' by rank, 'misch' by deadline, with every rank counting as so many days (tage) later.
+   Preparation: deadline, value and rank move on to the predecessors. Whatever holds up something urgent is urgent itself.
    With this order the longest delay is as short as possible (earliest deadline first). */
-function ruest(l,kap,reihe='frist'){
+function ruest(l,kap,reihe='frist',tage=0){
  const n=l.length,N=kap.length,z=netz(l),fd=new Float64Array(n),w=new Float64Array(n),rg=new Float64Array(n),pos=new Int32Array(n),fr=new Int32Array(n),hh=new Float64Array(n);
  let su=0;const nt=Math.min(365,N);for(let d=0;d<nt;d++)su+=kap[d];z.o.forEach((i,k)=>pos[i]=k);
  for(let k=n;k--;){const i=z.o[k],x=l[i];fd[i]=x.fest?Math.min(x.fd??Infinity,x.fe):x.fd??Infinity;w[i]=x.w||0;rg[i]=x.rg||0;fr[i]=clamp(x.fr||0,0,N);hh[i]=x.h>0&&isFinite(x.h)?x.h:0;
   for(const j of z.nach[i]){const f=l[j].fest&&l[j].fs>OHNE?l[j].fs:fd[j];if(f<fd[i])fd[i]=f;if(w[j]>w[i])w[i]=w[j];if(rg[j]<rg[i])rg[i]=rg[j]}}
  const frist=(a,b)=>fd[a]<fd[b]?-1:fd[a]>fd[b]?1:w[b]-w[a]||pos[a]-pos[b],alle=l.map((_,i)=>i);
- const fest=alle.filter(i=>l[i].fest).sort((a,b)=>l[a].fe-l[b].fe||a-b),folge=alle.filter(i=>!l[i].fest).sort(reihe==='rang'?(a,b)=>rg[a]-rg[b]||frist(a,b):frist);
+ const fest=alle.filter(i=>l[i].fest).sort((a,b)=>l[a].fe-l[b].fe||a-b),folge=alle.filter(i=>!l[i].fest).sort(reihe==='rang'?(a,b)=>rg[a]-rg[b]||frist(a,b):reihe==='misch'?(a,b)=>{const p=fd[a]+rg[a]*tage,q=fd[b]+rg[b]*tage;return p<q?-1:p>q?1:rg[a]-rg[b]||w[b]-w[a]||pos[a]-pos[b]}:frist);
  const nx=new Int32Array(N+1);for(let d=0;d<N;d++)nx[d]=kap[d]>EPS?d:d+1;nx[N]=N;
  return{...z,l,n,N,kap,nx,fd,w,rg,pos,fr,hh,fest,folge,reihe,schnitt:su/nt||1}}
 /* nx points to the next day with free hours */
@@ -192,23 +193,36 @@ function lage(){return memo('st-lage',()=>{
  /* References to whole stages or goals: done when all open steps in them are done */
  if(mitDp)for(const y of[...L.l,...L.park])if(y.dp.length)y.dp=[...new Set(y.dp)].map(i=>{const v=it(i);if(!v||!kids(i).length)return i;if(!L.gr.has(i))L.gr.set(i,P.leaves(v).filter(k=>k.st!=='fertig').map(k=>k.id));return'§'+i});
  return L})}
-/* Levers of a scenario. LEER is the plan as it is. */
+/* Levers of a scenario. LEER is the plan as it is.
+   Only the Mission Board uses more: gew days per place in rei (0 or missing: strictly in order), um {step or stage: goal it moves to}, warte [[goal, goal it waits for]], teil {goal: % of its effort that is left}. */
 const LEER=Object.freeze({std:0,auf:100,sp:0,park:[],da:[],ver:{},rei:[]});
+/* In which order the hours are given out: that of the scenario, otherwise the priorities of the Mission Board, otherwise by deadline */
+const folgeVon=z=>{const b=z.rei.length?{ids:z.rei,tage:z.gew||0}:P.s.reihe()||{ids:[],tage:0};return{...b,art:!b.ids.length?'frist':b.tage?'misch':'rang'}};
 const eigen=(o,k)=>Object.hasOwn(o,k)?o[k]:0;
 /* Effective deadline: The next seven days count as a whole week, overdue steps should be caught up within a few weeks. The decimal part keeps the order. */
 const wirkFrist=(e,auf)=>e===null?Infinity:e<0?auf+clamp(e+3000,0,2999)/1e4:e<=6?6+e/100:e;
+const nrT=(v,L)=>v?nr(v)-L.t0:null;
+/* A step as if it, or the stage it is in, belonged to another goal: only what it inherits changes */
+function versetzt(s,um,zi,L){const w=[s.x,...anc(s.x)],i=w.findIndex(x=>Object.hasOwn(um,x.id)),g=i<0?null:zi.get(um[w[i].id]);if(!g||g.i===s.z)return s;
+ let es=nrT(g.x.s,L),ee=nrT(g.x.e,L),ef=g.fest;const ueber=w.slice(1,i+1).reverse(),dp=on('abhaengig')?[g.x,...ueber,s.x].flatMap(dpl):[];
+ for(const k of ueber){const a=nrT(k.s,L);es=a===null?es:es===null?a:Math.max(es,a);if(k.e){ee=nrT(k.e,L);ef=!!k.fix}}return{...s,z:g.i,es,ee,ef,dp:[...new Set(dp)].map(i=>L.gr.has(i)?'§'+i:i)}}
 /* sofort: only entered starts count. The deadline check calculates this way because it wants to know whether it works at all. Otherwise a step only starts a few weeks before its deadline.
    If the levers make it take longer (ex), it starts accordingly earlier. The slack before the deadline stays the same, otherwise a goal with fewer hours would be done earlier. */
 function aufgaben(z=LEER,sofort=false){
- const L=lage(),park=new Set(z.park),da=new Set(z.da),vorl=opt('prognose.vorlauf')*7,auf=opt('termincheck.aufholen')*7-1,jetzt=(woche()||1)/7,schn=z.std?z.std/7:jetzt,rang=new Map(z.rei.map((g,i)=>[g,i])),[sa,sc]={klein:[.9,1.4],mittel:[.75,2],gross:[.6,3]}[opt('prognose.streu')],l=[],y=[],st=[],grp=[];
- for(const s of da.size?[...L.l,...L.park]:L.l){const g=L.ziele[s.z];if(park.has(g.id)||g.park&&!da.has(g.id))continue;
-  const halt=!!s.x.fix&&s.e!==null,fest=halt&&s.e>=0,v=halt?0:eigen(z.ver,g.id)*7,hh=s.h*z.auf/100,e=s.e===null?null:s.e+v,fr=e??(s.ee===null?null:s.ee+(s.ef?0:v));let a=0,fh=0,ex=0;
+ const L=lage(),park=new Set(z.park),da=new Set(z.da),vorl=opt('prognose.vorlauf')*7,auf=opt('termincheck.aufholen')*7-1,jetzt=(woche()||1)/7,schn=z.std?z.std/7:jetzt,folge=folgeVon(z).ids,rang=new Map(folge.map((g,i)=>[g,i])),um=z.um||{},zi=z.um?new Map(L.ziele.map(g=>[g.id,g])):null,wart=new Map(),[sa,sc]={klein:[.9,1.4],mittel:[.75,2],gross:[.6,3]}[opt('prognose.streu')],l=[],y=[],st=[],grp=[],gz=[];
+ for(const[b,a]of z.warte||[])wart.set(b,[...(wart.get(b)||[]),a]);
+ for(const s0 of da.size||z.um?[...L.l,...L.park]:L.l){const s=zi?versetzt(s0,um,zi,L):s0,g=L.ziele[s.z];if(park.has(g.id)||g.park&&!da.has(g.id))continue;
+  const halt=!!s.x.fix&&s.e!==null,fest=halt&&s.e>=0,v=halt?0:eigen(z.ver,g.id)*7,hh=s.h*z.auf/100*(z.teil?eigen(z.teil,g.id)||100:100)/100,e=s.e===null?null:s.e+v,fr=e??(s.ee===null?null:s.ee+(s.ef?0:v));let a=0,fh=0,ex=0;
   if(s.x.st!=='laeuft'){if(s.s!==null&&!(s.e!==null&&s.s>s.e))a=fh=s.s+v;else{if(s.es!==null&&!(s.e!==null&&s.es>s.e))a=fh=s.es+v;if(e!==null&&!sofort){const t=s.h/jetzt;a=Math.max(a,e-Math.max(vorl,Math.ceil(t*1.5)));ex=+(hh/schn>t+1e-9)}}}
-  l.push({id:s.id,h:hh,fr:Math.max(0,a),fh:Math.max(0,fh),ex,fd:wirkFrist(fr,auf),dp:s.dp,w:0,rg:rang.get(g.id)??z.rei.length,fest,fs:fest&&s.s!==null&&s.s<=s.e?s.s:OHNE,fe:e??0});
+  l.push({id:s.id,h:hh,fr:Math.max(0,a),fh:Math.max(0,fh),ex,fd:wirkFrist(fr,auf),dp:wart.has(g.id)?[...s.dp,...wart.get(g.id).map(a=>'§§'+a)]:s.dp,w:0,rg:rang.get(g.id)??folge.length,fest,fs:fest&&s.s!==null&&s.s<=s.e?s.s:OHNE,fe:e??0});
   y.push(s);grp.push(s.z);const x=s.x,m=x.h>0?x.h:0;
   st.push(s.ohne?{a:hh*.5,m:hh,c:hh*3}:{a:hh*(x.h1>0&&x.h1<=m?x.h1/m:sa),m:hh,c:hh*(x.h2>=m?x.h2/m:sc)})}
- for(const[i,d]of L.gr){l.push({id:'§'+i,h:0,fr:0,fd:Infinity,dp:d,w:0,rg:1e9,fest:false,fs:OHNE,fe:0});grp.push(-1);st.push({a:0,m:0,c:0})}
- return{l,y,st,grp}}
+ if(wart.size)for(const a of new Set([...wart.values()].flat())){l.push({id:'§§'+a,h:0,fr:0,fd:Infinity,dp:y.filter((_,i)=>L.ziele[grp[i]].id===a).map(s=>s.id),w:0,rg:1e9,fest:false,fs:OHNE,fe:0});gz.push([-1,{a:0,m:0,c:0}])}
+ for(const[g,s]of gz){grp.push(g);st.push(s)}
+ for(const[i,d]of L.gr){l.push({id:'§'+i,h:0,fr:0,fd:Infinity,dp:!zi?d:it(i)?.p?d.filter(k=>!Object.hasOwn(um,k)):y.filter((_,k)=>L.ziele[grp[k]]?.id===i).map(s=>s.id),w:0,rg:1e9,fest:false,fs:OHNE,fe:0});grp.push(-1);st.push({a:0,m:0,c:0})}
+ /* A goal without a date of its own ends with its last step */
+ let soll=null;if(zi){soll=new Map();y.forEach((s,i)=>{const g=L.ziele[grp[i]],e=s.e??s.ee;if(g.aus&&e!==null&&e>(soll.get(g.i)??-Infinity))soll.set(g.i,e)})}
+ return{l,y,st,grp,soll}}
 /* Hours per day in a scenario */
 function kapSz(z){const k=kapaz(),w=wocheG(),f=z.std?w?z.std/w:0:1,a=z.sp*7;if(f===1&&!a)return k;return Float64Array.from(k,(x,d)=>d<a?0:Math.min(24,f?x*f:z.std/7))}
 /* The plan as it is, calculated once without chance: forwards, as early as possible, and backwards from the deadline */
@@ -252,13 +266,19 @@ const volleMonate=r=>zeitraeume('m',72).filter(z=>z.a<=r.bis&&zuVoll(imZr(r.ges,
 const RC=()=>memo('st-rc',()=>new Map());
 function rechne(z=LEER,R0=0){
  const c=RC(),key=JSON.stringify(z)+'|'+R0;if(c.has(key))return c.get(key);if(c.size>80)c.clear();
- const L=lage(),A=aufgaben(z),kap=kapSz(z),v=ruest(A.l,kap,z.rei.length?'rang':'frist'),R=R0||runden(A.l.length),la=last(z,kap),m=simuliere(v,A.st,tempoR(R),A.grp,L.ziele.length,A.l.some(x=>x.ex)?{k0:kumul(),k1:la.kum,f:100/z.auf}:null),r={z,R,m,A,ziele:[],la,voll:volleMonate(la)};
- const je=L.ziele.map(()=>({n:0,h:0,ohne:0}));A.y.forEach((y,i)=>{const j=je[y.z];j.n++;j.h+=A.l[i].h;j.ohne+=+y.ohne});
- for(const g of L.ziele){if(!je[g.i].n)continue;const e=m.ende[g.i].slice().sort(),ver=g.fest?0:eigen(z.ver,g.id)*7,soll=g.soll===null?null:g.soll+ver,gr=soll===null?0:Math.max(soll,6);let k=0;if(soll!==null&&soll>=0)while(k<R&&e[k]<=gr)k++;
+ const L=lage(),A=aufgaben(z),kap=kapSz(z),fo=folgeVon(z),v=ruest(A.l,kap,fo.art,fo.tage),R=R0||runden(A.l.length),la=last(z,kap),m=simuliere(v,A.st,tempoR(R),A.grp,L.ziele.length,A.l.some(x=>x.ex)?{k0:kumul(),k1:la.kum,f:100/z.auf}:null),r={z,R,m,A,ziele:[],la,voll:volleMonate(la)};
+ const je=L.ziele.map(()=>({n:0,h:0,ohne:0}));A.y.forEach((y,i)=>{const j=je[A.grp[i]];j.n++;j.h+=A.l[i].h;j.ohne+=+y.ohne});
+ for(const g of L.ziele){if(!je[g.i].n)continue;const e=m.ende[g.i].slice().sort(),ver=g.fest?0:eigen(z.ver,g.id)*7,s0=A.soll&&g.aus?A.soll.get(g.i)??null:g.soll,soll=s0===null?null:s0+ver,gr=soll===null?0:Math.max(soll,6);let k=0;if(soll!==null&&soll>=0)while(k<R&&e[k]<=gr)k++;
   const p50=e[Math.floor(R/2)],p85=e[Math.ceil(R*.85)-1],spaet=soll!==null&&(p50>gr||soll<0);r.ziele.push({...je[g.i],i:g.i,id:g.id,x:g.x,b:g.b,aus:g.aus,ver,soll,p50,p85,e,ch:soll===null?null:k/R*100,spaet,dif:soll===null?null:spaet?p50-soll:Math.min(0,p50-soll)})}
  const mit=r.ziele.filter(g=>g.soll!==null),sp=mit.filter(g=>g.spaet);
  r.mit=mit.length;r.gut=mit.length-sp.length;r.max=sp.length?Math.max(...sp.map(g=>g.dif)):0;r.nie=sp.some(g=>g.p50>=LANG);r.tage=sum(sp,g=>g.dif);r.ch=mit.length?sum(mit,g=>g.ch)/mit.length:null;r.von=new Map(r.ziele.map(g=>[g.id,g]));
  c.set(key,r);return r}
+
+/* The same runs seen from the single step: for each one the end in every run, sorted. Predecessors, hours per day, pace and how far estimates can be off are all in it.
+   ab(tage) tells in which share of the runs the step is done only after its deadline plus so many days. As everywhere here, the next seven days count as one week. */
+const jeSchritt=(z=LEER)=>{const c=memo('st-js',()=>new Map()),key=JSON.stringify(z);if(!c.has(key)){if(c.size>24)c.clear();c.set(key,jeSchritt0(z))}return c.get(key)};
+const jeSchritt0=z=>{const A=aufgaben(z),n=A.y.length,M=new Map();if(!n||keineStd()&&!z.std)return M;const fo=folgeVon(z),R=clamp(Math.round(6e4/n),80,300),v=ruest(A.l,kapSz(z),fo.art,fo.tage),m=simuliere(v,A.st,tempoR(R),A.l.map((_,i)=>i<n?i:-1),n,null);
+ A.y.forEach((y,i)=>{const e=m.ende[i].sort(),f0=y.e??y.ee,f=f0===null?null:f0+(y.x.fix?0:eigen(z.ver,lage().ziele[A.grp[i]].id)*7);M.set(y.id,{frist:f,R,p50:e[R>>1],ab(tage=0){if(f===null||f+tage<0)return f===null?null:1;const g=Math.max(f+tage,6);let k=0;while(k<R&&e[k]<=g)k++;return 1-k/R}})});return M};
 
 /* ==================== Shared parts ==================== */
 const tg=n=>n===null||n>=LANG?'':dat(lage().t0+n);
@@ -605,14 +625,19 @@ let stA=null;const stLes=()=>{const r=rec('o/st');return r?{...r}:null},kenn=(r,
 P.hook('draw','',()=>{stA=stLes()});
 P.hook('saved','',ops=>{if(!ops.some(([k])=>k==='o/st'))return;const a=stA,n=stA=stLes();if(kenn(a,'cz')===kenn(n,'cz'))return;
  if(a&&kenn(a,'cv')===kenn(n,'cz')){if(P.cap===a.cap&&a.vor>0)P.setCap(a.vor)}else if(n&&kenn(n,'cv')===kenn(a,'cz')&&P.cap===n.vor&&n.cap>0)P.setCap(n.cap)});
+/* What a scenario changes in the plan, as changes for save. The Mission Board uses the same ones, so both do exactly the same. */
+const stdOps=n=>einfach()?[['o/st',{cap:n,vor:P.cap,cz:P.uid('c'),cv:kenn(rec('o/st'),'cz')}]]:null;
+/* Hours entered for single weekdays: all seven grow or shrink alike, to the quarter hour. null if a day has none of its own. */
+const stdSkal=n=>{const r=rec('o/std'),w=woche(),t=[1,2,3,4,5,6,7].map(i=>r?.['w'+i]);if(!on('kapazitaet')||!(w>0)||t.some(v=>v===undefined||v===''))return null;const o={...r};delete o.key;delete o.id;t.forEach((v,i)=>{o['w'+(i+1)]=Math.min(24,Math.round(+v*n/w*4)/4)});return[['o/std',o]]};
+const verOps=(l,n)=>l.map(y=>[y.id,{...(y.s?{s:addD(y.s,n*7)}:{}),...(y.e?{e:addD(y.e,n*7)}:{})}]),verschiebbar=(x,l)=>[x,...l].filter(y=>(y.s||y.e)&&!y.fix&&!(y!==x&&done(y)));
 act('st.szueber',()=>{
  const z=sz();if(istLeer(z))return;const L=lage(),zl=[],w=woche(),park=new Set(z.park);
- if(z.std&&einfach())zl.push({t:'Hours per week',alt:fN(w),neu:fN(z.std),gr:'Hours and effort',aend:[['o/st',{cap:z.std,vor:P.cap,cz:P.uid('c'),cv:kenn(rec('o/st'),'cz')}]]});
+ if(z.std&&einfach())zl.push({t:'Hours per week',alt:fN(w),neu:fN(z.std),gr:'Hours and effort',aend:stdOps(z.std)});
  const dabei=[...L.l,...L.park].filter(y=>{const g=L.ziele[y.z];return!park.has(g.id)&&(!g.park||z.da.includes(g.id))}),f=z.auf/100,rund=n=>n>0?Math.max(.25,Math.round(n*f*4)/4):0;
  if(z.auf!==100){const l=dabei.filter(y=>y.x.h>0);if(l.length)zl.push({t:pl(l.length,'estimate','estimates'),unter:`each ${z.auf>100?'raised by '+(z.auf-100)+'%':'lowered by '+(100-z.auf)+'%'}, rounded to quarter hours`,alt:std(sum(l,y=>y.x.h)),neu:std(sum(l,y=>rund(y.x.h))),gr:'Hours and effort',aend:l.map(y=>[y.id,{h:rund(y.x.h),...(y.x.h1?{h1:rund(y.x.h1)}:{}),...(y.x.h2?{h2:rund(y.x.h2)}:{})}])})}
  for(const i of z.park)zl.push({x:it(i),t:it(i).t,alt:P.ST[P.eff(it(i))],neu:'Parked',gr:'Goals',aend:[[i,{st:'geparkt'}]]});
  for(const i of z.da)zl.push({x:it(i),t:it(i).t,alt:'Parked',neu:'Open',gr:'Goals',aend:[[i,{st:'offen'}]]});
- for(const[i,n]of Object.entries(z.ver)){if(park.has(i))continue;const x=it(i),l=[x,...desc(x)].filter(y=>(y.s||y.e)&&!y.fix&&!(y!==x&&done(y)));if(l.length)zl.push({x,t:x.t,unter:`${pl(l.length,'date','dates')}, ${verT(n)}`,alt:x.e?fD(x.e):'no end date',neu:x.e?fD(addD(x.e,n*7)):verT(n),gr:'Goals',aend:l.map(y=>[y.id,{...(y.s?{s:addD(y.s,n*7)}:{}),...(y.e?{e:addD(y.e,n*7)}:{})}])})}
+ for(const[i,n]of Object.entries(z.ver)){if(park.has(i))continue;const x=it(i),l=verschiebbar(x,desc(x));if(l.length)zl.push({x,t:x.t,unter:`${pl(l.length,'date','dates')}, ${verT(n)}`,alt:x.e?fD(x.e):'no end date',neu:x.e?fD(addD(x.e,n*7)):verT(n),gr:'Goals',aend:verOps(l,n)})}
  /* Deadlines that cannot be met even with these levers, after the sequence without chance */
  const nz=nachziehen(aufgaben(z,true),kapSz(z),z.rei.length?'rang':'frist',i=>eigen(z.ver,i)*7),sp=nz.map(q=>({...q,gr:q.gr||'Deadlines that cannot be met this way',an:!!(z.sp||z.rei.length)}));
  zl.push(...sp);
@@ -1123,5 +1148,5 @@ P.cmd({fn:'abhaengig',name:'Chain steps one after another',run:kettNeu});
 P.cmd({fn:'abhaengig',name:'Choose predecessors',run:vorNeu});
 P.cmd({fn:'basis',name:'Freeze a snapshot',run:friere});
 
-P.mod.strategie={auslast:AL,plane,kern:{nr,dat,netz,ruest,lauf,rueck,luecke,simuliere,LANG,OHNE},lage,aufgaben,grund,check,gehtAuf,hilfe,bisDahin,rechne,saub,szNeu,tempo,last,lastJetzt,zeitraeume,imZr,woche,glaette,einplanen,stand,posten,sparen,konflikte,kreisUeber,graph,fenst,luft,spaetAb,staende,drift,kalib,meilen};
+P.mod.strategie={auslast:AL,jeSchritt,folgeVon,kapSz,stdMax,einfach,stdOps,stdSkal,verOps,verschiebbar,opsVon,dpFehler,dpl,dau,LEER,plane,kern:{nr,dat,netz,ruest,lauf,rueck,luecke,simuliere,LANG,OHNE},lage,aufgaben,grund,check,gehtAuf,hilfe,bisDahin,rechne,saub,szNeu,tempo,last,lastJetzt,zeitraeume,imZr,woche,glaette,einplanen,stand,posten,sparen,konflikte,kreisUeber,graph,fenst,luft,spaetAb,staende,drift,kalib,meilen};
 }

@@ -1,4 +1,4 @@
-/* The three looks: every view fits the width, text stands out from the painted ground, the rain respects the motion setting. */
+/* The four looks: every view fits the width, text stands out from the painted ground, the rain respects the motion setting. */
 const T = require('./lib'),
   {ok, D} = T,
   reich = require('./data-rich'),
@@ -139,7 +139,10 @@ T.teile({
   arkan1440: breite('arkan', 1440),
   nacht390: breite('nacht', 390),
   stadt390: breite('stadt', 390),
+  ultra390: breite('ultra', 390),
+  ultra1440: breite('ultra', 1440),
   kontrastArkan: kontrast('arkan'),
+  kontrastUltra: kontrast('ultra'),
   kontrastNacht: kontrast('nacht'),
   kontrastStadt: kontrast('stadt'),
   /* Motion off: the rain stands still. Without a choice of your own the system setting applies. */
@@ -157,6 +160,7 @@ T.teile({
         await p.evaluate(() => localStorage.removeItem('kairos2-look'));
         await p.reload();
         await p.clock.runFor(1500);
+        ok(n+': the app starts with the code rain', await p.evaluate(() => Look.id === 'nacht' && !Look.ultra && document.querySelector('#lk').textContent === 'Look: Code rain'));
       }
       await stilDazu(p, 'body>*:not(#rain),body>*:not(#rain) *{visibility:hidden!important}#rain{opacity:1!important}');
       const a = await p.screenshot();

@@ -1,27 +1,34 @@
 'use strict';
-/* Backdrop: neon city in the rain, glyph rain and arcane rain (version 2).
-   Look.f holds the colors for all drawing areas, Look.id the name of the look, Look.neu(f) calls f after every change. */
-const Look=(()=>{const hoerer=[];return{id:'arkan',f:null,neu:f=>hoerer.push(f),melde(){for(const f of hoerer)f()}}})();
+/* Backdrop: neon city in the rain, glyph rain, arcane rain and ultra arcane rain (version 2).
+   Look.f holds the colors for all drawing areas, Look.id the name of the look, Look.neu(f) calls f after every change.
+   Ultra arcane rain is the arcane rain with buildings behind it (js/ultra.js). For everything that draws or is styled it is the look 'arkan', in addition Look.ultra is true and :root has the attribute data-ultra. */
+const Look=(()=>{const hoerer=[];return{id:'nacht',f:null,neu:f=>hoerer.push(f),melde(){for(const f of hoerer)f()}}})();
 {
 const PAL={
  /* a lead color, hell highlight, dunkel ground, kante quiet line, rot danger, gold award and hint, frei water and free hours */
  stadt:{a:'#63d4ff',hell:'#ccedff',dunkel:'#01050b',kante:'#31688a',rot:'#ff2751',gold:'#ffd45c',frei:'#59dfff',regen:'#56fba6',puls:'#d5ffea',dunst:'#08203199',augeA:'#63e6ff',augeB:'#c3eeff',augeRot:'#ff375c',augeGlut:['#0a3341','#04100d','#02060500'],augeKern:'#ffcee0',kreuz:'#e3ffe9'},
  nacht:{a:'#56ff9a',hell:'#d8ffdf',dunkel:'#000502',kante:'#267853',rot:'#ff2751',gold:'#ffd45c',frei:'#59dfff',regen:'#56fba6',puls:'#d5ffea',dunst:'#03261599',augeA:'#61ff9a',augeB:'#b4ffd4',augeRot:'#ff375c',augeGlut:['#0c3922','#04100d','#02060500'],augeKern:'#ffcee0',kreuz:'#e3ffe9'},
  arkan:{a:'#b57aff',hell:'#f3eaff',dunkel:'#000000',kante:'#4a22a0',rot:'#ff2e88',gold:'#ffbdf0',frei:'#7388ff',regen:'#8a3dff',puls:'#ffffff',dunst:'#12043199',augeA:'#a862ff',augeB:'#e2cdff',augeRot:'#ff2e88',augeGlut:['#1d0647','#080214','#00000000'],augeKern:'#ffe0f4',kreuz:'#f3eaff'}};
-const LOOKS=['arkan','nacht','stadt'],NAME={arkan:'Arcane rain',nacht:'Code rain',stadt:'Neon city'},THEMA={arkan:'#000000',nacht:'#000000',stadt:'#05070e'};
-const farben=()=>{const c=getComputedStyle(document.documentElement);Look.id=L.look;Look.f={...PAL[L.look],bereich:['beruf','studium','sicht','geld','projekt','leben'].map(b=>c.getPropertyValue('--'+b).trim()||PAL[L.look].a),tinte:c.getPropertyValue('--ink').trim(),matt:c.getPropertyValue('--mut').trim(),linie:c.getPropertyValue('--line2').trim()}};
+/* The first one is the look the app starts with */
+const LOOKS=['nacht','ultra','arkan','stadt'],NAME={nacht:'Code rain',ultra:'Ultra arcane rain',arkan:'Arcane rain',stadt:'Neon city'},THEMA={arkan:'#000000',nacht:'#000000',stadt:'#05070e'},art=()=>L.look==='ultra'?'arkan':L.look;
+const farben=()=>{const c=getComputedStyle(document.documentElement);Look.id=art();Look.ultra=L.look==='ultra';Look.f={...PAL[Look.id],bereich:(typeof P==='undefined'?['beruf','studium','sicht','geld','projekt','leben']:P.BEREICHE).map(b=>c.getPropertyValue('--'+b).trim()||PAL[Look.id].a),tinte:c.getPropertyValue('--ink').trim(),matt:c.getPropertyValue('--mut').trim(),linie:c.getPropertyValue('--line2').trim()}};
 const R=document.documentElement,RM=matchMedia('(prefers-reduced-motion: reduce)'),K='kairos2-look';
-let L={look:'arkan',mv:!RM.matches};try{Object.assign(L,JSON.parse(localStorage.getItem(K)||'{}'))}catch(_){}
-if(!LOOKS.includes(L.look))L.look='arkan';
+let L={look:LOOKS[0],mv:!RM.matches};try{Object.assign(L,JSON.parse(localStorage.getItem(K)||'{}'))}catch(_){}
+if(!LOOKS.includes(L.look))L.look=LOOKS[0];
 /* Shared clock: rain, map, eye and lenses draw at the same moments, in between the browser rests. On the phone the grid is coarser,
    and if nothing is touched for a while there are fewer frames. That saves battery. Look.spaeter(f,ms) calls f(time) after ms at the earliest, Look.halt(x) cancels it. */
 const HANDY=matchMedia('(pointer:coarse),(max-width:760px),(max-height:500px) and (max-width:1199px)');let wach=performance.now();
 for(const e of['pointerdown','pointermove','keydown','wheel','scroll'])addEventListener(e,()=>{wach=performance.now()},{passive:true,capture:true});
-/* On a small screen the rain falls only over the battlefield. Everywhere else it would lie under text and cost battery, so it is not even computed. Look.sparen(true): power saving, the backdrop stands still. */
-const ENG=matchMedia('(max-width:760px),(max-height:500px) and (max-width:1199px)'),frei=()=>!ENG.matches||document.body.classList.contains('atWar');let faul=false;
+/* On a small screen the rain falls only over the battlefield, the buildings and the characters of the code rain are also behind the Mission Board. Everywhere else they would lie under text and cost battery, so they are not even computed. Look.sparen(true): power saving, the backdrop stands still. */
+const ENG=matchMedia('(max-width:760px),(max-height:500px) and (max-width:1199px)'),feld=()=>!ENG.matches||document.body.classList.contains('atWar'),frei=()=>feld()||['ultra','nacht'].includes(L.look)&&document.body.classList.contains('atBoard');let faul=false;
 Look.spar=false;Look.handy=()=>HANDY.matches;Look.tempo=()=>{if(Look.spar)return 4;if(!HANDY.matches)return 1;const r=performance.now()-wach;return r>6e4||document.querySelector('dialog[open]:not(#anfang)')?4:r>2e4?2:1};
-Look.spaeter=(f,ms)=>{const g=HANDY.matches?80:40,j=performance.now(),x={r:0};x.t=setTimeout(()=>{x.r=requestAnimationFrame(f)},Math.max(0,Math.round((j+Math.max(ms,ms&&g)*Look.tempo())/g)*g-j));return x};
+/* Look.last: how many milliseconds the device needs after a picture until it can draw the next one, on average. About 16 if it keeps up.
+   If it does not, everything that only moves by itself pauses longer, so that fingers and keys always get their turn. */
+let mess=0;Look.last=16;const miss=()=>{if(mess)return;const j=performance.now();mess=requestAnimationFrame(()=>{mess=0;const d=performance.now()-j;if(d<1500)Look.last+=(Math.min(d,400)-Look.last)*.2})};
+Look.spaeter=(f,ms)=>{const g=HANDY.matches?80:40,j=performance.now(),x={r:0},zaeh=Look.last>45?Math.min(4,Look.last/30):1;x.t=setTimeout(()=>{x.r=requestAnimationFrame(t=>{f(t);miss()})},Math.max(0,Math.round((j+Math.max(ms,ms&&g)*Look.tempo()*zaeh)/g)*g-j,Look.last>90?Look.last*.35:0));return x};
 Look.halt=x=>{if(x){clearTimeout(x.t);cancelAnimationFrame(x.r)}};
+/* The areas or their colors are different ones: read them again and tell everybody who draws */
+Look.frisch=()=>{farben();Look.melde()};
 const on=()=>L.mv&&!document.hidden&&!Look.spar,$=s=>document.querySelector(s);
 const rng=s=>()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
 /* City */
@@ -46,81 +53,26 @@ function frame(k=1){if(!bg)return;tick++;x.drawImage(bg,0,0,W,H);
  x.strokeStyle='#aad2ff';x.lineWidth=1;[.12,.2,.34].forEach((a,k)=>{x.globalAlpha=a;x.beginPath();for(const d of drops)if(d.a===k){x.moveTo(d.x,d.y);x.lineTo(d.x-d.l*.18,d.y+d.l);d.y+=d.v*1.6*k;d.x-=d.v*.28*k;if(d.y>H){d.y=-20;d.x=Math.random()*W*1.15}}x.stroke()});x.globalAlpha=1}
 /* Glyph rain */
 const rain=$('#rain'),y=rain.getContext('2d');let cols=[],z=17,rows=0,at=null,G='';
-function glyphs(){faul=!frei();if(faul)return;if(L.look==='arkan'){arkan.bau();return}
+function glyphs(){faul=!frei();if(faul)return;if(art()==='arkan'){arkan()?.bau();ultra()?.bau();return}
  const D=Math.min(devicePixelRatio||1,HANDY.matches?1.5:2);z=Math.round(17*D);G=L.look!=='stadt'?'0123456789§¤€$£¥¢±×÷µ°#%&<>/{}=+*@~^':'01ABCDEF<>=+*:/7';
  rain.width=innerWidth*D;rain.height=innerHeight*D;rows=Math.ceil(rain.height/z)+1;at=document.createElement('canvas');at.width=z*G.length;at.height=z*2;const a=at.getContext('2d');a.textAlign='center';a.textBaseline='middle';a.font=Math.round(z*.78)+'px '+(L.look!=='stadt'?'"Martian Mono"':'"JetBrains Mono"')+',monospace';
  [L.look==='nacht'?'#b4ffca':'#d5ffe6',L.look==='nacht'?'#00ff5a':'#3dff8f'].forEach((c,t)=>{a.fillStyle=a.shadowColor=c;a.shadowBlur=z*.45;for(let i=0;i<G.length;i++)a.fillText(G[i],i*z+z/2,t*z+z/2)});
  cols=Array.from({length:Math.ceil(rain.width/z)},()=>({y:-Math.random()*rows*1.5,v:.55+Math.random()*.6}));y.fillStyle='#000';y.fillRect(0,0,rain.width,rain.height);for(let i=0;i<rows*1.6;i++)fall()}
 function fall(k=1){y.globalAlpha=.13;y.fillStyle='#000';y.fillRect(0,0,rain.width,rain.height);y.globalAlpha=1;
  cols.forEach((c,i)=>{const o=Math.floor(c.y);c.y+=c.v*k;const n=Math.floor(c.y),p=(t,r)=>y.drawImage(at,(Math.random()*G.length|0)*z,t*z,z,z,i*z,r*z,z,z);for(let q=o+1;q<=n;q++){p(1,q-1);p(0,q)}if(n>rows+6&&Math.random()<.08)c.y=-Math.random()*12})}
-/* Arcane rain: chains of seals that turn into dots as they fall. Four alphabets: seals on the magic square, Lissajous figures, superformula, mirrored number squares.
-   Veils of density from fractional noise. Now and then drops gather into a figure. Rarely the rain bends around an invisible Julia set:
-   its outside can be mapped conformally onto the outside of a circle (Böttcher), and the flow around a circle is known. */
-const arkan=(()=>{
-const WORT=['beruf','abschluss','sichtbar','geld','projekt','leben','kairos','chronos','arkan','regen','ultra','violett','tiefe','licht','zeit','stern'],TON=['#fbf6ff','#dcc2ff','#b57aff','#8f45ff','#6a26e0','#4a18ab','#32107a'],
- STREU=[0,0,.03,.09,.2,.4,.75],GR=[.066,.06,.058,.056,.052,.048,.044],LAGEN=[{b:19,h:18,s:15,v:26,n:.78,k:22,t:2.1,a:.7},{b:27,h:24,s:20,v:43,n:.72,k:18,t:.9,a:.9},{b:47,h:35,s:31,v:74,n:.5,k:13,t:0,a:1}],NZ=48;
-let B=0,H=0,D=1,Z=null,A=[],S=[],punkt=null,dauer=0,koef=null,an=null;const F=new Map();
-const h2=(i,k)=>{let h=Math.imul(i|0,374761393)+Math.imul(k|0,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
-/* Character k as dots in −1..1 */
-function zeichen(k){const M=Mathe,p=[],q=k>>2;
- if(k%4===0){const s=M.siegel(WORT[q%WORT.length],3,5);for(let i=1;i<s.length;i++){const[a,b]=s[i-1],[c,d]=s[i],n=Math.max(2,Math.round(Math.hypot(c-a,d-b)*4));for(let j=i>1?1:0;j<=n;j++)p.push([M.mix(a,c,j/n)*.8,M.mix(b,d,j/n)*.8,j%n?.8:1.5])}}
- else if(k%4===1){const[a,b]=[[1,2],[2,3],[3,4],[1,3],[3,5],[2,5]][q%6],f=(q%4)*Math.PI/8+.3;for(let i=0;i<26;i++){const w=M.TAU*i/26;p.push([.85*Math.sin(a*w+f),.85*Math.sin(b*w),.9])}}
- else if(k%4===2){const m=3+q%6;let g=0;const R=Array.from({length:24},(_,i)=>{const r=M.superformel(M.TAU*i/24,m,.6+(q%3)*.35,1.1,1.1);g=Math.max(g,r);return r});R.forEach((r,i)=>{const w=M.TAU*i/24-Math.PI/2;p.push([.92*r/g*Math.cos(w),.92*r/g*Math.sin(w),.9])});p.push([0,0,1.8])}
- else{const Q=[11,24,7,20,3,4,12,25,8,16,17,5,13,21,9,10,18,1,14,22,23,6,19,2,15];for(let y=0;y<5;y++)for(let x=0;x<3;x++){const v=Q[y*5+x]*(q*2+3)%25;if(v<14)for(const s of x<2?[-1,1]:[1])p.push([(x-2)*.42*s,(y-2)*.42,.8+v/13])}}
- return p}
-/* Stock: one image per layer, rows are the age of the chain (bright and sharp to dark and scattered) */
-function vorrat(){A=LAGEN.map(l=>{const s=Math.round((l.s+8)*D),c=document.createElement('canvas');c.width=s*NZ;c.height=s*TON.length;const g=c.getContext('2d');
-  for(let k=0;k<NZ;k++){const P=Z[k];TON.forEach((f,t)=>{g.fillStyle=f;g.shadowColor='#9a4dff';g.shadowBlur=t<2?(3-t)*2*D:0;const cx=(k+.5)*s,cy=(t+.5)*s,r=l.s*D/2;P.forEach(([x,y,d],i)=>{const u=STREU[t],w=6.283*h2(i*7+k,t+11),e=u*h2(i,k*3+t);if(t>4&&h2(i+5,k)<(t-4)*.24)return;g.beginPath();g.arc(cx+(x+Math.cos(w)*e)*r*.86,cy+(y+Math.sin(w)*e)*r*.86,Math.max(.42*D,d*GR[t]*l.s*D*.72),0,6.2832);g.fill()})})}
-  return{c,s}});
- punkt=TON.map((f,i)=>{const s=Math.ceil(14*D),c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');g.fillStyle=g.shadowColor=f;g.shadowBlur=i<3?4*D:0;g.beginPath();g.arc(s/2,s/2,1.55*D,0,6.2832);g.fill();return c})}
-/* Figures that drops gather into: [x,y,tone] in −1..1 */
-const FIG=[
- M=>Array.from({length:230},(_,i)=>{const r=Math.sqrt((i+.5)/230),w=i*M.GOLD;return[r*Math.cos(w),r*Math.sin(w),1+r*3]}),
- M=>{const p=[];for(let y=-1;y<=1;y+=.052)for(let x=-1;x<=1;x+=.052){const r=Math.hypot(x,y),w=M.quasi(x*21,y*21,7);if(r<1&&w>.2)p.push([x,y,4-Math.min(3.4,(w-.2)*7)])}return p},
- M=>{const p=[];let R=1,o=-Math.PI/2;for(let s=0;s<4;s++){for(let k=0;k<5;k++){const a=o+M.TAU*k/5,b=o+M.TAU*(k+2)/5,n=Math.round(26*Math.sqrt(R));for(let j=0;j<n;j++)p.push([R*M.mix(Math.cos(a),Math.cos(b),j/n),R*M.mix(Math.sin(a),Math.sin(b),j/n),j?2.4:0])}R/=M.PHI*M.PHI;o+=Math.PI}return p},
- M=>{const p=[];for(let i=0;i<243;i++){let x=0,y=.12,s=.5,k=i;for(let e=0;e<5;e++){const w=-Math.PI/2+M.TAU*(k%3)/3;x+=Math.cos(w)*s;y+=Math.sin(w)*s;s/=2;k=k/3|0}p.push([x*1.02,y*1.02,1+i%3])}return p},
- M=>{const p=[];for(const[a,b]of M.pflasterung(7,3,110)){const g=M.geodaete(a,b,5);g.slice(1).forEach(([x,y],i)=>p.push([x,y,1+3.4*Math.hypot(x,y)**2-(i===4?.9:0)]))}return p},
- M=>{const p=[];for(const c of M.apollonius(.055,60)){const n=Math.max(5,Math.round(c.r*46));for(let i=0;i<n;i++){const w=M.TAU*i/n;p.push([c.x+c.r*Math.cos(w),c.y+c.r*Math.sin(w),1.4+3*(1-c.r)])}}return p}];
-const figur=i=>{if(!F.has(i))F.set(i,FIG[i](Mathe));return F.get(i)};
-function bau(){if(typeof Mathe==='undefined')return;if(!Z)Z=Array.from({length:NZ},(_,k)=>zeichen(k));const d=Math.min(devicePixelRatio||1,HANDY.matches?1.15:1.5),neu=d!==D||!A.length;D=d;B=innerWidth;H=innerHeight;rain.width=Math.round(B*D);rain.height=Math.round(H*D);if(neu)vorrat();
- S=LAGEN.map((l,i)=>Array.from({length:Math.ceil(B/l.b)},(_,k)=>k).filter(k=>h2(k+3,i*31+5)<l.n*(HANDY.matches?.85:1)).map(k=>({x:(k+.5)*l.b+(h2(k,i+90)-.5)*l.b*.3,v:l.v*(.7+.6*h2(k,i+17)),n:Math.round(l.k*(.6+.7*h2(k,i+41))),o:h2(k,i+77)*1e4,k})));
- male(on()?performance.now()*.001:STILL)}
-const STILL=44.2,weich=t=>t<=0?0:t>=1?1:t*t*(3-2*t),TAKT=13,SELTEN=71,DAUER=19;
-/* Coefficients of the inverse of Böttcher's map: ψ(w)=w·Σ aₖ w^(−2k) with ψ(w)²+c=ψ(w²) */
-function koeffizienten(cr,ci,n=22){const a=[[1,0]];for(let k=1;k<n;k++){let x=0,y=0;if(!(k&1)){x=a[k/2][0];y=a[k/2][1]}if(k===1){x-=cr;y-=ci}for(let i=1;i<k;i++){const p=a[i],q=a[k-i];x-=p[0]*q[0]-p[1]*q[1];y-=p[0]*q[1]+p[1]*q[0]}a.push([x/2,y/2])}return a}
-const aus=[0,0,0];
-function biege(x,y){const u=(x-an.x)/an.R,v=(y-an.y)/an.R,p=u*u-v*v+4,q=2*u*v,m=Math.sqrt(p*p+q*q);let a=Math.sqrt((m+p)/2),b=Math.sqrt(Math.max(0,(m-p)/2));if(q<0)b=-b;if(u<0){a=-a;b=-b}
- let r=(u+a)/2,i=(v+b)/2;const n=r*r+i*i||1,fr=r*an.co-i*an.si,fi=r*an.si+i*an.co,n2=n*n,wr=(fr*fr-fi*fi)/n2,wi=-2*fr*fi/n2;let sr=0,si=0;for(let k=koef.length-1;k>=0;k--){const t=sr*wr-si*wi+koef[k][0];si=sr*wi+si*wr+koef[k][1];sr=t}
- const zr=fr*sr-fi*si,zi=fr*si+fi*sr;aus[0]=an.x+(zr*an.co+zi*an.si)*an.R;aus[1]=an.y+(zi*an.co-zr*an.si)*an.R;aus[2]=1/(n2*n2)}
-function male(t){if(!A.length)return;const t0=performance.now(),M=Mathe,g=y;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,rain.width,rain.height);
- /* Anomaly: rare, grows and fades, c moves along the cardioid just inside the Mandelbrot set */
- const ap=(t+SELTEN*.5)%SELTEN,ai=Math.floor((t+SELTEN*.5)/SELTEN);an=null;
- if(ap<DAUER){const s=weich(ap/5)*weich((DAUER-ap)/5),R=Math.min(B,H)*.17*s;if(R>2){const w=h2(ai,3)*6.28+ap*.035,k=M.kardioide(w,.965),d=h2(ai,8)*6.28;koef=koeffizienten(k[0],k[1]);an={x:B*(.3+.5*h2(ai,5)),y:H*(.35+.35*h2(ai,6)),R,co:Math.cos(d),si:Math.sin(d)}}}
- S.forEach((L,li)=>{const l=LAGEN[li],a=A[li],s=a.s,z=s/2;for(const c of L){const P=H+c.n*l.h+160+c.o%240,kopf=(t*c.v+c.o)%P-40,lauf=Math.floor((t*c.v+c.o)/P);
-  for(let i=0;i<c.n;i++){let py=kopf-i*l.h,px=c.x;if(py<-30||py>H+30)continue;let nah=0,d=M.fbm(px*.0024+li*9,py*.0016-t*.03,3,.55);if(an){biege(px,py);px=aus[0];py=aus[1];nah=aus[2]}
-   d=(d+.3)*1.9+nah*.7;if(d<.05)continue;if(d>1)d=1;let ton=(i===0?0:l.t+i/c.n*(6.4-l.t))+(1-d)*2.7-nah*2.6;
-   const k=Math.floor(h2(c.k*31+i,lauf+li*7+(i<3?Math.floor(t*1.4+c.o):0))*NZ);ton=ton<0?0:ton>6?6:ton|0;g.globalAlpha=Math.min(1,(.35+.65*d)*l.a*(1-.35*i/c.n)*Math.min(1,d*4)+nah*.4);g.drawImage(a.c,k*s,ton*s,s,s,px*D-z,py*D-z,s,s)}}});
- /* Dust on the streamlines of the anomaly */
- if(an){const z=punkt[0].width/2;for(let k=-24;k<=24;k++){const u=(k+.5)*.115;for(let i=0;i<30;i++){const v=((i+h2(k+60,4)+t*.42*(.8+.4*h2(k+60,9)))%30)*.24-3.6;biege(an.x+u*an.R,an.y+v*an.R);const q=1-Math.max(Math.abs(v)/3.6,Math.abs(u)/2.9);if(q<=0)continue;const n=aus[2];g.globalAlpha=Math.min(1,q*(.22+n));g.drawImage(punkt[Math.max(0,5-n*5.4)|0],aus[0]*D-z,aus[1]*D-z)}}}
- /* Condensation: falling dots line up, turn slowly and keep falling */
- const fi=Math.floor(t/TAKT),f=(t%TAKT)/TAKT;if(f<.92){const P=figur(Math.floor(h2(fi,21)*FIG.length)),R=Math.min(B,H)*(.13+.06*h2(fi,22)),mx=B*(.2+.68*h2(fi,23)),my=H*(.22+.5*h2(fi,24)),dr=(h2(fi,25)-.5)*.9*f,co=Math.cos(dr),si=Math.sin(dr),z=punkt[0].width/2;
-  for(let i=0;i<P.length;i++){const[x,yy,to]=P[i],r=h2(i,fi+3),e=weich((f-r*.16)/.24),w=weich((f-.6-r*.14)/.26),fx=mx+(x*co-yy*si)*R,fy=my+(x*si+yy*co)*R,sx=Math.round((mx+(h2(i,fi+40)-.5)*R*3)/19)*19,px=w>0?fx+(sx-fx)*w*.35:sx+(fx-sx)*e,py=w>0?fy+w*w*(170+r*280):fy-(1-e)*(150+r*330),al=e*(1-w);if(al<.03)continue;g.globalAlpha=al*.95;g.drawImage(punkt[Math.min(6,Math.max(0,to+(1-e)*2+w*3|0))],px*D-z,py*D-z)}}
- g.globalAlpha=1;dauer+=(performance.now()-t0-dauer)*.1;Look.regen=dauer}
-const verdeckt=()=>typeof Linsen!=='undefined'&&!!Linsen.offen;
-Look.probe=t=>male(t);return{bau,male,verdeckt}})();
+/* The arcane rain is in js/rain.js (Regen). It is loaded later than this file, until then the backdrop stays black. */
+const arkan=()=>typeof Regen==='undefined'?null:Regen,ultra=()=>typeof Ultra==='undefined'?null:Ultra;Look.regen=0;Look.probe=t=>{arkan()?.male(t);if(Look.ultra)ultra()?.male(t)};
 let t1=0,t2=0,run=false;
-/* Little of the rain shows behind lenses and lists, fewer frames are enough there */
-const ruhig=()=>arkan.verdeckt()||HANDY.matches&&!document.body.classList.contains('atWar');
 function loop(t){if(!on()||!frei()){run=false;return}
  if(L.look==='stadt'&&scrollY<H){frame(Math.min(3,Math.max(1,(t-t1)/40)));t1=t}
- if(L.look==='arkan')arkan.male(t*.001);else if(t-t2>(L.look==='stadt'?75:36)){fall(Math.min(3,Math.max(1,(t-t2)/(L.look==='stadt'?80:50))));t2=t}
- Look.spaeter(loop,ruhig()?160:L.look==='stadt'&&scrollY>=H?80:40)}
+ if(art()==='arkan'){if(Look.ultra)ultra()?.male(t*.001);if(feld())arkan()?.male(t*.001)}else if(t-t2>(L.look==='stadt'?75:36)){fall(Math.min(3,Math.max(1,(t-t2)/(L.look==='stadt'?80:50))));t2=t}
+ Look.spaeter(loop,art()==='arkan'&&arkan()?arkan().takt():L.look==='stadt'&&scrollY>=H?80:40)}
 const go=()=>{if(!frei())return;if(faul)glyphs();if(!run&&on()){run=true;requestAnimationFrame(loop)}};
 Look.sparen=an=>{if(Look.spar===!!an)return;Look.spar=!!an;R.classList.toggle('spar',Look.spar);go();Look.melde()};
 new MutationObserver(go).observe(document.body,{attributes:true,attributeFilter:['class']});
-function apply(){R.dataset.look=L.look;farben();R.dataset.mv=L.mv?'an':'aus';$('#lk').textContent='Look: '+NAME[L.look];$('meta[name=theme-color]').content=THEMA[L.look];$('#mv').textContent=L.mv?'Motion on':'Motion off';$('#mv').setAttribute('aria-pressed',L.mv);city();frame();glyphs();go();Look.melde()}
+function apply(){R.dataset.look=art();R.toggleAttribute('data-ultra',L.look==='ultra');farben();R.dataset.mv=L.mv?'an':'aus';$('#lk').textContent='Look: '+NAME[L.look];$('meta[name=theme-color]').content=THEMA[art()];$('#mv').textContent=L.mv?'Motion on':'Motion off';$('#mv').setAttribute('aria-pressed',L.mv);city();frame();glyphs();go();Look.melde()}
 const keep=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(_){}};
 $('#lk').onclick=()=>{L.look=LOOKS[(LOOKS.indexOf(L.look)+1)%LOOKS.length];keep();apply()};$('#mv').onclick=()=>{L.mv=!L.mv;keep();apply()};
 document.addEventListener('visibilitychange',go);let w0=0;new ResizeObserver(()=>{if(sky.clientWidth!==W||Math.abs(sky.clientHeight-H)>1){city();frame()}}).observe(sky);addEventListener('resize',()=>{if(innerWidth!==w0){w0=innerWidth;glyphs()}});
-w0=innerWidth;apply();document.fonts?.ready.then(()=>{if(L.look!=='arkan')glyphs()});addEventListener('DOMContentLoaded',()=>{if(L.look==='arkan')glyphs()});
+w0=innerWidth;apply();document.fonts?.ready.then(()=>{if(art()!=='arkan')glyphs()});addEventListener('DOMContentLoaded',()=>{if(art()==='arkan')glyphs()});
 }

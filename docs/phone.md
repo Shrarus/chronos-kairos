@@ -14,6 +14,8 @@ Everything on this page can be switched off under “More”, “Features”, in
 | Swipe sideways over free space | next view of the same section |
 | Pull down | sync now, if you are connected |
 | Battlefield: one finger, two fingers, double tap | move, zoom and turn, go closer |
+| Mission Board: one finger, two fingers | turn the hologram, go closer |
+| Mission Board: hold a mission, then drag | change its priority, park it, or drop it on another one to link them |
 | Hold the button for something new | say what needs to be done (Android app) |
 
 What a swipe changes can be taken back in the message that follows. Kairos follows the text size of your phone up to 200 % and also works sideways.
@@ -30,6 +32,7 @@ What a swipe changes can be taken back in the message that follows. Kairos follo
 | Targeting | The next of the best five targets, with the points that put it there |
 | Lattice | Steps without any link fall out and gather in heaps. The longest chain stays |
 | Chronicle | Throws up a step that went well, and what was different from those that went wrong |
+| Mission Board | Spells out the most serious sign with its numbers, the next shake the next one. Tilting turns the hologram |
 | Today | Another step that fits into the hours left today, with the reason |
 | Week, Workload | Levels out full days and weeks as a proposal |
 | Forecast, What if, Deadline check | Throws one of the calculated futures. More throws add up to a distribution |
@@ -46,6 +49,8 @@ What a swipe changes can be taken back in the message that follows. Kairos follo
 How firmly you have to shake can be set in three levels. Walking, typing, driving and putting the phone down do not count.
 
 **Tilting** moves the landscape and the lenses a little, and the eye looks to where the phone leans. In Targeting you can steer the sight this way if you turn that on.
+
+**Keeping a finger on Targeting** below the map shows its astrolabe, the seal around the first step and the course through the next ones. A short tap opens the lens as before.
 
 **Face down** (off at first): put the phone on its face, and the timer for the current step starts. Turn it back, and the timer pauses.
 

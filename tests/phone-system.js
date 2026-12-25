@@ -16,7 +16,7 @@ const PLAN = (extra = {}) => ({ cap: 20, items: {
   x: { 'o/fn': { heute: 1, timer: 1, kapazitaet: 1, zeitbloecke: 1, fokus: 1, tagesstart: 1, feierabend: 1, schnell: 1, ...extra }, 'o/std': { w1: 3, w2: 3, w3: 3, w4: 3, w5: 3, w6: 0, w7: 0 } } });
 async function app(o = {}) {
   const t = await T.auf({ w: o.w || 412, h: o.h || 867, touch: true, dsf: 2, mv: false, ruhe: true, jetzt: o.jetzt || JETZT, plan: o.plan || PLAN(o.fn), ansicht: o.ansicht || 'heute', look: o.look, ui: { fn: { erinnerung: 1, 'erinnerung.titel': 1, ...o.ui } } }), p = t.p;
-  await p.addInitScript(ATTRAPPE + (o.vorher || '') + HUELLE + `(${JSON.stringify({ fassung: '2.2.0', erlaubnis: o.erlaubnis || 'granted', kann: o.kann || KANN })})`);
+  await p.addInitScript(ATTRAPPE + (o.vorher || '') + HUELLE + `(${JSON.stringify({ fassung: '2.3.0', erlaubnis: o.erlaubnis || 'granted', kann: o.kann || KANN })})`);
   await p.reload(); t.zeit = ms => p.clock.runFor(ms); await t.zeit(2500);
   t.ruf = was => p.evaluate(w => rufe.filter(r => r.was === w).map(r => r.daten), was); t.letzt = async was => (await t.ruf(was)).at(-1);
   t.meldet = async (e, d) => { await p.evaluate(([e, d]) => ereignis(e, d), [e, d]); await t.zeit(900); };
@@ -97,7 +97,8 @@ T.teile({
     await p.keyboard.press('Enter'); await t.zeit(900); const neu = await p.evaluate(() => P.items().find(x => x.t === 'Interesting article')); ok('the rest becomes the note', neu?.n.includes('https://example.org/a <img'), neu);
     await p.evaluate(() => { while (P.zurueck()); }); await t.zeit(300);
     await p.evaluate(() => P.openEd('c')); await t.zeit(300); await t.meldet('hinein', { text: 'Second text' }); ok('an open window stays', await feld() === undefined && await p.evaluate(() => !!document.querySelector('dialog[open]')));
-    await p.evaluate(() => P.zurueck()); await t.zeit(900); ok('then it comes', await feld() === 'Second text', await feld()); await p.evaluate(() => { while (P.zurueck()); }); await t.zeit(300);
+    /* The browser reports the closed window in its own time, not in that of the test clock. Only then may the clock go on. */
+    await p.evaluate(() => new Promise(r => { document.addEventListener('close', r, { capture: true, once: true }); P.zurueck(); }).then(() => 0)); await t.zeit(900); ok('then it comes', await feld() === 'Second text', await feld()); await p.evaluate(() => { while (P.zurueck()); }); await t.zeit(300);
     await p.evaluate(() => P.setFn({ hineinteilen: false })); await t.zeit(600); ok('off: gone from the share menu', JSON.stringify(await t.letzt('teilziel')) === '{"teilen":false,"auswahl":false}'); await t.meldet('hinein', { text: 'Third' }); ok('and nothing opens', await feld() === undefined);
     await t.meldet('auf', { was: 'oeffne', id: 'c' }); ok('a step opens', await p.evaluate(() => [...document.querySelectorAll('dialog[open] input,dialog[open] textarea')].some(e => e.value === 'Call the office'))); await p.evaluate(() => { while (P.zurueck()); }); await t.zeit(300);
     await p.evaluate(() => P.go('schlachtfeld')); await t.zeit(500); await t.meldet('auf', { was: 'tagesstart', id: '' }); ok('morning: the day opens', await p.evaluate(() => P.S.v === 'heute' && !!document.querySelector('dialog[open]')), await t.offen());

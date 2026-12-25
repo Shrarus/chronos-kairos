@@ -18,6 +18,7 @@ T.run(async()=>{
  await p.keyboard.press('Escape');await ruhe(p,900);ok('Escape shows the example',!await da(p,'#anfang')&&await da(p,'#anf-leiste.probe'));
  /* ---------- Hints ---------- */
  ok('three hints at most',await p.locator('.anf-h:visible').count()===3,await p.locator('.anf-h:visible').count());
+ await p.hover('[data-linse="visier"]');await ruhe(p,700);ok('they step aside while Targeting is drawn',await p.locator('.anf-h:visible').count()===0);await p.mouse.move(5,5);await ruhe(p,500);
  await p.click('.anf-h[data-h="punkt"] .zu');ok('can be hidden one by one',await p.locator('.anf-h').count()===2);
  await p.click('.spans button[data-days="84"]');ok('used means understood',await p.locator('.anf-h[data-h="zeit"]').count()===0);
  /* ---------- Working in the example ---------- */

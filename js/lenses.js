@@ -3,7 +3,9 @@
    This frame provides data (K), area (B), loop, hits, panel and transition. The lenses themselves are in lens-*.js and register with Linsen.dazu({…}).
    Nothing here changes the plan. */
 const Linsen=(()=>{
-const{h,set}=P,M=Mathe,el=id=>document.getElementById(id),AREAS=['beruf','studium','sicht','geld','projekt','leben'];
+const{h,set}=P,M=Mathe,el=id=>document.getElementById(id),AREAS=P.BEREICHE;
+/* Short name of an area for narrow places */
+const kurzB=a=>{const t=P.AREA[a],k=t===P.ERSTE[a]&&{sicht:'Visib.',projekt:'Projects'}[a];return k||(t.length>8?t.slice(0,7).trim()+'.':t)};
 const REIHE=['bruch','wasser','visier','gefuege','chronik'],L=new Map();
 const zone=el('theatre'),feld=el('field'),land=el('land'),flaeche=el('linse'),male=el('male'),tafel=el('linsenTafel'),tip=el('linsenTip'),g=flaeche.getContext('2d');
 /* zx,zy,zz: pan and zoom by hand. sx,sy: shift that keeps the chosen point in the middle of what the sheet leaves free. e: result of a shake, neigt: until when a tilt has to be drawn. */
@@ -28,7 +30,7 @@ const stunden=(a,b)=>{let s=0;const h0=P.today();for(let d=a<h0?h0:a;d<=b;d=P.ad
 function kontext(){
  const z=Karte.zustand(),heute=P.today(),r=roh(),span=z.span,von=z.start,bis=P.addD(von,span-1);
  const abschnitte=Array.from({length:z.N},(_,j)=>{const a=P.addD(von,j*z.bins),b=P.addD(a,z.bins-1);return{j,a,b,stunden:stunden(a,b),gebucht:b<heute?0:(P.s.minuten(null,a<heute?heute:a,b)||0)/60}});
- return{...r,heute,span,N:z.N,tage:z.bins,von,bis,rvon:P.addD(heute,-span+span*Math.min(0,z.offset)),rbis:P.addD(heute,span*Math.min(0,z.offset)),abschnitte,reihe:z.reihe,bereiche:AREAS,namen:AREAS.map(a=>P.AREA[a]),stunden,stundenAm,f:Look.f,
+ return{...r,heute,span,N:z.N,tage:z.bins,von,bis,rvon:P.addD(heute,-span+span*Math.min(0,z.offset)),rbis:P.addD(heute,span*Math.min(0,z.offset)),abschnitte,reihe:z.reihe,bereiche:AREAS,namen:AREAS.map(a=>P.AREA[a]),kurz:AREAS.map(kurzB),stunden,stundenAm,f:Look.f,
   in(d){if(!d)return -1;const j=Math.floor(P.diffD(von,d)/z.bins);return d<heute&&z.offset===0?0:j<0||j>=z.N?-1:j}}}
 
 /* ==================== Registration and structure points ==================== */
@@ -49,7 +51,7 @@ function ort(id){const m=Karte.mass;if(!m||!Karte.pr)return null;
  if(m.mobil){const n=REIHE.indexOf(id);return{x:m.W*(.1+.2*n),y:m.H*(id==='chronik'?.165:.19),s:id==='chronik'?.82:1,fern:id==='chronik'}}
  if(id==='chronik')return{x:m.W*(.755-m.yaw*.16),y:Math.max(46,m.H*(.165+(.69-m.pitch)*.1)),s:.72,fern:true};
  const p=Karte.pr(...PLATZ[id],0);return{x:M.clamp(p[0],50,m.W-50),y:M.clamp(p[1]-(m.H<340&&(id==='bruch'||id==='gefuege')?26:0),m.H*.2,m.H-64),s:1+.12*(p[2]||0),fern:false}}
-function setzen(){if(O.offen)return;for(const b of male.querySelectorAll('.mal[data-linse]')){const p=b.dataset.linse&&ort(b.dataset.linse);if(!p)continue;const o=land.offsetTop;b.style.left=Math.round(p.x)+'px';b.style.top=Math.round(p.y+o)+'px';b.style.setProperty('--s',p.s);b.classList.toggle('fern',p.fern)}}
+function setzen(){if(O.offen)return;for(const b of male.querySelectorAll('.mal[data-linse]')){const p=b.dataset.linse&&ort(b.dataset.linse);if(!p)continue;const o=land.offsetTop;b.style.left=Math.round(p.x)+'px';b.style.top=Math.round(p.y+o)+'px';b.style.setProperty('--s',p.s);b.classList.toggle('fern',p.fern);const l=L.get(b.dataset.linse),w=l.hinweis?.();if(w){b.dataset.tip=l.name+'\n'+l.frage+'\n'+w;b.setAttribute('aria-description',w)}}}
 /* Draws a structure point: platonic solid with the sign of the lens */
 const PFAD=new Map(),pfad=d=>{if(!PFAD.has(d))PFAD.set(d,new Path2D(d));return PFAD.get(d)};
 function zeichen(c,l,x,y,r,col){c.save();c.translate(x,y);c.scale(r/12,r/12);c.translate(-12,-12);c.strokeStyle=c.fillStyle=col;c.lineWidth=1.7;c.lineJoin=c.lineCap='round';if(l.zeichenFuellung)c.fill(pfad(l.zeichenFuellung));if(l.zeichen)c.stroke(pfad(l.zeichen));c.restore()}

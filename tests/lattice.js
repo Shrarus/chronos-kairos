@@ -281,7 +281,7 @@ T.teile({
   },
   /* 9. All looks, time ranges and areas without errors, plan unchanged, motion off = still image */
   async alles() {
-    for (const look of ['arkan', 'nacht', 'stadt']) {
+    for (const look of ['arkan', 'ultra', 'nacht', 'stadt']) {
       const t = await T.auf({jetzt: J, look, plan: D.plan({n: 120}), linse: 'gefuege'}),
         p = t.p,
         vor = await p.evaluate(() => localStorage.getItem('kairos2-daten'));

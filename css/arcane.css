@@ -20,6 +20,9 @@
 /* ---------- Ground ---------- */
 :root[data-look=arkan] body{background:none;scrollbar-color:var(--line2) #000}
 :root[data-look=arkan] #rain{opacity:var(--rain)}
+/* Behind text the signs are a little quieter, and small numbers in the color of an area keep a ground of their own */
+:root[data-look=arkan] body:not(.atWar) #rain{opacity:.78}
+:root[data-look=arkan] .cnt{background:#000}
 :root[data-look=arkan] :is(#scan,#sky){display:none}
 :root[data-look=arkan] ::selection{background:#6a26e0;color:#fff}
 :root[data-look=arkan] option{background:#0b0418;color:#ece4ff}
@@ -47,6 +50,8 @@
 :root[data-look=arkan] #kn .b{font:400 12px var(--fl);letter-spacing:-.045em;background:#030008}
 :root[data-look=arkan] #lks button{font:400 11px var(--fl);letter-spacing:-.05em}
 :root[data-look=arkan] #kn #opt.neu::after{border-radius:50%;box-shadow:none}
+:root[data-look=arkan] #oben .station h1{font:500 12px/1.25 var(--fl);letter-spacing:-.02em}
+:root[data-look=arkan] #oben .station h1 span{font:800 25px/1 'Big Shoulders Display',Zeichen,var(--fd);letter-spacing:.09em;text-transform:uppercase;color:#f6efff}
 :root[data-look=arkan] #clock{font:500 27px/1 var(--fd);letter-spacing:.05em;color:#dcc2ff}
 @media(min-width:1200px){
  :root[data-look=arkan] #oben>nav{background:#00000090;border-right-color:var(--line)}
@@ -316,3 +321,8 @@
 :root[data-look=arkan] #theatre #meterZ .hot::after{background:radial-gradient(circle closest-side,var(--red) 80%,transparent) 50% 100%/6px 6px}
 :root[data-look=arkan] #theatre #intel{background:var(--mu-ecke) 0 0 no-repeat,#040109;border:1px solid var(--line2);border-top:1px solid var(--act);box-shadow:0 0 0 5px #000}
 :root[data-look=arkan] #theatre #strip{background:#000}
+/* Symbol key: the falling signs by origin */
+#zeichenZ h4{margin:16px 0 6px;color:var(--ink);font:600 15px var(--ft)}
+.zz{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px 8px}
+.zz li{display:grid;justify-items:center;gap:5px;text-align:center;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.zz svg{width:34px;height:34px;fill:none;stroke:var(--act);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}

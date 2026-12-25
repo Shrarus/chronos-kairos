@@ -32,7 +32,7 @@ There is no server of this project, no account, no analytics and no external scr
 - **The programs for Windows and Linux** (Electron) show only the files in the package. The page runs in the sandbox, without Node, and has three permissions: notifications, writing to the clipboard, keeping its storage. Links open in the normal browser. The page can ask the program for a short fixed list of things, and every request is checked.
 - **Using a Claude subscription.** The program starts the Claude Code that you installed, with all of its tools switched off except web search where you asked for it. It never reads, stores or passes on your sign-in, and the plan is not visible in the list of processes.
 - **The Android app** asks for internet access and, if you want reminders, for notifications. It cannot read files on the phone. It is left out of Android’s cloud backup, because the keys lie next to the plan.
-- **Imported text** (backups, notes from Obsidian, pasted lists) is checked field by field.
+- **Imported text** (backups, notes from Obsidian, pasted lists) is checked field by field. The ids in it may contain only letters, digits, `-` and `_`, because they also go into the notes for Obsidian and into calendar files.
 
 ## What it does not protect against
 

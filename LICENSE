@@ -1,0 +1,15 @@
+ChronOS Kairos
+Copyright (c) 2026 Shrarus. All rights reserved.
+
+You may read this code, fork it on GitHub, use the app, and keep your own copy
+of it for your own plan as docs/setup.md describes. Any other use, such as
+publishing a changed version, passing it on or selling it, needs written
+permission of the copyright holder.
+
+The software comes as it is, without any warranty. The copyright holder is not
+liable for damage or lost data that results from its use.
+
+Parts made by others keep their own licenses: the fonts in fonts/, apart from
+the drawn symbols in kairos-symbols.woff2, are under the SIL Open Font License
+(fonts/OFL.txt). The programs for Windows and Linux contain Electron, the
+license of which is part of each package.

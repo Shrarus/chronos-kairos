@@ -53,6 +53,69 @@ const lese = p =>
 const auf = (plan, o = {}) => T.auf({plan, jetzt, linse: 'visier', ...o}),
   still = {mv: false};
 T.teile({
+  /* The apparatus on the map (js/aim.js): what it shows comes from the plan */
+  apparat: async () => {
+    const karte = (S, o = {}) => T.auf({plan: mini(S), jetzt, ansicht: 'schlachtfeld', mv: false, ui: {start: {weg: 1}}, ...o}),
+      zeig = async p => { await p.clock.runFor(400); await p.hover('[data-linse="visier"]'); await p.clock.runFor(1500); return p.evaluate(() => ({...Visier.lage(), satz: Visier.satz(), da: !document.getElementById('visierbild').hidden, tip: document.getElementById('tip').textContent,
+        folge: P.s.naechste().filter(x => !P.s.blockiert(x).length).map(x => x.id), karte: [...Karte.von.keys()]})) },
+      voll = p => p.evaluate(() => { const c = document.getElementById('visierbild'), k = document.createElement('canvas'); k.width = k.height = 120; const x = k.getContext('2d'); x.drawImage(c, 0, 0, 120, 120); const d = x.getImageData(0, 0, 120, 120).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] + d[i + 1] + d[i + 2] > 150; return n });
+    /* Nine steps are ready, one waits for another, one lies outside the time range */
+    const S = {a: {e: tag(3), h: 2}, b: {e: tag(40), b: 'geld', h: 6}, c: {e: tag(90), b: 'leben'}, d: {e: tag(150), b: 'projekt', h: 12}, e: {e: tag(200), b: 'sicht'}, f: {e: tag(240), b: 'studium'}, g: {e: tag(300), b: 'geld'}, h: {e: tag(320)}, i: {e: tag(330)}, zu: {e: tag(5), dp: 'a'}, fern: {e: tag(900)}};
+    let t = await karte(S), m = await zeig(t.p);
+    ok('seven stations in the recommended order, blocked ones left out', m.stationen.map(s => s.id).join() === m.folge.slice(0, 7).join() && !m.folge.includes('zu') && m.stationen.length === 7, [m.stationen, m.folge]);
+    ok('one leg between two steps on the map', m.beine.length === 6 && m.beine.every(([a, b], i) => a === i && b === i + 1) && m.marken.length === 6, m);
+    ok('star with a corner per step', m.stern.join() === '7,3', m.stern);
+    ok('a ring per day until the deadline', m.ringe === 3, m.ringe);
+    /* The numbers of the sigil are the places by deadline: a 1, zu 2, b 3 and so on */
+    const soll = {a: 1, b: 3, c: 4, d: 5, e: 6, f: 7, g: 8, h: 9, i: 10};
+    ok('sigil runs over the places by deadline', m.stationen.every(s => s.zahl === soll[s.id]), m.stationen);
+    const CH = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon'], i0 = CH.indexOf(m.stationen[0].planet);
+    ok('signs in the Chaldean order', m.stationen.every((s, k) => s.planet === CH[(i0 + k) % 7]), m.stationen);
+    ok('complete at once without motion, and drawn', m.da && m.fertig && (await voll(t.p)) > 400, [m.da, m.fertig, await voll(t.p)]);
+    ok('astrolabe clear of the target and of the structure points', m.scheibe && Math.hypot(m.scheibe[0] - m.ziel[0], m.scheibe[1] - m.ziel[1]) > m.scheibe[2] + 40 && m.scheibe[2] > 90, [m.scheibe, m.ziel]);
+    ok('the tip says it in one sentence', m.tip.includes('Where do you start now?') && m.tip.includes('First: “Step a”, 2 h, due in 3 days.') && m.tip.includes('the next 7 steps in order'), m.tip);
+    ok('keyboard gets it too', await t.p.evaluate(() => document.querySelector('[data-linse="visier"]').getAttribute('aria-description').includes('Step a')));
+    await t.p.mouse.move(700, 30); await t.p.clock.runFor(500);
+    ok('gone when the pointer leaves', await t.p.evaluate(() => document.getElementById('visierbild').hidden && !Visier.lage().an));
+    await t.p.focus('[data-linse="gefuege"]'); await t.p.keyboard.press('Shift+Tab'); await t.p.clock.runFor(300);
+    ok('focus shows it as well', await t.p.evaluate(() => document.activeElement.dataset.linse === 'visier' && !document.getElementById('visierbild').hidden));
+    await t.p.keyboard.press('Enter'); await t.p.clock.runFor(1500);
+    ok('Enter opens the lens, the apparatus is gone', await t.p.evaluate(() => Linsen.offen?.id === 'visier' && !document.getElementById('visierbild').offsetParent));
+    /* Pure calculation: rulers of the hours, place of the sun, woven star */
+    const r = await t.p.evaluate(() => { const h = (...a) => { const s = Visier.stunde(new Date(...a)); return s.herr(s.i) }; return {mi: h(2027, 8, 15, 6, 0), so: h(2027, 8, 19, 6, 30), nacht: h(2027, 8, 16, 5, 59), acht: h(2027, 8, 15, 13, 0), sonne: ['2027-03-21', '2027-06-21', '2027-09-23', '2027-12-22'].map(Visier.sonne), w: Visier.weben(7, 3, .02).length, w5: Visier.weben(5, 2, .02).length} });
+    ok('first hour of a day belongs to its planet, the eighth too, before 6:00 the day before counts', r.mi === 'Mercury' && r.so === 'Sun' && r.acht === 'Mercury' && r.nacht === CH[(5 + 23) % 7], r);
+    ok('sun at the quarter points of the year', [0, 90, 180, 270].every((g, i) => Math.abs(((r.sonne[i] - g + 540) % 360) - 180) < 1.2), r.sonne);
+    /* {7/3}: each chord is crossed four times, twice below: three pieces, two edges, seven chords. {5/2}: two crossings, one below. */
+    ok('the star is woven', r.w === 42 && r.w5 === 20, r);
+    await t.c.close();
+    /* Fewer steps, late, outside the time range, without a date, nothing at all */
+    for (const [name, S, f] of [
+      ['two steps, the first is late', {a: {e: tag(-4)}, b: {e: tag(100), b: 'leben'}}, m => m.stern[0] === 2 && m.ringe === 4 && m.beine.length === 1 && !m.fern && m.satz.includes('4 days late')],
+      ['one step', {a: {e: tag(60)}}, m => m.stationen.length === 1 && !m.beine.length && m.ringe === 14 && !m.fern && !m.satz.includes('Star')],
+      ['target after the time range', {a: {e: tag(700)}}, m => m.fern && m.ziel[0] > 700 && m.satz.includes('horizon') && m.satz.includes('after')],
+      ['target without a date', {a: {}}, m => m.fern && !m.ringe && m.satz.includes('no date')],
+      ['nothing ready', {}, m => !m.stationen.length && !m.ziel && m.satz === 'No open step is ready to start.'],
+    ]) {
+      t = await karte(S); m = await zeig(t.p);
+      ok(name, m.da && m.fertig && f(m) && (await voll(t.p)) > 150, m); await t.c.close();
+    }
+    /* With motion it is built stroke by stroke, in every look */
+    for (const look of ['arkan', 'ultra', 'nacht', 'stadt']) {
+      t = await karte(S, {look, mv: true}); await t.p.clock.runFor(400); await t.p.hover('[data-linse="visier"]'); const n = [];
+      for (const ms of [120, 300, 1200]) { await t.p.clock.runFor(ms); n.push(await voll(t.p)) }
+      ok(look+': built stroke by stroke', n[0] < n[1] && n[1] < n[2] && n[2] > 400 && (await t.p.evaluate(() => Visier.lage().fertig)), n); await t.c.close();
+    }
+    /* Phone: a tap opens the lens, a finger that stays shows the apparatus */
+    t = await karte(S, {w: 390, h: 844, touch: true, mv: true}); await t.p.clock.runFor(500);
+    const finger = (a, x = {}) => t.p.evaluate(([a, x]) => document.querySelector('[data-linse="visier"]').dispatchEvent(new PointerEvent(a, {pointerType: 'touch', pointerId: 5, bubbles: true, ...x})), [a, x]);
+    await finger('pointerover'); await t.p.clock.runFor(120); const kurz = await t.p.evaluate(() => !!Visier.lage()?.an);
+    await t.p.clock.runFor(1500); m = await t.p.evaluate(() => Visier.lage());
+    ok('phone: a finger that stays shows it', !kurz && m?.an && m.fertig && m.stationen.length === 7 && m.schild[0] >= 0 && m.schild[0] + m.schild[2] <= 390, m);
+    await t.p.evaluate(() => document.getElementById('male').dispatchEvent(new PointerEvent('pointerleave', {pointerType: 'touch'}))); await t.p.clock.runFor(500);
+    ok('phone: gone when the finger lifts', await t.p.evaluate(() => document.getElementById('visierbild').hidden));
+    await t.p.tap('[data-linse="visier"]'); await t.p.clock.runFor(1500);
+    ok('phone: a tap opens the lens', await t.p.evaluate(() => Linsen.offen?.id === 'visier' && document.getElementById('visierbild').hidden)); await t.c.close();
+  },
   rang: async () => {
     /* Same steps, only the deadline differs */
     let t = await auf(mini({fern: {e: tag(200)}, nah: {e: tag(3)}, alt: {e: tag(-4)}, heute: {e: tag(0)}, ohne: {}}), still),

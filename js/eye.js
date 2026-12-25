@@ -48,8 +48,14 @@ const Auge={schau(){}};
 /* Projection only. The instrument reads progress and dates from the current plan. */
 {
 const $=s=>document.querySelector(s),field=$('#field'),iris=$('#iris'),orbit=$('#orbit'),ctx=iris.getContext('2d'),
-      groups=Array.from(document.querySelectorAll('.sector')),pad=(n,k=2)=>String(n).padStart(k,'0');
+      groups=[],pad=(n,k=2)=>String(n).padStart(k,'0');
 let counts=[],hues=[],progress=0,active=-1,t=0,w=0,h=0,unit=1,visible=false,raf=0,last=0;
+/* The sectors, one per area: the first half on the left, the rest on the right. js/areas.js adds and removes them. */
+const gehoert=new WeakSet(),sammle=()=>{groups.splice(0,groups.length,...document.querySelectorAll('.sector'));active=-1;counts=[];
+ for(const el of groups)if(!gehoert.has(el)){gehoert.add(el);el.addEventListener('pointerenter',()=>{active=groups.indexOf(el);render()});el.addEventListener('pointerleave',()=>{active=-1;render()})}};
+/* Place of an area on the ring: d direction, m areas on this side, z its row counted from the middle, a angle, b half the width of its arc, f how much closer the rows are than with three */
+const LI=()=>Math.ceil(groups.length/2);
+function platz(i){const L=LI(),li=i<L,m=li?L:groups.length-L,j=li?i:i-L,d=li?-1:1,z=j-(m-1)/2;return{d,z,a:(li?Math.PI:0)+d*z*2.52/m,b:.93/Math.max(1,L),f:3/m,letzt:m>1&&j===m-1}}
 /* Twenty quarters, the first is the current one. Overdue steps count there too. */
 const qNr=d=>+d.slice(0,4)*4+Math.floor((+d.slice(5,7)-1)/3),qName=(i,s)=>{const n=q0+i;return'Q'+(n%4+1)+s+Math.floor(n/4)};let q0=0;
 function update(){
@@ -110,17 +116,17 @@ function render(){
  function pol(rad,p){return [rad*Math.cos(p),rad*Math.sin(p)]}
  function label(text,x,y,col,opacity,sz=10){c.font=sz+'px "JetBrains Mono",Zeichen,monospace';c.textAlign='center';c.textBaseline='middle';c.globalAlpha=opacity;c.fillStyle=col;c.fillText(text,x,y)}
  const glow=c.createRadialGradient(0,0,10,0,0,176);glow.addColorStop(0,F.augeGlut[0]);glow.addColorStop(.64,F.augeGlut[1]);glow.addColorStop(1,F.augeGlut[2]);c.globalAlpha=.83;c.fillStyle=glow;c.fillRect(-180,-180,360,360);
- for(let i=0;i<6;i++){
-   const j=i%3,dir=i<3?-1:1,ang=(i<3?Math.PI:0)+dir*(j-1)*.84,clr=hues[i],p=pol(153,ang),q=pol(171,ang),z=(j-1)*dy*(h<360?.46:.60),m=dir*dx,lit=i===active||elFocus(i);
+ for(let i=0;i<groups.length;i++){
+   const o=platz(i),dir=o.d,ang=o.a,b2=o.b,clr=hues[i],p=pol(153,ang),q=pol(171,ang),z=o.z*o.f*dy*(h<360?.46:.60),m=dir*dx,lit=i===active||elFocus(i);
    line([p,q,[m*.85,z],[m,z]],clr,lit?.98:.45,lit?2:1);
-   arc(158,clr,.16,6,ang-.31,ang+.31);arc(158,clr,lit?1:.78,6,ang-.31,ang-.31+.62*(counts[i]?.n||0)/Math.max(1,...counts.map(e=>e.n)));
+   arc(158,clr,.16,6,ang-b2,ang+b2);arc(158,clr,lit?1:.78,6,ang-b2,ang-b2+2*b2*(counts[i]?.n||0)/Math.max(1,...counts.map(e=>e.n)));
    const f=(t*.23+i*.16)%1;label('+',q[0]+(m*.85-q[0])*f,q[1]+(z-q[1])*f,clr,.93,13);
-   if(scale>.74)label('0'+(i+1),q[0]-dir*6,q[1]+(j===0?10:-10),clr,1,11);
+   if(scale>.74)label(pad(i+1),q[0]-dir*6,q[1]+(o.z<0?10:-10),clr,1,11);
    /* The line transmits the number of open steps as a binary number. */
    const bits=(counts[i]?.n||0).toString(2).padStart(8,'0'),width=Math.abs(m-q[0]);
    if(width>74&&scale>.72){
      for(let k=0;k<bits.length;k++){const sc=(k+.5)/bits.length;
-       label(bits[k],q[0]+(m-q[0])*sc,z+(j===2?-12:12),clr,lit?.85:.22+.5*Math.pow(Math.max(0,Math.cos((sc-f)*TAU)),6),10)}
+       label(bits[k],q[0]+(m-q[0])*sc,z+(o.letzt?-12:12),clr,lit?.85:.22+.5*Math.pow(Math.max(0,Math.cos((sc-f)*TAU)),6),10)}
    }
  }
    /* Eyepiece. Stretched bands turning against each other, with readable sector values. */
@@ -137,9 +143,9 @@ function render(){
    line([pol(78,p-.044),q,pol(78,p+.044),pol(96,p),pol(78,p-.044)],k%4?a:red,.68,.9)
  }
  for(let side of [-1,1]){
-  const n=side===1?3:0;
-  for(let j=0;j<3;j++){
-   const z=(j-1)*dy*.63,space=dx*.98-Math.sqrt(Math.max(0,164**2-z**2))-8;
+  const n=side===1?LI():0,m=side===1?groups.length-LI():LI();
+  for(let j=0;j<m;j++){
+   const z=(j-(m-1)/2)*3/m*dy*.63,space=dx*.98-Math.sqrt(Math.max(0,164**2-z**2))-8;
    if(space<33)continue;
    for(let k=0;k<Math.floor(space/6);k++){
     const x=side*(dx*.98-k*6),v=counts[n+j]?.q[k%20]||0;
@@ -149,7 +155,7 @@ function render(){
   }
  }
 
- /* Two guilloche rings turning against each other and six sector seals */
+ /* Two guilloche rings turning against each other and one sector seal per area */
  for(let i=0;i<180;i++){
   const p=TAU*i/180+t*.018,major=i%15===0;
   line([pol(146,p),pol(major?157:i%3===0?153:149,p)],major?b:a,major?.94:.52,major?1.5:.65)
@@ -165,11 +171,14 @@ function render(){
   line([pol(106,p-.05),pol(97,p),pol(106,p+.05)],b,.67,.8);
   const mid=pol(101,p);c.save();c.translate(...mid);c.rotate(p);label(k%2?'×':'+',0,0,k%2?a:red,1,7);c.restore();
  }
- for(let j=0;j<6;j++){
-  let p=j*TAU/6+t*.048;const pts=[];
-  for(let k=0;k<6;k++){let u=p+TAU*k/6;pts.push(pol(131,u))}
-  if(!j)line([...pts,pts[0]],a,.39,.7);
-  const mid=pol(132,p);c.save();c.translate(...mid);c.rotate(p);c.fillStyle=Look.id==='arkan'?'#000':'#020906';c.globalAlpha=1;c.fillRect(-6,-6,12,12);
+ const nS=groups.length;for(let j=0;j<nS;j++){
+  let p=j*TAU/nS+t*.048;const pts=[];
+  for(let k=0;k<nS;k++){let u=p+TAU*k/nS;pts.push(pol(131,u))}
+  if(!j&&nS>2)line([...pts,pts[0]],a,.39,.7);
+  const mid=pol(132,p);c.save();c.translate(...mid);
+  /* A chosen symbol stands upright in a disk of its own */
+  if(P.bereich(groups[j].dataset.sector)?.zeichen){c.globalAlpha=1;c.fillStyle=F.dunkel;c.beginPath();c.arc(0,0,13,0,TAU);c.fill();c.strokeStyle=hues[j];c.lineWidth=.9;c.stroke();P.bmale(c,groups[j].dataset.sector,0,0,7.4,hues[j],b,1.25);c.restore();continue}
+  c.rotate(p);c.fillStyle=Look.id==='arkan'?'#000':'#020906';c.globalAlpha=1;c.fillRect(-6,-6,12,12);
   line([[0,-7],[6,0],[0,7],[-6,0],[0,-7]],hues[j],.96,.9);label('•',0,0,hues[j],1,10);c.restore()
  }
  for(let side of [-1,1]){
@@ -191,7 +200,7 @@ function render(){
  }
  for(let i=0;i<4;i++){c.save();c.rotate(i*TAU/4);line([[-5,-168],[0,-151],[5,-168],[0,-164],[-5,-168]],red,.92,1.4);line([[0,-148],[0,-83]],a,.5);c.restore()}
   /* ASCII grid with a curved lid and a mechanical iris turning the other way */
- const blink=1-.93*Math.pow(Math.max(0,Math.cos(t*.56+2.6)),105),shift=5*Math.sin(t*.43)*Math.sin(t*.9),pupil=10+1.4*Math.sin(t*1.32);
+ const blink=1-.93*Math.pow(Math.max(0,Math.cos(t*.56+2.6)),105),shift=5*Math.sin(t*.43)*Math.sin(t*.9)*(1-Math.abs(blick.zx)/16)+(blick.x+=(blick.zx-blick.x)*.14),pupil=10+1.4*Math.sin(t*1.32);
  const step=scale<.72?4.2:3.38,sy=step*1.5;
  c.textAlign='center';c.textBaseline='middle';c.font='600 '+(step*1.66)+'px "JetBrains Mono",Zeichen, monospace';
  for(let j=-Math.ceil(59/sy);j<=59/sy;j++){
@@ -233,7 +242,7 @@ function klein(){
  const c=ctx,F=Look.f,r=Math.min(w,h)/2-1.5,ark=Look.id==='arkan',{sin,cos,PI,abs}=Math;c.setTransform(unit,0,0,unit,0,0);c.clearRect(0,0,w,h);c.translate(w/2,h/2);c.lineCap='round';
  const v=c.createRadialGradient(0,0,r*.5,0,0,r+1);v.addColorStop(0,F.dunkel);v.addColorStop(.86,F.dunkel+'e8');v.addColorStop(1,F.dunkel+'00');c.fillStyle=v;c.beginPath();c.arc(0,0,r+1,0,TAU);c.fill();
  const bogen=(R,a,b,f,al,lw,d)=>{c.beginPath();c.arc(0,0,R,a,b);c.strokeStyle=f;c.globalAlpha=al;c.lineWidth=lw;c.setLineDash(d||[]);c.stroke();c.setLineDash([])},P0=ark?[.1,3]:null;
- const max=Math.max(1,...counts.map(e=>e.n));for(let i=0;i<6;i++){const m=-PI/2+(i+.5)*TAU/6,b=.40,lit=i===active||elFocus(i);bogen(r,m-b,m+b,hues[i]||F.a,.30,ark?1.6:2,P0);bogen(r,m-b,m-b+2*b*Math.max(.06,(counts[i]?.n||0)/max),hues[i]||F.a,lit?1:.95,lit?3:ark?2.4:2.4,ark?[.1,2.6]:null)}
+ const max=Math.max(1,...counts.map(e=>e.n));const nA=Math.max(1,groups.length);for(let i=0;i<nA;i++){const m=-PI/2+(i+.5)*TAU/nA,b=2.4/nA,lit=i===active||elFocus(i);bogen(r,m-b,m+b,hues[i]||F.a,.30,ark?1.6:2,P0);bogen(r,m-b,m-b+2*b*Math.max(.06,(counts[i]?.n||0)/max),hues[i]||F.a,lit?1:.95,lit?3:ark?2.4:2.4,ark?[.1,2.6]:null)}
  bogen(r-4.5,0,TAU,F.kante,.8,1.1,ark?[.1,2.6]:null);if(progress>0)bogen(r-4.5,-PI/2,-PI/2+TAU*progress,F.hell,.95,1.7,ark?[.1,2.5]:null);
  blick.x+=(blick.zx-blick.x)*.24;blick.y+=(blick.zy-blick.y)*.24;
  const k=(r-8)/115,lid=1-.95*Math.pow(Math.max(0,cos(t*.56+2.6)),105),gx=(5*sin(t*.43)*sin(t*.9)*(1-Math.min(1,abs(blick.zx)/16))+blick.x*2.6)*k,gy=(1.6*sin(t*.31)+blick.y*2.2)*k,hh=62*k*lid,bb=115*k;
@@ -249,7 +258,7 @@ function klein(){
    Everything is made of dots. Behind it lies the {7,3} tiling of the hyperbolic plane, it shifts with the gaze (Möbius map). The iris is a phyllotaxis whose angle
    varies by a thousandth around the golden one, the white of the eye a quasicrystal of seven waves, the pupil the Julia set from the horizon. */
 const M=Mathe,staub=new Staub.Feld(),rgb=Staub.rgb,misch=Staub.misch,blick={x:0,y:0,zx:0,zy:0},jul=new Float32Array(4096);
-let pflaster=null;const nameVon=i=>P.AREA[groups[i].dataset.sector]||String(i);
+let pflaster=null;
 function gitter(){if(pflaster)return pflaster;const l=[];for(const[a,b]of M.pflasterung(7,3,900)){const d=Math.hypot(a[0]-b[0],a[1]-b[1]),n=Math.max(2,Math.round(d*64)),L=M.geodaete(a,b,n);for(let k=0;k<n;k++)l.push(L[k][0],L[k][1],k?0:1)}return pflaster=new Float32Array(l)}
 function arkan(){
  const c=ctx,F=Look.f,r0=Math.min(h*.482,w*.474),s=r0/173,mx=w/2,my=h/2,dx=mx/s,dy=my/s,ps=Math.pow(s,.62),voll=s>.8,q=staub.mass(w,h,unit),
@@ -260,8 +269,8 @@ function arkan(){
  const gx=5*sin(t*.43)*sin(t*.9)*(1-abs(blick.zx)/16)+blick.x,gy=1.6*sin(t*.31)+blick.y;
  const lid=1-.95*Math.pow(Math.max(0,cos(t*.56+2.6)),105),weit=.5+.5*sin(t*.37),pup=14.5+3.4*weit;
  const hoehe=x=>lid*54*(1-Math.pow(Math.min(1,abs(x)/115),1.7));
- const max=Math.max(1,...counts.map(e=>e.n)),winkel=i=>{const j=i%3,d=i<3?-1:1;return(i<3?PI:0)+d*(j-1)*.84},an=i=>i===active||elFocus(i),irgend=active>=0||groups.some((_,i)=>elFocus(i));
- const med=Array.from({length:6},(_,i)=>{const p=i*TAU/6+t*.03+PI/6;return[112*cos(p),112*sin(p)]});
+ const max=Math.max(1,...counts.map(e=>e.n)),nG=groups.length,OR=groups.map((_,i)=>platz(i)),winkel=i=>OR[i].a,an=i=>i===active||elFocus(i),irgend=active>=0||groups.some((_,i)=>elFocus(i));
+ const med=Array.from({length:nG},(_,i)=>{const p=i*TAU/nG+t*.03+(nG%2?.5:1)*PI/nG;/* at rest none lies on a corner of the eye */return[112*cos(p),112*sin(p)]});
  /* 1 Hyperbolic tiling */
  {const G=gitter(),ax=.10*sin(t*.071)+gx*.006,ay=.10*cos(t*.053)+gy*.008,dr=t*.012,co=cos(dr),si=sin(dr),st=s>.5&&!voll?6:3;
   for(let k=0;k<G.length;k+=st){const u0=G[k]*co-G[k+1]*si,v0=G[k]*si+G[k+1]*co,nx=u0-ax,ny=v0-ay,ex=1-(ax*u0+ay*v0),ey=-(ax*v0-ay*u0),m=ex*ex+ey*ey,u=(nx*ex+ny*ey)/m*126,v=(ny*ex-nx*ey)/m*126,R=hypot(u,v);
@@ -272,11 +281,11 @@ function arkan(){
  const nT=voll?180:90;for(let i=0;i<nT;i++){const p=TAU*i/nT+t*.018,g=i%(nT/12)===0,m=i%(nT/60)===0;po(147,p,g?1.5:m?.95:.6,g?HL:A,g?.95:m?.6:.38);if(g)for(const r of[150,153])po(r,p,.8,A,.7)}
  const nP=voll?208:104;for(let i=0;i<nP;i++){const v=(i+.5)/nP,p=-PI/2+TAU*v,f=v<=progress;po(141,p,f?1.35:.6,f?HL:KA,f?.95:.8);if(f)po(138.6,p,.6,A,.6)}
  po(141,-PI/2+TAU*progress,2.4,RO,1);
- for(let i=0;i<6;i++){const m=winkel(i),lit=an(i),bis=(counts[i]?.n||0)/max,n=voll?46:26,f=HU[i]||A,hf=misch(f,HL,lit?.75:.3);
-  for(let k=0;k<n;k++){const v=(k+.5)/n,p=m-.31+.62*v,ja=v<=bis;for(let l=0;l<3;l++){const pp=p+(l%2?.31/n:0);po(155.5+l*2.9,pp,ja?(lit?1.35:1.15):.5,ja?hf:f,ja?(lit?1:.9):(irgend&&!lit?.22:.42))}}
-  po(159,m-.335,1.6,f,.9);po(159,m+.335,1.6,f,.9)}
- /* 3 Binary ring: six sections of eight bits, a large dot equals one */
- for(let i=0;i<6;i++){const b=(counts[i]?.n||0).toString(2).padStart(8,'0').slice(-8),p0=winkel(i)-t*0,lit=an(i);for(let k=0;k<8;k++){const p=p0+(k-3.5)*.072;po(131.8,p,b[k]==='1'?2.2:.85,b[k]==='1'?misch(HU[i]||A,HL,lit?.8:.4):HU[i]||A,b[k]==='1'?1:.75)}for(const e of[-1,1])for(let l=-1;l<2;l++)po(131.8+l*2.6,p0+e*.33,.6,HU[i]||A,.8)}
+ for(let i=0;i<nG;i++){const m=winkel(i),bb=OR[i].b,lit=an(i),bis=(counts[i]?.n||0)/max,n=Math.max(12,Math.round((voll?46:26)*bb/.31)),f=HU[i]||A,hf=misch(f,HL,lit?.75:.3);
+  for(let k=0;k<n;k++){const v=(k+.5)/n,p=m-bb+2*bb*v,ja=v<=bis;for(let l=0;l<3;l++){const pp=p+(l%2?bb/n:0);po(155.5+l*2.9,pp,ja?(lit?1.35:1.15):.5,ja?hf:f,ja?(lit?1:.9):(irgend&&!lit?.22:.42))}}
+  po(159,m-bb-.025,1.6,f,.9);po(159,m+bb+.025,1.6,f,.9)}
+ /* 3 Binary ring: one section of eight bits per area, a large dot equals one */
+ for(let i=0;i<nG;i++){const b=(counts[i]?.n||0).toString(2).padStart(8,'0').slice(-8),p0=winkel(i)-t*0,en=Math.min(1,OR[i].b/.31),lit=an(i);for(let k=0;k<8;k++){const p=p0+(k-3.5)*.072*en;po(131.8,p,b[k]==='1'?2.2*(.4+.6*en):.85,b[k]==='1'?misch(HU[i]||A,HL,lit?.8:.4):HU[i]||A,b[k]==='1'?1:.75)}for(const e of[-1,1])for(let l=-1;l<2;l++)po(131.8+l*2.6,p0+e*.33*en,.6,HU[i]||A,.8)}
  /* 4 White of the eye: quasicrystal. The phase runs, the pattern never repeats. */
  {const g=voll?3.7:5.4,ph=t*.45;for(let j=-Math.ceil(56/g);j<=56/g;j++){const y=j*g*.92;for(let i=-Math.ceil(116/g);i<=116/g;i++){const x=(i+(j&1)*.5)*g,H=hoehe(x),e=H-abs(y);if(e<3||hypot(x-gx,y-gy)<52)continue;
   const k=M.quasi((x-gx*.6)*.42,(y-gy*.6)*.42,7,ph),v=clamp01(.34+k*1.05),rand=Math.min(1,e/9);if(v<.12)continue;pt(x,y,.42+1.25*v,misch(A,HL,v*.75),(.22+.72*v)*(.5+.5*rand))}}}
@@ -298,29 +307,36 @@ function arkan(){
  /* 8 Four hands and lines to the areas */
  for(let i=0;i<4;i++){const p=i*TAU/4;for(let k=0;k<7;k++)po(151+k*2.7,p,k===0?1.9:.75+(k>4?.35:0),RO,.95);for(const z of[-1,1])for(let k=1;k<4;k++)po(168-k*.2,p+z*k*.014,.8,RO,.75-.15*k)}
  const texte=[];
- for(let i=0;i<6;i++){const j=i%3,dir=i<3?-1:1,ang=winkel(i),lit=an(i),m=dir*dx,f=HU[i]||A,z=(j-1)*dy*(h<360?.46:.60),x0=171*cos(ang),y0=171*sin(ang),xk=m*.85,d1=hypot(xk-x0,z-y0),d2=abs(m-xk),D=d1+d2,n=floor(D/(voll?3.4:5)),lauf=(t*.10+i*.16)%1;
+ for(let i=0;i<nG;i++){const o=OR[i],dir=o.d,ang=o.a,lit=an(i),m=dir*dx,f=HU[i]||A,z=o.z*o.f*dy*(h<360?.46:.60),x0=171*cos(ang),y0=171*sin(ang),xk=m*.85,d1=hypot(xk-x0,z-y0),d2=abs(m-xk),D=d1+d2,n=floor(D/(voll?3.4:5)),lauf=(t*.10+i*.16)%1;
   for(let k=0;k<n;k++){const v=k/n*D,x=v<d1?x0+(xk-x0)*v/d1:xk+dir*(v-d1),y=v<d1?y0+(z-y0)*v/d1:z,e=1-Math.min(1,abs(k/n-lauf)*9);pt(x,y,.55+1.5*e+(lit?.35:0),e>.2?misch(f,HL,e):f,(lit?.9:.42)+.5*e)}
   /* Deadlines per quarter: one column of dots per quarter, one dot per step, six at most */
-  const n0=dir===1?3:0,zq=(j-1)*dy*.63,raum=dx*.985-sqrt(Math.max(0,166**2-zq**2))-10;if(raum>40&&counts.length)for(let k=0;k<Math.min(20,floor(raum/5.4));k++){const v=counts[n0+j].q[k]||0,x=dir*(dx*.985-k*5.4),y=zq+(j===2?16:-9);pt(x,y+9,.5,f,.5);for(let l=0;l<Math.min(6,v);l++)pt(x,y+5.6-l*3.1,1.05,k===phase?HL:f,lit?1:.75)}
-  if(voll&&D>70){texte.push([(counts[i]?.n||0).toString(2).padStart(8,'0'),x0,xk,z+(j===2?-11:12),HU[i]?hues[i]:F.a,lit])}}
+  const zq=o.z*o.f*dy*.63,raum=dx*.985-sqrt(Math.max(0,166**2-zq**2))-10;if(raum>40&&counts.length)for(let k=0;k<Math.min(20,floor(raum/5.4));k++){const v=counts[i].q[k]||0,x=dir*(dx*.985-k*5.4),y=zq+(o.letzt?16:-9);pt(x,y+9,.5,f,.5);for(let l=0;l<Math.min(6,v);l++)pt(x,y+5.6-l*3.1,1.05,k===phase?HL:f,lit?1:.75)}
+  if(voll&&D>70){texte.push([(counts[i]?.n||0).toString(2).padStart(8,'0'),x0,xk,z+(o.letzt?-11:12),HU[i]?hues[i]:F.a,lit])}}
  q.in(c);
  c.setTransform(unit,0,0,unit,0,0);c.translate(mx,my);c.scale(s,s);c.lineJoin=c.lineCap='round';
  {/* Calm black ground behind the eye */c.globalCompositeOperation='destination-over';const v=c.createRadialGradient(0,0,120,0,0,172);v.addColorStop(0,'#000000e8');v.addColorStop(.75,'#000000b8');v.addColorStop(1,'#00000000');c.globalAlpha=1;c.fillStyle=v;c.beginPath();c.arc(0,0,172,0,TAU);c.fill();c.globalCompositeOperation='source-over'}
- /* 9 Seals of the six areas on a slow orbit */
+ /* 9 Seals of the areas on a slow orbit */
  med.forEach((e,i)=>{const lit=an(i),col=hues[i]||F.a;c.globalAlpha=1;c.fillStyle='#000';c.beginPath();c.arc(e[0],e[1],14.5,0,TAU);c.fill();
-  c.strokeStyle=col;c.globalAlpha=lit?1:.7;c.setLineDash([.1,2.9]);c.lineCap='round';c.lineWidth=1.3;c.beginPath();c.arc(e[0],e[1],14.5,0,TAU);c.stroke();c.globalAlpha=1;Staub.zeichne(c,nameVon(i),e[0],e[1],lit?8.6:7.6,lit?F.hell:col,F.hell,voll?1.15:1.6)});
+  c.strokeStyle=col;c.globalAlpha=lit?1:.7;c.setLineDash([.1,2.9]);c.lineCap='round';c.lineWidth=1.3;c.beginPath();c.arc(e[0],e[1],14.5,0,TAU);c.stroke();c.globalAlpha=1;P.bmale(c,groups[i].dataset.sector,e[0],e[1],lit?8.6:7.6,lit?F.hell:col,F.hell,voll?1.15:1.6)});
  if(voll){c.font='500 11px "JetBrains Mono",Zeichen,monospace';c.textAlign='center';c.textBaseline='middle';
-  for(let i=0;i<6;i++){const a=winkel(i),d=i<3?-1:1,j=i%3;c.globalAlpha=1;c.fillStyle=an(i)?F.hell:hues[i]||F.a;c.fillText('0'+(i+1),d*Math.min(dx-9,Math.abs(171*cos(a))+(j===1?13:9)),171*sin(a)+(j===2?12:-11))}
+  for(let i=0;i<nG;i++){const{a,d,z:v}=OR[i];c.globalAlpha=1;c.fillStyle=an(i)?F.hell:hues[i]||F.a;c.fillText(pad(i+1),d*Math.min(dx-9,Math.abs(171*cos(a))+(v===0?13:9)),171*sin(a)+(v>0?12:-11))}
   for(const[b,x0,x1,y,f,lit]of texte){const br=abs(x1-x0);if(br<64)continue;c.fillStyle=f;for(let k=0;k<8;k++){c.globalAlpha=lit?1:b[k]==='1'?.85:.38;c.fillText(b[k],x0+(x1-x0)*(.33+.66*k/7),y)}}}
  c.globalAlpha=1}
 const clamp01=v=>v<0?0:v>1?1:v;
-field.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||Look.id!=='arkan')return;const b=orbit.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/innerWidth,y=(e.clientY-b.top-b.height/2)/innerHeight;blick.zx=Math.max(-15,Math.min(15,x*42));blick.zy=Math.max(-7,Math.min(9,y*22))});
+field.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const b=orbit.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/innerWidth,y=(e.clientY-b.top-b.height/2)/innerHeight;blick.zx=Math.max(-15,Math.min(15,x*42));blick.zy=Math.max(-7,Math.min(9,y*22))});
 field.addEventListener('pointerleave',()=>{blick.zx=blick.zy=0});
 Auge.schau=(x,y)=>{blick.zx=x*15;blick.zy=y*8};
 function running(){return visible&&!field.hidden&&!document.hidden&&document.documentElement.dataset.mv==='an'&&!Look.spar}
 function loop(ts){raf=0;if(!running())return;if(ts-last>60){t+=Math.min(.15,(ts-last)*.001);last=ts;render()}raf=Look.spaeter(loop,80)}
 function run(){if(!running()){Look.halt(raf);raf=0}else if(!raf)raf=Look.spaeter(loop,0)}
-groups.forEach((el,i)=>{el.addEventListener('pointerenter',()=>{active=i;render()});el.addEventListener('pointerleave',()=>{active=-1;render()})});
+/* Pointing at the ring: the area whose arc lies there lights up and its name appears as a tip. In the full view the panels beside the eye are missing, there this is the way to the names.
+   platz(i) knows the middle of the arc, .42*f is half the angle that belongs to it */
+const titel=orbit.title;
+function ringBei(x,y){const R=Math.min(h*.482,w*.474),r=Math.hypot(x,y)/R,p=Math.atan2(y,x);if(w<130||r<.8||r>1.08)return-1;return groups.findIndex((_,i)=>{const{a,f}=platz(i);return Math.abs(Math.atan2(Math.sin(p-a),Math.cos(p-a)))<=.42*f})}
+const ringAn=i=>{if(i===active)return;active=i;const n=counts[i]?.n;if(i<0){delete orbit.dataset.tip;orbit.title=titel}else{orbit.dataset.tip=P.AREA[groups[i].dataset.sector]+(n==null?'':'\n'+P.pl(n,'open step','open steps'));orbit.title=''}render()};
+orbit.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const b=orbit.getBoundingClientRect();ringAn(ringBei(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2))});
+orbit.addEventListener('pointerleave',()=>ringAn(-1));
+sammle();P.hook('bereiche-neu','',()=>{sammle();size()});
 new ResizeObserver(size).observe(orbit);
 new IntersectionObserver(es=>{visible=es[es.length-1].isIntersecting;run()}).observe(orbit);
 new MutationObserver(()=>{size();run()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-look','data-mv']});

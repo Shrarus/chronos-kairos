@@ -30,7 +30,7 @@ const pfad=x=>anc(x).map(a=>a.t).reverse().join(', ');
 
 /* ==================== Earlier versions ==================== */
 const STILL=new Set(['id','u','ord','q','e0','d']),BN={t:'Title',p:'Belongs to',b:'Area',s:'Start',e:'Deadline',st:'Status',h:'Hours',c:'Cost',n:'Note'};
-const ART=[['o/fn','Features and settings'],['m/','Metrics'],['l/','Metric values'],['t/','Tracked times'],['h/','Day plans'],['j/','Journal and letters'],['r/','Reviews'],['z/','Confidence'],['w/','Rewards'],['s/','Scenarios'],['b/','Plan snapshots'],['v/','Templates'],['f/','Custom fields'],['a/','Saved views'],['re/','Rules'],['du/','Comparisons'],['e/','Decisions'],['p/','Trash'],['','Other settings']];
+const ART=[['o/fn','Features and settings'],['m/','Metrics'],['l/','Metric values'],['t/','Tracked times'],['h/','Day plans'],['j/','Journal and letters'],['r/','Reviews'],['z/','Confidence'],['w/','Rewards'],['s/','Scenarios'],['b/','Plan snapshots'],['v/','Templates'],['f/','Custom fields'],['a/','Saved views'],['re/','Rules'],['du/','Comparisons'],['e/','Decisions'],['p/','Trash'],['mb/','Mission board'],['fc/','Forecast memory'],['','Other settings']];
 const artVon=k=>ART.findIndex(([a])=>k.startsWith(a));
 const feldName=k=>BN[k]||(Object.hasOwn(FELD,k)?FELD[k].name:k);
 function feldWert(k,v,titel){
@@ -71,7 +71,7 @@ act('dt.fganz',async()=>{
 function fsHtml(){
  if(!Store.cred)return P.empty('Earlier versions are kept as soon as the planner is connected to your private GitHub repository. Until then you have “Undo” and the backup under “Storage”.',h`<button type="button" class="b pri" data-act="dt.speicher">Open storage</button>`);
  const kopf=h`${fs.fehler?h`<p class="late mb" role="alert">${fs.fehler}</p>`:''}${fs.lade?h`<p class="mut mb" role="status">Loading</p>`:''}`;
- if(fs.d){const{r,k,sel}=fs,titel=i=>r.alt[i]?.t||it(i)?.t||'deleted entry',ber=a=>{for(let i=0;i<4&&r.alt[a.p];i++)a=r.alt[a.p];return a.b||'leben'},n=sel.size,nix=!r.weg.length&&!r.anders.length&&!r.neu.length&&!r.x.length;
+ if(fs.d){const{r,k,sel}=fs,titel=i=>r.alt[i]?.t||it(i)?.t||'deleted entry',ber=a=>{for(let i=0;i<4&&r.alt[a.p];i++)a=r.alt[a.p];return a.b||P.auffang()},n=sel.size,nix=!r.weg.length&&!r.anders.length&&!r.neu.length&&!r.x.length;
   const block=(w,name,l,f)=>l.length?h`<section class="dt-bl"><div class="row zw"><h3>${name} (${l.length})</h3><button type="button" class="b klein" data-act="dt.falle" data-w="${w}">Select all</button></div>${l.slice(0,200).map(f)}${l.length>200?h`<p class="mut">And ${l.length-200} more. “Restore the whole version” brings back all of them.</p>`:''}</section>`:'';
   const haken=(v,t,z,c)=>h`<label class="dt-z"${c?h` style="${c}"`:''}><span class="ck"><input type="checkbox" value="${v}" data-k="fs${v}" data-chg="dt.fsel"${sel.has(v)?h` checked`:''}></span><span>${t}${z}</span></label>`;
   return h`${kopf}<div class="row zw mb"><p>Version from <b>${zeitText(new Date(k.zeit))}</b></p><button type="button" class="b klein" data-act="dt.fzur">Other version</button></div>
@@ -97,7 +97,7 @@ const Z={bis:'\u{1F4C5}',ab:'\u{1F6EB}',plan:'\u23F3',ok:'\u2705'},AN='%% planne
 const INFO='> [!info] The planner writes this section. Put your own notes below it.',LEER='This goal is not in the planner at the moment, or it is parked or done.';
 const HINW=new Set([INFO,LEER,'> [!info] Diesen Abschnitt schreibt der Planer. Eigene Notizen gehören darunter.','Dieses Ziel steht zurzeit nicht im Planer oder ist geparkt oder erledigt.']);
 const md=t=>String(t).replace(/\s+/g,' ').trim().replace(/[\\`*_[\]<>#^|~$%]/g,'\\$&'),unmd=t=>t.replace(/\\([!-/:-@[-`{-~])/g,'$1');
-const block=id=>/^[A-Za-z0-9-]+$/.test(id)?' ^'+id:' ^'+id.replace(/_/g,'-');
+const block=id=>' ^'+P.idText(id).replace(/_/g,'-');
 const nid=n=>md(n.replace(/\r?\n/g,'\u0001')).replace(/\u0001/g,'<br>');
 const daten=x=>{const f=opt('obsidian.form'),l=[['ab',x.s,'start'],['plan',x.pd||'','scheduled'],['bis',x.e,'due'],['ok',x.st==='fertig'?x.d:'','completion']].filter(z=>z[1]);
  return f==='text'?(x.e?` (by ${fD(x.e)})`:''):l.map(([a,v,b])=>f==='tasks'?` ${Z[a]} ${v}`:` [${b}:: ${v}]`).join('')};
@@ -114,7 +114,7 @@ const ziele=()=>baum(x=>!x.p||!it(x.p)).filter(g=>!g.p||!it(g.p)).filter(mit);
 /* All notes: [{name,id,kopf,teil}] */
 function notizen(eine=opt('obsidian.teil')==='eine',dir='Planner'){
  const l=ziele(),n=new Set(['planner','planer']),T=today();
- const uebersicht=(mitLink)=>Object.keys(AREA).flatMap(a=>{const z=l.filter(g=>area(g)===a);return z.length?[`## ${AREA[a]}`,'',...z.flatMap(g=>mitLink?[`- [[${g.dn}|${md(g.t)}]]: ${zielZeile(g)}`]:[`### ${md(g.t)}`,'',`%% planner-id: ${g.id} %%`,zielZeile(g),'',...zeilen(g),'']),'']:[]});
+ const uebersicht=(mitLink)=>Object.keys(AREA).flatMap(a=>{const z=l.filter(g=>area(g)===a);return z.length?[`## ${AREA[a]}`,'',...z.flatMap(g=>mitLink?[`- [[${g.dn}|${md(g.t)}]]: ${zielZeile(g)}`]:[`### ${md(g.t)}`,'',`%% planner-id: ${P.idText(g.id)} %%`,zielZeile(g),'',...zeilen(g),'']),'']:[]});
  for(const g of l){let d=datei(g.t),i=2;while(n.has(d.toLowerCase()))d=datei(g.t)+' '+i++;n.add(d.toLowerCase());g.dn=d}
  const frage=opt('obsidian.form')==='text'?[]:['## Next 14 days','','```tasks','not done','path includes '+dir,'due before in 14 days','sort by due','```',''];
  const kopf=(o)=>['---',...Object.entries(o).filter(z=>z[1]).map(([k,v])=>`${k}: ${typeof v==='number'||okD(v)?v:JSON.stringify(v)}`),'---'];
@@ -221,10 +221,10 @@ const alarm=(text,trig)=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+P.ics.E
 P.hook('ics','kalenderdatei',x=>{const v=x.al||opt('kalenderdatei.vorher');if(v==='keine')return[];const m=uhrMin(opt('kalenderdatei.uhr'))-(+v)*1440;return alarm(x.t,(m<0?'-':'')+'PT'+Math.abs(m)+'M')});
 P.hook('ics-ende','kalenderdatei',st=>{
  const r=[],T=today(),E=P.ics.E;
- for(const x of P.open())if(x.pd&&x.pd>=T&&x.pt){const m=uhrMin(x.pt),d=clamp(Math.round((x.h||1)*60),15,480);r.push('BEGIN:VEVENT','UID:'+x.id+'-plan@planer','DTSTAMP:'+st,'DTSTART:'+lokal(x.pd,m),'DTEND:'+lokal(x.pd,m+d),'SUMMARY:'+E('Planned: '+x.t),'DESCRIPTION:'+E(root(x).t),'END:VEVENT')}
+ for(const x of P.open())if(x.pd&&x.pd>=T&&x.pt){const m=uhrMin(x.pt),d=clamp(Math.round((x.h||1)*60),15,480);r.push('BEGIN:VEVENT','UID:'+P.idText(x.id)+'-plan@planer','DTSTAMP:'+st,'DTSTART:'+lokal(x.pd,m),'DTEND:'+lokal(x.pd,m+d),'SUMMARY:'+E('Planned: '+x.t),'DESCRIPTION:'+E(root(x).t),'END:VEVENT')}
  if(opt('kalenderdatei.ziele')&&on('messziele')){const m=uhrMin(opt('kalenderdatei.zeit'));for(const z of P.mod.messen.liste()){if(z.per!=='d'||z.st==='aus'||z.e&&z.e<T||z.ri==='max')continue;const tage=z.wd?[...String(z.wd)].map(i=>+i-1):[0,1,2,3,4,5,6];let s=z.s&&z.s>T?z.s:T;
   if(z.iv>1){while(z.s&&diffD(z.s,s)%z.iv)s=addD(s,1)}else{let i=0;while(!tage.includes(wtag(s))&&i++<7)s=addD(s,1)}
-  r.push('BEGIN:VEVENT','UID:'+z.id+'-ziel@planer','DTSTAMP:'+st,'DTSTART:'+lokal(s,m),'DTEND:'+lokal(s,m+(z.ty==='min'?clamp(z.so,5,240):15)),'RRULE:'+(z.iv>1?'FREQ=DAILY;INTERVAL='+Math.round(z.iv):'FREQ=WEEKLY;BYDAY='+tage.map(i=>['MO','TU','WE','TH','FR','SA','SU'][i]).join(','))+(okD(z.e)?';UNTIL='+z.e.replace(/-/g,'')+'T235959':''),'SUMMARY:'+E(z.t),...alarm(z.t,'PT0M'),'END:VEVENT')}}
+  r.push('BEGIN:VEVENT','UID:'+P.idText(z.id)+'-ziel@planer','DTSTAMP:'+st,'DTSTART:'+lokal(s,m),'DTEND:'+lokal(s,m+(z.ty==='min'?clamp(z.so,5,240):15)),'RRULE:'+(z.iv>1?'FREQ=DAILY;INTERVAL='+Math.round(z.iv):'FREQ=WEEKLY;BYDAY='+tage.map(i=>['MO','TU','WE','TH','FR','SA','SU'][i]).join(','))+(okD(z.e)?';UNTIL='+z.e.replace(/-/g,'')+'T235959':''),'SUMMARY:'+E(z.t),...alarm(z.t,'PT0M'),'END:VEVENT')}}
  return r});
 act('dt.ics',()=>{P.export.ics();toast('Calendar file downloaded')});
 
@@ -316,9 +316,9 @@ act('dt.biteil',async()=>{const f=new File([await biBlob()],'chronos-kairos-prog
 /* ==================== Data check ==================== */
 function pruefe(){return memo('dt-ck',()=>{
  const r=[],l=items(),neu=(id,schwer,titel,text,x,fix,name)=>r.push({id,schwer,titel,text,x,fix,name}),ops=(a,f)=>a.map(x=>[x.id,{...x,...f(x)}]);
- const waise=l.filter(x=>x.p&&!it(x.p));if(waise.length)neu('waise',2,mehrzahl(waise.length,'entry belongs','entries belong')+' to a deleted goal','They appear as goals of their own.',waise,()=>ops(waise,x=>({p:'',b:x.b||'leben'})),'Keep as separate goals');
+ const waise=l.filter(x=>x.p&&!it(x.p));if(waise.length)neu('waise',2,mehrzahl(waise.length,'entry belongs','entries belong')+' to a deleted goal','They appear as goals of their own.',waise,()=>ops(waise,x=>({p:'',b:x.b||P.auffang()})),'Keep as separate goals');
  /* The core already breaks up loops when loading. Here this is only written down. */
- const kreis=l.filter(x=>!x.p&&Store.data.items[x.id]?.p);if(kreis.length)neu('kreis',2,mehrzahl(kreis.length,'entry was','entries were')+' nested in a loop','The planner shows them as separate goals so that nothing disappears.',kreis,()=>ops(kreis,x=>({p:'',b:x.b||'leben'})),'Keep as separate goals');
+ const kreis=l.filter(x=>!x.p&&Store.data.items[x.id]?.p);if(kreis.length)neu('kreis',2,mehrzahl(kreis.length,'entry was','entries were')+' nested in a loop','The planner shows them as separate goals so that nothing disappears.',kreis,()=>ops(kreis,x=>({p:'',b:x.b||P.auffang()})),'Keep as separate goals');
  const tief=l.filter(x=>anc(x).length>2);if(tief.length)neu('tief',1,mehrzahl(tief.length,'entry sits','entries sit')+' deeper than three levels','The planner shows goal, stage and step.',tief,()=>ops(tief,x=>({p:anc(x).at(-2).id})),'Move up one level');
  const dreh=l.filter(x=>x.s&&x.e&&x.s>x.e);if(dreh.length)neu('dreh',2,'Start after the end',mehrzahl(dreh.length,'entry','entries')+' with swapped dates.',dreh,()=>ops(dreh,x=>({s:x.e,e:x.s,e0:x.e0})),'Swap start and end');
  const spaet=l.filter(x=>kids(x.id).length&&x.e&&!P.parked(x)&&!P.done(x)).map(x=>({x,e:kids(x.id).filter(k=>!P.parked(k)).map(k=>k.e).filter(Boolean).sort().pop()||''})).filter(z=>z.e>z.x.e);if(spaet.length)neu('spaet',1,'Steps end after their goal',mehrzahl(spaet.length,'goal or stage ends','goals and stages end')+' before the steps inside.',spaet.map(z=>z.x),()=>spaet.map(z=>[z.x.id,{...z.x,e:z.e}]),'Adjust the end');

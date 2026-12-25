@@ -281,8 +281,8 @@ function achse(m,B,K,g,erst){
  const A=m.A,f=Look.f,{X,Y,mob,eng,p0,p1}=m,gr=11,T=A.TE.zeit,zx=t=>X(mix(T.x0+26,T.x1-26,t));
  SCHRIFT(g,gr);g.textBaseline='middle';
  A.Z.forEach((z,i)=>{const y=(Y(z.y0)+Y(z.y1))/2,an=K.reihe<0||K.reihe===i,q=mob?11:13;g.globalAlpha=an?1:.35;
-  if(mob){g.save();g.translate(10,y);g.rotate(-Math.PI/2);g.textAlign='center';g.fillStyle=f.matt;const n=K.namen[i].split(' ').pop().replace(/^./,c=>c.toUpperCase());g.fillText(g.measureText(n).width<Y(z.y1)-Y(z.y0)-4?n:n.slice(0,Math.max(1,Math.floor((Y(z.y1)-Y(z.y0)-10)/6.1)))+'.',0,0);g.restore()}
-  else{g.textAlign='right';g.fillStyle=an&&K.reihe===i?f.hell:f.matt;const w=K.namen[i].split(' '),x=p0.x-12;w.forEach((t,k)=>g.fillText(t,x,y+(k-(w.length-1)/2)*14-8));g.fillStyle=Muster.fuellung(g,i,f.bereich[i],20,1.1);g.save();g.translate(x-34,y+(w.length-1)*7+3);g.fillRect(0,0,34,10);g.restore()}});
+  if(mob){g.save();g.translate(10,y);g.rotate(-Math.PI/2);g.textAlign='center';g.fillStyle=f.matt;const n=K.namen.length>6?K.kurz[i].replace('.',''):K.namen[i].split(' ').pop().replace(/^./,c=>c.toUpperCase());g.fillText(g.measureText(n).width<Y(z.y1)-Y(z.y0)-4?n:n.slice(0,Math.max(1,Math.floor((Y(z.y1)-Y(z.y0)-10)/6.1)))+'.',0,0);g.restore()}
+  else{g.textAlign='right';g.fillStyle=an&&K.reihe===i?f.hell:f.matt;/* Many rows: one line per name */const vi=K.namen.length>6,ho=Y(z.y1)-Y(z.y0),wo=K.namen[i].split(' ').map(t=>t.length>11?t.slice(0,10)+'.':t),w=vi&&wo.length*14+18>ho?[K.kurz[i]]:wo,x=p0.x-12;if(vi&&ho<34){g.fillText(w[0],x,y);return}w.forEach((t,k)=>g.fillText(t,x,y+(k-(w.length-1)/2)*14-8));g.fillStyle=Muster.fuellung(g,i,f.bereich[i],20,1.1);g.save();g.translate(x-34,y+(w.length-1)*7+3);g.fillRect(0,0,34,10);g.restore()}});
  g.globalAlpha=1;g.textAlign='center';g.fillStyle=f.matt;
  const kopf=(t,tx)=>{if(!t)return;const w=X(t.x1)-X(t.x0),x=(X(t.x0)+X(t.x1))/2;if(g.measureText(tx).width<w+16)g.fillText(tx,clamp(x,0,B.w-g.measureText(tx).width/2-2),p0.y-(mob?10:16))};
  kopf(A.TE.alt,'before today');kopf(A.TE.ohne,'no date');

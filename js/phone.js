@@ -6,9 +6,10 @@ const{$,$$,h}=P,R=document.documentElement;
 const klein=matchMedia('(max-width:760px),(max-height:500px) and (max-width:1199px)'),FLACH=matchMedia('(max-height:500px) and (max-width:1199px) and (orientation:landscape)');
 /* The group comes first in the list on phones, see features.js */
 P.group('handy','Phone','What only makes sense on a phone. Applies to this device only.');
-const UNTEN=new Set(['schlachtfeld','heute','plan','ki']);
+/* Two sections on the left of the plus, three on the right. If the Mission Board is switched off, the AI takes the place that becomes free, and without the AI the forecast. */
+const imBalken=()=>{const l=bereiche().map(n=>n.id);return new Set(['schlachtfeld','missionen','heute','plan',...(l.includes('missionen')?[]:[l.includes('ki')?'ki':'strategie'])])};
 const bereiche=()=>Object.values(P.NAV).filter(n=>P.views(n.id).length),zahl=i=>P.sum(P.hooks('zahl:'+i),f=>f());
-const rest=()=>{const l=bereiche(),mitKi=l.some(n=>n.id==='ki');return l.filter(n=>!UNTEN.has(n.id)&&!(n.id==='strategie'&&!mitKi))};
+const rest=()=>{const u=imBalken();return bereiche().filter(n=>!u.has(n.id))};
 const hier=()=>P.VIEW[P.S.v]?.gr;
 /* The one button for something new. Order and place come from css/phone.css. */
 P.slot('tabs','',()=>h`<button type="button" id="hn-plus" data-act="hn.neu" aria-label="Add new"></button>`);
@@ -17,7 +18,7 @@ const sig=e=>e?getComputedStyle(e).getPropertyValue('--sig').trim():'';
 let blatt=null;
 P.act('hn.mehr',()=>{
  const wert=s=>$(s)?.textContent.trim()||'',knopf=(ziel,t,u='',aus=false)=>h`<button type="button" data-act="hn.tu" data-w="${ziel}" style="--sig:${sig($(ziel))}"${aus?h` disabled`:''}><span>${t}${u?h`<small>${u}</small>`:''}</span></button>`;
- blatt=P.sheet({title:'More',cls:'hn-blatt',onClose:()=>{blatt=null},html:()=>h`<div class="hn-g">${rest().map(z=>{const n=zahl(z.id);return h`<button type="button" data-act="hn.zu" data-w="${z.id}" style="--sig:${sig($(`#tabs [data-nav="${z.id}"]`))}"${z.id===hier()?h` aria-current="page"`:''}>${z.name}${n?h` <span class="nz">${n>99?'99+':n}</span>`:''}</button>`})}</div>
+ blatt=P.sheet({title:'More',cls:'hn-blatt',onClose:()=>{blatt=null},html:()=>h`<p class="hn-name">ChronOS <b>Kairos</b></p><div class="hn-g">${rest().map(z=>{const n=zahl(z.id);return h`<button type="button" data-act="hn.zu" data-w="${z.id}" style="--sig:${sig($(`#tabs [data-nav="${z.id}"]`))}"${z.id===hier()?h` aria-current="page"`:''}>${z.name}${n?h` <span class="nz">${n>99?'99+':n}</span>`:''}</button>`})}</div>
  <div class="hn-g">${P.grob?h`<button type="button" class="hn-kn" data-act="hn.kann"><span>What the phone can do<small>Gestures, voice, widgets, saving power</small></span></button>`:''}${knopf('#opt','Features','Turn on and off')}${knopf('#mem','Storage',$('#mem').dataset.tip||wert('#sync'))}${knopf('#lk','Look',wert('#lk').replace(/^Look: /,''))}${knopf('#mv','Motion',/ on$/.test(wert('#mv'))?'Is on':'Is off')}${knopf('#undo','Undo',P.undo.at(-1)?.label||'Nothing to undo',!P.undo.length)}</div>`})});
 /* What the phone can do: the touches first, then everything the group "Phone" offers here, each with its switch and a way to try it */
 const GRIFF=[['Hold a title','Opens everything you can do with this entry.'],['Hold a row','Selects several entries in Goals, Table and Free list.','mehrfach'],['Hold a card','Picks it up, on the board and in the calendar. Drop it on a column or a day.'],['Drag a window down','Closes it.'],['Tap the open tab again','Back to the top of the page.']];
@@ -131,12 +132,12 @@ P.act('hn.mtu',b=>{b.closest('dialog').close();men[+b.dataset.w]?.run()});
 /* ---- Filters ---- In the view there is only the search line and what is active. The fields themselves move into the sheet and back, so there is only one of each. */
 let fiB=null,chl=[];
 function chips(){
- chl=[];if(S.a)chl.push([P.AREA[S.a],()=>stell('#fa','')]);if(S.y)chl.push([S.y,()=>stell('#fy','')]);if(S.p)chl.push(['With parked',()=>{$('#fp').click()}]);
+ chl=[];if(P.AREA[S.a])chl.push([P.AREA[S.a],()=>stell('#fa','')]);if(S.y)chl.push([S.y,()=>stell('#fy','')]);if(S.p)chl.push(['With parked',()=>{$('#fp').click()}]);
  for(const f of P.aktiv(P.FILTER)){const c=f.chip?.();if(c)chl.push(c)}
  const n=chl.length,c=$('#hn-chips'),b=$('#hn-fb');b.textContent=n?`Filter ${n}`:'Filter';b.classList.toggle('an',n>0);b.setAttribute('aria-label',n?`Filter, ${n} active`:'Filter');
  c.hidden=!n;P.set(c,chl.map(([t],i)=>h`<button type="button" class="chip" data-act="hn.chip" data-w="${i}" aria-label="Remove filter ${t}">${t}</button>`));fiNeu()}
 P.act('hn.chip',b=>chl[+b.dataset.w]?.[1]());
-function fiNeu(){if(!fiB)return;const e=fiB.el,f=P.fokus(e),wahl=(a,l,w)=>l.map(([k,t,c])=>h`<button type="button" class="chip" data-act="${a}" data-w="${k}" data-k="${a}${k}" aria-pressed="${String(w)===k}"${c?h` style="--c:var(--${c})"`:''}>${c?h`<i></i>`:''}${t}</button>`);
+function fiNeu(){if(!fiB)return;const e=fiB.el,f=P.fokus(e),wahl=(a,l,w)=>l.map(([k,t,c])=>h`<button type="button" class="chip" data-act="${a}" data-w="${k}" data-k="${a}${k}" aria-pressed="${String(w)===k}"${c?h` style="--c:var(--${c})"`:''}>${c?P.bzeichen(c,18,true)||h`<i></i>`:''}${t}</button>`);
  P.set($('.hn-fa',e),h`<h3>Area</h3><div class="chips">${wahl('hn.fa',[['','All'],...Object.entries(P.AREA).map(([k,t])=>[k,t,k])],S.a||'')}</div><h3>Period</h3><div class="chips">${wahl('hn.fy',[['','All years'],...P.YRS.map(y=>[y,y])],S.y||'')}</div><h3>Also</h3>`);
  const m=P.items().filter(x=>x.p&&!P.kids(x.id).length&&P.passt(x)).length;P.set($('.hn-fuss',e),h`<button type="button" class="b" data-act="hn.fnull"${chl.length||S.q?'':h` disabled`}>Reset</button><button type="button" class="b pri" data-act="blatt.zu">Show ${P.pl(m,'step','steps')}</button>`);f()}
 P.act('hn.fa',b=>stell('#fa',b.dataset.w));P.act('hn.fy',b=>stell('#fy',b.dataset.w));

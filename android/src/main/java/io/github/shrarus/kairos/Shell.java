@@ -422,7 +422,9 @@ final class Shell implements WebViewCompat.WebMessageListener {
 
     private void teileMit(String titel, String text, String marke) {
         if (!"granted".equals(erlaubnis())) return;
-        Reminders.zeig(app, marke, Reminders.grund(app, Reminders.KANAL).setContentTitle(titel).setContentText(text.replace('\n', ' ')).setStyle(new Notification.BigTextStyle().bigText(text))
+        boolean verdeckt = Lock.verdeckt(app); // the page goes on behind the lock
+        String t = verdeckt ? app.getString(R.string.kurz) : titel, x = verdeckt ? app.getString(R.string.wartet) : text;
+        Reminders.zeig(app, marke, Reminders.grund(app, Reminders.KANAL).setContentTitle(t).setContentText(x.replace('\n', ' ')).setStyle(new Notification.BigTextStyle().bigText(x))
                 .setAutoCancel(true).setContentIntent(Ways.ansicht(app, "")));
     }
 

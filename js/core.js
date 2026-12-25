@@ -49,6 +49,8 @@ const fDw=v=>okD(v)?WTL[wtag(v)].slice(0,3)+' '+fDk(v):'',fMon=v=>MON[+v.slice(5
 /* Period around a day: d day, w week from Monday, m month, j year */
 const zr=(per,v)=>{const von=per==='w'?montag(v):per==='m'?v.slice(0,8)+'01':per==='j'?v.slice(0,5)+'01-01':v;
  const bis=per==='w'?addD(von,6):per==='m'?v.slice(0,8)+p2(dim(+v.slice(0,4),+v.slice(5,7))):per==='j'?v.slice(0,5)+'12-31':v;return{von,bis,tage:diffD(von,bis)+1,um:diffD(von,v)+1}};
+/* For files that other programs read (Obsidian, calendar): an id there is only letters, digits, - and _, whatever a loaded file claims */
+const idText=id=>String(id).replace(/[^A-Za-z0-9_-]/g,'-');
 const uid=(a='e')=>a+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ==================== State of this device ==================== */
@@ -59,6 +61,26 @@ const keep=()=>{if(Store.inProbe)return;try{(Store.cred&&!Store.cred.keep?sessio
 
 /* ==================== Data ==================== */
 const AREA={beruf:'Career',studium:'Degrees',sicht:'Visibility',geld:'Money',projekt:'My projects',leben:'Life'};
+/* The same areas as a list, in the order they are shown in. Both are live: whoever keeps a reference sees areas that are added later. Look.f.bereich has the same order. */
+const BEREICHE=Object.keys(AREA);
+/* The six the planner comes with and everything the person made of it. Records ar/<id>: t name, f color c1 to c16, z symbol 'set:index', o order, m pattern, weg:1 for one of the six that was removed.
+   Without such records everything is as it was before they existed. js/areas.js draws and edits them, here is only what the data needs. */
+const ERSTE={...AREA},MAXB=12,NAMB=24;
+/* An id of an area: one of the six or an own one from P.uid('b'). A goal keeps it even if its area is not known (yet): it may come later from another device. */
+const okB=v=>typeof v==='string'&&(Object.hasOwn(ERSTE,v)||/^b-[a-z0-9]{6,24}$/.test(v));
+const nameB=v=>[...String(v??'').replace(/[\p{C}<>]/gu,' ').replace(/\s+/g,' ').trim()].slice(0,NAMB).join('').trim();
+/* A goal without an area or with an unknown one is shown under Life, or under the last area if Life was removed */
+const auffang=()=>Object.hasOwn(AREA,'leben')?'leben':BEREICHE[BEREICHE.length-1];
+let zuviel=[],bzStand='';
+/* Fills AREA and BEREICHE again, in place. Runs with every change of the data; the modules hear of it only when something about the areas is different. */
+function bereiche(){
+ const l=[],R=recs('ar/');let i=0;for(const id in ERSTE){i++;const r=rec('ar/'+id);if(!r?.weg)l.push({id,t:nameB(r?.t)||ERSTE[id],o:isFinite(r?.o)&&r?.o!=null?+r.o:i*10})}
+ for(const r of R)if(!Object.hasOwn(ERSTE,r.id)&&okB(r.id)&&!r.weg)l.push({id:r.id,t:nameB(r.t)||'Unnamed',o:isFinite(r.o)&&r.o!=null?+r.o:1e4});
+ /* Two devices can remove one half each */
+ if(!l.length)l.push({id:'leben',t:nameB(rec('ar/leben')?.t)||ERSTE.leben,o:0});
+ l.sort((a,b)=>a.o-b.o||(a.id<b.id?-1:1));zuviel=l.splice(MAXB);
+ const neu=JSON.stringify([l,R.map(r=>[r.id,r.f,r.z,r.m]).sort(),rec('o/ar')]);if(neu===bzStand)return false;bzStand=neu;
+ for(const k in AREA)delete AREA[k];BEREICHE.length=0;for(const x of l){AREA[x.id]=x.t;BEREICHE.push(x.id)}return true}
 const ST={offen:'Open',laeuft:'In progress',fertig:'Done',geparkt:'Parked'};
 /* Years for selection and timeline: from the first date, today at the latest, to the last one, at least four years ahead.
    Anything more than ten years back or fifteen ahead does not count, otherwise a typo such as 2087 would stretch every view.
@@ -86,15 +108,16 @@ const field=f=>{FELD[f.id]={type:'text',sec:'More',...f}};
 const rein=(f,v)=>v==null||v===''?'':REIN[f.type](v,f);
 const BASIS=new Set(['id','p','t','b','s','e','e0','st','h','c','n','q','ord','d','u']);
 const norm=(id,d)=>{
- const o={id,p:String(d.p||''),t:String(d.t||'Untitled'),b:Object.hasOwn(AREA,d.b)?d.b:'',s:okD(d.s),e:okD(d.e),e0:okD(d.e0),st:Object.hasOwn(ST,d.st)?d.st:'offen',h:Math.min(num(d.h),1e5),c:Math.min(num(d.c),1e9),n:String(d.n||''),q:String(d.q||''),ord:+d.ord||0,d:okD(d.d),u:+d.u||0};
+ const o={id,p:String(d.p||''),t:String(d.t||'Untitled'),b:okB(d.b)?d.b:'',s:okD(d.s),e:okD(d.e),e0:okD(d.e0),st:Object.hasOwn(ST,d.st)?d.st:'offen',h:Math.min(num(d.h),1e5),c:Math.min(num(d.c),1e9),n:String(d.n||''),q:String(d.q||''),ord:+d.ord||0,d:okD(d.d),u:+d.u||0};
  for(const k in d)if(!BASIS.has(k)&&/^[a-z]\w{0,24}$/i.test(k)){const v=Object.hasOwn(FELD,k)?rein(FELD[k],d[k]):['string','number','boolean'].includes(typeof d[k])?d[k]:'';if(v)o[k]=v}
  return o};
 /* Records in x: flat, only text, number or boolean */
 const flach=d=>{const o={};for(const k in d)if(k!=='__proto__'&&['string','number','boolean'].includes(typeof d[k])&&d[k]!=='')o[k]=d[k];return Object.keys(o).length?o:null};
 function index(){
+ const neu=bereiche();
  K=Object.create(null);for(const x of Object.values(IT)){const p=x.p&&Object.hasOwn(IT,x.p)?x.p:'';(K[p]=K[p]||[]).push(x)}
  for(const k in K)K[k].sort((a,b)=>k===''?a.ord-b.ord:(a.e||'9999').localeCompare(b.e||'9999')||a.ord-b.ord);
- rev++;memo.prog.clear();memo.on.clear();jahre()}
+ rev++;memo.prog.clear();memo.on.clear();jahre();if(neu)emit('bereiche')}
 function take(d){
  const n={},x={};for(const id in d.items)n[id]=norm(id,d.items[id]);for(const k in d.x||{}){const r=flach(d.x[k]);if(r)x[k]=r}
  /* A loop (A belongs to B, B to A) can only come from foreign or merged data. It is cut open, otherwise the entries would be invisible.
@@ -108,7 +131,7 @@ function take(d){
 let ms=new Map(),msr=-1,mst='';const memoF=(k,f)=>{const t=today();if(msr!==rev||mst!==t){ms=new Map();msr=rev;mst=t}if(!ms.has(k))ms.set(k,f());return ms.get(k)};
 const it=id=>Object.hasOwn(IT,id)?IT[id]:null,kids=id=>K[id]||[],par=x=>x.p?it(x.p):null;
 const anc=x=>{const r=[];let y=par(x);while(y&&r.length<9){r.push(y);y=par(y)}return r};
-const dep=x=>Math.min(2,anc(x).length),root=x=>anc(x).pop()||x,area=x=>root(x).b||'leben';
+const dep=x=>Math.min(2,anc(x).length),root=x=>anc(x).pop()||x,area=x=>{const b=root(x).b;return Object.hasOwn(AREA,b)?b:auffang()};
 const desc=x=>kids(x.id).flatMap(k=>[k,...desc(k)]);
 const leaves=x=>kids(x.id).length?kids(x.id).flatMap(k=>k.st==='geparkt'?[]:leaves(k)):[x];
 const isLeaf=x=>!!x.p&&!kids(x.id).length;
@@ -186,12 +209,16 @@ const emit=(name,...a)=>{for(const f of hooks(name))f(...a)};
 /* Services between modules: the default is here, the better answer comes from the module while its feature is on */
 const service=(name,std)=>{STD[name]=std;s[name]=(...a)=>{const i=IMPL[name];if(i&&on(i.fn)){const r=i.f(...a);if(r!==undefined)return r}return STD[name](...a)}};
 const provide=(name,id,f)=>{IMPL[name]={fn:id,f:schutz(id,f)}};
-service('naechste',()=>open().filter(x=>x.e).sort((a,b)=>a.e.localeCompare(b.e)||a.ord-b.ord));service('naechsteName',()=>'Up next');
+service('naechste',()=>{const T=today(),l=open().filter(x=>x.e).map(x=>[x,diffD(T,x.e)+s.vorzug(x)]);return l.sort(([a,p],[b,q])=>p-q||a.ord-b.ord).map(z=>z[0])});service('naechsteName',()=>'Up next');
 /* Search: q is lower case and has no space at either end */
 service('treffer',(x,q)=>(x.t+' '+x.n+(x.tg?' #'+x.tg.split(' ').join(' #'):'')).toLowerCase().includes(q));
 service('gewicht',()=>1);
 service('wert',x=>{if(!x.e)return 10;const t=diffD(today(),x.e);return t<=0?100:Math.round(100*Math.exp(-t/90))});
 service('blockiert',()=>[]);service('puffer',()=>null);service('minuten',()=>0);service('faktor',()=>1);
+/* Priorities from the Mission Board: the missions in order and how many days of deadline one place is worth (0: strictly from top to bottom). null: nobody has set any, then only deadlines count.
+   vorzug tells for one step by how many days its deadline counts as later because of the place of its mission. */
+service('reihe',()=>null);service('vorzug',x=>{const r=s.reihe();if(!r)return 0;const m=memoF('platz',()=>new Map(r.ids.map((g,i)=>[g,i])));return(m.get(root(x).id)??r.ids.length)*(r.tage||30)});
+{const w0=s.wert;s.wert=x=>{const w=w0(x),d=w>0?s.vorzug(x):0;return d?Math.max(1,Math.round(w*Math.exp(-d/90)*10)/10):w}}
 service('stundenAm',()=>cap/7);service('messTage',()=>null);service('messListe',()=>[]);
 
 const VIEW={},NAV={};
@@ -312,8 +339,10 @@ function pick({title,multi=false,filter:nur=()=>true,sel=[],not=[]}){return new 
 inp('pick.q',e=>e.closest('dialog').pick.q(e.value));chg('pick.w',e=>e.closest('dialog').pick.w(e.value,e.checked));act('pick.ok',b=>b.closest('dialog').pick.ok());
 
 /* ==================== Building blocks ==================== */
-const col=x=>`--c:var(--${typeof x==='string'?(Object.hasOwn(AREA,x)?x:'leben'):area(x)})`;
+const col=x=>`--c:var(--${typeof x==='string'?(Object.hasOwn(AREA,x)?x:auffang()):area(x)})`;
 const dis=()=>rw?'':h` disabled`;
+/* Options of a field that picks an area. An area this device does not know (yet) is offered too, otherwise saving would quietly move the goal somewhere else. */
+const bOpt=v=>h`${Object.entries(AREA).map(([k,t])=>h`<option value="${k}"${k===v?h` selected`:''}>${t}</option>`)}${okB(v)&&!Object.hasOwn(AREA,v)?h`<option value="${v}" selected>${AREA[auffang()]}, its own area is missing here</option>`:''}`;
 const schmal=()=>matchMedia('(max-width:760px)').matches;
 const box=x=>h`<label class="ck"><input type="checkbox" data-ck="${x.id}" data-k="ck${x.id}"${x.st==='fertig'?h` checked`:''}${dis()} aria-label="Done: ${x.t}"></label>`;
 const badges=(x,wo='')=>hooks('badge').map(f=>f(x,wo));
@@ -332,10 +361,10 @@ const seg=(aktion,opts,v,name='')=>h`<div class="seg" role="group"${name?h` aria
 /* File to download */
 function dl(name,data){const u=URL.createObjectURL(new Blob([data],{type:/\.ics$/.test(name)?'text/calendar;charset=utf-8':'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 
-return{$,$$,esc,h,join,set,link,okUrl,num,clamp,sum,fN,fP,fE,fMin,fMin2,pl,MON,WT,WTL,p2,dim,iso,today,okD,D,addD,addM,diffD,wtag,montag,kw,fD,fDk,fDw,fMon,zr,uid,
- S,keep,AREA,ST,YRS,spanne,FELD,field,rein,norm,take,index,it,kids,par,anc,dep,root,area,desc,leaves,isLeaf,prog,parked,done,eff,late,items,steps,open,rest,rec,recs,
+return{$,$$,esc,h,join,set,link,okUrl,num,clamp,sum,fN,fP,fE,fMin,fMin2,pl,MON,WT,WTL,p2,dim,iso,today,okD,D,addD,addM,diffD,wtag,montag,kw,fD,fDk,fDw,fMon,zr,uid,idText,
+ S,keep,AREA,BEREICHE,ERSTE,MAXB,NAMB,nameB,okB,auffang,ST,YRS,spanne,FELD,field,rein,norm,take,index,it,kids,par,anc,dep,root,area,desc,leaves,isLeaf,prog,parked,done,eff,late,items,steps,open,rest,rec,recs,
  save,patch,put,doUndo,doRedo,neu,nextOrd,setCap,memo:memoF,
  GR,FN,group,fn,swi,on,opt,setFn,hook,hooks,emit,s,service,provide,NAV,VIEW,nav,view,views,badge,slot,slots,CMD,KEY,HINT,FILTER,COL,cmd,key,hint,filter,column,aktiv,aktion,aktionen,drop,fokus,
- act,chg,inp,sub,auf,later,onDraw,toast,schmal,grob,sheet,brk,input,read,form,ask,pick,col,dis,box,tit,badges,due,row,empty,stat,seg,dl,tt,mod:{},
- get cap(){return cap},get rw(){return rw},set rw(v){rw=v},get loaded(){return loaded},get rev(){return rev},get undo(){return undo},get redo(){return redo}};
+ act,chg,inp,sub,auf,later,onDraw,toast,schmal,grob,sheet,brk,input,read,form,ask,pick,col,dis,bOpt,box,tit,badges,due,row,empty,stat,seg,dl,tt,mod:{},
+ get zuviel(){return zuviel},get cap(){return cap},get rw(){return rw},set rw(v){rw=v},get loaded(){return loaded},get rev(){return rev},get undo(){return undo},get redo(){return redo}};
 })();

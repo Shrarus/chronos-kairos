@@ -1,10 +1,12 @@
 'use strict';
-/* Patterns: light made of dots. Six tileable area patterns, plus dot patterns per role as CSS images in the Arcane rain look.
-   Muster.fuellung(g,i,color,size,strength) fill for the canvas, Muster.kachel(i,color) the tile itself.
-   Muster.css() sets on :root  --mu0..5 area (48 px), --mk0..5 the same small (24 px) and in Arcane rain
+/* Patterns: light made of dots. Twelve tileable area patterns, plus dot patterns per role as CSS images in the Arcane rain look.
+   i is always the place of the area in P.BEREICHE. Which of the constructions in FORM belongs to it is known to form(i): js/areas.js says so with Muster.setze([...]),
+   so an area keeps its pattern when it moves up or down. Without that the first six have the first six.
+   Muster.fuellung(g,i,color,size,strength) fill for the canvas, Muster.kachel(i,color) the tile itself, Muster.punkte(i) its dots.
+   Muster.css() sets on :root  --mu0 and so on area (48 px), --mk0 and so on the same small (24 px) and in Arcane rain
      --mu-akt selection in the bar (from the left), --mu-unt selection in the tab (from below), --mu-hl and --mu-hr ends of the main button, --mu-fort growing dots (mask),
      --mu-perl divider after the ruler sequence, --mu-ecke and --mu-eckb Sierpiński corners, --mu-haken check mark, --mu-ring ring of beads (mask), --mu-rot danger, --mu-gut on track,
-     --mz0..5 area sign with one to six dots, --mu-stern hint, --mu-tri three dots before headings, --mu-blume round button, --mu-kopf quasicrystal for headers, --mu-siegel large seal, --mu-neutral without an area. */
+     --mz0 and so on area sign with as many dots as its number, --mu-stern hint, --mu-tri three dots before headings, --mu-blume round button, --mu-kopf quasicrystal for headers, --mu-siegel large seal, --mu-neutral without an area. */
 const Muster=(()=>{
 const N=48,{TAU,PHI,GOLD,halton,quasi,siegel,clamp,mix}=Mathe;
 /* Each function returns points {x,y,r} on a tile with edge length 1, repeatable without a seam */
@@ -23,10 +25,24 @@ const FORM=[
  /* 5 Life: spores. Halton sequence, then pushed apart on the torus: evenly spread and yet without a grid, large and tiny dots */
  ()=>sporen||(sporen=(()=>{const p=Array.from({length:17},(_,i)=>({x:halton(i+1,2),y:halton(i+1,3),r:i%4===1?.088:.018+.026*halton(i+1,5)})),n=d=>d-Math.round(d);
   for(let s=0;s<60;s++)for(const a of p)for(const b of p){if(a===b)continue;const dx=n(a.x-b.x),dy=n(a.y-b.y),l=Math.hypot(dx,dy)||1e-6,z=.075+(a.r+b.r)*1.35;if(l<z){const k=(z-l)/l*.24;a.x+=dx*k;a.y+=dy*k;b.x-=dx*k;b.y-=dy*k}}
-  for(const a of p){a.x-=Math.floor(a.x);a.y-=Math.floor(a.y)}return p})())];
+  for(const a of p){a.x-=Math.floor(a.x);a.y-=Math.floor(a.y)}return p})()),
+ /* From here on for own areas. 6: tiling of octagons and squares (4.8.8), the small squares stand on their corners; a dot in the middle of each octagon */
+ ()=>{const p=[],a=1/3,d=a/(2+Math.SQRT2);for(let i=0;i<3;i++)for(let j=0;j<3;j++){const x=(i+.5)*a,y=(j+.5)*a;for(const[u,v]of[[d,0],[-d,0],[0,d],[0,-d]])p.push({x:x+u,y:y+v,r:.03});p.push({x:i*a,y:j*a,r:.052})}return p},
+ /* 7: Truchet arcs. Every small square carries two quarter circles, which way round is decided by the Thue-Morse sequence; they always join to endless winding lines */
+ ()=>{const p=[],n=4,a=1/n,k=a/2*(1-Math.SQRT1_2),morse=z=>{let s=0;while(z){s^=z&1;z>>=1}return s};for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=i*a,y=j*a,q=a/2-k;p.push({x:x+a/2,y,r:.034},{x,y:y+a/2,r:.034});for(const[u,v]of morse(i^j*3)?[[q,q],[a-q,a-q]]:[[a-q,q],[q,a-q]])p.push({x:x+u,y:y+v,r:.034})}return p},
+ /* 8: one-dimensional quasicrystal in both directions: long and short gaps in the order of the Fibonacci word, 8 in all, 5 long and 3 short. The dots are large where two long gaps meet. */
+ ()=>{const w=[1,0,1,1,0,1,0,1],ges=5*PHI+3,x=[];let s=0;for(const l of w){x.push([(s+(l?PHI:1)/2)/ges,l]);s+=l?PHI:1}return x.flatMap(([a,l])=>x.map(([b,m])=>({x:a,y:b,r:l&&m?.052:l||m?.026:.014})))},
+ /* 9: snub square tiling (3.3.4.3.4): squares turned to and fro with triangles between them */
+ ()=>{const p=[],a=.5,t=a*(Math.sqrt(3)-1)/4;for(let i=0;i<2;i++)for(let j=0;j<2;j++){const x=i*a,y=j*a;for(const[u,v]of[[t,a/4+t/2],[a/4+t/2,a-t],[a-t,a-a/4-t/2],[a-a/4-t/2,t]])p.push({x:x+u,y:y+v,r:.05});p.push({x:x+a/2,y:y+a/2,r:.02},{x,y,r:.02})}return p},
+ /* 10: Moore curve, the closed sister of the Hilbert curve: one line that visits all 16 fields, a labyrinth */
+ ()=>{const p=[],w=[[1,3],[0,3],[0,2],[1,2],[1,1],[0,1],[0,0],[1,0],[2,0],[3,0],[3,1],[2,1],[2,2],[3,2],[3,3],[2,3]],o=k=>(k+.5)/4;w.forEach(([x,y],i)=>{const[u,v]=w[(i+1)%16];p.push({x:o(x),y:o(y),r:.05},{x:(o(x)+o(u))/2,y:(o(y)+o(v))/2,r:.036})});return p},
+ /* 11: beat. Rows of a running wave, the dots swell where two waves of three and four periods meet */
+ ()=>{const p=[],n=12;for(let j=0;j<4;j++)for(let i=0;i<n;i++){const x=(i+.5)/n,s=.5+.25*(Math.cos(TAU*(3*x+j/4))+Math.cos(TAU*(4*x+j/4)));p.push({x,y:((j+.5)/4+.062*Math.sin(TAU*(x+j/2))+1)%1,r:.012+.034*s})}return p}];
+/* Place of an area to its construction */
+let formen=[];const form=i=>formen[i]??i%FORM.length,punkte=i=>FORM[form(i)]();
 const C=new Map();
-function kachel(i,farbe,groesse=N,staerke=1){const k=[i,farbe,groesse,staerke].join();if(C.has(k))return C.get(k);const c=document.createElement('canvas');c.width=c.height=groesse;const g=c.getContext('2d');g.fillStyle=farbe;
- for(const p of FORM[i%6]())for(const dx of[-1,0,1])for(const dy of[-1,0,1]){const x=(p.x+dx)*groesse,y=(p.y+dy)*groesse,r=Math.max(.5,p.r*groesse*staerke);if(x<-r||y<-r||x>groesse+r||y>groesse+r)continue;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
+function kachel(i,farbe,groesse=N,staerke=1){const k=[form(i),farbe,groesse,staerke].join();if(C.has(k))return C.get(k);const c=document.createElement('canvas');c.width=c.height=groesse;const g=c.getContext('2d');g.fillStyle=farbe;
+ for(const p of punkte(i))for(const dx of[-1,0,1])for(const dy of[-1,0,1]){const x=(p.x+dx)*groesse,y=(p.y+dy)*groesse,r=Math.max(.5,p.r*groesse*staerke);if(x<-r||y<-r||x>groesse+r||y>groesse+r)continue;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
  if(C.size>200)C.clear();C.set(k,c);return c}
 const fuellung=(g,i,farbe,groesse=N,staerke=1)=>g.createPattern(kachel(i,farbe,groesse,staerke),'repeat');
 
@@ -76,17 +92,20 @@ function rollen(S){const f=Look.f,a=f.a;
  S('tri',bild(12,11,(g,p)=>{p(6,2.2,1.9,uv(.16));p(2,8.8,1.9,uv(.42));p(10,8.8,1.9,uv(.42))}));
  S('blume',bild(56,56,(g,p)=>{for(let i=0;i<190;i++){const r=2.05*Math.sqrt(i+.5),w=i*GOLD;if(r>27)break;p(28+r*Math.cos(w),28+r*Math.sin(w),r<17?2.7:2.7-(r-17)*.21,misch(a,'#6a26e0',(r-14)/13))}}));
  /* Area signs like dice: as many dots as the number of the area on the battlefield */
- f.bereich.forEach((c,i)=>S('z'+i,bild(14,14,(g,p)=>{if(!i)return p(7,7,3.6,c);const n=i+1,k=n===5?4:n,r=[0,3.6,4.1,4.4,5,5][i];if(n===5)p(7,7,2,c);for(let j=0;j<k;j++){const w=TAU*j/k-TAU/4+(k===4?TAU/8:n===2?TAU/8:0);p(7+r*Math.cos(w),7+r*Math.sin(w),[0,2.7,2.5,2.3,1.9,1.9][i],c)}})));
+ f.bereich.forEach((c,i)=>S('z'+i,bild(14,14,(g,p)=>{if(!i)return p(7,7,3.6,c);
+  /* From seven on two rings, the inner one with what is more than the outer one holds */
+  if(i>5){const n=i+1,a=n<10?6:n-3-(n>10),r=n-a;for(let j=0;j<a;j++){const w=TAU*j/a-TAU/4;p(7+5.6*Math.cos(w),7+5.6*Math.sin(w),a>7?1.25:1.35,c)}if(r===1)p(7,7,1.6,c);else for(let j=0;j<r;j++){const w=TAU*j/r-TAU/4;p(7+2.2*Math.cos(w),7+2.2*Math.sin(w),1.25,c)}return}
+  const n=i+1,k=n===5?4:n,r=[0,3.6,4.1,4.4,5,5][i];if(n===5)p(7,7,2,c);for(let j=0;j<k;j++){const w=TAU*j/k-TAU/4+(k===4?TAU/8:n===2?TAU/8:0);p(7+r*Math.cos(w),7+r*Math.sin(w),[0,2.7,2.5,2.3,1.9,1.9][i],c)}})));
  vorrat()}
-/* The same patterns as a fill for SVG areas (goal wheel): fill:url(#mu-p0) to #mu-p5, plus #mu-pa in the accent color (badges) */
-function vorrat(){const NS='http://www.w3.org/2000/svg',neu=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e},alt=document.getElementById('mu-vorrat');if(alt)return;
- const s=neu('svg',{id:'mu-vorrat',width:0,height:0,'aria-hidden':'true',style:'position:absolute'}),d=neu('defs',{});['beruf','studium','sicht','geld','projekt','leben'].forEach((b,i)=>{const q=neu('pattern',{id:'mu-p'+i,width:26,height:26,patternUnits:'userSpaceOnUse'});q.append(neu('rect',{width:26,height:26,style:`fill:color-mix(in srgb,var(--${b}) 20%,#000)`}));
-  for(const p of FORM[i]())for(const dx of[-1,0,1])for(const dy of[-1,0,1]){const x=p.x+dx,y=p.y+dy;if(x<-p.r||y<-p.r||x>1+p.r||y>1+p.r)continue;q.append(neu('circle',{cx:(x*26).toFixed(2),cy:(y*26).toFixed(2),r:(p.r*26).toFixed(2),style:`fill:var(--${b})`}))}d.append(q)});
+/* The same patterns as a fill for SVG areas (goal wheel): fill:url(#mu-p0) and so on by place, plus #mu-pa in the accent color (badges) */
+function vorrat(){const NS='http://www.w3.org/2000/svg',neu=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e},k=P.BEREICHE.map((b,i)=>b+form(i)).join(),alt=document.getElementById('mu-vorrat');if(alt?.dataset.k===k)return;alt?.remove();
+ const s=neu('svg',{id:'mu-vorrat','data-k':k,width:0,height:0,'aria-hidden':'true',style:'position:absolute'}),d=neu('defs',{});P.BEREICHE.forEach((b,i)=>{const q=neu('pattern',{id:'mu-p'+i,width:26,height:26,patternUnits:'userSpaceOnUse'});q.append(neu('rect',{width:26,height:26,style:`fill:color-mix(in srgb,var(--${b}) 20%,#000)`}));
+  for(const p of punkte(i))for(const dx of[-1,0,1])for(const dy of[-1,0,1]){const x=p.x+dx,y=p.y+dy;if(x<-p.r||y<-p.r||x>1+p.r||y>1+p.r)continue;q.append(neu('circle',{cx:(x*26).toFixed(2),cy:(y*26).toFixed(2),r:(p.r*26).toFixed(2),style:`fill:var(--${b})`}))}d.append(q)});
  const q=neu('pattern',{id:'mu-pa',width:6,height:10.39,patternUnits:'userSpaceOnUse'});q.append(neu('rect',{width:6,height:10.39,style:'fill:color-mix(in srgb,var(--act) 20%,#000)'}));for(const[x,y]of[[0,0],[6,0],[3,5.196],[0,10.39],[6,10.39]])q.append(neu('circle',{cx:x,cy:y,r:1.35,style:'fill:var(--act)'}));d.append(q);
  s.append(d);document.body.append(s)}
 /* Patterns as CSS variables in the colors of the current look */
 let fertig='';
-function css(){const f=Look.f,k=[Look.id,scharf(),...f.bereich].join();if(k===fertig)return;fertig=k;const R=document.documentElement.style,D=scharf();
- for(let i=0;i<6;i++){R.setProperty('--mu'+i,alsBild(kachel(i,f.bereich[i],N*D),D));R.setProperty('--mk'+i,alsBild(kachel(i,f.bereich[i],24*D,1.08),D))}
+function css(){const f=Look.f,k=[Look.id,scharf(),...f.bereich.map((c,i)=>c+form(i)),...P.BEREICHE].join();if(k===fertig)return;fertig=k;const R=document.documentElement.style,D=scharf();
+ for(let i=0;i<f.bereich.length;i++){R.setProperty('--mu'+i,alsBild(kachel(i,f.bereich[i],N*D),D));R.setProperty('--mk'+i,alsBild(kachel(i,f.bereich[i],24*D,1.08),D))}
  if(Look.id==='arkan')rollen((n,b)=>R.setProperty((/^z\d/.test(n)?'--m':'--mu-')+n,b))}
-return{kachel,fuellung,css,FORM,uv,zweien}})();
+return{kachel,fuellung,punkte,form,setze(l){formen=l},css,FORM,uv,zweien}})();

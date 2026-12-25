@@ -50,7 +50,7 @@ async function entpacke(text,code){
  return JSON.parse(new TextDecoder().decode(d))}
 /* What comes along: access to GitHub, the AI if wanted, look and settings of this device */
 const look=()=>{try{return JSON.parse(localStorage.getItem('kairos2-look'))||{}}catch(_){return{}}};
-const inhalt=o=>({g:Store.exportiere(),...(o.ki&&kiDa()?{k:KI.exportiere()}:{}),...(o.look?{l:{look:document.documentElement.dataset.look,mv:look().mv!==false},f:Object.fromEntries(Object.entries(S.fn).filter(([k])=>P.FN[k.split('.')[0]]?.local))}:{})});
+const inhalt=o=>({g:Store.exportiere(),...(o.ki&&kiDa()?{k:KI.exportiere()}:{}),...(o.look?{l:{look:look().look||'nacht',mv:look().mv!==false},f:Object.fromEntries(Object.entries(S.fn).filter(([k])=>P.FN[k.split('.')[0]]?.local))}:{})});
 /* In the program the page has no address that another device knows. There the link leads to the version on the web. */
 const adresse=()=>Programm.art?Programm.seite:location.href.split(/[?#]/)[0].replace(/index\.html$/,'');
 const nurHier=()=>/^(localhost|127\.|\[::1\])/.test(location.hostname);
@@ -142,7 +142,7 @@ chg('gr.wahl',e=>{(A||V).nur=e.value==='nur'});
 sub('gr.nimm',f=>arbeite(f,'Connecting',async()=>{
  const a=A,keep=$('#c-keep',f).checked;await Store.connect({...a.z,keep},{nur:a.nur});
  const d=a.inhalt;if(d.k&&kiDa())try{KI.importiere(d.k);if(!keep)for(const[x,k]of Object.entries(d.k.schluessel||{}))KI.schluessel(x,k,{merken:false})}catch(e){console.warn('KI:',e.message)}
- if(d.l&&typeof d.l==='object')try{localStorage.setItem('kairos2-look',JSON.stringify({look:['arkan','nacht','stadt'].includes(d.l.look)?d.l.look:'arkan',mv:d.l.mv!==false}))}catch(_){}
+ if(d.l&&typeof d.l==='object')try{localStorage.setItem('kairos2-look',JSON.stringify({look:['nacht','ultra','arkan','stadt'].includes(d.l.look)?d.l.look:'nacht',mv:d.l.mv!==false}))}catch(_){}
  if(d.f&&typeof d.f==='object')P.setFn(Object.fromEntries(Object.entries(d.f).filter(([k,v])=>P.FN[k.split('.')[0]]?.local&&['number','boolean','string'].includes(typeof v)&&String(v).length<60)));
  try{sessionStorage.setItem('kairos2-meldung',`Connected to ${a.z.owner}/${a.z.repo}`)}catch(_){}schuetze();location.reload()}));
 

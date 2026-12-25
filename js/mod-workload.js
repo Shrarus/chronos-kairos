@@ -11,7 +11,7 @@ const B=()=>Object.keys(AREA),r1=n=>Math.round(n*10)/10,std=A.std,mobil=()=>matc
 /* Selected areas. Nothing selected means all. */
 const wahl=()=>on('auslastungbilder')&&Array.isArray(S.auB)?S.auB.filter(b=>Object.hasOwn(AREA,b)):[],zeigt=b=>{const w=wahl();return!w.length||w.includes(b)};
 const istB=k=>k.startsWith('=')&&Object.hasOwn(AREA,k.slice(1)),name=k=>k===''?'All areas':istB(k)?AREA[k.slice(1)]:it(k)?.t||'';
-const bVon=k=>istB(k)?k.slice(1):it(k)?P.area(it(k)):'leben',farbe=k=>P.chart.color(bVon(k));
+const bVon=k=>istB(k)?k.slice(1):it(k)?P.area(it(k)):P.auffang(),farbe=k=>P.chart.color(bVon(k));
 
 /* ---------- Hours per node and period ---------- */
 /* Every open step with its time window. Nodes are areas ('=geld'), goals, stages and steps. */

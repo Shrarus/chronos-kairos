@@ -106,7 +106,7 @@ const gefahr=()=>memo('rb-g',()=>{const H=today(),ende=addD(H,WEIT),z=new Map();
 const warumNot=o=>[o.spaet&&`${o.spaet} overdue for ${pl(diffD(o.seit,today()),'day','days')}`,o.knapp&&`${fN(o.fehlt)}\u00a0h missing by ${fDk(o.knapp)}`,o.wartet&&`${o.wartet} waiting for another step`].filter(Boolean).join(', ');
 
 /* ==================== Overview ==================== */
-const UB={d:'',selbst:false},BE=Object.keys(AREA);
+const UB={d:'',selbst:false},BE=P.BEREICHE;
 /* First and last day on which something in the plan is due or was done */
 const grenzen=()=>memo('rb-ra',()=>{const l=[...P.steps().map(x=>x.e),...fertige().mit.map(x=>x.d)].filter(Boolean).sort(vgl);return[l[0]||today(),l[l.length-1]||today()]});
 /* If nothing is due and nothing done right now, the overview shows the next period with dates (statt) until someone moves on their own */
@@ -542,7 +542,7 @@ act('rb.bl',b=>{const k=b.dataset.b,v=+b.dataset.w;if(Object.hasOwn(AREA,k)&&v>=
 const blDaten=()=>memo('rb-bd',()=>{const H=today(),a=addD(H,-29),e=addD(H,29),st=P.open().filter(x=>x.e&&x.e<=e);return BE.map(b=>{const l=st.filter(x=>area(x)===b);return{b,...blStand(b),war:stunden(a,H,b),wird:sum(l,restH),n:l.length,ohne:ohneH(l)}})});
 ansicht({id:'balance',fn:'balance',gr:R,name:'Areas of life',html(){
  const d=blDaten(),H=today(),da=d.some(z=>z.v!==null),mw=Math.max(1,...d.map(z=>z.war),...d.map(z=>z.wird)),ges=sum(d,z=>z.war),heute=d.every(z=>z.d===H);
- const wenig=d.filter(z=>z.v!==null&&z.v<=5&&z.war+z.wird<=.5*sum(d,q=>q.war+q.wird)/6),auf=d.filter(z=>z.vor&&z.v-z.vor.v>=2),ab=d.filter(z=>z.vor&&z.v-z.vor.v<=-2),vord=d.filter(z=>z.vor).map(z=>z.vor.d);
+ const wenig=d.filter(z=>z.v!==null&&z.v<=5&&z.war+z.wird<=.5*sum(d,q=>q.war+q.wird)/BE.length),auf=d.filter(z=>z.vor&&z.v-z.vor.v>=2),ab=d.filter(z=>z.vor&&z.v-z.vor.v<=-2),vord=d.filter(z=>z.vor).map(z=>z.vor.d);
  return h`<div class="kopf rb-ko"><h2>Areas of life</h2><p class="mut">How satisfied are you right now, from 0 to 10? Once a month is enough. Next to it you see how much time the area got and how much it will get.</p></div>
  ${da?h`<div class="rb-bt" role="table" aria-label="Satisfaction and hours per area"><div role="row"><span role="columnheader">Area</span><span role="columnheader">Satisfaction</span><span role="columnheader">Last 30 days, ${zeit()?'tracked':'estimated'}</span><span role="columnheader">Next 30 days, planned</span></div>
  ${d.map(z=>h`<div role="row" style="${P.col(z.b)};--k:${P.chart.color(z.b)}"><span role="rowheader" class="rb-bn1">${AREA[z.b]}</span><span role="cell" data-l="Satisfaction">${z.v===null?h`<i class="mut">no value yet</i>`:h`${P.chart.meter(z.v*10,{color:P.chart.color(z.b),pace:z.vor?z.vor.v*10:null,name:AREA[z.b]})}<em><b>${z.v}</b>${z.vor?h`${z.v===z.vor.v?'':' '+vz(z.v-z.vor.v)}<span class="rb-nd"> ${z.v===z.vor.v?'as on':'since'} ${fDk(z.vor.d)}</span>`:''}</em>`}</span>

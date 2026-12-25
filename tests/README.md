@@ -29,16 +29,23 @@ Only errors and a summary are shown. The exit code is 1 as soon as something fai
 |---|---|
 | `views.js`, `clicks.js` | every view without a message and without sideways overflow, real clicks and taps |
 | `input.js` | quick entry and search in English and German: every line of a group must mean the same |
+| `areas.js` | own areas: adding, names, colors, order, moving goals, undo, symbols, two devices, untrusted records, and one to twelve areas in every view, on the battlefield and in the lenses |
 | `map.js`, `frame.js` | battlefield and the shared frame of the lenses |
 | `faults.js`, `resources.js`, `targeting.js`, `lattice.js`, `chronicle.js` | the five lenses, with small plans whose result was worked out by hand |
 | `motion.js` | shaking, tilting, vibration: the detector with invented sensor values (walking, stairs, driving, putting down must not trigger), places, hint, result card, the numbers behind the shakes worked out by hand, every view with a rich, a tiny and an empty plan, face down |
 | `lens-motion.js` | the lenses in the hand: what a shake calculates, worked out by hand, that it never changes the plan, sheet, tilt, the version without motion, labels, frame time |
+| `forecast.js` | forecast that learns and enemies on the battlefield: hand-made plans with a known result |
+| `board.js` | Mission Board: hologram, dragging, priorities in the whole app, trial and its numbers, omens, Logos, keyboard, phone |
+| `signs.js` | the falling signs: drawings, names, the counts in `docs/signs.md`, the key |
+| `rain.js` | the arcane rain: single signs, breaking at edges, pixels over what is highlighted, the transport to the points of a card, the same state gives the same card, frame time |
+| `tarot.js` | the 22 cards as dots: names, spacing, what the first 700 dots show, size and speed, the origin in `docs/signs.md` |
 | `maths.js`, `resources-maths.js` | calculations without a browser |
-| `look.js` | three looks: width, contrast, motion |
+| `look.js` | four looks: width, contrast, motion, the look the app starts with |
+| `ultra.js` | the buildings of Ultra arcane rain: one per view and lens, turning with the map and the board, waves, still without motion, phone, frame time |
 | `ai.js`, `ai-plan.js`, `mod-ai.js`, `evaluation.js` | providers, checking of proposals, chat, evaluation |
 | `subscription.js` | Claude subscription through Claude Code: the page “Connection” in all states, chat, errors. The connection itself is checked by `desktop/tests/claude.js` |
 | `sync.js`, `devices.js`, `offline.js` | GitHub, second device, installation, new versions |
-| `recovery.js` | no signal while saving, open windows, old backups, full storage, a broken `plan.json` |
+| `recovery.js` | no signal while saving, open windows, old backups, full storage, a broken `plan.json`, files from somebody else |
 | `shell.js` | `js/shell.js`: nothing changes in the browser, and with a simulated program everything is missing that makes sense only in a browser |
 | `start.js`, `phone.js` | first start, use on the phone |
 | `polish.js` | the phone version: app bar and bar below, filter, sheets, gestures, quick entry, table, board, form, then every view at 360 and 412 px, with an empty plan, with letters twice as large and sideways |

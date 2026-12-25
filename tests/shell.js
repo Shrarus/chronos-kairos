@@ -54,13 +54,13 @@ T.teile({
   },
 
   neu: async () => {
-    let da = 'v2.2.0', fragen = 0;
+    let da = 'v2.3.0', fragen = 0;
     const netz = (r, u) => { if (u.href !== NEU) return r.abort(); fragen++; return r.fulfill({status: 200, headers: {'access-control-allow-origin': '*'}, contentType: 'application/json', body: JSON.stringify({tag_name: da})}); };
     const t = await huelle({art: 'android', system: 'android', fassung: '2.1.0'}, {netz});
     const zeile = () => t.p.evaluate(() => document.querySelector('.gr-neu')?.innerText.replace(/\s+/g, ' ').trim() || '');
     ok('not right at the start', fragen === 0);
     await t.p.clock.fastForward(16000); await t.p.waitForTimeout(300);
-    ok('one line', fragen === 1 && (await zeile()).startsWith('Version 2.2.0 is available'), [fragen, await zeile()]);
+    ok('one line', fragen === 1 && (await zeile()).startsWith('Version 2.3.0 is available'), [fragen, await zeile()]);
     await t.p.click('[data-act="pr.weg"]');
     await t.p.clock.fastForward(5 * 36e5); await t.p.waitForTimeout(200);
     ok('no second request on the same day, note stays away', fragen === 1 && await zeile() === '', [fragen, await zeile()]);

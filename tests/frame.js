@@ -58,13 +58,13 @@ T.teile({
       await p.click(`.mal[data-linse="${id}"]`);
       await p.clock.runFor(1300);
       const looks = [];
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 4; i++) {
         await p.click('#lk');
         await p.clock.runFor(200);
-        looks.push(await p.evaluate(() => Look.id));
+        looks.push(await p.evaluate(() => (Look.ultra ? 'ultra' : Look.id)));
         ok(id+' after a change of look', (await offen(p)) === id, looks);
       }
-      ok(id+': three looks in a circle', new Set(looks).size === 3 && looks[2] === 'arkan', looks);
+      ok(id+': four looks in a circle', new Set(looks).size === 4 && looks[3] === 'arkan', looks);
       for (const d of [7, 28, 84, 1820, 364]) {
         await p.click(`.spans [data-days="${d}"]`);
         await p.clock.runFor(150);

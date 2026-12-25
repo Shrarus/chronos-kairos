@@ -12,16 +12,16 @@ const extra=()=>{const f=P.aktiv(P.FILTER).map(z=>z.test);return x=>f.every(t=>t
 function filter(parkAll,y=S.y){
  vis=new Set();const q=S.q.trim().toLowerCase(),ex=extra();
  const go=(x,up)=>{const t=up||hit(x,q);let c=false;for(const k of kids(x.id))c=go(k,t)||c;const ok=c||(t&&inY(x,y)&&(parkAll||S.p||!parked(x))&&ex(x));if(ok)vis.add(x.id);return ok};
- for(const g of kids(''))if(!S.a||g.b===S.a)go(g,false)}
+ for(const g of kids(''))if(!S.a||area(g)===S.a)go(g,false)}
 /* For modules: does the filter let this entry through? */
 P.passt=(x,o={})=>{const q=S.q.trim().toLowerCase();return(!S.a||area(x)===S.a)&&inY(x)&&(o.park||S.p||!parked(x))&&(!q||[x,...anc(x)].some(y=>hit(y,q)))&&extra()(x)};
 const goals=()=>kids('').filter(g=>vis.has(g.id)),vk=x=>kids(x.id).filter(k=>vis.has(k.id));
 const nothing=()=>P.empty(!P.loaded?'Loading your plan.':P.items().length?'No entry matches your search and filters.':'No goals yet. Create the first one and your plan will grow here.',P.loaded&&!P.items().length&&P.rw?h`<button type="button" class="b pri" data-act="erstes">Create your first goal</button>`:'');
 const tog=(x,has)=>h`<button class="tg${has?'':' no'}" data-tg="${x.id}" data-k="tg${x.id}" aria-expanded="${!!S.open[x.id]}" aria-label="Expand ${x.t}"></button>`;
-const jeBereich=(g,f)=>Object.keys(AREA).map(k=>{const l=g.filter(x=>area(x)===k);return l.length?h`<div class="area cond" style="--c:var(--${k})">${AREA[k]}</div>${l.map(f)}`:''});
+const jeBereich=(g,f)=>Object.keys(AREA).map(k=>{const l=g.filter(x=>area(x)===k);return l.length?h`<div class="area cond" style="--c:var(--${k})">${P.bzeichen?.(k,22,true)}${AREA[k]}</div>${l.map(f)}`:''});
 
 /* ==================== Features of the basic views ==================== */
-P.nav('schlachtfeld','Battlefield');P.nav('heute','Today');P.nav('plan','Plan');P.nav('minmax','Min-Max');P.nav('strategie','Forecast');P.nav('messen','Measure');P.nav('rueck','Review');
+P.nav('schlachtfeld','Battlefield');P.nav('missionen','Mission Board');P.nav('heute','Today');P.nav('plan','Plan');P.nav('minmax','Min-Max');P.nav('strategie','Forecast');P.nav('messen','Measure');P.nav('rueck','Review');
 view({id:'schlachtfeld',gr:'schlachtfeld',name:'Battlefield',html:()=>''});
 P.group('messen','Measure','Set, check off and follow daily, weekly and monthly targets.');
 P.group('heute','Day and week','Plan days and weeks, match them with your hours, leave nothing behind.');
@@ -173,11 +173,13 @@ const F=['t','p','b','s','e','st','h','c','n'];let edId=null,xf=[],edAlt={};
 const sektionen=x=>{const m=new Map();for(const f of Object.values(FELD))if((!f.fn||on(f.fn))&&!f.versteckt&&(!f.nur||f.nur(x)))m.set(f.sec,[...(m.get(f.sec)||[]),f]);return m};
 /* Up to six actions are visible, more than that fold together */
 const aktBox=x=>{const l=P.aktionen(x),b=h`<div class="row">${l.map(a=>h`<button type="button" class="b klein" data-act="aktion" data-id="${x.id}" data-w="${a.id}">${a.name}</button>`)}</div>`;return l.length>6?h`<details class="sek" data-auf="ed-akt"${P.auf('ed-akt')}><summary>Actions <span class="mut">${l.length}</span></summary>${b}</details>`:l.length?b:''};
+/* The area picker of the form, with what other modules add at its end (js/areas.js: a new area) */
+const bereichWahl=b=>set($('#e-b'),h`${P.bOpt(b)}${P.slots('bereich-wahl')}`);
 function openEd(id,pid='',vals){
  const x=id&&it(id);if(id&&!x)return;edId=id||null;const bad=new Set(x?[x.id,...desc(x).map(d=>d.id)]:[]);
  set($('#e-p'),h`<option value="">Nothing, it is a goal</option>${kids('').flatMap(g=>[g,...kids(g.id)]).filter(o=>!bad.has(o.id)).map(o=>h`<option value="${o.id}">${o.p?'\u2003':''}${o.t}</option>`)}`);
- const v=vals?{t:'',p:pid,b:S.a||'leben',s:'',e:'',st:'offen',h:'',c:'',n:'',...vals}:x?{...x,h:x.h||'',c:x.c||''}:{t:'',p:pid,b:S.a||'leben',s:'',e:'',st:'offen',h:'',c:'',n:''};
- for(const f of F)$('#e-'+f).value=v[f]??'';if(!$('#e-b').value)$('#e-b').value='leben';
+ const v=vals?{t:'',p:pid,b:S.a||P.auffang(),s:'',e:'',st:'offen',h:'',c:'',n:'',...vals}:x?{...x,h:x.h||'',c:x.c||''}:{t:'',p:pid,b:S.a||P.auffang(),s:'',e:'',st:'offen',h:'',c:'',n:''};
+ bereichWahl(v.b);for(const f of F)$('#e-'+f).value=v[f]??'';if(!$('#e-b').value)$('#e-b').value=P.auffang();
  const y=x||{id:'',p:pid,...v};xf=[];
  set($('#e-mehr'),[...sektionen(y)].map(([sec,l])=>{xf.push(...l);const n=l.filter(f=>y[f.id]).length;return h`<details class="sek" data-auf="ed-${sec}"${P.auf('ed-'+sec)}><summary>${sec}${n?h` <span class="mut">${n} filled in</span>`:''}</summary><div class="gitter">${l.map(f=>input(f,y[f.id],{id:'x-'+f.id,dis:!P.rw}))}</div></details>`}));
  for(const w of $$('#e-mehr .ids'))w.dataset.ohne=x?[x.id,...anc(x).map(a=>a.id),...desc(x).map(a=>a.id)].join(' '):'';
@@ -250,14 +252,14 @@ function readImp(){
   if(g('Start')!=null){p.s=dt(g('Start'),n);if(p.s===null)return}if(g('Deadline')!=null){p.e=dt(g('Deadline'),n);if(p.e===null)return}
   if(g('Status')){p.st=wahl(ST,g('Status'));if(!p.st){err.push(`Row ${n}: unknown status “${g('Status')}”`);return}}if(g('Hours')!=null)p.h=raw(g('Hours'));if(g('Cost')!=null)p.c=raw(g('Cost'));if(g('Note')!=null)p.n=g('Note').trim();
   for(const f of fs){const w=g(f.xl);if(w==null)continue;const v=w.trim();if(!v){p[f.id]='';continue}const z=f.type==='num'||f.type==='range'?raw(v):f.type==='date'?dt(v,n):f.type==='wahl'?wahl(optOf(f),v):f.type==='bool'?+/^(yes|ja|x|1|true|wahr)$/i.test(v):v;if(z===null)return;if(z===undefined){err.push(`Row ${n}: “${v}” does not fit ${f.xl}`);return}p[f.id]=rein(f,z)}
-  const b=wahl(AREA,g('Area')||'');if(!(p.p??o?.p)){p.b=b||o?.b||'leben'}
+  const b=wahl(AREA,g('Area')||'');if(!(p.p??o?.p)){p.b=b||o?.b||P.auffang()}
   if(o){const z=P.norm(id,{...o,...p});if(JSON.stringify(z)!==JSON.stringify(o)){ch++;ops.push([id,z])}}else{id=id||P.uid()+i;nw++;ops.push([id,P.norm(id,{...p,q:'eigen',ord:ord+=10})])}});
  const up=Object.fromEntries(ops),PA=i=>(up[i]||it(i))?.p;for(const[id]of ops){let y=PA(id),c=0;while(y&&c++<9){if(y===id)c=99;y=PA(y)}if(c>2){err.push(`“${up[id].t}”: ${c>9?'belongs to itself':'more than three levels'}`)}}
  return{ops,err,nw,ch}}
 const E=s=>s.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');
 const fold=s=>{const o=[];let c='',n=0;for(const ch of s){const b=new TextEncoder().encode(ch).length;if(n+b>73){o.push(c);c=' ';n=1}c+=ch;n+=b}o.push(c);return o.join('\r\n')};
 function ics(){const l=P.open().filter(x=>x.e>=today()),st=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
- return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ChronOS Kairos//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:ChronOS Kairos',...l.flatMap(x=>['BEGIN:VEVENT','UID:'+x.id+'@planer','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+x.e.replace(/-/g,''),'DTEND;VALUE=DATE:'+P.addD(x.e,1).replace(/-/g,''),'SUMMARY:'+E(x.t),'DESCRIPTION:'+E(root(x).t+(x.n?'\n'+x.n:'')),'TRANSP:TRANSPARENT',...P.hooks('ics').flatMap(f=>f(x)||[]),'END:VEVENT']),...P.hooks('ics-ende').flatMap(f=>f(st)||[]),'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'}
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ChronOS Kairos//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:ChronOS Kairos',...l.flatMap(x=>['BEGIN:VEVENT','UID:'+P.idText(x.id)+'@planer','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+x.e.replace(/-/g,''),'DTEND;VALUE=DATE:'+P.addD(x.e,1).replace(/-/g,''),'SUMMARY:'+E(x.t),'DESCRIPTION:'+E(root(x).t+(x.n?'\n'+x.n:'')),'TRANSP:TRANSPARENT',...P.hooks('ics').flatMap(f=>f(x)||[]),'END:VEVENT']),...P.hooks('ics-ende').flatMap(f=>f(st)||[]),'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'}
 P.ics={E,fold,datei:ics};
 let imp=null;const X={
  tsv(){navigator.clipboard.writeText(rows().map(r=>r.map(c=>quote(c,'\t')).join('\t')).join('\n')).then(()=>toast('Copied. Paste it into cell A1 in Excel.'),()=>toast('The browser refused to copy.'))},
@@ -321,12 +323,15 @@ P.restore=(d,was)=>{
  if(d.cap!==P.cap)P.setCap(d.cap);if(!ops.length)return 0;save(ops,was,{raw:true,zeit:true});return ops.length};
 
 /* ==================== Start ==================== */
+/* Filled again when areas are added, renamed or removed. A filter on an area that is gone is dropped, but only when the plan is there: before that nobody knows the own areas. */
+const bereichFilter=()=>{if(P.loaded&&S.a&&!Object.hasOwn(AREA,S.a)){S.a='';keep()}const e=$('#fa');set(e,h`<option value="">All areas</option>${Object.entries(AREA).map(([k,t])=>h`<option value="${k}">${t}</option>`)}`);e.value=S.a};
+P.hook('bereiche','',bereichFilter);
 P.start=()=>{
  const hv=location.hash.slice(1);
- set($('#fa'),h`<option value="">All areas</option>${Object.entries(AREA).map(([k,t])=>h`<option value="${k}">${t}</option>`)}`);set($('#e-b'),Object.entries(AREA).map(([k,t])=>h`<option value="${k}">${t}</option>`));
+ bereichWahl();bereichFilter();
 set($('#e-st'),Object.entries(ST).map(([k,t])=>h`<option value="${k}">${t}</option>`));
  $('#q').value=S.q;$('#fa').value=S.a;$('#fp').checked=S.p;
- P.rw=true;$('#new').disabled=false;P.take(Store.data);
+ P.rw=true;$('#new').disabled=false;P.take(Store.data);bereichFilter();
  if(gueltig(hv))S.v=hv;else if(!gueltig(S.v)||!on('startseite'))S.v='schlachtfeld';
  Store.sub(d=>{if(d){P.take(d);later()}status()});P.emit('start');draw();
  if(Store.cred)Store.sync();else if(!P.items().length&&!P.mod.geraete.wartet&&hv!=='neu')(P.mod.start?.los||P.speicher)();
