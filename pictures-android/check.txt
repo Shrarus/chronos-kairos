@@ -1,0 +1,451 @@
+
+##### Attempt 1: Android API 36 -gpu lavapipe
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 456 ms
+
+== Start
+Note  Android  [16 / API 36, userdebug]
+Note  WebView  [Current WebView package (name, version): (com.google.android.webview, 133.0.6943.137)]
+Note  User  [RUNNING_UNLOCKED]
+Note  App  [versionCode=2020099 minSdk=26 targetSdk=37 versionName=2.2.0]
+ok    only the six intended permissions  [["android.permission.POST_NOTIFICATIONS","android.permission.RECEIVE_BOOT_COMPLETED","android.permission.INTERNET","android.permission.POST_PROMOTED_NOTIFICATIONS","android.permission.VIBRATE","android.permission.USE_BIOMETRIC"]]
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.shrarus.kairos/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.shrarus.kairos/.MainActivity
+TotalTime: 5215
+WaitTime: 5218
+Complete
+ok    the page runs in the app  [{"programm":"android 2.2.0","chrome":"Chrome/133.0.6943.137","fenster":[412,842,2.625],"sicher":true,"bruecke":"object"}]
+ok    the page knows that a finger points here  [{"webview":"coarse coarse -","finger":5,"grob":true,"schuetteln":true}]
+Note  Input devices  [Device 14: AT Translated Set 2 keyboard Sources: KEYBOARD Device 13: Power Button Sources: KEYBOARD Device 12: virtio_input_multi_touch_1 Sources: KEYBOARD | TOUCHSCREEN | STYLUS Device 10: virtio_input_multi_touch_3 Sources: KEYBOARD | TOUCHSCREEN | STYLUS Device 8: virtio_input_multi_touch_5 Sources: KEYBOARD | TOUCHSCREEN | STYLUS Device 7: virtio_input_multi_touch_6 Sources: KEYBOARD | TOUCHSCREEN | STYLUS Device 6: virtio_input_multi_touch_7 Sources: KEYBOARD | TOUCHSCREEN | STYLUS Device -1: Virtual Sources: KEYBOARD | DPAD Device 2: virtio_input_multi_touch_11 Sources: KEYBOARD | TOUCHSCREEN | STYLUS Device 5: virtio_input_multi_touch_8 Sources: KEYBOARD | TOUCHSCREEN | STYLUS Device 4: virtio_input_multi_touch_9 Sources: KEYBOARD | TOUCHSCREEN | STYLUS Device 11: virtio_input_multi_touch_2 Sources: KEYBOARD | TOUCHSCREEN | STYLUS Device 9: virtio_input_multi_touch_4 Sources: KEY]
+ok    the first start asks what to begin with  [57 ms after loading]
+      22 s
+
+== Map
+ok    the map is drawn  [{"punkte":1692,"breite":824,"hoehe":1376}]
+      8 s
+
+== Edges and rotation
+ok    nothing sticks out at the sides  [{"rand":[0,0,0,0],"fenster":[412,842],"ueber":0}]
+ok    the frame keeps the distance, the page does not notice  [{"rand":[0,0,0,0],"fenster":[412,842],"ueber":0,"schirm":2400,"hoch":2210.25,"webview":133}]
+ok    landscape  [{"rand":[0,0,0,0],"fenster":[866,364],"ueber":0}]
+ok    the same page after rotating
+ok    back to portrait
+      9 s
+
+== Keyboard
+ok    there is a text field
+ok    the page makes room for the keyboard, the field stays visible  [{"vor":842,"hoehe":530,"feld":377.702392578125,"art":"input","wie":"by itself"}]
+ok    a tap into the field keeps it
+ok    Back closes the keyboard first  [2419 ms]
+ok    the window stays open
+ok    then the window
+      24 s
+
+== Save a backup
+ok    the file is there and complete  [{"datei":"/sdcard/Download/chronos-kairos-backup-2026-12-25.json","characters":382}]
+      11 s
+
+== Restart
+ok    the plan is still there after the restart
+ok    also what was added one second before the end
+ok    also what was added right before leaving
+      31 s
+
+== Android ends the app in the background
+ok    the process is gone  [["5999",""]]
+ok    the same view as before  [heute]
+ok    the plan is there
+      9 s
+
+== Back button
+ok    closes the open entry
+ok    goes to the previous view  [heute]
+ok    finally leaves the app, which stays open  [com.google.android.apps.nexuslauncher]
+      12 s
+
+== Links and other sites
+ok    without a tap the page leads nowhere  [io.github.shrarus.kairos]
+ok    other sites never get into our own window
+ok    only our own files  [[200,404,404,404,"no","no"]]
+ok    file: opens nothing  [io.github.shrarus.kairos]
+ok    intent: opens nothing  [io.github.shrarus.kairos]
+ok    content: opens nothing  [io.github.shrarus.kairos]
+ok    a link opens another app  [com.android.chrome]
+ok    Kairos is still where it was
+      26 s
+
+== AI model on the phone
+ok    127.0.0.1 works without encryption  [here]
+ok    localhost too  [here]
+ok    other computers do not
+      0 s
+
+== Shortcuts and pairing link
+ok    four shortcuts  [["ShortcutInfo {id=subscriptions","ShortcutInfo {id=shorts","ShortcutInfo {id=search","ShortcutInfo {id=voice_static_shortcut","ShortcutInfo {id=text_static_shortcut","ShortcutInfo {id=manifest","ShortcutInfo {id=schlachtfeld","ShortcutInfo {id=heute","ShortcutInfo {id=neu","ShortcutInfo {id=ki","ShortcutInfo {id=manifest_compose_shortcut","ShortcutInfo {id=dialer","ShortcutInfo {id=launcher_shortcut_scan","ShortcutInfo {id=launcher_shortcut_upload","ShortcutInfo {id=launcher_shortcut_search","ShortcutInfo {id=manifest_work","ShortcutInfo {id=manifest_home","ShortcutInfo {id=shortcut","Shortcu]
+ok    AI
+ok    Today
+ok    New entry
+ok    Unknown values do nothing
+ok    the pairing link asks for the code
+      13 s
+
+== Notification
+ok    the page knows about the permission  [granted]
+ok    the notification is in the status bar
+      11 s
+
+== Widget on the home screen
+Note  What this phone offers  [vollbild stille sperre planen tafel lauf getan teilziel kurz rand zurueck lage spueren vorlesen sprich kalender anheften kachel]
+ok    the clock can be set for the check
+ok    the home screen is asked  [{"an":true}]
+ok    the process is gone
+ok    the steps of today are in the widget  [["Today","0 of 2 done","Widget probe","1 h","Second probe","30 min","Tomorrow","1 step, 1.5 h","Third probe","1.5 h","Phone","Messages","Chrome","Kairos"]]
+ok    below it the next day, only to read  [["Today","0 of 2 done","Widget probe","1 h","Second probe","30 min","Tomorrow","1 step, 1.5 h","Third probe","1.5 h","Phone","Messages","Chrome","Kairos"]]
+ok    a tap ticks it off at once, without the app
+ok    then it is in the plan, under its name  [{"st":"fertig","d":"2026-12-25","l":"Ticked on the home screen"}]
+ok    and can be taken back
+ok    the widget follows
+      48 s
+
+== Reminder while the app is closed
+ok    the process is gone
+ok    an alarm is set
+ok    nothing before the time
+ok    also after an update of the app
+ok    the clock moves on
+ok    the reminder comes
+ok    its contents do not belong on the lock screen  [["    NotificationRecord(0x05a4681c: pkg=io.github.shrarus.kairos user=UserHandle{0} id=1 tag=plan|e-my2xuuidnk83x|2026-12-25|12:40 importance=3 key=0|io.github.shrarus.kairos|1|plan|e-my2xuuidnk83x|2026-12-25|12:40|10216: Notification(channel=erinnerungen shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=AUTO_CANCEL color=0xffb57aff category=reminder actions=3 vis=PRIVATE publicVersion=Notification(channel=erinnerungen shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0xffb57aff vis=PRIVATE)))","      uid=10216 userId=0"]]
+ok    Done is right on it
+ok    then it is gone
+ok    and the step is done
+      27 s
+
+== Running timer
+ok    runs in the notifications  [    NotificationRecord(0x0a4f0b94: pkg=io.github.shrarus.kairos user=UserHandle{0} id=1 tag=lauf importance=2 key=0|io.github.shrarus.kairos|1|lauf|10216: Notification(channel=lauf shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE color=0xffb57aff category=stopwatch actions=3 vis=PRIVATE publicVersion=Notification(channel=lauf shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONLY_ALERT_ONCE color=0xffb57aff vis=PRIVATE)))]
+Note  Live update  [not promoted]
+ok    the process is gone
+ok    it stays without the app
+ok    Pause, Stop and Done are right on it  [["Pause","Stop","Done"]]
+Note  Stop  [Broadcast completed: result=0]
+ok    Stop ends it, still without the app window
+ok    and the plan knows
+      20 s
+
+== Text from other apps
+ok    a shared text lands in the entry, as text  [Shared <b>text</b> with javascript:alert(1)]
+ok    nothing is saved yet
+ok    selected text too  [Selected words]
+ok    also if the app was closed  [Shared into a closed app]
+ok    other apps cannot tick anything off
+Note  Broadcast from outside  [Broadcast completed: result=0]
+      25 s
+
+== Tile
+ok    while the timer runs the tile stops it  [com.google.android.apps.nexuslauncher]
+ok    the plan knows
+ok    the tile opens the entry  [io.github.shrarus.kairos]
+      26 s
+
+== Shake
+ok    the map listens to a shake
+ok    the WebView hands over the sensor
+ok    a shake is recognized  [[[1,"sensor"]]]
+      4 s
+
+== Midnight, time zone, long names, large text
+ok    the process is gone
+ok    in another time zone the reminder keeps its time of day  [["2026-12-26 18:00","2026-12-26 18:00","Asia/Tokyo",""]]
+ok    before midnight it is the step of tomorrow
+ok    the clock moves on
+Note  Not yet at midnight, the alarm may take  [10m0s0ms]
+ok    after midnight it is the step of today, without the app  [["Today","1 of 2 done","Widget probe","1 h","Second probe","12:40","Tomorrow","2 steps, 2.5 h","A very long name that no widget and no notification can show in full and on and on and on and on and on and on and on a…","18:00","Third probe","1.5 h","Phone","Messages","Chrome","Kairos"]]
+ok    a long name takes one line
+ok    a second widget stands next to it
+Note  Text twice as large, sticks out of the page by  [0]
+ok    the page knows how large the letters are  [2]
+ok    with text twice as large the names of the lenses keep apart and the dates fit their line  [{"luft":25.2,"zuHoch":-15,"namen":5}]
+ok    the widget still shows steps with text twice as large  [["Today","0 of 3 done","A very long name that no widget and no notification can show in full and on and on and on and on and on and on and on a…","18:00 · 1 h","Third probe","1.5 h","Widget probe","1 h · 1 day late","New step","Phone","Messages","Chrome","Kairos"]]
+      162 s
+
+== App lock
+ok    without a screen lock nobody is locked out  [{"an":false,"warum":"ohne"}]
+ok    turned on after the code  [{"sperre":true,"gesichert":true,"widgets":2}]
+ok    widgets show no names any more  [["Today","0 of 3 done","Titles are hidden while the app lock is on.","New step","Phone","Messages","Chrome","Kairos"]]
+ok    a locked app shows nothing of the plan  [["Kairos is locked","Unlock"]]
+ok    the code opens it
+ok    off again  [{"sperre":false,"gesichert":true,"widgets":2}]
+      55 s
+
+== Main views with an invented plan
+ok    schlachtfeld: nothing sticks out  [0]
+ok    schlachtfeld: every text is painted  [{"zahl":0,"weg":[]}]
+ok    heute: nothing sticks out  [0]
+ok    heute: every text is painted  [{"zahl":18,"weg":[]}]
+ok    woche: nothing sticks out  [0]
+ok    woche: every text is painted  [{"zahl":15,"weg":[]}]
+ok    auslastung: nothing sticks out  [0]
+ok    auslastung: every text is painted  [{"zahl":41,"weg":[]}]
+ok    monate: nothing sticks out  [0]
+ok    monate: every text is painted  [{"zahl":19,"weg":[]}]
+ok    ki: nothing sticks out  [0]
+ok    ki: every text is painted  [{"zahl":13,"weg":[]}]
+ok    funktionen: nothing sticks out  [0]
+ok    funktionen: every text is painted  [{"zahl":20,"weg":[]}]
+ok    Back closes the lens
+Note  Look nacht  [three frames after 256 ms]
+Note  Look stadt  [three frames after 225 ms]
+      41 s
+
+== Cold start
+ok    the app says when its view stands  [[[3362,3362],[3506,3506],[3909,3909],[3427,3427]]]
+Note  First picture and finished view in ms, four cold starts on this machine  [3362 / 3362, 3506 / 3506, 3909 / 3909, 3427 / 3427]
+ok    no white flash  [[0.05,0,0,0,0,0,0,0]]
+      41 s
+
+== Load a backup into an empty app
+ok    the app is empty
+ok    the plan is back
+      19 s
+
+== At the end
+ok    no errors in the console since the last start  [[]]
+ok    no crash  [[]]
+      0 s
+
+118 good, 0 bad
+
+Latest images: 37.0 37.2
+##### Extra: Android API 37.0 -gpu lavapipe
+Android's services: '3696 RUNNING_UNLOCKED ', now ''
+Android's services: '5730 RUNNING_UNLOCKED ', now '7850 BOOTING '
+Android's services: '9754 RUNNING_UNLOCKED ', now '11827 BOOTING '
+Android's services: '11827 RUNNING_UNLOCKED ', now ''
+Android's services: '15621 RUNNING_UNLOCKED ', now ''
+Android's services: '19756 RUNNING_UNLOCKED ', now '21603 BOOTING '
+Last answer of Android's services: ''
+Android's services do not come up
+::warning::Not everything passed with Android API 37.0 (result 3), see the log
+##### Extra: Android API 37.0 -gpu lavapipe -feature GLDirectMem,HasSharedSlotsHostMemoryAllocator
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 1053 ms
+
+== Start
+Note  Android  [17 / API 37, userdebug]
+Note  WebView  [Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)]
+Note  User  [RUNNING_UNLOCKED]
+Note  App  [versionCode=2020099 minSdk=26 targetSdk=37 versionName=2.2.0]
+ok    only the six intended permissions  [["android.permission.POST_NOTIFICATIONS","android.permission.RECEIVE_BOOT_COMPLETED","android.permission.INTERNET","android.permission.POST_PROMOTED_NOTIFICATIONS","android.permission.VIBRATE","android.permission.USE_BIOMETRIC"]]
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=io.github.shrarus.kairos/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.shrarus.kairos/.MainActivity
+TotalTime: 5812
+WaitTime: 5834
+Complete
+ok    the page runs in the app  [{"programm":"android 2.2.0","chrome":"Chrome/145.0.0.0","fenster":[411,866,2.625],"sicher":true,"bruecke":"object"}]
+ok    the page knows that a finger points here  [{"webview":"- - -","finger":5,"grob":true,"schuetteln":true}]
+Note  Input devices  [Device 3: AT Translated Set 2 keyboard Sources: KEYBOARD Device 2: Power Button Sources: KEYBOARD Device -1: Virtual Sources: KEYBOARD | DPAD]
+ok    the first start asks what to begin with  [9 ms after loading]
+      20 s
+
+== Map
+ok    the map is drawn  [{"punkte":1683,"breite":822,"hoehe":1424}]
+      5 s
+
+== Edges and rotation
+ok    nothing sticks out at the sides  [{"rand":[0,0,0,0],"fenster":[411,866],"ueber":0}]
+ok    the frame keeps the distance, the page does not notice  [{"rand":[0,0,0,0],"fenster":[411,866],"ueber":0,"schirm":2400,"hoch":2273.25,"webview":145}]
+ok    landscape  [{"rand":[0,0,0,0],"fenster":[914,363],"ueber":0}]
+ok    the same page after rotating
+ok    back to portrait
+      6 s
+
+== Keyboard
+ok    there is a text field
+ok    the page makes room for the keyboard, the field stays visible  [{"vor":866,"hoehe":554,"feld":401.702392578125,"art":"input","wie":"by itself"}]
+ok    a tap into the field keeps it
+ok    Back closes the keyboard first  [948 ms]
+ok    the window stays open
+ok    then the window
+      19 s
+
+== Save a backup
+ok    the file is there and complete  [{"datei":"/sdcard/Download/chronos-kairos-backup-2026-12-25.json","characters":382}]
+      10 s
+
+== Restart
+ok    the plan is still there after the restart
+ok    also what was added one second before the end
+ok    also what was added right before leaving
+      30 s
+
+== Android ends the app in the background
+ok    the process is gone  [["5683",""]]
+ok    the same view as before  [heute]
+ok    the plan is there
+      9 s
+
+== Back button
+ok    closes the open entry
+ok    goes to the previous view  [heute]
+ok    finally leaves the app, which stays open  [com.google.android.apps.nexuslauncher]
+      12 s
+
+== Links and other sites
+ok    without a tap the page leads nowhere  [io.github.shrarus.kairos]
+ok    other sites never get into our own window
+ok    only our own files  [[200,404,404,404,"no","no"]]
+ok    file: opens nothing  [io.github.shrarus.kairos]
+ok    intent: opens nothing  [io.github.shrarus.kairos]
+ok    content: opens nothing  [io.github.shrarus.kairos]
+ok    a link opens another app  [com.android.chrome]
+ok    Kairos is still where it was
+      28 s
+
+== AI model on the phone
+ok    127.0.0.1 works without encryption  [here]
+ok    localhost too  [here]
+ok    other computers do not
+      0 s
+
+== Shortcuts and pairing link
+ok    four shortcuts  [["ShortcutInfo {id=subscriptions","ShortcutInfo {id=shorts","ShortcutInfo {id=search","ShortcutInfo {id=voice_static_shortcut","ShortcutInfo {id=text_static_shortcut","ShortcutInfo {id=manifest","ShortcutInfo {id=schlachtfeld","ShortcutInfo {id=heute","ShortcutInfo {id=neu","ShortcutInfo {id=ki","ShortcutInfo {id=manifest_compose_shortcut","ShortcutInfo {id=dialer","ShortcutInfo {id=launcher_shortcut_scan","ShortcutInfo {id=launcher_shortcut_upload","ShortcutInfo {id=launcher_shortcut_search","ShortcutInfo {id=manifest_work","ShortcutInfo {id=manifest_home","ShortcutInfo {id=shortcut","Shortcu]
+ok    AI
+ok    Today
+ok    New entry
+ok    Unknown values do nothing
+ok    the pairing link asks for the code
+      13 s
+
+== Notification
+ok    the page knows about the permission  [granted]
+ok    the notification is in the status bar
+      9 s
+
+== Widget on the home screen
+Note  What this phone offers  [vollbild stille sperre planen tafel lauf getan teilziel kurz rand zurueck lage spueren vorlesen sprich kalender anheften kachel]
+ok    the clock can be set for the check
+ok    the home screen is asked  [{"an":true}]
+ok    the process is gone
+ok    the steps of today are in the widget  [["Today","0 of 2 done","Widget probe","1 h","Second probe","30 min","Tomorrow","1 step, 1.5 h","Third probe","1.5 h","Phone","Messages","Chrome","Kairos"]]
+ok    below it the next day, only to read  [["Today","0 of 2 done","Widget probe","1 h","Second probe","30 min","Tomorrow","1 step, 1.5 h","Third probe","1.5 h","Phone","Messages","Chrome","Kairos"]]
+ok    a tap ticks it off at once, without the app
+ok    then it is in the plan, under its name  [{"st":"fertig","d":"2026-12-25","l":"Ticked on the home screen"}]
+ok    and can be taken back
+ok    the widget follows
+      49 s
+
+== Reminder while the app is closed
+ok    the process is gone
+ok    an alarm is set
+ok    nothing before the time
+ok    also after an update of the app
+ok    the clock moves on
+ok    the reminder comes
+ok    its contents do not belong on the lock screen  [["    NotificationRecord(0x0d8ad339: pkg=io.github.shrarus.kairos user=UserHandle{0} id=1 tag=plan|e-my2xuuilx6hnl|2026-12-25|12:40 importance=3 key=0|io.github.shrarus.kairos|1|plan|e-my2xuuilx6hnl|2026-12-25|12:40|10234: Notification(channel=erinnerungen shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=AUTO_CANCEL color=0xffb57aff category=reminder actions=3 vis=PRIVATE publicVersion=Notification(channel=erinnerungen shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0xffb57aff vis=PRIVATE)))","      uid=10234 userId=0"]]
+ok    Done is right on it
+ok    then it is gone
+ok    and the step is done
+      28 s
+
+== Running timer
+ok    runs in the notifications  [    NotificationRecord(0x063b6d42: pkg=io.github.shrarus.kairos user=UserHandle{0} id=1 tag=lauf importance=2 key=0|io.github.shrarus.kairos|1|lauf|10234: Notification(channel=lauf shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|PROMOTED_ONGOING color=0xffb57aff category=stopwatch actions=3 vis=PRIVATE publicVersion=Notification(channel=lauf shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONLY_ALERT_ONCE color=0xffb57aff vis=PRIVATE)))]
+Note  Live update  [promoted]
+ok    the process is gone
+ok    it stays without the app
+ok    Pause, Stop and Done are right on it  [["Pause","Stop","Done"]]
+Note  Stop  [Broadcast completed: result=0]
+ok    Stop ends it, still without the app window
+ok    and the plan knows
+      21 s
+
+== Text from other apps
+ok    a shared text lands in the entry, as text  [Shared <b>text</b> with javascript:alert(1)]
+ok    nothing is saved yet
+ok    selected text too  [Selected words]
+ok    also if the app was closed  [Shared into a closed app]
+ok    other apps cannot tick anything off
+Note  Broadcast from outside  [Broadcast completed: result=0]
+      25 s
+
+== Tile
+ok    while the timer runs the tile stops it  [com.google.android.apps.nexuslauncher]
+ok    the plan knows
+ok    the tile opens the entry  [io.github.shrarus.kairos]
+      25 s
+
+== Shake
+ok    the map listens to a shake
+ok    the WebView hands over the sensor
+ok    a shake is recognized  [[[1,"sensor"]]]
+      4 s
+
+== Midnight, time zone, long names, large text
+ok    the process is gone
+ok    in another time zone the reminder keeps its time of day  [["2026-12-26 18:00","2026-12-26 18:00","Asia/Tokyo",""]]
+ok    before midnight it is the step of tomorrow
+ok    the clock moves on
+Note  Not yet at midnight, the alarm may take  [10m0s0ms]
+ok    after midnight it is the step of today, without the app  [["Today","1 of 2 done","Widget probe","1 h","Second probe","12:40","Tomorrow","2 steps, 2.5 h","A very long name that no widget and no notification can show in full and on and on and on and on and on and on and on a…","18:00","Third probe","1.5 h","Phone","Messages","Chrome","Kairos"]]
+ok    a long name takes one line
+ok    a second widget stands next to it
+Note  Text twice as large, sticks out of the page by  [0]
+ok    the page knows how large the letters are  [2]
+ok    with text twice as large the names of the lenses keep apart and the dates fit their line  [{"luft":25,"zuHoch":-15,"namen":5}]
+ok    the widget still shows steps with text twice as large  [["Today","0 of 3 done","A very long name that no widget and no notification can show in full and on and on and on and on and on and on and on a…","18:00 · 1 h","Third probe","1.5 h","Widget probe","1 h · 1 day late","New step","Phone","Messages","Chrome","Kairos"]]
+      164 s
+
+== App lock
+ok    without a screen lock nobody is locked out  [{"an":false,"warum":"ohne"}]
+ok    turned on after the code  [{"sperre":true,"gesichert":true,"widgets":2}]
+ok    widgets show no names any more  [["Today","0 of 3 done","Titles are hidden while the app lock is on.","New step","Phone","Messages","Chrome","Kairos"]]
+ok    a locked app shows nothing of the plan  [["Kairos is locked","Unlock"]]
+ok    the code opens it
+ok    off again  [{"sperre":false,"gesichert":true,"widgets":2}]
+      47 s
+
+== Main views with an invented plan
+ok    schlachtfeld: nothing sticks out  [0]
+ok    schlachtfeld: every text is painted  [{"zahl":0,"weg":[]}]
+ok    heute: nothing sticks out  [0]
+ok    heute: every text is painted  [{"zahl":19,"weg":[]}]
+ok    woche: nothing sticks out  [0]
+ok    woche: every text is painted  [{"zahl":15,"weg":[]}]
+ok    auslastung: nothing sticks out  [0]
+ok    auslastung: every text is painted  [{"zahl":41,"weg":[]}]
+ok    monate: nothing sticks out  [0]
+ok    monate: every text is painted  [{"zahl":21,"weg":[]}]
+ok    ki: nothing sticks out  [0]
+ok    ki: every text is painted  [{"zahl":14,"weg":[]}]
+ok    funktionen: nothing sticks out  [0]
+ok    funktionen: every text is painted  [{"zahl":20,"weg":[]}]
+ok    Back closes the lens
+Note  Look nacht  [three frames after 217 ms]
+Note  Look stadt  [three frames after 204 ms]
+      39 s
+
+== Cold start
+ok    the app says when its view stands  [[[3662,3662],[3825,3825],[3954,3954],[3714,3714]]]
+Note  First picture and finished view in ms, four cold starts on this machine  [3662 / 3662, 3825 / 3825, 3954 / 3954, 3714 / 3714]
+ok    no white flash  [[0,0,0,0,0,0,0,0]]
+      40 s
+
+== Load a backup into an empty app
+ok    the app is empty
+ok    the plan is back
+      20 s
+
+== At the end
+ok    no errors in the console since the last start  [[]]
+ok    no crash  [[]]
+      0 s
+
+118 good, 0 bad
