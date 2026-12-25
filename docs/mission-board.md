@@ -69,6 +69,8 @@ Every sign is a real alchemical sign, listed in [signs.md](signs.md). What it on
 | air | Weak ground | a step you are less than 50% sure of |
 | fixation | Date cannot move | the date is fixed |
 | precipitate, sublimation | Worse, better than before | in a trial |
+| crucible | Changed in this trial | what the trial does to this mission |
+| night | Parked | its hours and dates do not count |
 | gold, Sun | Holds | nothing speaks against it |
 
 ## The mathematics
