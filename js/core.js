@@ -59,6 +59,8 @@ const keep=()=>{if(Store.inProbe)return;try{(Store.cred&&!Store.cred.keep?sessio
 
 /* ==================== Data ==================== */
 const AREA={beruf:'Career',studium:'Degrees',sicht:'Visibility',geld:'Money',projekt:'My projects',leben:'Life'};
+/* The same areas as a list, in the order they are shown in. Both are live: whoever keeps a reference sees areas that are added later. Look.f.bereich has the same order. */
+const BEREICHE=Object.keys(AREA);
 const ST={offen:'Open',laeuft:'In progress',fertig:'Done',geparkt:'Parked'};
 /* Years for selection and timeline: from the first date, today at the latest, to the last one, at least four years ahead.
    Anything more than ten years back or fifteen ahead does not count, otherwise a typo such as 2087 would stretch every view.
@@ -337,7 +339,7 @@ const seg=(aktion,opts,v,name='')=>h`<div class="seg" role="group"${name?h` aria
 function dl(name,data){const u=URL.createObjectURL(new Blob([data],{type:/\.ics$/.test(name)?'text/calendar;charset=utf-8':'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 
 return{$,$$,esc,h,join,set,link,okUrl,num,clamp,sum,fN,fP,fE,fMin,fMin2,pl,MON,WT,WTL,p2,dim,iso,today,okD,D,addD,addM,diffD,wtag,montag,kw,fD,fDk,fDw,fMon,zr,uid,
- S,keep,AREA,ST,YRS,spanne,FELD,field,rein,norm,take,index,it,kids,par,anc,dep,root,area,desc,leaves,isLeaf,prog,parked,done,eff,late,items,steps,open,rest,rec,recs,
+ S,keep,AREA,BEREICHE,ST,YRS,spanne,FELD,field,rein,norm,take,index,it,kids,par,anc,dep,root,area,desc,leaves,isLeaf,prog,parked,done,eff,late,items,steps,open,rest,rec,recs,
  save,patch,put,doUndo,doRedo,neu,nextOrd,setCap,memo:memoF,
  GR,FN,group,fn,swi,on,opt,setFn,hook,hooks,emit,s,service,provide,NAV,VIEW,nav,view,views,badge,slot,slots,CMD,KEY,HINT,FILTER,COL,cmd,key,hint,filter,column,aktiv,aktion,aktionen,drop,fokus,
  act,chg,inp,sub,auf,later,onDraw,toast,schmal,grob,sheet,brk,input,read,form,ask,pick,col,dis,box,tit,badges,due,row,empty,stat,seg,dl,tt,mod:{},

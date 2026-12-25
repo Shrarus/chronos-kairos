@@ -6,12 +6,12 @@ import base64, hashlib, json, pathlib, re, sys
 
 R = pathlib.Path(__file__).resolve().parent.parent
 # The order matters: first the basics, then the modules, then map and lenses.
-STILE = ['fonts', 'base', 'lenses', 'map', 'arcane', 'lens-faults', 'lens-resources', 'lens-targeting', 'lens-lattice',
-         'lens-chronicle', 'mod-ai', 'forecast', 'board', 'start', 'devices', 'motion', 'phone',
+STILE = ['fonts', 'base', 'lenses', 'map', 'arcane', 'rain', 'areas', 'aim', 'lens-faults', 'lens-resources', 'lens-targeting', 'lens-lattice',
+         'lens-chronicle', 'mod-ai', 'forecast', 'board', 'board-ritual', 'start', 'devices', 'motion', 'phone',
          'phone-views', 'phone-lenses', 'phone-system']
-SKRIPTE = ['signs', 'look', 'store', 'shell', 'ai', 'core', 'charts', 'app', 'features', 'mod-metrics', 'mod-minmax', 'mod-planning', 'mod-today',
+SKRIPTE = ['signs', 'symbols', 'symbols-1', 'symbols-2', 'symbols-3', 'look', 'store', 'shell', 'ai', 'core', 'charts', 'app', 'features', 'areas', 'mod-metrics', 'mod-minmax', 'mod-planning', 'mod-today',
            'mod-review', 'mod-controls', 'mod-data', 'mod-workload', 'mod-google', 'ai-plan', 'mod-ai', 'mod-evaluation', 'mod-forecast',
-           'maths', 'patterns', 'motion', 'eye', 'map', 'map-phone', 'pieces', 'enemies', 'hologram', 'omens', 'board', 'board-logos', 'lenses', 'lens-shake', 'lens-faults', 'lens-resources', 'lens-targeting', 'lens-lattice',
+           'maths', 'patterns', 'tarot', 'rain', 'motion', 'eye', 'aim', 'map', 'map-phone', 'pieces', 'enemies', 'hologram', 'omens', 'board-styles', 'board-ritual', 'board', 'board-logos', 'lenses', 'lens-shake', 'lens-faults', 'lens-resources', 'lens-targeting', 'lens-lattice',
            'lens-chronicle', 'qr', 'devices', 'example', 'start', 'phone', 'phone-touch', 'motion-views', 'phone-system']
 
 
