@@ -64,7 +64,7 @@ act('opt.gr',b=>{const an=b.dataset.w==='1';schalte(alle().filter(f=>f.gr===b.da
 chg('opt.wert',e=>{const[i,o]=e.dataset.o.split('.'),d=FN[i].opts.find(z=>z.id===o),v=d.type==='bool'?+e.checked:rein(d,e.value);setFn({[e.dataset.o]:v===''||v===0&&d.type!=='bool'&&d.min>0?d.std:v})});
 const geaendert=f=>swi(f)!==!!f.std||f.opts.some(o=>String(opt(f.id+'.'+o.id))!==String(o.std));
 act('opt.vorg',b=>{const f=FN[b.dataset.id],w={[f.id]:undefined};for(const o of f.opts)w[f.id+'.'+o.id]=undefined;setFn(w,`“${f.name}” is back to its default`)});
-inp('opt.q',e=>{q=e.value.trim().toLowerCase();if(prob){prob='';later()}P.set($('#optl'),inhalt());P.set($('#opti'),verz())});
+inp('opt.q',e=>{q=e.value.trim().toLowerCase();if(prob){prob='';later()}P.set($('#optl'),inhalt());const v=$('#opti');if(v)P.set(v,verz())});
 act('opt.nur',b=>{nur=b.dataset.w;later()});
 act('opt.zu',b=>{const s=$('#og-'+b.dataset.g),d=s?.closest('details');if(d&&!d.open)d.open=true;s?.scrollIntoView({behavior:document.documentElement.dataset.mv==='aus'?'auto':'smooth',block:'start'})});
 
@@ -74,7 +74,8 @@ function zeile(f){
  return h`<div class="of1${an?' an':''}"><label class="sw1"><input type="checkbox" role="switch" value="${f.id}" data-chg="opt.an" data-k="of${f.id}"${an?h` checked`:''} aria-describedby="od-${f.id}"><span class="on1">${f.name}</span></label>
  <p id="od-${f.id}">${f.text}${f.from?h` <span class="mut">Known from ${f.from}.</span>`:''}${an&&!aktiv?h` <span class="late">Paused because this is off: ${liste(fehlt)}.</span>`:!an&&fehlt.length?h` <span class="mut">Also turns on ${liste(fehlt)}.</span>`:''}${f.local?h` <span class="mut">Applies only to this device.</span>`:''}</p>
  ${aktiv&&(f.view||f.opts.length||f.go)||nur==='geaendert'?h`<div class="oz">${aktiv&&f.view?h`<button type="button" class="b klein" data-v="${f.view}">Open</button>`:''}${aktiv&&f.go?h`<button type="button" class="b klein" data-act="${f.go}">${f.goName||'Open'}</button>`:''}${nur==='geaendert'?h`<button type="button" class="b klein" data-act="opt.vorg" data-id="${f.id}">Back to default</button>`:''}${aktiv&&f.opts.length?h`<details data-auf="op-${f.id}"${P.auf('op-'+f.id)}><summary>Settings</summary><div class="gitter">${f.opts.map(o=>input({...o,help:o.text,pflicht:true},opt(f.id+'.'+o.id),{id:'o-'+f.id+'-'+o.id,zero:true,attr:h` data-chg="opt.wert" data-o="${f.id}.${o.id}"`}))}</div></details>`:''}</div>`:''}</div>`}
-const gruppen=()=>Object.values(GR).map(g=>({...g,alle:alle().filter(f=>f.gr===g.id)})).filter(g=>g.alle.length).map(g=>({...g,l:g.alle.filter(passt)}));
+/* On the phone its own group comes first */
+const gruppen=()=>Object.values(GR).sort((a,b)=>P.grob?(b.id==='handy')-(a.id==='handy'):0).map(g=>({...g,alle:alle().filter(f=>f.gr===g.id)})).filter(g=>g.alle.length).map(g=>({...g,l:g.alle.filter(passt)}));
 const verz=()=>prob?'':gruppen().map(g=>h`<button type="button" data-act="opt.zu" data-g="${g.id}"${g.l.length?'':h` disabled`}><span>${g.name}</span><b>${g.alle.filter(swi).length}/${g.alle.length}</b></button>`);
 function inhalt(){
  if(prob){const l=probListe(prob).map(i=>FN[i]);return h`<section class="og"><div class="ok1"><div><h3>${PROB[prob][0]}</h3><p class="mut">These features are most likely to help, the strongest first. One or two are enough to start with.</p></div><div class="row"><button type="button" class="b klein" data-act="opt.proball"${l.every(swi)?h` disabled`:''}>Turn all on</button><button type="button" class="b klein" data-act="opt.prob" data-w="${prob}">Show all features</button></div></div>${l.map(zeile)}</section>`}
@@ -82,13 +83,20 @@ function inhalt(){
  return l.length?l.map(g=>{const n=g.alle.filter(swi).length;return h`<details class="og" ${zu||S.auf['og-'+g.id]===false&&!q&&nur==='alle'?h`data-auf="og-${g.id}"${P.auf('og-'+g.id,!zu)}`:q||nur!=='alle'?h`open`:h`data-auf="og-${g.id}" open`}><summary id="og-${g.id}"><span class="ogn">${g.name}</span><span class="mut">${n} of ${g.alle.length} on</span></summary><div class="ok1"><p class="mut">${g.text}</p><div class="row"><button type="button" class="b klein" data-act="opt.gr" data-g="${g.id}" data-w="1"${n===g.alle.length?h` disabled`:''}>All on</button><button type="button" class="b klein" data-act="opt.gr" data-g="${g.id}" data-w="0"${n?'':h` disabled`}>All off</button></div></div>${g.l.map(zeile)}</details>`})
  :P.empty(nur==='geaendert'?'Everything is on its default.':'No feature matches your search.')}
 const karte=(a,k,t,text,f,weg)=>{const d=anders(f),gl=!d.an&&!d.aus;return h`<div class="wk"><button type="button" data-act="${a}" data-w="${k}" aria-pressed="${gl}"><b>${t}</b>${text?h`<span>${text}</span>`:''}<small>${gl?'Currently in use':[d.an&&`turns ${d.an} on`,d.aus&&`${d.an?'':'turns '}${d.aus} off`].filter(Boolean).join(', ')}</small></button>${weg?h`<button type="button" class="zu" data-act="opt.weg" data-w="${k}" aria-label="Delete selection ${t}"></button>`:''}</div>`};
+/* The phone starts with the search and the list, the ready-made selections fold up below it */
+const eng=(n,ganz,ch)=>h`<div class="opf"><input class="f" type="search" id="optq" placeholder="Search ${ganz} features" aria-label="Search features" enterkeyhint="search" value="${q}" data-inp="opt.q">${P.seg('opt.nur',{alle:'All',an:`On (${n})`,aus:'Off',geaendert:`Changed (${ch})`},nur,'Show')}</div>
+ <div class="opp" role="group" aria-label="What do you need right now?" data-scroll="opp">${Object.entries(PROB).map(([k,[t]])=>h`<button type="button" class="b klein" data-act="opt.prob" data-w="${k}" data-k="pr${k}" aria-pressed="${prob===k}">${t}</button>`)}</div>
+ <div class="opg eins"><div id="optl">${inhalt()}</div></div>
+ <details class="op-w" data-auf="op-wahl"${P.auf('op-wahl')}><summary>Ready-made selections</summary><div class="wahl" role="group" aria-label="Presets">${Object.entries(WAHL).map(([k,[t,x,f]])=>karte('opt.wahl',k,t,x,f))}${eigene().map(([k,f])=>karte('opt.eig',k,k,'',f,true))}</div><button type="button" class="b" data-act="opt.merk"${P.dis()}>Save current selection</button></details>
+ <p class="mut mt">Turning a feature off deletes nothing. Your entries are back as soon as you turn it on again.</p>`;
 P.view({id:'funktionen',name:'Features',html(){
  const n=alle().filter(swi).length,ganz=alle().length,ch=alle().filter(geaendert).length;
+ if(P.schmal())return eng(n,ganz,ch);
  return h`<div class="opk"><div><h2>Features</h2><p>${n} of ${ganz} are on. Turn on what helps you, ideally one or two at a time. Turning a feature off deletes nothing. Your entries are back as soon as you turn it on again.</p></div>
  <div class="wahl" role="group" aria-label="Presets">${Object.entries(WAHL).map(([k,[t,x,f]])=>karte('opt.wahl',k,t,x,f))}${eigene().map(([k,f])=>karte('opt.eig',k,k,'',f,true))}</div>
  <div class="row"><button type="button" class="b klein" data-act="opt.merk"${P.dis()}>Save current selection</button></div>
  <div><h3 id="opph">What do you need right now?</h3><div class="opp" role="group" aria-labelledby="opph" data-scroll="opp">${Object.entries(PROB).map(([k,[t]])=>h`<button type="button" class="b klein" data-act="opt.prob" data-w="${k}" data-k="pr${k}" aria-pressed="${prob===k}">${t}</button>`)}</div></div></div>
  <div class="opf"><input class="f" type="search" id="optq" placeholder="Search features, such as timer" aria-label="Search features" value="${q}" data-inp="opt.q">${P.seg('opt.nur',{alle:'All',an:'On',aus:'Off',geaendert:`Changed (${ch})`},nur,'Show')}</div>
  <div class="opg${prob?' eins':''}"><div id="opti" role="group" aria-label="Groups" data-scroll="opti">${verz()}</div><div id="optl">${inhalt()}</div></div>`}});
-P.schalte=schalte;P.mod.optionen={PROB,SUCH,WAHL};
+P.schalte=schalte;P.mod.optionen={PROB,SUCH,WAHL,zeile};
 }

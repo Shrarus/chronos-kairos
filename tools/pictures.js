@@ -174,15 +174,24 @@ const BILD = {
     await blatt('ai', 2064, 2187, [{bild: await foto(t), x: 0, y: 0, b: 2064, h: 2187}]);
   },
 
+  /* The map, the same map after a shake, the day and a lens */
   phone: async () => {
-    const teile = [];
-    for (const [i, o] of [{}, {ansicht: 'heute'}, {linse: 'bruch'}].entries()) {
+    const teile = [],
+      b = 620,
+      h = Math.round((b * 844) / 390);
+    for (const [i, o] of [{}, {stoss: 0.7}, {ansicht: 'heute'}, {linse: 'bruch'}].entries()) {
       const t = await auf({w: 390, h: 844, touch: true, ...o});
       await ruhe(t);
-      teile.push({bild: await foto(t), x: i * 830, y: 0, b: 780, h: 1688, rund: 56});
+      await t.p.evaluate(() => P.mod.motion.zu());
+      if (o.stoss) {
+        await t.p.evaluate(k => P.mod.motion.schuettle(k), o.stoss);
+        await t.p.clock.runFor(4000);
+      }
+      await t.p.clock.runFor(600);
+      teile.push({bild: await foto(t), x: i * (b + 36), y: 0, b, h, rund: 46});
       await t.c.close();
     }
-    await blatt('phone', 2440, 1688, teile);
+    await blatt('phone', 4 * b + 3 * 36, h, teile);
   },
 };
 

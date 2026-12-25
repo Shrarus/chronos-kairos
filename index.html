@@ -9,25 +9,30 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kairos"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
 <!-- stile -->
-<link rel="stylesheet" href="css/fonts.css?v=fc33e0ae68">
-<link rel="stylesheet" href="css/base.css?v=fc33e0ae68">
-<link rel="stylesheet" href="css/lenses.css?v=fc33e0ae68">
-<link rel="stylesheet" href="css/map.css?v=fc33e0ae68">
-<link rel="stylesheet" href="css/arcane.css?v=fc33e0ae68">
-<link rel="stylesheet" href="css/lens-faults.css?v=fc33e0ae68">
-<link rel="stylesheet" href="css/lens-targeting.css?v=fc33e0ae68">
-<link rel="stylesheet" href="css/lens-lattice.css?v=fc33e0ae68">
-<link rel="stylesheet" href="css/lens-chronicle.css?v=fc33e0ae68">
-<link rel="stylesheet" href="css/mod-ai.css?v=fc33e0ae68">
-<link rel="stylesheet" href="css/start.css?v=fc33e0ae68">
-<link rel="stylesheet" href="css/devices.css?v=fc33e0ae68">
-<link rel="stylesheet" href="css/phone.css?v=fc33e0ae68">
+<link rel="stylesheet" href="css/fonts.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/base.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/lenses.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/map.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/arcane.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/lens-faults.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/lens-targeting.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/lens-lattice.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/lens-chronicle.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/mod-ai.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/start.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/devices.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/motion.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/phone.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/phone-views.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/phone-lenses.css?v=c0d9dc8729">
+<link rel="stylesheet" href="css/phone-system.css?v=c0d9dc8729">
 <!-- /stile -->
 </head><body>
 <canvas id="rain" aria-hidden="true"></canvas><div id="scan" aria-hidden="true"></div>
 
 <div id="ban" hidden><div class="w"><span id="bant" role="alert"></span><button type="button" class="b klein" data-act="gr.ban">View</button></div></div>
 <div id="oben">
+<div id="hn-bar"><button type="button" id="hn-titel" data-act="hn.sicht" aria-haspopup="dialog"><b></b></button><span id="hn-kopf" data-bw></span><button type="button" class="hn-ik" id="hn-suche" data-act="hn.suche" aria-label="Search"></button><button type="button" class="hn-ik" id="hn-sync" data-act="hn.sync" aria-label="Storage"></button><button type="button" class="hn-ik" id="hn-menue" data-act="hn.menue" aria-label="More for this view" aria-haspopup="dialog"></button></div>
 <nav aria-label="Main navigation"><div class="w"><div class="station"><div class="ident"><svg class="seal" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="32" cy="32" r="26" stroke-dasharray="2 3.1"/><path d="M32 1v62M5 45h54L32 5Zm0-26h54L32 59ZM1 32h62"/><path d="M11 32Q32 10 53 32Q32 54 11 32Z" fill="var(--ground)"/><circle cx="32" cy="32" r="6" fill="var(--red)" stroke="none"/></svg><h1>ChronOS <span>Kairos v2</span></h1></div><div class="local"><time id="clock"></time><span id="stamp"></span></div></div><div id="tabs" role="group" aria-label="Section"></div>
 <div id="kn"><button class="b" id="opt">Features</button><button class="b" id="mem">Storage <small id="sync" aria-live="polite"></small></button><button class="b" id="undo" disabled>Undo</button><button class="b pri" id="new" aria-label="New entry" disabled>New<span class="lg">&nbsp;entry</span></button></div><div id="lks"><button type="button" id="lk"></button><button type="button" id="mv"></button></div><canvas id="sky" aria-hidden="true"></canvas></div></nav>
 <div id="leiste" hidden></div>
@@ -92,8 +97,8 @@
 </section>
 <div class="queue"><div class="nx"><h3 id="nxh">Up next</h3><ul id="next"></ul></div><p id="sum"></p></div><div id="filter" hidden>
 <input class="f" id="q" type="search" placeholder="Search" aria-label="Search">
-<select class="f" id="fa" aria-label="Area"></select><select class="f" id="fy" aria-label="Period"></select><span id="fx"></span>
-<label class="chk"><input type="checkbox" id="fp">Show parked</label></div>
+<button type="button" class="b" id="hn-fb" data-act="hn.filter" aria-haspopup="dialog">Filter</button><select class="f" id="fa" aria-label="Area"></select><select class="f" id="fy" aria-label="Period"></select><span id="fx"></span>
+<label class="chk"><input type="checkbox" id="fp">Show parked</label><div id="hn-chips" class="chips" hidden></div></div>
 <div id="view"></div></main>
 <div id="schwebend"></div><dialog id="keyDialog" class="warDialog" aria-labelledby="keyTitle">
  <form method="dialog"><h2 id="keyTitle">⌖ Symbol key</h2><button aria-label="Close">×</button></form>
@@ -106,7 +111,7 @@
  <dt>Time range</dt><dd>7D shows single days, 12W single weeks, 1Y and 5Y cover 52 and 260 weeks. You start with 52 weeks in 13 periods. ‹ and › turn the page, the date display takes you back to the current time range.</dd>
  <dt>Layer</dt><dd>FR, AL, RS, EL and NM each ask the same plan a different question. Tap the active layer to see the selection as a list.</dd>
  <dt>Lens</dt><dd>Five structure points open the same steps, connected in another way. Escape or “Map” takes you back.</dd>
- <dt>Keyboard</dt><dd>Arrow keys move the selection, Esc clears it.</dd>
+ <dt class="nur-maus">Keyboard</dt><dd class="nur-maus">Arrow keys move the selection, Esc clears it.</dd>
  </dl>
  <p>Zoom, time range and selection only change what you see. No layer saves ratings or changes dates. The Today tab stays your day plan.</p>
  <h3>What you see on the map</h3>
@@ -186,39 +191,46 @@
 <section id="c-weg" aria-labelledby="c-w-h"><h3 id="c-w-h">This device</h3><div id="c-wegt"></div><div class="row"><button class="b bad" type="button" id="c-out">Remove from this device</button></div></section>
 </div></dialog>
 <!-- skripte -->
-<script src="js/look.js?v=fc33e0ae68"></script>
-<script src="js/store.js?v=fc33e0ae68"></script>
-<script src="js/shell.js?v=fc33e0ae68"></script>
-<script src="js/ai.js?v=fc33e0ae68"></script>
-<script src="js/core.js?v=fc33e0ae68"></script>
-<script src="js/charts.js?v=fc33e0ae68"></script>
-<script src="js/app.js?v=fc33e0ae68"></script>
-<script src="js/features.js?v=fc33e0ae68"></script>
-<script src="js/mod-metrics.js?v=fc33e0ae68"></script>
-<script src="js/mod-minmax.js?v=fc33e0ae68"></script>
-<script src="js/mod-planning.js?v=fc33e0ae68"></script>
-<script src="js/mod-today.js?v=fc33e0ae68"></script>
-<script src="js/mod-review.js?v=fc33e0ae68"></script>
-<script src="js/mod-controls.js?v=fc33e0ae68"></script>
-<script src="js/mod-data.js?v=fc33e0ae68"></script>
-<script src="js/mod-workload.js?v=fc33e0ae68"></script>
-<script src="js/mod-google.js?v=fc33e0ae68"></script>
-<script src="js/ai-plan.js?v=fc33e0ae68"></script>
-<script src="js/mod-ai.js?v=fc33e0ae68"></script>
-<script src="js/mod-evaluation.js?v=fc33e0ae68"></script>
-<script src="js/maths.js?v=fc33e0ae68"></script>
-<script src="js/patterns.js?v=fc33e0ae68"></script>
-<script src="js/eye.js?v=fc33e0ae68"></script>
-<script src="js/map.js?v=fc33e0ae68"></script>
-<script src="js/lenses.js?v=fc33e0ae68"></script>
-<script src="js/lens-faults.js?v=fc33e0ae68"></script>
-<script src="js/lens-resources.js?v=fc33e0ae68"></script>
-<script src="js/lens-targeting.js?v=fc33e0ae68"></script>
-<script src="js/lens-lattice.js?v=fc33e0ae68"></script>
-<script src="js/lens-chronicle.js?v=fc33e0ae68"></script>
-<script src="js/qr.js?v=fc33e0ae68"></script>
-<script src="js/devices.js?v=fc33e0ae68"></script>
-<script src="js/example.js?v=fc33e0ae68"></script>
-<script src="js/start.js?v=fc33e0ae68"></script>
+<script src="js/look.js?v=c0d9dc8729"></script>
+<script src="js/store.js?v=c0d9dc8729"></script>
+<script src="js/shell.js?v=c0d9dc8729"></script>
+<script src="js/ai.js?v=c0d9dc8729"></script>
+<script src="js/core.js?v=c0d9dc8729"></script>
+<script src="js/charts.js?v=c0d9dc8729"></script>
+<script src="js/app.js?v=c0d9dc8729"></script>
+<script src="js/features.js?v=c0d9dc8729"></script>
+<script src="js/mod-metrics.js?v=c0d9dc8729"></script>
+<script src="js/mod-minmax.js?v=c0d9dc8729"></script>
+<script src="js/mod-planning.js?v=c0d9dc8729"></script>
+<script src="js/mod-today.js?v=c0d9dc8729"></script>
+<script src="js/mod-review.js?v=c0d9dc8729"></script>
+<script src="js/mod-controls.js?v=c0d9dc8729"></script>
+<script src="js/mod-data.js?v=c0d9dc8729"></script>
+<script src="js/mod-workload.js?v=c0d9dc8729"></script>
+<script src="js/mod-google.js?v=c0d9dc8729"></script>
+<script src="js/ai-plan.js?v=c0d9dc8729"></script>
+<script src="js/mod-ai.js?v=c0d9dc8729"></script>
+<script src="js/mod-evaluation.js?v=c0d9dc8729"></script>
+<script src="js/maths.js?v=c0d9dc8729"></script>
+<script src="js/patterns.js?v=c0d9dc8729"></script>
+<script src="js/motion.js?v=c0d9dc8729"></script>
+<script src="js/eye.js?v=c0d9dc8729"></script>
+<script src="js/map.js?v=c0d9dc8729"></script>
+<script src="js/map-phone.js?v=c0d9dc8729"></script>
+<script src="js/lenses.js?v=c0d9dc8729"></script>
+<script src="js/lens-shake.js?v=c0d9dc8729"></script>
+<script src="js/lens-faults.js?v=c0d9dc8729"></script>
+<script src="js/lens-resources.js?v=c0d9dc8729"></script>
+<script src="js/lens-targeting.js?v=c0d9dc8729"></script>
+<script src="js/lens-lattice.js?v=c0d9dc8729"></script>
+<script src="js/lens-chronicle.js?v=c0d9dc8729"></script>
+<script src="js/qr.js?v=c0d9dc8729"></script>
+<script src="js/devices.js?v=c0d9dc8729"></script>
+<script src="js/example.js?v=c0d9dc8729"></script>
+<script src="js/start.js?v=c0d9dc8729"></script>
+<script src="js/phone.js?v=c0d9dc8729"></script>
+<script src="js/phone-touch.js?v=c0d9dc8729"></script>
+<script src="js/motion-views.js?v=c0d9dc8729"></script>
+<script src="js/phone-system.js?v=c0d9dc8729"></script>
 <!-- /skripte -->
 </body></html>

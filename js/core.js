@@ -230,10 +230,12 @@ setInterval(tagNeu,20000);document.addEventListener('visibilitychange',tagNeu);
 document.addEventListener('close',e=>{const t=$('#toast',e.target);if(t)document.body.append(t)},true);
 let ttm;function toast(t,u){const e=$('#toast'),wo=document.activeElement?.closest('dialog[open]')||$$('dialog[open]').pop()||document.body;if(e.parentElement!==wo)wo.append(e);e.firstElementChild.textContent=t;e.lastElementChild.hidden=!u;e.hidden=false;clearTimeout(ttm);ttm=setTimeout(()=>e.hidden=true,u?6000:4000)}
 /* data-tip="text" shows a tip on hover and on focus. Separate lines with \n. */
+/* P.grob: the finger is the main tool here. Then nothing floats next to it: no tip on focus, and a tap on a mark explains it at the lower edge (css/phone.css). */
+const grob=matchMedia('(pointer:coarse)').matches;
 let tipEl=null;const tip=()=>$('#tip');
-const tipAt=(el,x,y)=>{const t=tip();if(!el||!el.dataset.tip){t.hidden=true;tipEl=null;return}tipEl=el;t.textContent=el.dataset.tip;t.hidden=false;const host=el.closest('dialog')||document.body;if(t.parentElement!==host)host.append(t);const r=t.getBoundingClientRect();t.style.left=clamp(x+14,8,innerWidth-r.width-8)+'px';t.style.top=(y+18+r.height>innerHeight?Math.max(8,y-r.height-12):y+18)+'px'};
+const tipAt=(el,x,y)=>{const t=tip();if(!el||!el.dataset.tip){t.hidden=true;tipEl=null;return}tipEl=el;t.textContent=el.dataset.tip;t.classList.toggle('unten',grob);t.hidden=false;const host=el.closest('dialog')||document.body;if(t.parentElement!==host)host.append(t);const r=t.getBoundingClientRect();t.style.left=clamp(x+14,8,innerWidth-r.width-8)+'px';t.style.top=(y+18+r.height>innerHeight?Math.max(8,y-r.height-12):y+18)+'px'};
 document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;tipAt(e.target.closest?.('[data-tip]'),e.clientX,e.clientY)},{passive:true});
-document.addEventListener('focusin',e=>{const el=e.target.closest?.('[data-tip]');if(el&&el.matches(':focus-visible')){const r=el.getBoundingClientRect();tipAt(el,r.left,r.bottom-12)}else tipAt(null)});
+document.addEventListener('focusin',e=>{const el=e.target.closest?.('[data-tip]');if(el&&!grob&&el.matches(':focus-visible')){const r=el.getBoundingClientRect();tipAt(el,r.left,r.bottom-12)}else tipAt(null)});
 document.addEventListener('focusout',()=>tipAt(null));let finger=false;document.addEventListener('pointerdown',e=>{finger=e.pointerType==='touch';if(!finger||tipEl&&!tipEl.contains(e.target))tipAt(null)});
 /* On the phone: a tap shows the tip, except on buttons and links */
 document.addEventListener('click',e=>{if(!finger)return;const el=e.target.closest?.('[data-tip]');if(el&&!e.target.closest('button,a,label,select,input'))tipAt(el,e.clientX,e.clientY)});
@@ -312,6 +314,7 @@ inp('pick.q',e=>e.closest('dialog').pick.q(e.value));chg('pick.w',e=>e.closest('
 /* ==================== Building blocks ==================== */
 const col=x=>`--c:var(--${typeof x==='string'?(Object.hasOwn(AREA,x)?x:'leben'):area(x)})`;
 const dis=()=>rw?'':h` disabled`;
+const schmal=()=>matchMedia('(max-width:760px)').matches;
 const box=x=>h`<label class="ck"><input type="checkbox" data-ck="${x.id}" data-k="ck${x.id}"${x.st==='fertig'?h` checked`:''}${dis()} aria-label="Done: ${x.t}"></label>`;
 const badges=(x,wo='')=>hooks('badge').map(f=>f(x,wo));
 /* A line may break after a slash, otherwise “Reading/Writing” falls apart in the middle of a word */
@@ -333,6 +336,6 @@ return{$,$$,esc,h,join,set,link,okUrl,num,clamp,sum,fN,fP,fE,fMin,fMin2,pl,MON,W
  S,keep,AREA,ST,YRS,spanne,FELD,field,rein,norm,take,index,it,kids,par,anc,dep,root,area,desc,leaves,isLeaf,prog,parked,done,eff,late,items,steps,open,rest,rec,recs,
  save,patch,put,doUndo,doRedo,neu,nextOrd,setCap,memo:memoF,
  GR,FN,group,fn,swi,on,opt,setFn,hook,hooks,emit,s,service,provide,NAV,VIEW,nav,view,views,badge,slot,slots,CMD,KEY,HINT,FILTER,COL,cmd,key,hint,filter,column,aktiv,aktion,aktionen,drop,fokus,
- act,chg,inp,sub,auf,later,onDraw,toast,sheet,brk,input,read,form,ask,pick,col,dis,box,tit,badges,due,row,empty,stat,seg,dl,tt,mod:{},
+ act,chg,inp,sub,auf,later,onDraw,toast,schmal,grob,sheet,brk,input,read,form,ask,pick,col,dis,box,tit,badges,due,row,empty,stat,seg,dl,tt,mod:{},
  get cap(){return cap},get rw(){return rw},set rw(v){rw=v},get loaded(){return loaded},get rev(){return rev},get undo(){return undo},get redo(){return redo}};
 })();

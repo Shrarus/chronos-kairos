@@ -14,7 +14,7 @@ Kairos comes as a program for Windows and Linux, as an app for Android and as a 
 
 All files are on the page of the [latest version](https://github.com/Shrarus/chronos-kairos/releases/latest).
 
-1. Download `Kairos-Setup-2.1.0.exe`. If Edge says the file is not commonly downloaded, choose “Keep” in the menu with the three dots.
+1. Download `Kairos-Setup-2.2.0.exe`. If Edge says the file is not commonly downloaded, choose “Keep” in the menu with the three dots.
 2. Open the file. Windows shows a blue window: “Windows protected your PC”. Click “More info”, then “Run anyway”.
 3. Confirm the folder or pick another one. You do not need administrator rights, the program is installed for your user account only.
 
@@ -22,7 +22,7 @@ Then start Kairos from the icon on the desktop or in the start menu.
 
 **Why the warning?** The program is not signed, because a certificate costs money every year. So Windows does not know the publisher and warns about every such file. The [checksum](#is-the-file-genuine) shows whether your file is unchanged. If there is no “Run anyway”, Smart App Control is probably on in Windows 11. It allows no exception for a single program. Use the web page in that case.
 
-**Without installing.** `Kairos-2.1.0-portable.exe` runs from anywhere and starts a little slower, because it unpacks itself every time. The plan is still stored on the computer. To keep it on the USB stick, create an empty folder named `Kairos-Data` next to the file. A folder `Kairos-Daten` from an earlier version keeps working.
+**Without installing.** `Kairos-2.2.0-portable.exe` runs from anywhere and starts a little slower, because it unpacks itself every time. The plan is still stored on the computer. To keep it on the USB stick, create an empty folder named `Kairos-Data` next to the file. A folder `Kairos-Daten` from an earlier version keeps working.
 
 **Uninstall.** Settings, “Apps”, “Installed apps” (“Apps & features” in Windows 10), ChronOS Kairos, “Uninstall”. You are asked whether your plan should be deleted too. With “No” it stays and is back after a new installation.
 
@@ -30,8 +30,8 @@ Then start Kairos from the icon on the desktop or in the start menu.
 
 ```sh
 cd ~/Downloads
-curl -LO https://github.com/Shrarus/chronos-kairos/releases/download/v2.1.0/kairos_2.1.0_amd64.deb
-sudo apt install ./kairos_2.1.0_amd64.deb
+curl -LO https://github.com/Shrarus/chronos-kairos/releases/download/v2.2.0/kairos_2.2.0_amd64.deb
+sudo apt install ./kairos_2.2.0_amd64.deb
 ```
 
 Kairos is then among your applications, in a terminal it starts with `kairos`. If `apt` ends with a note about `_apt` and “unsandboxed”, you can ignore it.
@@ -43,8 +43,8 @@ Uninstall: `sudo apt remove kairos`. The plan stays.
 ## Arch and Garuda
 
 ```sh
-curl -LO https://github.com/Shrarus/chronos-kairos/releases/download/v2.1.0/kairos-2.1.0-x86_64.pkg.tar.zst
-sudo pacman -U ./kairos-2.1.0-x86_64.pkg.tar.zst
+curl -LO https://github.com/Shrarus/chronos-kairos/releases/download/v2.2.0/kairos-2.2.0-x86_64.pkg.tar.zst
+sudo pacman -U ./kairos-2.2.0-x86_64.pkg.tar.zst
 ```
 
 Download the file first, as shown. If you give `pacman -U` the address itself, pacman asks for a signature, and there is none.
@@ -54,7 +54,7 @@ If you prefer to build a package yourself, use the [PKGBUILD](../desktop/arch/PK
 ```sh
 sudo pacman -S --needed base-devel
 mkdir kairos-bin && cd kairos-bin
-curl -LO https://github.com/Shrarus/chronos-kairos/releases/download/v2.1.0/PKGBUILD
+curl -LO https://github.com/Shrarus/chronos-kairos/releases/download/v2.2.0/PKGBUILD
 makepkg -si
 ```
 
@@ -63,8 +63,8 @@ Uninstall: `sudo pacman -R kairos`, or `sudo pacman -R kairos-bin` if you used t
 **Other Linux.** The AppImage needs no installation:
 
 ```sh
-chmod +x Kairos-2.1.0-x86_64.AppImage
-./Kairos-2.1.0-x86_64.AppImage
+chmod +x Kairos-2.2.0-x86_64.AppImage
+./Kairos-2.2.0-x86_64.AppImage
 ```
 
 ## Android
@@ -82,13 +82,15 @@ There are two ways. Both show the same interface.
 
 **Installing the app.** Android 8 or later.
 
-1. On the phone, open the [latest version](https://github.com/Shrarus/chronos-kairos/releases/latest) and tap `Kairos-2.1.0.apk`.
+1. On the phone, open the [latest version](https://github.com/Shrarus/chronos-kairos/releases/latest) and tap `Kairos-2.2.0.apk`.
 2. Chrome asks whether you really want the file. Confirm, then open it.
 3. Android says your browser is not allowed to install unknown apps. Tap “Settings”, turn on “Allow from this source” for your browser, and go back.
 4. Tap “Install”. If Google Play Protect offers to scan the app, you can let it.
 5. Turn the permission off again afterwards: Settings, Apps, Special app access, “Install unknown apps”. Some manufacturers use slightly different names.
 
 To update, install the new file over the old one. Your plan stays. Do not uninstall the app first, that deletes the plan. Android does not back it up to your Google account either, because your keys are stored next to it. Connect a private GitHub repository, or download a backup under “Storage” now and then.
+
+Widgets, reminders while the app is closed, shaking and everything else that only a phone can do: [on the phone](phone.md).
 
 From 2027 on, Google is gradually changing how apps from outside the Play Store can be installed, so more steps may be needed. The web page is not affected.
 
@@ -132,10 +134,10 @@ The program for Windows and Linux can work with your Claude subscription, withou
 
 `SHA256SUMS.txt` lies next to the files. The checksum of your file must match its line there.
 
-- Windows, in PowerShell: `Get-FileHash .\Kairos-Setup-2.1.0.exe`
+- Windows, in PowerShell: `Get-FileHash .\Kairos-Setup-2.2.0.exe`
 - Linux: `sha256sum --ignore-missing -c SHA256SUMS.txt`
 - Android: easiest to check on a computer and then copy the file to the phone
 
-GitHub’s own proof is stronger. It shows that a Windows or Linux package was built from exactly this source code: `gh attestation verify Kairos-Setup-2.1.0.exe --repo Shrarus/chronos-kairos`, using [GitHub’s command line program](https://cli.github.com).
+GitHub’s own proof is stronger. It shows that a Windows or Linux package was built from exactly this source code: `gh attestation verify Kairos-Setup-2.2.0.exe --repo Shrarus/chronos-kairos`, using [GitHub’s command line program](https://cli.github.com).
 
 The Android app carries a signature instead. Android checks it at every update: a file signed with a different key cannot be installed over Kairos.

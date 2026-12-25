@@ -1,96 +1,138 @@
 /* ==================== Phone: bar at the bottom, one narrow row at the top, everything with one hand ====================
    Upright, the sections are at the bottom; sideways (flat screen) they are on the left. --unten includes the bar, and all fixed buttons build on it. */
 html{touch-action:manipulation;-webkit-tap-highlight-color:color-mix(in srgb,var(--act) 24%,transparent);-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
-:root[data-look] #tabs #hn-mehr{display:none}
+:root[data-look] #tabs :is(#hn-mehr,#hn-plus),#hn-bar,#hn-fb,#hn-chips{display:none}
+#hn-mass{position:fixed;left:0;top:0;width:auto;height:0;overflow:hidden;font:500 10px/1 sans-serif;letter-spacing:0;white-space:nowrap;visibility:hidden;pointer-events:none}
 /* The heading of the symbol key stays in place while scrolling and therefore needs an opaque ground */
 :root[data-look] .warDialog form{background-color:var(--ground)!important;z-index:1}
 :root[data-look] .warDialog form button{min-width:44px;min-height:44px;font-size:23px}
 :root[data-look] #hn-mehr{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-width='1.7'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E")}
 #topo,#linse,#stage canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 
+/* Own layer: with some graphics drivers (seen with ANGLE on Vulkan, Android 16 and 17) the WebView loses headings and dates next to the dotted bars, whose
+   patterns are masks, as long as the view is painted into the same layer as the page */
+@media(max-width:760px),(max-height:500px) and (max-width:1199px),(pointer:coarse){#view{will-change:opacity}}
+
 @media(max-width:760px),(max-height:500px) and (max-width:1199px){
- /* The top row scrolls away with the page, so nothing sticks below it */
- :root{--hn:56px;--hs:env(safe-area-inset-bottom,0px);--ob:0px!important}
- /* ---------- Bar with the sections ---------- */
- #oben{position:relative!important;z-index:9}
- #oben>nav{border:0}
- :root[data-look] #oben #tabs{position:fixed;z-index:1;margin:0;padding:0;overflow:visible;background:var(--ground)}
- :root[data-look] #oben #tabs button{display:none;position:relative;flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 1px 4px;min-height:var(--hn);border:0;background:none;color:var(--mut);font:500 11px/1.1 var(--ft);letter-spacing:0;text-transform:none;text-shadow:none}
- :root[data-look] #oben #tabs :is([data-nav=schlachtfeld],[data-nav=heute],[data-nav=plan],[data-nav=ki],#hn-mehr){display:flex}
+ /* --hb height of the app bar, --so of the status bar above it, --ob what is covered at the top right now: everything sticky goes by that */
+ :root{--hn:56px;--hs:env(safe-area-inset-bottom,0px);--hb:52px;--so:env(safe-area-inset-top,0px);--ob0:calc(var(--hb) + var(--so));--ob:var(--ob0)!important}
+ :root.hn-ab,:root:has(>body.atWar){--ob:var(--so)!important}
+ /* ---------- Bar with the sections ---------- Two places on the left, three on the right: they share the rest so that the button for something new is exactly in the middle */
+ #tabs [data-nav=schlachtfeld]{order:1}#tabs [data-nav=heute]{order:2}#hn-plus{order:3}#tabs :is([data-nav=plan],[data-nav=strategie]){order:4}#tabs [data-nav=ki]{order:5}#hn-mehr{order:6}
+ :root[data-look] #oben #tabs #hn-plus{flex:0 0 72px;padding:0;overflow:visible;color:var(--actink);z-index:1}
+ :root[data-look] #oben #tabs #hn-plus::before{position:absolute;width:42px;height:42px;background:var(--act);-webkit-mask:none;mask:none;transform:rotate(45deg);box-shadow:0 0 0 5px var(--ground)}
+ :root[data-look] #oben #tabs #hn-plus::after{display:block;position:relative;width:20px;height:20px;content:"";opacity:1;background:linear-gradient(var(--actink),var(--actink)) center/20px 3px no-repeat,linear-gradient(var(--actink),var(--actink)) center/3px 20px no-repeat;border:0;transform:none;inset:auto}
+ :root[data-look] #oben #tabs #hn-plus:active::before{background:var(--ink)}
+ :root[data-look] #oben #tabs{position:fixed;z-index:9;margin:0;padding:0;overflow:visible;background:var(--ground)}
+ :root[data-look] #oben #tabs button{display:none;position:relative;flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 0 4px;min-height:var(--hn);border:0;background:none;color:var(--mut);font:500 11px/1.1 var(--ft);letter-spacing:0;text-transform:none;text-shadow:none}
+ :root[data-look] #oben #tabs :is([data-nav=schlachtfeld],[data-nav=heute],[data-nav=plan],[data-nav=ki],#hn-mehr,#hn-plus){display:flex}
  :root[data-look] #oben #tabs:not(:has([data-nav=ki])) [data-nav=strategie]{display:flex}
  :root[data-look] #oben #tabs button::before{display:block;width:22px;height:22px;margin:0}
  :root[data-look] #oben #tabs button::after{display:none}
  :root[data-look] #oben #tabs button[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--act) 20%,var(--ground))}
  :root[data-look] #oben #tabs button[aria-pressed=true]::before{color:var(--act)}
- :root[data-look] #oben #tabs .nz{position:absolute;top:4px;left:calc(50% + 7px);margin:0;min-width:17px;padding:0 4px;border-radius:9px;background:var(--act);color:var(--actink);font:600 11px/17px var(--fm);letter-spacing:0;text-align:center}
- /* ---------- Top row: Storage, Undo, New ---------- */
- :root[data-look] #oben>nav .w{display:block;padding:env(safe-area-inset-top,0px) 0 0}
- #oben #lks,#oben #opt{display:none!important}
- :root[data-look] #oben #kn{display:flex;width:auto;gap:4px;padding:4px max(10px,env(safe-area-inset-right,0px)) 4px max(6px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
- :root[data-look] #oben #kn .b{flex:none;min-height:42px;font-size:13px}
- :root[data-look] #oben #kn .b::before{display:inline-block!important;width:18px;height:18px}
- :root[data-look] #oben #kn :is(#mem,#undo){border-color:transparent;background:none;color:var(--mut);padding-inline:9px}
- #oben #kn #mem{font-size:0!important;gap:8px}
- :root[data-look] #oben #kn #sync{display:inline-flex;align-items:center;gap:7px;width:auto;height:auto;max-width:none;overflow:visible;text-indent:0;background:none;border:0;font:400 13px/1 var(--ft);letter-spacing:0;color:var(--mut)}
- #oben #kn #sync::before{content:"";width:8px;height:8px;border-radius:50%;border:2px solid var(--mut)}
- #oben #kn #sync[data-m=ok]::before{background:var(--good);border-color:var(--good)}
- #oben #kn #sync[data-m=sendet]::before{background:var(--mut)}
- #oben #kn #sync[data-m=offline]::before{border-color:var(--warn)}
- #oben #kn #sync[data-m=fehler]{color:var(--warn)}
- #oben #kn #sync[data-m=fehler]::before{background:var(--warn);border-color:var(--warn)}
- #oben #kn #undo{margin-left:auto}
- #oben #kn #undo:disabled{display:none}
- :root[data-look] #oben #kn #new{margin-left:auto;padding-inline:14px}
- #oben #kn #undo:enabled+#new{margin-left:0}
+ :root[data-look] #oben #tabs .nz{position:absolute;top:4px;left:min(calc(50% + 6px),calc(100% - 22px));margin:0;min-width:17px;padding:0 4px;border-radius:9px;background:var(--act);color:var(--actink);font:600 11px/17px var(--fm);letter-spacing:0;text-align:center}
+ /* ---------- App bar ---------- It is fixed, #oben only keeps the place for it. Order from back to front: bar 6, sheets 7, bar below 9. */
+ #oben{position:static!important;z-index:auto;padding-top:var(--ob0)}
+ #oben>nav{background:none!important;border:0!important}
+ :root[data-look] #oben>nav .w{display:block;padding:0;isolation:auto;position:static}
+ #oben :is(#kn,#lks,#sky,.station){display:none!important}
+ #hn-bar{position:fixed;inset:0 0 auto;z-index:6;display:flex;align-items:center;height:var(--ob0);padding:var(--so) max(2px,env(safe-area-inset-right,0px)) 0 max(4px,env(safe-area-inset-left,0px));background:var(--ground);border-bottom:1px solid var(--line)}
+ #ban:not([hidden]){position:relative;z-index:7;padding-top:var(--so)}
+ body:has(>#ban:not([hidden])) #hn-bar{position:sticky}
+ body:has(>#ban:not([hidden])) #oben{display:contents}
+ #hn-titel{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:9px;height:var(--hb);padding:0 10px 0 8px;color:var(--ink);font:600 clamp(16.5px,4.6vw,19px)/1.15 var(--ft);text-align:left}
+ #hn-titel b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ #hn-titel::after{content:"";flex:none;width:7px;height:7px;margin-top:-5px;border:solid var(--act);border-width:0 2px 2px 0;transform:rotate(45deg)}
+ #hn-titel:disabled::after{display:none}
+ #hn-kopf{margin-left:auto;flex:none;display:flex}
+ .hn-ik{flex:none;width:44px;height:var(--hb);display:grid;place-items:center;color:var(--ink)}
+ .hn-ik::before,#hn-fb::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--sig) center/contain no-repeat;mask:var(--sig) center/contain no-repeat}
+ #hn-suche{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-width='1.8'%3E%3Cpath d='M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.4 15.4 20 20'/%3E%3C/svg%3E")}
+ #hn-menue{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-width='2.9'%3E%3Cpath d='M12 5v.01M12 12v.01M12 19v.01'/%3E%3C/svg%3E")}
+ /* Where the plan is: only on this phone, on its way, stored, without network, not stored */
+ /* always the storage cylinder, the state sits at its lower right: the sign for shaking next to it is a phone */
+ #hn-sync{color:var(--mut);--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.7'%3E%3Cpath d='M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0M4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0'/%3E%3C/svg%3E")}
+ #hn-sync[data-m=ok]{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.7'%3E%3Cpath d='M3.5 5.5a6.5 2.5 0 1 0 13 0 6.5 2.5 0 1 0-13 0M3.5 5.5v12c0 1.4 2.7 2.5 6 2.5M3.5 11.5c0 1.4 2.9 2.5 6.5 2.5M16.5 5.5v5M13 17.7l2.7 2.6 5-5.8'/%3E%3C/svg%3E")}
+ #hn-sync[data-m=sendet]{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.7'%3E%3Cpath d='M3.5 5.5a6.5 2.5 0 1 0 13 0 6.5 2.5 0 1 0-13 0M3.5 5.5v12c0 1.4 2.7 2.5 6 2.5M3.5 11.5c0 1.4 2.9 2.5 6.5 2.5M16.5 5.5v5M17.3 21v-6.6M14.4 17.2l2.9-2.9 2.9 2.9'/%3E%3C/svg%3E")}
+ #hn-sync[data-m=offline]{color:var(--warn);--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.7'%3E%3Cpath d='M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0M4 6v12a8 3 0 0 0 16 0V6M3 21 21 3'/%3E%3C/svg%3E")}
+ #hn-sync[data-m=fehler]{color:var(--warn);--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.7'%3E%3Cpath d='M3.5 5.5a6.5 2.5 0 1 0 13 0 6.5 2.5 0 1 0-13 0M3.5 5.5v12c0 1.4 2.7 2.5 6 2.5M3.5 11.5c0 1.4 2.9 2.5 6.5 2.5M16.5 5.5v5M20 13.4v4.4M20 20.9v.01'/%3E%3C/svg%3E")}
+ /* The sign of the phone from js/motion.js stands here without its name */
+ #hn-kopf .bw-knopf{width:44px;min-height:var(--hb);padding:0;justify-content:center;border:0;border-radius:0;font-size:0;gap:0}
+ #hn-kopf .bw-knopf span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ :root:not(.hn-ruhig)[data-mv=an] #hn-bar{transition:transform .2s cubic-bezier(.2,0,.2,1)}
+ :root.hn-ab #hn-bar{transform:translateY(calc(-1*var(--hb)))}
+ :root.hn-ab #hn-bar>*{opacity:0}
+ :root[data-mv=an] #hn-bar>*{transition:opacity .16s}
+ /* On the battlefield the bar has no height: search and storage float over the map */
+ body.atWar #oben{padding-top:0}
+ body.atWar #hn-bar{inset:calc(var(--so) + 4px) max(6px,env(safe-area-inset-right,0px)) auto auto;height:44px;padding:0;gap:6px;border:0;background:none;transform:none}
+ body.atWar #hn-bar>:is(#hn-titel,#hn-kopf,#hn-menue){display:none}
+ body.atWar #hn-bar .hn-ik{height:44px;border-radius:50%;border:1px solid var(--line2);background:color-mix(in srgb,var(--ground) 78%,transparent)}
+ body.atWar #hn-bar .hn-ik::before{width:19px;height:19px}
+ body.linsenblick #hn-bar{display:none}
+ .hn-weg{display:none!important}
+ /* ---------- Backdrop ---------- The rain belongs to the battlefield. Elsewhere there is one still mark after the last line of the view, never under text. */
+ body:not(.atWar) :is(#rain,#scan){display:none}
+ #view:not(:empty)::after{content:"";display:block;height:14px;margin:34px auto 6px;width:min(220px,60%);background:radial-gradient(circle,var(--line2) 1.6px,transparent 2.1px) 50% 50%/14px 14px repeat-x;-webkit-mask:linear-gradient(90deg,transparent,#000 50%,transparent);mask:linear-gradient(90deg,transparent,#000 50%,transparent)}
+ /* ---------- Views of the section: slim, they scroll away with the page ---------- */
+ :root[data-look] #sub{padding:0 max(2px,calc(var(--edge) - 8px));gap:0;border-bottom:1px solid var(--line);background:none;scroll-snap-type:x proximity;overscroll-behavior-inline:contain;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),#0003);mask:linear-gradient(90deg,#000 calc(100% - 28px),#0003)}
+ :root[data-look] #sub button{position:relative;min-height:42px;padding-inline:9px;border:0;background:none;color:var(--mut);font:500 14px/1 var(--ft)}
+ :root[data-look] #sub button::before{display:none}
+ :root[data-look] #sub button[aria-pressed=true]{color:var(--act);background:none}
+ :root[data-look] #sub button[aria-pressed=true]::after{content:"";position:absolute;left:9px;right:9px;bottom:-1px;height:2px;background:var(--act)}
+ /* ---------- Search line and what is active ---------- */
+ :root[data-look] #filter:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;padding-block:10px}
+ #filter>:is(select,label.chk),#filter>#fx>:not(.bd-sv){display:none!important}
+ :root[data-look] #filter #q{flex:1 1 0;min-width:0;min-height:44px}
+ :root[data-look] #filter #hn-fb{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:44px;padding-inline:12px}
+ #hn-fb{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-width='1.8'%3E%3Cpath d='M4 7h16M7 12h10M10 17h4'/%3E%3C/svg%3E")}
+ #hn-fb::before{width:18px;height:18px}
+ #hn-fb.an{color:var(--act);border-color:var(--act)}
+ #hn-chips:not([hidden]){display:flex;flex:1 0 100%;gap:8px}
+ :root[data-look] #hn-chips .chip{min-height:40px;padding:0 10px 0 12px;font:500 14px/1 var(--ft);gap:9px}
+ #hn-chips .chip::after{content:"";width:11px;height:11px;background:linear-gradient(45deg,transparent 44%,currentColor 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,currentColor 44% 56%,transparent 56%)}
  /* ---------- Goal bar: in the flow, only where it belongs ---------- */
- #oben #leiste{position:static;padding:0;border-bottom:1px solid var(--line2);border-top:0}
- #oben:not(:has(:is([data-nav=heute],[data-nav=messen])[aria-pressed=true])) #leiste{display:none}
- body:has(#schwebend .bd-fab) #leiste:not([hidden]) .ms-le{padding-right:4px}
- /* ---------- Fixed at the lower edge ---------- */
- :root[data-look] #schwebend .bd-fab,body:has(#leiste:not([hidden]) .ms-zb) #schwebend .bd-fab{width:54px;height:54px;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + max(var(--unten,0px),var(--bd-u,0px),var(--bd-t,0px)))}
- /* Above the effect of the workbench and above the running time */
- :root[data-look]:has(#view .mm-su) #schwebend .bd-fab{bottom:calc(12px + max(126px + var(--unten,0px),var(--bd-t,0px)))}
- :root[data-look]:has(#view .mm-su):has(.hz-lauf) #schwebend .bd-fab{bottom:calc(12px + max(202px + var(--unten,0px),var(--bd-t,0px)))}
- /* Messages sit on the left, the round button next to them stays free */
- html body #toast{left:max(12px,env(safe-area-inset-left,0px));transform:none;max-width:calc(100vw - 92px)}
- html{scroll-padding-bottom:calc(12px + var(--unten,0px))}
- /* Below the view, only as much space is kept free as the round button needs */
- :root[data-look] body:not(.atWar):has(#schwebend) main.w{margin-bottom:calc(72px + var(--unten,0px));padding-bottom:12px}
- :root[data-look] body:not(.atWar):has(.hz-lauf) main.w{margin-bottom:calc(150px + var(--unten,0px));padding-bottom:12px}
- /* When a lens is open its panel moves to the top, the layers of the map wait until it closes */
- #field #theatre.linse .layers{display:none}
- #sub{scroll-snap-type:x proximity;overscroll-behavior-inline:contain}
+ main #leiste{position:static;padding:0;border:0;border-bottom:1px solid var(--line);background:none}
+ main #leiste:not(:has(~#view[data-v=heute],~#view[data-v=messziele])){display:none}
+ /* ---------- Fixed at the lower edge ---------- The button for something new is in the bar */
+ #schwebend .bd-fab{display:none!important}
+ html body #toast{left:10px;right:10px;transform:none;max-width:none;justify-content:space-between}
+ /* The running time stands clear of the diamond in the bar. On the battlefield it is one line in the empty sky: name and time, a tap opens the focus with Stop and Done. A lens and the large map need the whole edge. */
+ :root[data-look] #schwebend .hz-lauf{bottom:calc(var(--lauf,20px) + var(--unten,0px))!important}
+ :root[data-look]:has(.hz-lauf) .mm-su{bottom:calc(86px + var(--unten,0px))}
+ :root[data-look] body.atWar #schwebend .hz-lauf{top:calc(var(--so) + var(--laufk,112px));bottom:auto!important}
+ body.atWar .hz-lauf:not(.frage,.pause){right:auto!important;max-width:min(64vw,340px)!important;padding:0 10px 0 12px!important;box-shadow:0 0 0 4px var(--ground)!important}
+ body.atWar .hz-lauf:not(.frage,.pause) :is(.hz-lk,small){display:none}
+ body:is(.linsenblick,.karte-gross) .hz-lauf{display:none!important}
+ /* Above everything that stands at the lower edge, see “Lower edge” in js/phone.js */
+ :root[data-look] body>#toast{bottom:var(--toast-u,calc(20px + var(--unten,0px)))}
+ html{scroll-padding-bottom:calc(16px + var(--unten,0px))}
+ :root[data-look] body:not(.atWar) main.w{margin-bottom:var(--unten,0px);padding-bottom:28px;min-height:0;background:var(--ground);box-shadow:none}
+ :root[data-look] body:not(.atWar):has(.hz-lauf) main.w{padding-bottom:96px}
 }
 /* Upright: at the bottom */
 @media(max-width:760px) and (min-height:501px),(max-width:760px) and (orientation:portrait){
  :root{--unten:calc(var(--hn) + var(--hs))!important}
  :root[data-look] #oben #tabs{inset:auto 0 0;display:flex;width:auto;height:var(--unten);padding-bottom:var(--hs);border:0;border-top:1px solid var(--line2);box-shadow:0 -10px 22px var(--ground)}
  :root[data-look] #oben #tabs button[aria-pressed=true]{box-shadow:inset 0 2px var(--act)}
- /* The lens starts exactly at the upper edge, otherwise a strip of the top row stays visible (12 px is the spacing from base.css) */
- #field #theatre.linse{scroll-margin-top:-12px}
+ :root[data-look] #oben #tabs :is([data-nav=schlachtfeld],[data-nav=heute]){flex:1.5 1 0}
+ :root[data-look] #oben #tabs #hn-plus::before{top:calc(50% - 31px);left:calc(50% - 21px)}
+ :root[data-look] #oben #tabs #hn-plus::after{top:-10px}
+ :root[data-look] #oben #tabs #hn-plus{margin-top:-14px;height:calc(100% + 14px)}
+ /* On the battlefield the row with the times lies directly above the bar, so the diamond stays inside it */
+ :root[data-look] body.atWar #oben #tabs #hn-plus{margin-top:0;height:100%}
+ :root[data-look] body.atWar #oben #tabs #hn-plus::before{width:32px;height:32px;top:calc(50% - 16px);left:calc(50% - 16px);box-shadow:none}
+ :root[data-look] body.atWar #oben #tabs #hn-plus::after{top:0;transform:scale(.8)}
 }
 /* Sideways: at the side, so that the height belongs to the map */
 @media(max-height:500px) and (max-width:1199px) and (orientation:landscape){
- :root{--unten:0px!important;--hr:calc(68px + env(safe-area-inset-left,0px))}
- html body #toast{left:calc(var(--hr) + 12px)}
+ :root{--unten:0px!important;--hr:calc(68px + env(safe-area-inset-left,0px));--lauf:10px;--laufk:54px}
+ :root[data-look] body.atWar #schwebend .hz-lauf{left:calc(var(--hr) + 12px)}
+ html body #toast{left:calc(var(--hr) + 12px);right:auto;min-width:300px;max-width:440px}
  :root[data-look] body{padding-left:var(--hr);padding-right:env(safe-area-inset-right,0px)}
  :root[data-look] #field #theatre{--scope:max(340px,calc(100svh - 6px))!important}
  :root[data-look] .anf-an #field #theatre{--scope:max(320px,calc(100svh - 50px))!important}
- /* Lens: flatter filters; time range, lenses and zoom in one row. The cross on the panel and the back button lead to the map. */
- :root[data-look] #field #theatre.linse .fieldgrid{height:40px;grid-template-rows:40px}
- :root[data-look] #field #theatre.linse .fieldgrid .sect{height:40px;grid-template-rows:40px}
- :root[data-look] #field #theatre.linse .fieldgrid .sector{min-height:0;grid-template-rows:40px}
- :root[data-look] #field #theatre.linse #linse{top:40px;height:calc(100% - 40px)}
- #field #theatre.linse{scroll-margin-top:0}
- .anf-an #field #theatre.linse{scroll-margin-top:44px}
- html:root{scroll-padding-top:0}
- #field #theatre.linse :is(#lessZ,#moreZ){display:none}
- :root[data-look] #field #theatre.linse #male{inset:auto var(--tr,344px) 2px auto;inset-inline:auto var(--tr,344px);width:auto;height:46px;gap:0}
- :root[data-look] #field #theatre.linse #male .mal{min-width:42px;height:46px;padding:0 1px}
- :root[data-look] #field #theatre.linse #male .mal canvas{width:36px;height:36px}
- :root[data-look] #field #theatre.linse #male .zurueck{display:none}
- :root[data-look] #field #theatre.linse #signalZ #epoch{padding-inline:2px;font-size:11px}
- :root[data-look] #field #theatre.linse :is(#signalZ,#cameraZ){border:0}
  :root[data-look] #oben #tabs{inset:0 auto 0 0;display:flex;flex-direction:column;width:var(--hr);height:auto;padding-left:env(safe-area-inset-left,0px);border-right:1px solid var(--line2);border-bottom:0}
  :root[data-look] #oben #tabs button{min-height:0;width:100%;font-size:10.5px}
  :root[data-look] #oben #tabs button[aria-pressed=true]{box-shadow:inset 2px 0 var(--act)}
@@ -121,14 +163,42 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:color-mix(in srgb,var
  #field #theatre #vector button{min-height:40px}
 }
 @media(min-width:761px) and (pointer:coarse){#theatre :is(#signalZ,#cameraZ) button{min-width:42px;min-height:42px}#theatre .spans button{min-height:42px}}
+/* No hints for keys where there are none. What a mark means stands at the lower edge after a tap on it. */
+@media(pointer:coarse){
+ .bd-hi,.nur-maus,.bd-pal kbd{display:none!important}
+ #tip.unten{left:10px!important;right:10px;top:auto!important;bottom:calc(12px + var(--unten,0px));max-width:none;padding:12px 14px;font-size:15px;border-left-width:3px}
+ dialog #tip.unten{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+}
 /* ---------- With the keyboard open ---------- */
 .tastatur #oben #tabs,.tastatur #schwebend,.tastatur .gr-neu{display:none!important}
 .tastatur dialog[open]:not(#anfang){position:fixed;inset:calc(var(--vt,0px) + 6px) 0 auto;margin:0 auto;max-height:calc(var(--vh,100dvh) - 12px)!important}
 
+/* ---------- Lists in sheets: views of a section, menu of a view ---------- */
+.hn-l{display:grid;border-top:1px solid var(--line)}
+.hn-l button{position:relative;display:flex;align-items:center;gap:14px;min-height:52px;padding:7px 12px;border-bottom:1px solid var(--line);color:var(--ink);font:500 16px/1.25 var(--ft);text-align:left}
+.hn-l button[aria-current]{color:var(--act)}
+.hn-l button[aria-current]::after{content:"";width:7px;height:7px;margin-left:auto;background:var(--act);transform:rotate(45deg)}
+.hn-l button:disabled{color:var(--mut)}
+.hn-l small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.hn-l button:active,.hn-g button:active{background:color-mix(in srgb,var(--act) 18%,var(--bg))}
+.hn-erk{margin-top:14px;padding-inline:12px;font-size:14px}
+.hn-erk b{color:var(--ink);display:block}
+/* ---------- Filter sheet ---------- */
+.hn-fi h3{margin:16px 0 8px;font:500 13px/1 var(--ft);color:var(--mut)}
+.hn-fi h3:first-child{margin-top:0}
+:root[data-look] .hn-fi .chip{min-height:42px;padding:0 13px;font:500 15px/1 var(--ft);gap:8px;color:var(--ink);background:none;border:1px solid var(--line2)}
+:root[data-look] .hn-fi .chip[aria-pressed=true]{border-color:var(--act);background:color-mix(in srgb,var(--act) 22%,var(--bg));color:var(--ink)}
+.hn-fi .chip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.hn-fx,.hn-fx #fx{display:grid;gap:10px}
+.hn-fx :is(select,.b){width:100%}
+.hn-fx .chk{border-bottom:1px solid var(--line);margin:0;min-height:48px}
+.hn-fuss{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));display:flex;gap:8px;margin:18px -14px 0;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.hn-fuss .pri{flex:1}
+
 /* ---------- "More" sheet ---------- */
 dialog.hn-blatt{width:100%;max-width:560px;margin:auto auto 0;max-height:calc(100dvh - 60px)}
 .hn-blatt .bi{padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px))}
-.hn-g{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line2);border:1px solid var(--line2)}
+.hn-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line2);border:1px solid var(--line2)}
 .hn-g+.hn-g{margin-top:12px}
 .hn-g button{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;background:var(--bg);color:var(--ink);font:500 16px/1.2 var(--ft);text-align:left}
 .hn-g button::before{content:"";flex:none;width:21px;height:21px;background:var(--act);-webkit-mask:var(--sig) center/contain no-repeat;mask:var(--sig) center/contain no-repeat}
@@ -136,7 +206,150 @@ dialog.hn-blatt{width:100%;max-width:560px;margin:auto auto 0;max-height:calc(10
 .hn-g button:disabled{color:var(--mut)}
 .hn-g small{display:block;color:var(--mut);font-size:13px;font-weight:400}
 .hn-g .nz{margin-left:auto}
-.hn-g>:last-child:nth-child(odd){grid-column:1/-1}
+.hn-g>:last-child:nth-child(odd),.hn-g:has(.hn-kn)>:last-child:nth-child(even){grid-column:1/-1}
+.hn-g:has(.hn-kn)>:last-child:nth-child(odd){grid-column:auto}
+.hn-kann .of1>p .mut:last-child{display:none}
 @media(prefers-reduced-motion:no-preference){:root[data-mv=an] dialog.hn-blatt[open]{animation:hn-auf .22s ease-out}@keyframes hn-auf{from{transform:translateY(30px);opacity:.4}}}
-@media(max-height:500px) and (max-width:760px) and (orientation:landscape){#field #theatre.linse{--tr:52px}}
 @media(min-width:761px) and (max-width:1199px){#oben #kn #sync{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+/* ==================== Gestures (js/phone-touch.js) ==================== */
+.hn-wisch{position:fixed;z-index:5;display:flex;align-items:center;gap:10px;overflow:hidden;white-space:nowrap;pointer-events:none;color:var(--mut);background:var(--soft);font:600 15px/1 var(--ft);--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E")}
+.hn-wisch.auf{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='M4 5v6h6M4 11a8.5 8.5 0 1 1 1 6'/%3E%3C/svg%3E")}
+.hn-wisch.tag{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='M4 6h16v14H4zM8 3v4M16 3v4M4 10.5h16M9 15.2h6M12.8 13l2.2 2.2-2.2 2.2'/%3E%3C/svg%3E")}
+.hn-wisch i{flex:none;width:22px;height:22px;background:currentColor;-webkit-mask:var(--sig) center/contain no-repeat;mask:var(--sig) center/contain no-repeat}
+.hn-wisch.rechts{padding-left:16px}
+.hn-wisch.links{flex-direction:row-reverse;padding-right:16px}
+.hn-wisch.da{color:var(--ground);background:var(--good)}
+.hn-wisch.da.tag{color:var(--actink);background:var(--act)}
+.hn-wisch.da i{animation:hn-klopf .18s ease-out}
+@keyframes hn-klopf{50%{transform:scale(1.35)}}
+.hn-zieht{pointer-events:none}
+/* Pulling down: eight dots fill up around the middle, then they turn until the plan is back */
+#hn-zug{position:fixed;z-index:5;left:50%;top:calc(var(--ob0) - 48px);width:44px;height:44px;border-radius:50%;background:var(--ground);border:1px solid var(--line2);transform:translate(-50%,0)}
+#hn-zug i{position:absolute;inset:7px;border-radius:50%;background:conic-gradient(var(--act) calc(var(--w,1)*360deg),var(--line2) 0);-webkit-mask:radial-gradient(circle at 50% 8%,#000 2.4px,transparent 3px),radial-gradient(circle at 80% 20%,#000 2.4px,transparent 3px),radial-gradient(circle at 92% 50%,#000 2.4px,transparent 3px),radial-gradient(circle at 80% 80%,#000 2.4px,transparent 3px),radial-gradient(circle at 50% 92%,#000 2.4px,transparent 3px),radial-gradient(circle at 20% 80%,#000 2.4px,transparent 3px),radial-gradient(circle at 8% 50%,#000 2.4px,transparent 3px),radial-gradient(circle at 20% 20%,#000 2.4px,transparent 3px);mask:radial-gradient(circle at 50% 8%,#000 2.4px,transparent 3px),radial-gradient(circle at 80% 20%,#000 2.4px,transparent 3px),radial-gradient(circle at 92% 50%,#000 2.4px,transparent 3px),radial-gradient(circle at 80% 80%,#000 2.4px,transparent 3px),radial-gradient(circle at 50% 92%,#000 2.4px,transparent 3px),radial-gradient(circle at 20% 80%,#000 2.4px,transparent 3px),radial-gradient(circle at 8% 50%,#000 2.4px,transparent 3px),radial-gradient(circle at 20% 20%,#000 2.4px,transparent 3px)}
+#hn-zug.da{border-color:var(--act)}
+#hn-zug.laeuft{transform:translate(-50%,64px);transition:transform .2s}
+#hn-zug.laeuft i{background:conic-gradient(var(--act),var(--line2) 80%)}
+:root[data-mv=an] #hn-zug.laeuft i{animation:hn-dreh .9s linear infinite}
+@keyframes hn-dreh{to{transform:rotate(1turn)}}
+#hn-zug.weg{transform:translate(-50%,0);opacity:0;transition:transform .2s,opacity .2s}
+@media(prefers-reduced-motion:reduce){#hn-zug.laeuft i,.hn-wisch.da i{animation:none!important}}
+
+/* ==================== Sheets from below ====================
+   .hn-bogen: element made draggable by P.mod.handy.blatt. It sits above the bar; --hn-bogen is the height that is visible.
+   Windows on the phone also come from below: same handle, a row of five dots. */
+.hn-griff{display:none}
+.hn-bogen{position:fixed!important;inset:auto 0 var(--unten,0px)!important;z-index:7;width:auto!important;max-height:none!important;margin:0!important;overflow:hidden;overscroll-behavior:contain;will-change:transform;background:var(--bg);border:0;border-top:1px solid var(--line2);box-shadow:0 -8px 24px #000b;touch-action:none}
+.hn-bogen.voll{overflow-y:auto;touch-action:pan-y}
+/* Keeps the place its own styles give it, only the visible height comes from the finger */
+.hn-bogen.eigen{position:absolute!important;inset:auto 0 var(--blatt-u,0px)!important;height:var(--blatt)!important;will-change:auto}
+.hn-bogen>.hn-griff{position:sticky;top:0;z-index:3;display:block;width:100%!important;height:22px!important;min-height:22px!important;margin:0;padding:0;border:0;background:var(--bg);touch-action:none;cursor:grab}
+/* The dots of the handle: five in a row. The strip is wider than it looks, 22 px high plus the head below it that drags as well */
+.hn-bogen>.hn-griff::before{content:"";position:absolute;left:50%;top:7px;width:50px;height:8px;margin-left:-25px;background:radial-gradient(circle,var(--mut) 1.7px,transparent 2.2px) 0 50%/10px 8px repeat-x}
+.hn-bogen>.hn-griff::after{content:"";position:absolute;inset:-14px 0 -4px}
+.zieht-blatt{cursor:grabbing}
+@media(max-width:760px) and (min-height:501px),(max-width:760px) and (orientation:portrait){
+ html body dialog:not(#anfang,.hz-fokus){width:100%;max-width:none;margin:auto 0 0;max-height:calc(100dvh - 36px - env(safe-area-inset-top,0px));border-width:1px 0 0;box-shadow:none;overscroll-behavior:contain}
+ html body dialog:not(#anfang,.hz-fokus)>:is(.bk,form){position:relative}
+ html body dialog:not(#anfang,.hz-fokus)::before{content:"";position:absolute;z-index:3;left:50%;top:5px;width:50px;height:8px;margin-left:-25px;pointer-events:none;background:radial-gradient(circle,var(--mut) 1.7px,transparent 2.2px) 0 50%/10px 8px repeat-x}
+ html body dialog:not(#anfang,.hz-fokus)>.bk{padding-top:20px;touch-action:none}
+ html body dialog:not(#anfang,.hz-fokus)>.bi{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+ /* a list that is the whole window runs down to the edge instead of being cut off above it */
+ html body dialog:not(#anfang,.hz-fokus)>.bi>.pl:last-child{margin-bottom:calc(-20px - env(safe-area-inset-bottom,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:no-preference) and (max-width:760px) and (min-height:501px){
+ :root[data-mv=an] dialog[open]:not(#anfang,.hz-fokus){animation:hn-rauf .24s cubic-bezier(.2,.8,.2,1)}
+ :root[data-mv=an] dialog[open]:not(#anfang,.hz-fokus)::backdrop{animation:hn-dunkel .24s ease-out}
+ @keyframes hn-rauf{from{transform:translateY(min(100%,420px))}}
+ @keyframes hn-dunkel{from{opacity:0}}
+}
+
+/* ==================== Quick entry and search ====================
+   The entry sits on the keyboard: line, what it understood, chips, buttons. The search fills the screen, so nothing jumps while the list changes. */
+.bd-mik{display:none}
+@media(max-width:760px),(max-height:500px) and (max-width:1199px){
+ html body dialog.bd-pal:not(#anfang){width:100%;max-width:none;max-height:none;margin:auto 0 0;background:var(--bg)}
+ html body dialog.bd-pal[data-art=such]:not(#anfang){height:calc(100dvh - env(safe-area-inset-top,0px) - 8px)}
+ .tastatur dialog.bd-pal[open]:not(#anfang){inset:auto 0 calc(100% - var(--vt,0px) - var(--vh,100dvh));margin:0;max-height:calc(var(--vh,100dvh) - 8px)!important}
+ .tastatur dialog.bd-pal[data-art=such][open]:not(#anfang){height:calc(var(--vh,100dvh) - 8px)}
+ html body dialog.bd-pal:not(#anfang)>.bk{position:absolute;z-index:4;right:0;top:0;left:0;height:20px;padding:0;border:0;background:none}
+ .bd-pal .bd-ps{display:none}
+ .bd-pal>.bk .zu{position:absolute;right:4px;top:22px;width:44px;height:48px;min-height:48px;border:0;background:none}
+ html body dialog.bd-pal:not(#anfang)>.bi{position:relative;padding:20px 0 0;margin:0}
+ :root[data-look] .bd-pal #bd-q{min-height:52px;padding:6px 52px 6px 16px;font:500 18px/1.3 var(--ft)!important;background:none}
+ .bd-pal:has(.bd-mik) #bd-q{padding-right:98px!important}
+ .bd-mik{position:absolute;z-index:2;right:48px;top:22px;display:grid;place-items:center;width:46px;height:48px;color:var(--act);--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-width='1.8'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3'/%3E%3C/svg%3E")}
+ .bd-mik::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--sig) center/contain no-repeat;mask:var(--sig) center/contain no-repeat}
+ #bd-neu{padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));gap:12px}
+ .tastatur #bd-neu{padding-bottom:12px}
+ .bd-ps1{font-size:14px}
+ .bd-pal .chips{gap:8px}
+ :root[data-look] .bd-pal :is(.bd-pw,.bd-pc) .chip{min-height:42px;padding:0 13px;background:none;border:1px solid var(--line2);color:var(--ink);font:500 15px/1 var(--ft)}
+ :root[data-look] .bd-pal :is(.bd-pw .chip[aria-pressed=true],.bd-pc .chip[aria-expanded=true]){border-color:var(--act);background:color-mix(in srgb,var(--act) 22%,var(--bg))}
+ :root[data-look] .bd-pal .bd-pc .chip.an{color:var(--act);border-color:var(--act)}
+ .bd-pal .bd-pw{padding-bottom:12px;border-bottom:1px solid var(--line)}
+ .bd-pd{position:relative;cursor:pointer}
+ .bd-pd input{position:absolute;inset:0;width:100%!important;height:100%;opacity:0}
+ .bd-pd input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}
+ .bd-pm{display:grid}
+ .bd-pm .mz{width:100%;min-height:48px;text-align:left}
+ .bd-pm details{border-top:1px solid var(--line)}
+ .bd-pal .bd-kn{display:flex;gap:8px;margin:0}
+ .bd-pal .bd-kn .b{flex:1 1 0;min-height:48px}
+ :root[data-look] .bd-pal .bd-vs .chip{background:var(--soft)}
+}
+
+/* No focus frame for fingers. The class comes with Tab or an arrow key and goes with the next touch, see “Focus frame” in js/phone.js. A field still shows its border and the cursor. */
+@media(pointer:coarse){:root:not(.tasten) :is(:focus-visible,.f:focus){outline:none!important}}
+
+/* An empty date or time says so. The pattern mm/dd/yyyy only appears while the field is being filled in. */
+@media(pointer:coarse){
+ .hn-leer:not(:focus){display:inline-flex;align-items:center}
+ .hn-leer:not(:focus)::-webkit-datetime-edit{display:none}
+ .hn-leer:not(:focus)::before{content:"No date";flex:1;color:var(--mut);white-space:nowrap}
+ .hn-leer[type=time]:not(:focus)::before{content:"No time"}
+}
+/* ==================== Forms ==================== Slim heads, two short fields side by side, the buttons at the lower edge with the main one at the right thumb */
+@media(max-width:760px){
+ :root[data-look] dialog:not(#anfang,.hz-fokus){background:var(--bg)}
+ :root[data-look] :is(#cfgh,#edh,.bk){min-height:58px;padding:18px 14px 12px}
+ :root[data-look] .bk{padding-right:4px;flex:none}
+ /* Fixed feet: what scrolls away under them does not come out again at the lower edge */
+ dialog :is(.mm-fu,.st-vf,.hz-ofuss,.hz-tsf,.rb-pf,.bd-ef,.hn-fuss,#edf .fuss,form[data-sub="form.ok"]>.row:last-child,.row:has(>[data-act="ask.ok"]),.row:has(>[data-act="pick.ok"])){box-shadow:0 40px 0 var(--bg)}
+ :root[data-look] :is(#cfgh,#edh,.bk h2){font-size:20px;line-height:1.15}
+ :root[data-look] #edh{margin:0 -14px;padding:20px 14px 14px}
+ :root[data-look] .bk .zu{width:48px;min-height:44px;margin:-4px 0;border:0;background:none}
+ :root[data-look] .blatt>.bi{padding:14px}
+ dialog :is(form[data-sub="form.ok"]>.row:last-child,.row:has(>[data-act="ask.ok"]),.row:has(>[data-act="pick.ok"])){display:flex;flex-flow:row nowrap;gap:8px;position:sticky;bottom:-14px;z-index:2;margin:8px -14px 0;padding:10px 14px 12px;background:var(--bg);border-top:1px solid var(--line)}
+ dialog :is(form[data-sub="form.ok"]>.row:last-child,.row:has(>[data-act="ask.ok"]),.row:has(>[data-act="pick.ok"]))>.b{flex:1 1 0;min-height:48px;margin:0}
+ dialog :is(form[data-sub="form.ok"]>.row:last-child,.row:has(>[data-act="ask.ok"]),.row:has(>[data-act="pick.ok"]))>.b:not([data-act="blatt.zu"]){flex-grow:1.6;order:9}
+ /* The last row of a window with a main button: full width, the main one at the right */
+ dialog :is(.bi,.bi form:not([data-sub="form.ok"]))>:is(.row,.hz-ofuss,.rb-kn):last-child:has(>.b.pri){display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+ dialog :is(.bi,.bi form:not([data-sub="form.ok"]))>:is(.row,.hz-ofuss,.rb-kn):last-child:has(>.b.pri)>.b{flex:1 1 auto;min-height:48px;margin:0}
+ dialog :is(.bi,.bi form:not([data-sub="form.ok"]))>:is(.row,.hz-ofuss,.rb-kn):last-child:has(>.b.pri)>.b.pri{order:9;flex-grow:2}
+ dialog .hz-st{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px}
+ :root[data-look] dialog .hz-st .f{padding-inline:2px;text-align:center;-moz-appearance:textfield;appearance:textfield}
+ [data-fehler]:empty{display:none}
+ /* An entry */
+ :root[data-look] #edf{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;padding:0 14px}
+ :root[data-look] #edf>label{grid-column:auto;align-content:start;color:var(--mut);font-size:13px;font-weight:500}
+ :root[data-look] #edf>label.wide,:root[data-look] #edf>label:has(#e-p),:root[data-look] #edf:has(#lb[hidden])>label:has(#e-c){grid-column:1/-1}
+ #edf>*{order:6}
+ #edh,#edf>label:has(#e-t){order:1!important}
+ #edf>label:has(#e-p){order:2}#edf>label:is(:has(#e-s),:has(#e-e)){order:3}#edf>label:is(:has(#e-st),:has(#e-h)){order:4}#edf>label:has(#e-c),#edf>#lb{order:5}
+ :root[data-look] #edf>label:has(#e-t){font-size:0;gap:0}
+ :root[data-look] #edf #e-t{min-height:52px;padding:6px 2px;border-width:0 0 1px;background:none;font:600 20px/1.3 var(--ft)!important}
+ :root[data-look] #edf>label .f{min-height:46px;color:var(--ink)}
+ #edf #e-n{min-height:76px}
+ #edf .fuss{order:9;flex-flow:row-reverse nowrap}
+ :root[data-look] #edf .fuss{gap:8px;margin:0 -14px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+ :root[data-look] #edf .fuss .b{flex:1 1 0;min-height:48px;font-size:15px}
+ :root[data-look] #edf .fuss .pri{flex-grow:1.6}
+ #hn-ed2{gap:8px;margin-bottom:6px}
+ #hn-ed2 .b{flex:1 1 auto;min-height:46px}
+ #edf summary{min-height:46px}
+ #shift{flex-wrap:nowrap;gap:8px;font-size:14px}
+ #shift label{flex:1 1 auto;min-width:0}
+ #shift>span{flex:none}
+ #shift #e-sh{width:62px!important}
+}

@@ -917,7 +917,7 @@ nav.bd-pf{background:none;border:0}.bd-pf{display:flex;flex-wrap:wrap;align-item
 :root[data-bdz=weit] #view :is(.r,.bd-rr){min-height:58px}:root[data-bdz=weit] #view .ti{padding-block:10px}:root[data-bdz=weit] .goal{padding:12px 0}:root[data-bdz=weit] #tab .f{min-height:52px}:root[data-bdz=weit] .tl{padding-block:7px}
 
 /* ==================== Small screens ==================== */
-@media(max-width:1100px){.bd-rw{grid-template-columns:minmax(0,1fr);justify-items:stretch}.bd-rd{position:static;margin-inline:auto}}
+@media(max-width:1100px){.bd-rw{grid-template-columns:minmax(0,1fr);justify-items:stretch}.bd-rd{position:static;top:auto;margin-inline:auto}}
 @media(max-width:760px){
 body:has(.bd-fab) main.w{padding-bottom:96px}
 .bd-vn{min-width:0}.bd-vn tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-block:6px;border-bottom:1px solid var(--line)}.bd-vn tr>:first-child{grid-column:1/-1}.bd-vn tr>:is(th,td){padding:0 10px 0 0;border:0}.bd-vn thead tr{padding-top:4px}.bd-vn thead th:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -2132,4 +2132,5 @@ dialog{background:var(--bg);box-shadow:0 10px 60px #000b}
  #field #theatre.oculus .sector .sname{font-size:10px}
  #field #theatre.oculus .sector .sname span{display:none}
 }
-
+/* Lines only for a screen reader hang at the end of the page and must not make it a pixel longer */
+body>.vh{top:0;left:0}

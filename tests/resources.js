@@ -367,7 +367,7 @@ T.teile({
         c = document.createElement('canvas').getContext('2d'),
         r = [];
       for (const id of [...O.m.punkte.map(p => p.id), ...O.m.zonen.map(z => z.id)]) {
-        const f = {auf: 1, roh: 1, hover: id, wahl: id, ruhig: true, reihe: -1, f: Look.f, zoom: 1};
+        const f = {auf: 1, roh: 1, hover: id, wahl: id, ruhig: true, reihe: -1, f: Look.f, zoom: 1, neig: {x: 0, y: 0}, sx: 0, sy: 0, sicht: [0, 0, O.b.w, O.b.h], fein: 1};
         l.male(c, O.m, O.b, 3, f);
         const h = O.m.hl,
           s = [...h.q.values()].reduce((a, b) => a + b, 0),

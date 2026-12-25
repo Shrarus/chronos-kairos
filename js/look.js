@@ -15,12 +15,14 @@ let L={look:'arkan',mv:!RM.matches};try{Object.assign(L,JSON.parse(localStorage.
 if(!LOOKS.includes(L.look))L.look='arkan';
 /* Shared clock: rain, map, eye and lenses draw at the same moments, in between the browser rests. On the phone the grid is coarser,
    and if nothing is touched for a while there are fewer frames. That saves battery. Look.spaeter(f,ms) calls f(time) after ms at the earliest, Look.halt(x) cancels it. */
-const HANDY=matchMedia('(pointer:coarse),(max-width:760px)');let wach=performance.now();
+const HANDY=matchMedia('(pointer:coarse),(max-width:760px),(max-height:500px) and (max-width:1199px)');let wach=performance.now();
 for(const e of['pointerdown','pointermove','keydown','wheel','scroll'])addEventListener(e,()=>{wach=performance.now()},{passive:true,capture:true});
-Look.handy=()=>HANDY.matches;Look.tempo=()=>{if(!HANDY.matches)return 1;const r=performance.now()-wach;return r>6e4||document.querySelector('dialog[open]:not(#anfang)')?4:r>2e4?2:1};
+/* On a small screen the rain falls only over the battlefield. Everywhere else it would lie under text and cost battery, so it is not even computed. Look.sparen(true): power saving, the backdrop stands still. */
+const ENG=matchMedia('(max-width:760px),(max-height:500px) and (max-width:1199px)'),frei=()=>!ENG.matches||document.body.classList.contains('atWar');let faul=false;
+Look.spar=false;Look.handy=()=>HANDY.matches;Look.tempo=()=>{if(Look.spar)return 4;if(!HANDY.matches)return 1;const r=performance.now()-wach;return r>6e4||document.querySelector('dialog[open]:not(#anfang)')?4:r>2e4?2:1};
 Look.spaeter=(f,ms)=>{const g=HANDY.matches?80:40,j=performance.now(),x={r:0};x.t=setTimeout(()=>{x.r=requestAnimationFrame(f)},Math.max(0,Math.round((j+Math.max(ms,ms&&g)*Look.tempo())/g)*g-j));return x};
 Look.halt=x=>{if(x){clearTimeout(x.t);cancelAnimationFrame(x.r)}};
-const on=()=>L.mv&&!document.hidden,$=s=>document.querySelector(s);
+const on=()=>L.mv&&!document.hidden&&!Look.spar,$=s=>document.querySelector(s);
 const rng=s=>()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
 /* City */
 const sky=$('#sky'),x=sky.getContext('2d');let W=0,H=0,bg=null,drops=[],cars=[],signs=[],tick=0;
@@ -44,7 +46,7 @@ function frame(k=1){if(!bg)return;tick++;x.drawImage(bg,0,0,W,H);
  x.strokeStyle='#aad2ff';x.lineWidth=1;[.12,.2,.34].forEach((a,k)=>{x.globalAlpha=a;x.beginPath();for(const d of drops)if(d.a===k){x.moveTo(d.x,d.y);x.lineTo(d.x-d.l*.18,d.y+d.l);d.y+=d.v*1.6*k;d.x-=d.v*.28*k;if(d.y>H){d.y=-20;d.x=Math.random()*W*1.15}}x.stroke()});x.globalAlpha=1}
 /* Glyph rain */
 const rain=$('#rain'),y=rain.getContext('2d');let cols=[],z=17,rows=0,at=null,G='';
-function glyphs(){if(L.look==='arkan'){arkan.bau();return}
+function glyphs(){faul=!frei();if(faul)return;if(L.look==='arkan'){arkan.bau();return}
  const D=Math.min(devicePixelRatio||1,HANDY.matches?1.5:2);z=Math.round(17*D);G=L.look!=='stadt'?'0123456789§¤€$£¥¢±×÷µ°#%&<>/{}=+*@~^':'01ABCDEF<>=+*:/7';
  rain.width=innerWidth*D;rain.height=innerHeight*D;rows=Math.ceil(rain.height/z)+1;at=document.createElement('canvas');at.width=z*G.length;at.height=z*2;const a=at.getContext('2d');a.textAlign='center';a.textBaseline='middle';a.font=Math.round(z*.78)+'px '+(L.look!=='stadt'?'"Martian Mono"':'"JetBrains Mono"')+',monospace';
  [L.look==='nacht'?'#b4ffca':'#d5ffe6',L.look==='nacht'?'#00ff5a':'#3dff8f'].forEach((c,t)=>{a.fillStyle=a.shadowColor=c;a.shadowBlur=z*.45;for(let i=0;i<G.length;i++)a.fillText(G[i],i*z+z/2,t*z+z/2)});
@@ -109,11 +111,13 @@ Look.probe=t=>male(t);return{bau,male,verdeckt}})();
 let t1=0,t2=0,run=false;
 /* Little of the rain shows behind lenses and lists, fewer frames are enough there */
 const ruhig=()=>arkan.verdeckt()||HANDY.matches&&!document.body.classList.contains('atWar');
-function loop(t){if(!on()){run=false;return}
+function loop(t){if(!on()||!frei()){run=false;return}
  if(L.look==='stadt'&&scrollY<H){frame(Math.min(3,Math.max(1,(t-t1)/40)));t1=t}
  if(L.look==='arkan')arkan.male(t*.001);else if(t-t2>(L.look==='stadt'?75:36)){fall(Math.min(3,Math.max(1,(t-t2)/(L.look==='stadt'?80:50))));t2=t}
  Look.spaeter(loop,ruhig()?160:L.look==='stadt'&&scrollY>=H?80:40)}
-const go=()=>{if(!run&&on()){run=true;requestAnimationFrame(loop)}};
+const go=()=>{if(!frei())return;if(faul)glyphs();if(!run&&on()){run=true;requestAnimationFrame(loop)}};
+Look.sparen=an=>{if(Look.spar===!!an)return;Look.spar=!!an;R.classList.toggle('spar',Look.spar);go();Look.melde()};
+new MutationObserver(go).observe(document.body,{attributes:true,attributeFilter:['class']});
 function apply(){R.dataset.look=L.look;farben();R.dataset.mv=L.mv?'an':'aus';$('#lk').textContent='Look: '+NAME[L.look];$('meta[name=theme-color]').content=THEMA[L.look];$('#mv').textContent=L.mv?'Motion on':'Motion off';$('#mv').setAttribute('aria-pressed',L.mv);city();frame();glyphs();go();Look.melde()}
 const keep=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(_){}};
 $('#lk').onclick=()=>{L.look=LOOKS[(LOOKS.indexOf(L.look)+1)%LOOKS.length];keep();apply()};$('#mv').onclick=()=>{L.mv=!L.mv;keep();apply()};

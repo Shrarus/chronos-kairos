@@ -7,11 +7,11 @@ async function kneife(c,x,y,a,b){const s=await c.newCDPSession(c.pages().at(-1))
 T.run(async()=>{
  /* ---------- Frame in all sizes ---------- */
  for(const[w,h,look]of[[360,740,'arkan'],[390,844,'nacht'],[430,932,'stadt'],[844,390,'arkan']]){
-  const t=await T.auf({w,h,look,touch:true,dsf:2,plan:PLAN,warte:500,mv:false,ruhe:true}),p=t.p,n=w+'×'+h+' ',quer=w>h,V=await p.evaluate(()=>[...document.querySelectorAll('#tabs button')].filter(b=>b.getClientRects().length).map(b=>b.textContent.trim().replace(/\s+\d+\+?$/,'')));
+  const t=await T.auf({w,h,look,touch:true,dsf:2,plan:PLAN,warte:500,mv:false,ruhe:true}),p=t.p,n=w+'×'+h+' ',quer=w>h,V=await p.evaluate(()=>[...document.querySelectorAll('#tabs button')].filter(b=>b.getClientRects().length&&b.id!=='hn-plus').map(b=>b.textContent.trim().replace(/\s+\d+\+?$/,'')));
   ok(n+'five places',V.length===5&&V[0]==='Battlefield'&&V[1]==='Today'&&V[4]==='More',V);const L=await box(p,'#tabs');ok(n+(quer?'bar at the side':'bar at the bottom'),quer?L.x===0&&L.h===h&&L.w<90:Math.abs(L.b-h)<1&&L.w===w&&L.h>=56,L);
   ok(n+'map stays free',await p.evaluate(()=>document.querySelector('#topo').clientHeight)>150);
   for(const v of['heute','zeitplan','werkbank','prognose','messziele','funktionen']){await p.evaluate(v=>location.hash=v,v);await warte(p,150);ok(n+v+' without overflow',await t.ueber()<=0,await t.ueber())}
-  if(!quer){await p.evaluate(()=>{location.hash='heute'});await warte(p,200);const f=await box(p,'.bd-fab'),z=await box(p,'#tabs');ok(n+'round button above the bar',f&&f.b<=z.y&&f.h>=44,{f,z});await p.evaluate(()=>scrollTo(0,1e6));await warte(p,120);const e=await box(p,'#view');ok(n+'nothing stays under the bar',e.b<=z.y+1,{e,z})}
+  if(!quer){await p.evaluate(()=>{location.hash='heute'});await warte(p,200);const f=await box(p,'#hn-plus'),z=await box(p,'#tabs');ok(n+'the button for something new is in the middle of the bar, there is no other',f&&Math.abs(f.x+f.w/2-w/2)<1&&f.h>=56&&!await box(p,'.bd-fab'),{f,z});await p.evaluate(()=>scrollTo(0,1e6));await warte(p,120);const e=await box(p,'#view');ok(n+'nothing stays under the bar',e.b<=z.y+1,{e,z})}
   await t.c.close()}
  /* ---------- More ---------- */
  let t=await T.auf({w:390,h:844,touch:true,dsf:2,plan:PLAN,warte:700,mv:false,ruhe:true}),p=t.p;
@@ -27,7 +27,7 @@ T.run(async()=>{
  const flaeche=(v,q,i=2)=>p.evaluate(async([v,q,i])=>{location.hash=v;await new Promise(g=>setTimeout(g,300));const e=document.querySelectorAll(q)[i];if(!e)return null;e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,da=(a,b)=>e.contains(document.elementFromPoint(a,b)),n=(dx,dy)=>{let k=0;while(k<60&&da(x+dx*(k+1),y+dy*(k+1)))k++;return k};return[n(1,0)+n(-1,0)+1,n(0,1)+n(0,-1)+1]},[v,q,i]);
  for(const[v,q,b,h]of[['zielrad','#view .rt>.ti',40,40],['monate','#view .r>.ck',38,40],['uebersicht','#view button.hz',29,29]]){const m=await flaeche(v,q);ok(`${v}: ${q} is easy to hit`,!!m&&m[0]>=b&&m[1]>=h,m)}
  /* ---------- Two fingers ---------- */
- await p.evaluate(()=>{location.hash='schlachtfeld'});await warte(p,500);const k=await box(p,'#topo'),pr=()=>p.evaluate(()=>{const a=Karte.pr(-.5,0,0),b=Karte.pr(.5,0,0);return b[0]-a[0]}),v0=await pr();await kneife(t.c,195,k.y+k.h*.5,80,190);await warte(p,300);const v1=await pr();ok('map zoomed in with two fingers',v1>v0*1.2,[v0,v1]);ok('nothing gets selected',await p.evaluate(()=>Karte.zustand().reihe===-1&&document.querySelector('#intel').hidden));
+ await p.evaluate(()=>{location.hash='schlachtfeld'});await warte(p,500);const k=await box(p,'#topo'),pr=()=>p.evaluate(()=>Karte.k.zoom),v0=await pr();await kneife(t.c,195,k.y+k.h*.5,80,190);await warte(p,300);const v1=await pr();ok('map zoomed in with two fingers',v1>v0*1.2,[v0,v1]);ok('nothing gets selected',await p.evaluate(()=>Karte.zustand().reihe===-1&&document.querySelector('#intel').hidden));
  await kneife(t.c,195,k.y+k.h*.5,190,70);await warte(p,300);ok('and smaller again',await pr()<v1);
  await p.tap('[data-linse="gefuege"]');await warte(p,900);const f=await box(p,'#linse');await kneife(t.c,150,f.y+f.h*.4,80,170);await warte(p,200);ok('lens zoomed in with two fingers',await p.evaluate(()=>Linsen.O.zz)>1.5,await p.evaluate(()=>Linsen.O.zz));ok('page stays put meanwhile',await p.evaluate(()=>visualViewport.scale)===1);
  await t.c.close();
@@ -36,6 +36,9 @@ T.run(async()=>{
  await p.tap('#tabs [data-nav="heute"]');await warte(p,300);await p.tap('#hn-mehr');await warte(p,250);await p.goBack();await warte(p,300);ok('back closes the window',await p.evaluate(()=>!document.querySelector('dialog[open]')&&P.S.v==='heute'));
  await p.evaluate(()=>P.openEd(P.open()[0].id));await warte(p,250);await p.goBack();await warte(p,300);ok('the entry too',await p.evaluate(()=>!document.querySelector('dialog[open]')&&P.S.v==='heute'));
  await p.tap('#tabs [data-nav="schlachtfeld"]');await warte(p,400);await p.tap('[data-linse="wasser"]');await warte(p,500);await p.goBack();await warte(p,400);ok('back closes the lens',await p.evaluate(()=>!Linsen.offen&&P.S.v==='schlachtfeld'));
+ /* The card on the map inside the large view: two levels, two times back */
+ if(await p.evaluate(()=>!!Karte.handy?.zurueck)){await p.evaluate(()=>document.querySelector('#expandZ').click());await warte(p,500);const o=await p.evaluate(()=>{const c=document.querySelector('#topo').getBoundingClientRect();for(const x of P.open()){const q=Karte.ort(x.id);if(q&&q[0]>40&&q[0]<c.width-40&&q[1]>140&&q[1]<c.height-160)return[c.left+q[0],c.top+q[1]]}return null});
+  if(ok('a mountain can be reached',!!o)){await p.touchscreen.tap(...o);await warte(p,600);const st=()=>p.evaluate(()=>Karte.handy.auf);ok('its card is open in the large view',await st()==='karte',await st());await p.goBack();await warte(p,500);ok('back closes the card first',await st()==='gross',await st());await p.goBack();await warte(p,500);ok('then the large view',await st()===''&&await p.evaluate(()=>P.S.v)==='schlachtfeld',await st())}}
  await p.goBack();await warte(p,400);ok('after that it goes to the view before',await p.evaluate(()=>P.S.v)==='heute',await p.evaluate(()=>P.S.v));await t.c.close();
  /* ---------- With CloseWatcher ---------- */
  t=await T.auf({w:390,h:844,touch:true,plan:PLAN,warte:500,mv:false,ruhe:true});p=t.p;const hat=await p.evaluate(()=>{const o=window.CloseWatcher;if(!o)return false;window.CloseWatcher=class extends o{constructor(){super();window.__w=this}};return true});

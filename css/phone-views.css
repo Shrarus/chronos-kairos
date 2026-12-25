@@ -1,0 +1,244 @@
+/* ==================== The views on the phone ====================
+   Frame, sheets and gestures are in phone.css. Here is what single views need below 760 px. The desktop version is not touched.
+   Order of a view: what one came for, then what belongs to it, explanations at the end. */
+@media(max-width:760px){
+ /* ---------- Rows ---------- A big mark to check off, the whole row at least 56 px */
+ :root[data-look] #view .ck{width:46px;height:48px}
+ :root[data-look] #view .ck input{width:25px;height:25px}
+ :root[data-look] #view .ck input:checked::after{width:7px;height:13px}
+ :root[data-look] #view .r:has(>.ck){min-height:56px;border-bottom:1px solid var(--line)}
+ :root[data-look] #view .r>.ck{margin-left:-8px}
+ :root[data-look] #view .r .ti{font-size:16px;line-height:1.3}
+ .hn-tag{margin:18px 0 2px;font:500 14px/1.3 var(--fm);color:var(--act)}
+ /* ---------- Cards ---------- */
+ :root[data-look] #view .tafel{padding:12px}
+ #view :is(.karten,.hz-neben){gap:12px}
+ /* ---------- Heads with arrows: one line ---------- */
+ :root[data-look] #view .hz-kopf{gap:6px;margin:0;padding:0;border:0;background:none}
+ :root[data-look] #view .hz-tk{min-height:52px;gap:0;margin:0 -8px;width:calc(100% + 16px)}
+ :root[data-look] #view .hz-tk h2{display:flex;justify-content:center;align-items:baseline;gap:9px;flex:1;font-size:21px;line-height:1.2;white-space:nowrap}
+ :root[data-look] #view .hz-tk h2 span{display:inline;margin:0;font:500 15px/1.2 var(--ft);color:var(--ink);text-transform:none;letter-spacing:0}
+ :root[data-look] #view .hz-tk .hz-pf{flex:none;width:48px;height:48px}
+ /* Back to today: a line of its own under the date, so that it never lies on it */
+ :root[data-look] #view .hz-tk{flex-wrap:wrap}
+ :root[data-look] #view .hz-tk h2{flex:1 1 calc(100% - 100px);min-width:0}
+ :root[data-look] #view .hz-tk>.b{order:9;margin:-2px auto 4px;padding:0 16px;border:0;background:none;color:var(--act)}
+ #view .hz-kopf .seg{display:flex;width:100%}
+ #view .hz-kopf .seg .b{flex:1}
+ /* ---------- Workbench: all four buttons in one row, clear of the diamond below ---------- */
+ :root[data-look] #view .mm-su{padding-bottom:16px}
+ :root[data-look] #view .mm-su .mm-kn{gap:6px}
+ :root[data-look] #view .mm-su .mm-kn .b{flex:1 1 auto;padding-inline:8px}
+ /* ---------- Today ---------- */
+ :root[data-look] #view .hz-kap.hz-kap.hz-kap{margin:0 0 4px;padding:0 0 12px;border:0;border-bottom:1px solid var(--line);background:none}
+ :root[data-look] #view .hz-kz{flex-wrap:nowrap;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+ :root[data-look] #view .hz-kz>span{order:0;flex:0 1 auto;margin:0;font-size:14px}
+ :root[data-look] #view .hz-kz b{font-size:15px;color:var(--ink)}
+ :root[data-look] #view .hz-kap>.hz-tx{margin-top:8px;font-size:14px}
+ #view .hz-haupt>.ab:first-of-type{margin-top:6px}
+ :root[data-look] #view .hz-r{padding-block:6px}
+ :root[data-look] #view .hz-m{font-size:13px;gap:0 9px}
+ :root[data-look] #view .hz-dazu{border:0;background:none;color:var(--act);padding:0 2px}
+ #view .hz-dazu::before{content:"";width:11px;height:11px;margin-right:8px;background:linear-gradient(currentColor,currentColor) center/11px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 11px no-repeat}
+ /* ---------- Week ---------- */
+ #view .hz-wg{gap:10px}
+ :root[data-look] #view .hz-wt{gap:6px;padding:8px 10px}
+ :root[data-look] #view .hz-wt.ganz{border:0;padding:0 0 10px}
+ #view .hz-wt.ganz h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #view .hz-wt.ganz .hz-wk{justify-content:flex-start}
+ #view .hz-wt.ganz .hz-wz{font-size:15px;color:var(--ink)}
+ #view .hz-wk{flex-wrap:nowrap;align-items:center;min-height:34px;gap:8px}
+ #view .hz-wk h3{flex:1}
+ .hz-wpk{order:3;position:relative;flex:none;width:34px;height:34px;margin:0 -2px 0 2px;border:1px solid var(--line2);background:linear-gradient(var(--act),var(--act)) center/13px 2px no-repeat,linear-gradient(var(--act),var(--act)) center/2px 13px no-repeat}
+ .hz-wpk::after{content:"";position:absolute;inset:-7px}
+ .hz-wpk:active{background-color:var(--soft2)}
+ :root[data-look] #view .hz-wc{min-height:56px}
+ /* ---------- Google Calendar ---------- */
+ #view .gk-e .r{gap:2px}
+ .gk-auf{flex:none;display:grid;place-items:center;width:46px;height:48px;margin-right:-8px;color:var(--act)}
+ .gk-auf::before{content:"";width:20px;height:20px;background:currentColor;--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='1.8'%3E%3Cpath d='M12 5H5v14h14v-7M15 4h5v5M20 4l-9 9'/%3E%3C/svg%3E");-webkit-mask:var(--sig) center/contain no-repeat;mask:var(--sig) center/contain no-repeat}
+ /* ---------- Filter line and small switches ---------- */
+ :root[data-look] #view .seg:not(.hn-weg){position:relative;display:flex;flex-wrap:nowrap;gap:0;margin:0 0 10px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+ :root[data-look] #view .seg::-webkit-scrollbar{display:none}
+ :root[data-look] #view .seg>.b{border-right-width:0;min-height:40px;padding-inline:12px;flex:1 0 auto;white-space:nowrap}
+ :root[data-look] #view .seg>.b:last-child{border-right-width:1px}
+ /* ---------- Goals ---------- */
+ :root[data-look] #view .goal .r0{position:relative;padding-bottom:12px}
+ /* A step: the title has the whole line, date and marks stand below it */
+ :root[data-look] #view .goal .r:has(>:is(.ck,.bd-wk)):not(:has(>.tg)){position:relative;flex-wrap:wrap;align-content:center;padding-block:7px;padding-left:54px;gap:2px 8px}
+ #view .goal .r:not(:has(>.tg))>:is(.ck,.bd-wk){position:absolute;left:12px;top:calc(50% - 24px);margin:0!important}
+ :root[data-look] #view .goal .r:has(>:is(.ck,.bd-wk)):not(:has(>.tg))>.ti{flex:1 0 100%;padding:0}
+ #view .goal .r:has(>:is(.ck,.bd-wk)):not(:has(>.tg))>.due{margin:0;padding:0;flex:none;max-width:none;text-align:left;font-size:13px;white-space:nowrap}
+ #view .goal .r:has(>:is(.ck,.bd-wk))>:is(.mk,.bd-tg){margin:0}
+ /* A goal or stage without steps has the arrow and the check box: same order as a step, marks and date below the title */
+ :root[data-look] #view .goal .r:has(>.tg):has(>.ck){--ein:0px;position:relative;flex-wrap:wrap;align-content:center;padding:7px 0 12px calc(78px + var(--ein));gap:2px 8px}
+ :root[data-look] #view .goal .r1:has(>.tg):has(>.ck){--ein:8px;padding-bottom:7px}
+ #view .goal .r:has(>.tg):has(>.ck)>:is(.tg,.ck,.bd-wk){position:absolute;top:calc(50% - 22px);margin:0!important}
+ #view .goal .r:has(>.ck)>.tg{left:var(--ein)}#view .goal .r:has(>.tg)>.ck{left:calc(28px + var(--ein))}
+ body.bd-wahl #view .goal .r:has(>.ck)>.tg{left:calc(48px + var(--ein))}#view .goal .r:has(>.tg):has(>.ck)>.bd-wk{left:var(--ein)}
+ body.bd-wahl:not(#x) #view .goal .r:has(>.tg):has(>.ck){padding-left:calc(84px + var(--ein))}
+ :root[data-look] #view .goal .r:has(>.tg):has(>.ck)>.ti{flex:1 0 100%;padding:0}
+ #view .goal .r:has(>.tg):has(>.ck)>.due{margin:0;padding:0;flex:none;max-width:none;text-align:left;font-size:13px;white-space:nowrap}
+ .gm{position:absolute;left:0;right:0;bottom:3px;height:6px;pointer-events:none;background:radial-gradient(circle,var(--line2) 1.1px,transparent 1.6px) 0 50%/7px 6px}
+ .gm::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:radial-gradient(circle,var(--c) 1.9px,transparent 2.4px) 0 50%/7px 6px}
+ /* ---------- Table ---------- */
+ .tab-n{margin:0 0 8px;font-size:14px}
+ #view .scroll:has(>#tab.eng){margin-inline:calc(-1*var(--edge));overscroll-behavior-x:contain}
+ #tab.eng{min-width:0!important;width:max-content}
+ :root[data-look] #tab.eng th button{min-height:40px;padding:0 6px;white-space:nowrap}
+ #tab.eng td{padding:0}
+ #tab.eng .sw{position:sticky;left:0;z-index:2;width:8px;min-width:8px;padding:0}
+ #tab.eng :is(tbody th,thead th:nth-child(2)){position:sticky;left:8px;z-index:2;width:42vw;min-width:42vw;max-width:42vw;padding:0 8px;background:var(--bg);border-bottom:1px solid var(--line);border-right:1px solid var(--line2);text-align:left;font-weight:500}
+ :root[data-look] #tab.eng thead th:nth-child(2){background:var(--soft)}
+ :root[data-look] #tab.eng .ti{display:block;width:100%;min-height:50px;padding:6px 0;font-size:15px;line-height:1.25;font-family:var(--ft);white-space:normal;overflow-wrap:anywhere}
+ :root[data-look] #tab.eng .t0 .ti{font-weight:700}
+ #tab.eng tbody .t0>th[scope]{background:color-mix(in srgb,var(--c) 13%,var(--bg))}
+ :root[data-look] #tab.eng .t1 .ti{padding-left:8px}
+ :root[data-look] #tab.eng .t2 .ti{padding-left:18px}
+ .tz{display:block;min-width:76px;max-width:210px;min-height:50px;width:100%;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+ .tz i{color:var(--mut);font-style:normal}
+ .tz.late{color:var(--warn)}
+ .tz:active{background:var(--soft2)}
+ #tab.eng .done :is(.tz,.ti){color:var(--mut)}
+ body.bd-wahl #tab.eng .sw{width:46px;min-width:46px}
+ body.bd-wahl #tab.eng :is(tbody th,thead th:nth-child(2)){left:46px;width:34vw;min-width:34vw;max-width:34vw}
+ /* ---------- Months ---------- */
+ #view .m{padding:10px 0 14px}
+ #view .m .hd{margin-bottom:6px}
+ #view .m details{border:0}
+ #view .m summary{color:var(--mut);font-size:14px;min-height:44px}
+ .mo-alt{margin-bottom:10px}
+ .mo-alt>summary{display:flex;align-items:center;gap:8px;min-height:48px}
+ .mo-alt>summary>.due{margin-left:auto}
+ /* ---------- Board ---------- */
+ .brett-t{position:sticky;top:var(--ob);z-index:4;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:0 calc(-1*var(--edge)) 12px;background:var(--line2);border-block:1px solid var(--line2);transition:top .2s}
+ .brett-t button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:54px;background:var(--bg);color:var(--mut);font:500 13px/1.1 var(--ft)}
+ .brett-t b{font:600 18px/1.1 var(--fm);color:var(--ink)}
+ .brett-t button[aria-pressed=true]{color:var(--act);background:color-mix(in srgb,var(--act) 16%,var(--bg));box-shadow:inset 0 -2px var(--act)}
+ .brett-t button[aria-pressed=true] b{color:var(--act)}
+ #view .cd.eng{display:flex;align-items:center;gap:4px;margin-bottom:8px;padding-right:0;padding-bottom:8px;min-height:64px}
+ #view .cd.eng .rt{display:block;min-width:0}
+ #view .cd.eng .of{font-size:13px}
+ :root[data-look] #view .cd.eng .ti{font-size:16px;font-weight:500;padding:3px 0}
+ #view .cd.eng .rt>:is(.mk,.bd-tg){margin:0 0 0 7px}
+ .brett-w{flex:none;display:grid;place-items:center;width:50px;align-self:stretch;min-height:48px;color:var(--act)}
+ .brett-w::before{content:"";width:22px;height:22px;background:currentColor;--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8'%3E%3Cpath d='M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4'/%3E%3C/svg%3E");-webkit-mask:var(--sig) center/contain no-repeat;mask:var(--sig) center/contain no-repeat}
+ /* ---------- Calendar ---------- */
+ #view[data-v=kalender]>.kopf{display:grid;gap:4px;margin:0 0 8px;padding:0;border:0}
+ #view[data-v=kalender]>.kopf>.row{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;width:100%}
+ #view .bd-km{flex:1}
+ :root[data-look] #view .bd-km .f{width:100%;border:0;background-color:transparent;text-align:center;text-align-last:center;font:600 18px/1.2 var(--fd)!important}
+ :root[data-look] #view .bd-ch{flex:none;width:46px;border:0;background:none}
+ #view[data-v=kalender]>.kopf>.mut{font-size:13px;text-align:center}
+ :root[data-look] #view .bd-kl h2{font-size:21px;line-height:1.2;margin:4px 0}
+ :root[data-look] #view .bd-kz .r{flex-wrap:nowrap;gap:2px}
+ #view .bd-kz .rt{flex:1 1 0;min-width:0}
+ :root[data-look] #view .bd-kz .r>.b{flex:none;position:relative;width:46px;min-height:48px;margin:0 -8px 0 0;padding:0;border:0;background:none;font-size:0;color:var(--act)}
+ #view .bd-kz .r>.b::before{content:"";position:absolute;inset:0;margin:auto;width:22px;height:22px;background:currentColor;--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8'%3E%3Cpath d='M4 6h16v14H4zM8 3v4M16 3v4M4 10.5h16M9 15.2h6M12.8 13l2.2 2.2-2.2 2.2'/%3E%3C/svg%3E");-webkit-mask:var(--sig) center/contain no-repeat;mask:var(--sig) center/contain no-repeat}
+ /* ---------- Optimizer ---------- The kind stands small above the title. View and Apply repeat in every row, so they stay quiet. */
+ #view .mm-v{grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 0}
+ #view .mm-v>.mk{order:-1;justify-self:start;padding:0;border:0;background:none;color:var(--act);font:500 13px/1.2 var(--fm)}
+ #view .mm-vk{gap:8px;margin-top:4px}
+ :root[data-look] #view .mm-vk .b.pri{border:1px solid var(--act)!important;background:none!important;color:var(--act)!important;padding-inline:12px}
+ /* ---------- Hour budget, 80/20, Next hour ---------- What belongs to a row stands inside it */
+ :root[data-look] #view :is(.mm-br,.mm-rk,.mm-zwei) .r{border-bottom:0}
+ #view .mm-br .mm-bw{grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;margin-top:-4px;padding:0 0 8px 42px}
+ #view .mm-br .mm-bw>.b{grid-column:2;grid-row:1/3}
+ #view .mm-br .mm-bw>:is(b,.mut){grid-column:1}
+ #view .mm-rk{border-bottom:1px solid var(--line)}
+ /* ---------- Forecast ---------- */
+ #view .kopf .b.pri:disabled{display:none}
+ #view .st-gr{border:0;margin:4px 0}
+ #view .st-gr>summary{color:var(--mut);font-size:14px;font-weight:400;min-height:42px}
+ #view .st-gr>.st-satz{margin:0 0 8px}
+ #view .au-bs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:calc(-1*var(--edge));padding-inline:var(--edge)}
+ #view .au-bs>*{flex:none}
+ /* ---------- Review ---------- A period with arrows on one line, as in Today */
+ #view .rb-nv{display:flex;flex-wrap:nowrap;align-items:center;width:100%;margin:0;gap:0}
+ #view .rb-nv>b{flex:1;order:2;text-align:center;font-size:17px}
+ :root[data-look] #view .rb-nv>.b[data-n]{position:relative;flex:none;width:48px;min-height:48px;padding:0;border:0;background:none;font-size:0;color:var(--mut)}
+ #view .rb-nv>.b[data-n="-1"]{order:1}
+ #view .rb-nv>.b[data-n="1"]{order:3}
+ #view .rb-nv>.b[data-n]::before{content:"";position:absolute;inset:0;margin:auto;width:10px;height:10px;border:solid var(--ink);border-width:0 0 2px 2px;transform:translateX(3px) rotate(45deg)}
+ #view .rb-nv>.b[data-n="1"]::before{border-width:2px 2px 0 0;transform:translateX(-3px) rotate(45deg)}
+ #view .rb-nv>.b:not([data-n]){order:4}
+ /* ---------- Empty ---------- A smaller sign, the sentence and the button stay in reach */
+ :root[data-look=arkan] #view .empty{padding:158px 0 20px;background-size:148px}
+ /* ---------- The form ---------- The strip with the points of the area lay on the first letters of a chosen entry */
+ :root[data-look] .ids .chip{min-height:40px;padding-block:0}:root[data-look=arkan] .ids .chip{padding-left:32px}
+ .ids .chip button{width:40px;height:40px}
+ /* ---------- Features ---------- */
+ #view .opf{display:grid;gap:8px;margin:12px 0 6px}
+ #view .opf .f{max-width:none;min-height:46px}
+ #view .opf .seg{margin:0!important}
+ #view .op-w{margin-top:22px}
+ #view .op-w .b{margin-top:10px}
+ #view .og>summary{min-height:52px}
+ .of1 .sw1{min-height:48px}
+ .hn-gr{padding:10px 0;border-bottom:1px solid var(--line)}
+ .hn-gr p{color:var(--mut);font-size:14px}
+
+ /* ---------- Confidence ---------- */
+ #view .rb-zk{gap:4px 8px}
+ #view .rb-zk .rb-zs{width:70px;margin:0 0 0 16px}
+ #view .rb-zk .b{margin-left:auto}
+ /* The reason is the point here, so it may take a second line */
+ :root[data-look] #view :is(.rb-pl,.rb-zk) .rt small{display:block;white-space:normal;overflow:visible;text-overflow:clip}
+ #view :is(.rb-pl,.rb-zk) .rt small .late{white-space:normal}
+ /* Charts: the first and the last label stay inside; the tiles of a review leave no empty cell; the plan of the day names only the present step */
+ .dx span[style="left:100%"]{transform:translateX(-100%)}
+ .dx span[style="left:0%"]{transform:translateX(-45%)}
+ .rb-rz .kzn{gap:1px;align-items:stretch}
+ .rb-rz .kzn .kz:last-child:nth-child(odd){grid-column:1/-1}
+ .hz-tsk li:not([aria-current]){font-size:0}
+ .mm-rr>label{margin-bottom:0}
+ #view .kzn .kz{min-width:auto}
+ :root[data-look] #view .kzn .kz b{font-size:20px;overflow-wrap:break-word}
+ /* ==================== Large text ==================== See phone.js. Running text grows as far as it wants, labels in bars and charts as far as their place allows. */
+ .gross{--gt:calc(1px/var(--gross,1))}
+ .gross #oben #tabs button{font-size:calc(13*var(--gt))!important}
+ .gross #oben #tabs .nz{font-size:calc(12*var(--gt))!important;line-height:1.45!important}
+ .gross #hn-titel{font-size:calc(24*var(--gt))}
+ .gross[data-look] #sub button{font-size:calc(19*var(--gt))}
+ .gross #leiste .ms-zk{flex-direction:column;gap:0;font-size:calc(16*var(--gt))}
+ .gross #leiste .ms-zk :is(b,span){font-size:calc(20*var(--gt))}
+ .gross[data-look] #view .hz-tk h2{flex-direction:column;align-items:center;gap:0;font-size:calc(28*var(--gt));white-space:normal;text-align:center}
+ .gross[data-look] #view .hz-tk h2 span{font-size:calc(21*var(--gt))}
+ .gross[data-look] #view .hz-kz{flex-direction:column;align-items:flex-start}
+ .gross #view .hz-wk{flex-wrap:wrap}
+ .gross #view .hz-wk h3{flex:1 0 60%;order:-1}
+ .gross #view .hz-wr{grid-template-columns:minmax(0,1fr);gap:2px;padding-block:8px}
+ .gross :is(.dx,.dy) span{font-size:calc(14*var(--gt))!important}
+ .gross .cnt{width:auto;margin-right:6px;white-space:nowrap}
+ .gross #view :is(.mk,.bd-tg){max-width:100%;white-space:normal}
+ .gross #view :is(.r,.rt,.gk-e,.zl) small,.gross #view :is(.st-nw,.bd-lw){white-space:normal;overflow:visible}
+ .gross[data-look] #view :is(.rb-er,.bd-lz) .r{flex-wrap:wrap}
+ .gross[data-look] #view :is(.rb-er,.bd-lz) .r>.rt{flex:1 1 60%}
+ .gross[data-look] #view :is(.rb-er,.bd-lz) .r>.due{margin-left:auto;padding:0 0 6px;text-align:right}
+ .gross #view[data-v=zielrad] svg text{font-size:calc(12*var(--gt))!important}
+ .gross #view .st-k b{font-size:calc(22*var(--gt))}
+ .gross #view .st-k :is(span,em,small){font-size:calc(14*var(--gt))}
+ .gross #view .pwy{font-size:calc(14*var(--gt))}
+ .gross #view .mm-mb .mm-rr{grid-template-columns:minmax(0,1fr) auto}
+ .gross #view .mm-mb .mm-rr :is(label,small){grid-column:1/-1}
+ .gross #view .mm-rl .r{flex-wrap:wrap}
+ .gross #view .mm-re{display:flex;flex:1 0 100%;justify-content:flex-end;align-items:baseline;gap:12px}
+ .gross #view .m .hd{flex-wrap:wrap}
+ .gross .brett-t button{font-size:calc(14*var(--gt))}
+ .gross .brett-t b{font-size:calc(22*var(--gt))}
+ .gross[data-look] #view .bd-km .f{font-size:calc(22*var(--gt))!important}
+ .gross #edf{grid-template-columns:minmax(0,1fr)!important}
+ .gross .hn-g{grid-template-columns:minmax(0,1fr)}
+}
+.hn-g .hn-kn{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='1.8'%3E%3Crect x='7' y='2.5' width='10' height='19' rx='2'/%3E%3Cpath d='M10.5 18.5h3M2.5 9v6M21.5 9v6'/%3E%3C/svg%3E")}
+.hn-g .hn-kn{grid-column:1/-1}
+/* ==================== Sideways ==================== Little height, much width: slim heads, two columns where two things belong together */
+@media(max-height:500px) and (max-width:1199px) and (orientation:landscape){
+ #hn-titel{margin-left:var(--hr)}
+ html body dialog:not(#anfang,.hz-fokus,.bd-pal){max-height:calc(100dvh - 12px)}
+ html body dialog:not(#anfang,.hz-fokus,.bd-pal)>.bk{min-height:46px;padding-block:3px}
+ html body dialog:not(#anfang,.hz-fokus,.bd-pal)>.bk h2{font-size:21px}
+ html body dialog:not(#anfang,.hz-fokus,.bd-pal)>.bi{padding-top:12px}
+ @media(min-width:761px){#view .hz-zwei:not(.eins){grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:14px}#view .hz-neben{margin-top:0;align-content:start}}
+ .queue{display:none!important}
+}

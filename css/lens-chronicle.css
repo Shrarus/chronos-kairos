@@ -13,3 +13,9 @@
 #linsenTafel .ch-t .an .ch-b::before{background:var(--act)}
 #linsenTafel .ch-l{list-style:none;margin:0;padding:0}
 #field #theatre #linsenTafel .ch-l .lnk{min-height:34px;padding:0;text-align:left;font-size:13px}
+/* Answer to a shake: this step against the ones that went wrong */
+#field #theatre #linsenTafel .ch-v{margin:0 0 14px;font-size:14px}
+#linsenTafel .ch-v :is(th,td){padding:7px 0 7px 10px;border-bottom:1px solid var(--line);vertical-align:baseline}
+#linsenTafel .ch-v :is(th,td):first-child{padding-left:0}
+#linsenTafel .ch-v thead th{color:var(--mut);font-size:12px}#linsenTafel .ch-v :is(td,thead th:not(:first-child)){text-align:right;white-space:nowrap}
+#linsenTafel .ch-v td{font:600 13px/1.4 var(--fm);color:var(--ink)}#linsenTafel .ch-v td:last-child{color:var(--mut);font-weight:400}

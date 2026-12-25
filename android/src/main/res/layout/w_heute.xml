@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget “Today”. Widgets.heute() fills it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToOutline="true">
+
+    <ImageView android:id="@+id/grund" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/w_grund" android:tint="@color/grund" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingTop="6dp" android:paddingBottom="8dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="14dp">
+            <TextView android:id="@+id/kopf" style="@style/WidgetKopf" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/kurz_heute" />
+            <TextView android:id="@+id/zahl" style="@style/WidgetKlein" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" />
+            <ImageView android:id="@+id/plus" android:layout_width="48dp" android:layout_height="40dp" android:contentDescription="@string/kurz_neu_lang" android:padding="8dp" android:src="@drawable/w_plus" android:tint="@color/zeichen" />
+        </LinearLayout>
+
+        <ImageView android:id="@+id/band" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginStart="14dp" android:layout_marginEnd="14dp" android:layout_marginBottom="2dp" android:importantForAccessibility="no" android:scaleType="fitXY" />
+
+        <LinearLayout android:id="@+id/liste" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+
+        <TextView android:id="@+id/unten" style="@style/WidgetKlein" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="3" android:paddingStart="14dp" android:paddingTop="2dp" android:paddingEnd="14dp" />
+
+        <LinearLayout android:id="@+id/dann" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    </LinearLayout>
+</FrameLayout>

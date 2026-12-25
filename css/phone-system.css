@@ -1,0 +1,14 @@
+/* The phone around the app, see js/phone-system.js: the sheet that adds widgets and the tile */
+.sy-l{display:grid;margin-top:12px;border-top:1px solid var(--line)}
+.sy-l>div{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:0 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.sy-l b,.sy-l small{display:block}.sy-l b{color:var(--ink)}.sy-l small{color:var(--mut);font-size:14px;line-height:1.35;margin-top:2px}
+.sy-wi p{margin:0}.sy-wi .sy-l+p{margin-top:14px}
+/* Small drawings of what will be there: lines to tick off, a line to type into, bars, a tile */
+.sy-b{display:block;position:relative;width:52px;height:44px;border:1px solid var(--line2);border-radius:9px;background:var(--ground);--z:var(--act)}
+.sy-b::before,.sy-b::after{content:"";position:absolute}
+.sy-b.heute::before{left:8px;top:9px;width:6px;height:26px;background:radial-gradient(circle at 3px 3px,var(--z) 2.5px,transparent 3px) 0 0/6px 10px}
+.sy-b.heute::after{left:19px;right:8px;top:11px;height:22px;background:repeating-linear-gradient(var(--mut) 0 2px,transparent 2px 10px)}
+.sy-b.neu{height:24px;border-radius:12px}.sy-b.neu::before{left:9px;top:10px;width:20px;height:2px;background:var(--mut)}
+.sy-b.neu::after{right:7px;top:6px;width:10px;height:10px;background:linear-gradient(var(--z),var(--z)) 50%/100% 2px no-repeat,linear-gradient(var(--z),var(--z)) 50%/2px 100% no-repeat}
+.sy-b.last::before{left:8px;right:8px;bottom:8px;height:26px;background:linear-gradient(var(--z),var(--z)) 0 100%/6px 60% no-repeat,linear-gradient(var(--z),var(--z)) 9px 100%/6px 90% no-repeat,linear-gradient(var(--z),var(--z)) 18px 100%/6px 45% no-repeat,linear-gradient(var(--mut),var(--mut)) 27px 100%/6px 25% no-repeat}
+.sy-b.kachel{width:44px;border-radius:22px}.sy-b.kachel::before{left:14px;top:20px;width:14px;height:2px;background:var(--z)}.sy-b.kachel::after{left:20px;top:14px;width:2px;height:14px;background:var(--z)}

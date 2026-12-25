@@ -45,12 +45,25 @@ Designs are made for Arcane rain first and then checked in the other two. Colors
 - Text on canvases is at least 11 pixels, on the phone 10. A few bold labels instead of many, and none covers another.
 - Contrast is at least 4.5 to 1, for large text 3 to 1, also where the rain shines through. `tests/look.js` measures this.
 
-## Phone and keyboard
+## Phone
+
+The phone version is an app for one thumb, not a narrow web page.
+
+- **Content first.** One app bar, one row of tabs, then the content. Filters and rare buttons wait in sheets, and active filters show as chips.
+- **Below, not in the middle.** What is used most lies at the lower edge: bar, panels, the main button at the right thumb. Two things at the lower edge never cover each other.
+- **Rows.** At least 56 pixels high, title first and across the whole width, one quiet line below it, at most two buttons at the right. Lines instead of boxes, because every box costs room on both sides.
+- **One hint at a time.** A hint appears once, at its place, and leaves with the next touch.
+- **Gestures are shortcuts.** Swiping, dragging, holding and shaking only repeat what a visible button does as well. What they change can be taken back in the message.
+- **Movement shows where something comes from.** Views come from the side they lie on, sheets from below, about 200 milliseconds. Without motion everything appears at once.
+- **Large text.** At 200 % nothing is cut off and nothing overlaps. Text wraps, tables become lists.
+- **Sideways** the height belongs to the content: the bar moves to the side, heads become slim.
+
+## Fingers and keyboard
 
 - Everything works from 360 pixels, without scrolling the page sideways. Wide tables scroll inside themselves.
 - Targets for the finger are at least 40 pixels in size, input fields have text of at least 16 pixels.
 - What appears when you point with the mouse is never the only place for something important.
-- Every feature can be reached with the keyboard, and the focus is visible. There is always a second way besides dragging.
+- Every feature can be reached with the keyboard, and the focus is visible. With fingers there is no focus frame. There is always a second way besides dragging.
 - The device setting “reduce motion” applies. There is also a separate switch.
 
 ## Language

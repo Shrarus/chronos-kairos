@@ -1,10 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Kairos" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/grund</item>
+        <item name="android:windowBackground">@drawable/start</item>
         <item name="android:colorBackground">@color/grund</item>
         <item name="android:colorAccent">@color/zeichen</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <!-- The other two looks differ only in the start picture, see values-v31 -->
+    <style name="Kairos.Nacht" />
+    <style name="Kairos.Stadt" />
+
+    <!-- Texts in the widgets. Fixed colors only for the list of widgets, on the home screen they come from the look. -->
+    <style name="WidgetText">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+    <style name="WidgetKlein" parent="WidgetText">
+        <item name="android:textColor">@color/leise</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="WidgetKopf" parent="WidgetText">
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="WidgetZahl" parent="WidgetText">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 </resources>

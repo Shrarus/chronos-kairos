@@ -195,6 +195,78 @@ T.teile({
     ok('neutral without a history', w.keine.faktor === 1, w);
     ok('mixed close to the edge', Math.abs(w.gemischt.faktor - 1) < 0.03, w);
   },
+  /* The phone version (js/map-phone.js): room, time range, marks, fingers, card, full view and the quake with a plan worked out by hand */
+  handy: async () => {
+    const J = D.HEUTE + 'T10:00:00',
+      tag = n => D.add(D.HEUTE, n),
+      hand = S => {
+        const items = {ga: {t: 'Goal A', b: 'beruf', st: 'offen', ord: 1}, gb: {t: 'Goal B', b: 'geld', st: 'offen', ord: 2}};
+        let o = 10;
+        for (const [id, {tag: e, z = 'ga', ...r}] of Object.entries(S)) items[id] = {t: 'Step ' + id, p: z, st: 'offen', ord: o++, ...(e == null ? {} : {e: tag(e)}), ...r};
+        return {items, x: {'o/fn': {kapazitaet: 1, abhaengig: 1, verschoben: 1, heute: 1}, 'o/std': Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(i => ['w' + i, 2]))}, cap: 14};
+      },
+      auf = o => T.auf({w: 412, h: 867, touch: true, jetzt: J, plan: D.plan({n: 160}), mv: false, ui: {start: {weg: 1}}, ...o});
+    for (const [w, h] of [[360, 740], [412, 867], [430, 932], [867, 412]]) {
+      const t = await auf({w, h}),
+        m = await t.p.evaluate(() => {
+          const r = q => document.querySelector(q).getBoundingClientRect(), l = r('#land'), M = [...document.querySelectorAll('#male .mal')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect());
+          return {hoch: l.height / innerHeight, breit: document.documentElement.scrollWidth - innerWidth, linsen: M.length, reihe: new Set(M.map(e => Math.round(e.top / 8))).size, gross: M.every(e => e.width >= 40 && e.height >= 40), knopf: r('.bw-knopf').height, marken: Karte.innen.orte.length};
+        });
+      ok(`${w}×${h}: the map has at least 60 % of the height`, m.hoch >= 0.6, m);
+      ok(`${w}×${h}: nothing sticks out sideways`, m.breit <= 0, m);
+      ok(`${w}×${h}: five lenses, large enough`, m.linsen === 5 && m.gross && (w > h || m.reihe === 1), m);
+      ok(`${w}×${h}: a button for what a shake does`, m.knopf >= 36, m);
+      await t.c.close();
+    }
+    /* Time range: the smallest one that shows most of the steps, until one is tapped */
+    const tage = p => p.evaluate(() => document.querySelector('#field [data-days][aria-pressed="true"],#field [data-days].on,#field [data-days].active')?.dataset.days);
+    let t = await auf({plan: hand({a: {tag: 3, h: 1}, b: {tag: 9, h: 2}, c: {tag: 20, h: 2}})}), p = t.p;
+    ok('a plan of three weeks starts with 28 days', (await tage(p)) === '28', await tage(p));
+    await p.locator('#field [data-days="364"]').click(); await p.clock.runFor(600); await p.evaluate(() => P.patch('a', {h: 2})); await p.clock.runFor(600);
+    ok('a range that was tapped stays', (await tage(p)) === '364', await tage(p)); await t.c.close();
+    t = await auf({}); p = t.p; ok('a plan of a year starts with a year', (await tage(p)) === '364', await tage(p));
+    /* Marks and card */
+    const vorher = await p.evaluate(() => JSON.stringify([P.items(), P.recs('')])), ort = await p.evaluate(() => { const r = document.querySelector('#land').getBoundingClientRect(), L = Karte.innen.orte, z = L.filter(a => a.pin[1] > Karte.handy.oben + 30 && L.every(b => a === b || Math.hypot(a.pin[0] - b.pin[0], a.pin[1] - b.pin[1]) > 60)).sort((a, b) => b.cell.list.length - a.cell.list.length)[0] || L[0]; return {x: r.left + z.pin[0], y: r.top + z.pin[1], n: z.cell.list.length} });
+    await p.touchscreen.tap(ort.x, ort.y); await p.clock.runFor(500);
+    let k = await p.evaluate(() => { const e = document.querySelector('#karteZ'); return {auf: !e.hidden, h2: e.querySelector('h2')?.textContent, n: e.querySelector('.kz-n')?.textContent || '1 of 1', b: [...e.querySelectorAll('.kz-t button')].map(b => b.textContent).join(), auf2: Karte.handy.auf} });
+    ok('a tap on a mark opens the card with its steps', k.auf && k.h2 && k.n === `1 of ${ort.n}` && k.b === 'Done,Tomorrow,Open' && k.auf2 === 'karte', [k, ort]);
+    ok('Back closes the card first', await p.evaluate(() => Karte.handy.zurueck() && document.querySelector('#karteZ').hidden));
+    /* One finger along the time, two fingers, twice, reset */
+    const fing = (a, id, x, y) => p.evaluate(([a, id, x, y]) => { const c = document.querySelector('#topo'); c.setPointerCapture = () => {}; const r = c.getBoundingClientRect(); c.dispatchEvent(new PointerEvent(a, {pointerId: id, pointerType: 'touch', clientX: r.left + x, clientY: r.top + y, bubbles: true, button: 0})) }, [a, id, x, y]), stand = () => p.evaluate(() => ({o: Karte.innen.offset, z: Karte.k.zoom, y: Karte.k.yaw, a: Karte.innen.abschnitte[0].a}));
+    const s0 = await stand(); await fing('pointerdown', 1, 200, 240); for (let i = 1; i <= 8; i++) { await fing('pointermove', 1, 200, 240 + i * 25); await p.clock.runFor(16) } await fing('pointerup', 1, 200, 440); await p.clock.runFor(900);
+    const s1 = await stand(); ok('one finger along the time moves through the periods', s1.a > s0.a && s1.o > s0.o, [s0, s1]);
+    await fing('pointerdown', 1, 160, 300); await fing('pointermove', 1, 172, 300); for (let i = 1; i <= 6; i++) await fing('pointermove', 1, 172 + i * 15, 300); await fing('pointerup', 1, 262, 300); await p.clock.runFor(900);
+    const s2 = await stand(); ok('across it turns the map', Math.abs(s2.y - s1.y) > .1, [s1.y, s2.y]);
+    await p.locator('#northZ').click(); await p.clock.runFor(600); const s3 = await stand(); ok('the reset button leads back', s3.a === s0.a && Math.abs(s3.y - s0.y) < .01 && s3.z === 1, s3);
+    await p.locator('#moreZ').click(); await p.clock.runFor(600); ok('plus goes closer', (await stand()).z > 1.1); await p.locator('#northZ').click(); await p.clock.runFor(600);
+    await p.evaluate(() => Karte.handy.finger(1.6, 0, 0, 200, 300)); ok('two fingers go closer', Math.abs((await stand()).z - 1.6) < .02); await p.locator('#northZ').click(); await p.clock.runFor(600);
+    /* Full view */
+    await p.locator('#expandZ').click(); await p.clock.runFor(500); ok('full view, and Back leads out', await p.evaluate(() => { const a = document.body.classList.contains('karte-gross') && Karte.handy.auf === 'gross'; return a && Karte.handy.zurueck() }));
+    await p.clock.runFor(500); ok('looking around has not changed the plan', vorher === (await p.evaluate(() => JSON.stringify([P.items(), P.recs('')])))); await t.c.close();
+    /* Quake. 2 h are free on every day.
+       a overdue by 3 days: 3. b waits for a, which is overdue: 3. f needs 170 h, with a, b, c, e 176 h are due until then, 81 days have 162 h: 3.
+       c was postponed three times: 2. d has no estimate: 1. e holds. g has no date, so it is not on the map. */
+    t = await auf({plan: hand({a: {tag: -3, h: 1}, b: {tag: 3, h: 1, dp: 'a'}, c: {tag: 40, h: 2, vs: 3}, d: {tag: 50}, e: {tag: 60, h: 2, z: 'gb'}, f: {tag: 80, h: 170, z: 'gb'}, g: {h: 5}})}); p = t.p;
+    const beb = async s => { await p.evaluate(s => P.mod.motion.schuettle(s), s); await p.clock.runFor(700); return p.evaluate(() => { const k = document.querySelector('.bw-karte'); return {h: k.querySelector('h3').textContent, s: k.querySelector('p').textContent, l: [...k.querySelectorAll('li')].map(e => e.textContent.replace(/\u00a0/g, ' ')), b: [...k.querySelectorAll('.row button')].map(e => e.textContent).join()} }) }, alt = await p.evaluate(() => JSON.stringify(P.items()));
+    let q = await beb(.2); ok('light: only what is certain to fall', q.h === 'Light quake' && q.s === '3 of 6 steps would not hold: 1 overdue, 1 waits for another step, 1 has too few hours before the deadline.' && q.b === 'Show one by one,Shake harder', q);
+    ok('with the true reasons', q.l.includes('Step a3 days overdue') && q.l.includes('Step bwaits for “Step a”, which is overdue') && q.l.includes('Step f176 h due until then, 162 h free'), q.l);
+    q = await beb(.5); ok('medium: also what keeps being postponed', q.h === 'Medium quake' && /^4 of 6 .*1 keeps being postponed/.test(q.s), q);
+    q = await beb(.9); ok('strong: also what has no estimate', q.h === 'Strong quake' && /^5 of 6 .*1 has no estimate/.test(q.s) && q.b === 'Show one by one', q);
+    ok('the weak marks stand above the card', await p.evaluate(() => { const u = document.querySelector('.bw-karte').getBoundingClientRect().top, r = document.querySelector('#land').getBoundingClientRect(), be = Karte.handy.be, I = Karte.innen, L = I.orte.filter(l => be.z[l.cell.i * I.N + l.cell.j]); return L.length > 0 && L.filter(l => r.top + l.pin[1] < u).length >= L.length * .6 }));
+    await p.locator('.bw-karte .row button').first().click(); await p.clock.runFor(600); k = await p.evaluate(() => { const e = document.querySelector('#karteZ'); return [!e.hidden, e.querySelector('.kz-n')?.textContent, e.querySelector('h2').textContent] });
+    ok('one by one: the first of five', k[0] && k[1] === '1 of 5', k); ok('the quake has not changed the plan', alt === (await p.evaluate(() => JSON.stringify(P.items())))); await t.c.close();
+    /* Two shakes in a row with motion: the second one runs to its end */
+    t = await auf({mv: true}); p = t.p; for (const s of [.2, .9]) { await p.evaluate(s => P.mod.motion.schuettle(s), s); await p.clock.runFor(3200) }
+    ok('a second shake is not stopped by the card of the first', (await p.evaluate(() => document.querySelector('.bw-karte h3')?.textContent)) === 'Strong quake'); await p.evaluate(() => P.mod.motion.zu()); await p.clock.runFor(1500);
+    ok('afterwards the ground is whole again', await p.evaluate(() => !Karte.handy.be && Karte.k.zoom === 1));
+    /* Quiet when nothing happens: drawings per second right after a touch, after a minute without one, while saving power, and in another view */
+    const zahl = async (ms = 6000) => { await p.evaluate(() => { const c = document.querySelector('#topo').getContext('2d'), o = c.constructor.prototype.clearRect; window.nz = 0; c.clearRect = function (...a) { nz++; return o.apply(this, a) } }); await p.clock.runFor(ms); return (await p.evaluate(() => nz)) / (ms / 1000) };
+    const r0 = await zahl(), dann = (await p.clock.runFor(62000), await zahl()); ok('at rest at most 14 drawings a second, after a minute at most 5', r0 <= 14 && dann <= 5, [r0, dann]);
+    await p.evaluate(() => Look.sparen(true)); await p.clock.runFor(500); const sp = await zahl(); ok('saving power: hardly any', sp <= 3, sp);
+    await p.evaluate(() => { Look.sparen(false); P.go('heute') }); await p.clock.runFor(1500); const an = await zahl(3000); ok('in another view: none', an === 0, an); await t.c.close();
+    /* Empty plan */
+    t = await auf({plan: {items: {}, x: {}, cap: 13}}); ok('empty: says so, and there is nothing to shake', await t.p.evaluate(() => /No steps yet/.test(document.querySelector('#lageZ').textContent) && P.mod.motion.hier() === null && !document.querySelector('#werkZ .bw-knopf'))); await t.c.close();
+  },
   /* With a real clock: redrawing, dragging and changing layers, the fastest quarter of each, so that other work on the computer does not count */
   tempo: async () => {
     for (const look of ['arkan', 'nacht'])

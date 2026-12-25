@@ -1,6 +1,6 @@
 'use strict';
 /* Dust: thousands of soft dots, computed straight into an image field. Eye, terrain and horizon of the arcane rain are made of it.
-   Staub.rgb(color) → [r,g,b]; new Staub.Feld(deckend) with mass(w,h,D), p(x,y,r,R,G,B,strength) in CSS pixels and in(g,x,y).
+   Staub.rgb(color) → [r,g,b]; new Staub.Feld(deckend) with mass(w,h,D), p(x,y,r,R,G,B,strength) in CSS pixels and in(g,x,y). s(…) like p, but coarse and quick (only deckend, D 1).
    deckend: black ground, light adds up. Otherwise transparent, the opacity adds up. */
 const Staub=(()=>{
 const C=new Map(),q=document.createElement('canvas');q.width=q.height=1;const pg=q.getContext('2d',{willReadFrequently:true});
@@ -18,6 +18,9 @@ class Feld{
    for(let k=x0;k<=x1;k++,i+=4){const dx=k+.5-x,e=dx*dx+d2;if(e>=qq)continue;const n=q-Math.sqrt(e),v=n>=1?a:a*n;
     if(this.deckend){d[i]+=R*v;d[i+1]+=G*v;d[i+2]+=B*v}
     else{const o=d[i+3],m=v*255,s=o+m,u=o?m/s:1;d[i]+=(R-d[i])*u;d[i+1]+=(G-d[i+1])*u;d[i+2]+=(B-d[i+2])*u;d[i+3]=s}}}}
+ /* Quick version for moving pictures at one pixel per point: the dot is spread over four pixels */
+ s(x,y,r,R,G,B,a){const w=this.w;x-=.5;y-=.5;const i=x|0,j=y|0;if(i<0||j<0||i>=w-1||j>=this.h-1)return;const d=this.d,u=x-i,v=y-j,k=(j*w+i)*4,l=k+w*4;a*=r*r*3.4;if(a>1.6)a=1.6;
+  let q=a*(1-u)*(1-v);d[k]+=R*q;d[k+1]+=G*q;d[k+2]+=B*q;q=a*u*(1-v);d[k+4]+=R*q;d[k+5]+=G*q;d[k+6]+=B*q;q=a*(1-u)*v;d[l]+=R*q;d[l+1]+=G*q;d[l+2]+=B*q;q=a*u*v;d[l+4]+=R*q;d[l+5]+=G*q;d[l+6]+=B*q}
  in(g,x=0,y=0){g.putImageData(this.bild,x,y)}
 }
 /* Area seal: name traced on the magic square of order 5, mirrored at the axis, with a staff. Same name, same sign, in the eye and on the peaks. */
@@ -40,6 +43,8 @@ function rand(cr,ci,s,A){let a=1-4*cr,b=-4*ci,m=Math.hypot(a,b),x=(1+Math.sqrt((
 function innen(cr,ci,bahnen,schritte,A){const a=1-4*cr,b=-4*ci,m=Math.hypot(a,b),fx=(1-Math.sqrt((m+a)/2))/2,fy=-(b<0?-1:1)*Math.sqrt(Math.max(0,(m-a)/2))/2;let n=0;
  for(let j=0;j<bahnen;j++){const s=(j+.7)/(bahnen+.4);let x=fx*(1-s),y=fy*(1-s);for(let k=0;k<schritte;k++){const u=x*x-y*y+cr;y=2*x*y+ci;x=u;if(x*x+y*y>3)break;A[2*n]=x;A[2*n+1]=y;n++}}return n}
 return{stand,c,rand,innen}})();
+/* On the phone finger and tilt lead the gaze: Auge.schau(x,y), −1 to 1 */
+const Auge={schau(){}};
 /* Projection only. The instrument reads progress and dates from the current plan. */
 {
 const $=s=>document.querySelector(s),field=$('#field'),iris=$('#iris'),orbit=$('#orbit'),ctx=iris.getContext('2d'),
@@ -94,6 +99,7 @@ function render(){
     const q=counts[i].q[phase];g.querySelector('.sphase').textContent=qName(phase,'/').replace('/20','/')+' > '+pad(q);
    })
  }
+ if(w<130){klein();return}
  if(Look.id==='arkan'){arkan();return}
  const c=ctx,r=Math.min(h*.482,w*.474),scale=r/173,
    F=Look.f,a=F.augeA,b=F.augeB,red=F.augeRot;
@@ -220,6 +226,24 @@ function render(){
  c.shadowBlur=8;c.shadowColor=red;arc(5,red,1,3);label('+',0,-.3,F.augeKern,1,8);c.restore();
  c.globalAlpha=1;
 }
+/* ---------- Small eye ----------
+   Instrument at the edge of the map on the phone. The same values, only what can be read at this size: ring of progress, one arc per area for its open steps,
+   and the gaze, which follows the finger and the tilt. In the arcane rain the lines are dotted. */
+function klein(){
+ const c=ctx,F=Look.f,r=Math.min(w,h)/2-1.5,ark=Look.id==='arkan',{sin,cos,PI,abs}=Math;c.setTransform(unit,0,0,unit,0,0);c.clearRect(0,0,w,h);c.translate(w/2,h/2);c.lineCap='round';
+ const v=c.createRadialGradient(0,0,r*.5,0,0,r+1);v.addColorStop(0,F.dunkel);v.addColorStop(.86,F.dunkel+'e8');v.addColorStop(1,F.dunkel+'00');c.fillStyle=v;c.beginPath();c.arc(0,0,r+1,0,TAU);c.fill();
+ const bogen=(R,a,b,f,al,lw,d)=>{c.beginPath();c.arc(0,0,R,a,b);c.strokeStyle=f;c.globalAlpha=al;c.lineWidth=lw;c.setLineDash(d||[]);c.stroke();c.setLineDash([])},P0=ark?[.1,3]:null;
+ const max=Math.max(1,...counts.map(e=>e.n));for(let i=0;i<6;i++){const m=-PI/2+(i+.5)*TAU/6,b=.40,lit=i===active||elFocus(i);bogen(r,m-b,m+b,hues[i]||F.a,.30,ark?1.6:2,P0);bogen(r,m-b,m-b+2*b*Math.max(.06,(counts[i]?.n||0)/max),hues[i]||F.a,lit?1:.95,lit?3:ark?2.4:2.4,ark?[.1,2.6]:null)}
+ bogen(r-4.5,0,TAU,F.kante,.8,1.1,ark?[.1,2.6]:null);if(progress>0)bogen(r-4.5,-PI/2,-PI/2+TAU*progress,F.hell,.95,1.7,ark?[.1,2.5]:null);
+ blick.x+=(blick.zx-blick.x)*.24;blick.y+=(blick.zy-blick.y)*.24;
+ const k=(r-8)/115,lid=1-.95*Math.pow(Math.max(0,cos(t*.56+2.6)),105),gx=(5*sin(t*.43)*sin(t*.9)*(1-Math.min(1,abs(blick.zx)/16))+blick.x*2.6)*k,gy=(1.6*sin(t*.31)+blick.y*2.2)*k,hh=62*k*lid,bb=115*k;
+ const lidlinie=q=>{c.beginPath();for(let i=-24;i<=24;i++){const x=i/24;c.lineTo(x*bb,q*hh*(1-Math.pow(abs(x),1.7)))}};
+ c.save();c.beginPath();for(let i=-24;i<=24;i++){const x=i/24;c.lineTo(x*bb,-hh*(1-Math.pow(abs(x),1.7)))}for(let i=24;i>=-24;i--){const x=i/24;c.lineTo(x*bb,hh*(1-Math.pow(abs(x),1.7)))}c.closePath();c.globalAlpha=1;c.fillStyle=F.dunkel;c.fill();c.clip();
+ /* Iris: golden angle, as in the large eye */
+ const Ri=52*k,pup=(17+3*sin(t*.37))*k,n=130,HL=F.hell,A=F.augeA;for(let i=0;i<n;i++){const u=(i+.5)/n,R=Math.sqrt(pup*pup+(Ri*Ri-pup*pup)*u),p=i*M.GOLD+t*.05,wz=.5+.5*sin(R*2.2-t*1.25);c.globalAlpha=.35+.65*wz;c.fillStyle=wz>.72?HL:A;c.beginPath();c.arc(gx+R*cos(p),gy+R*sin(p),.55+.5*wz,0,TAU);c.fill()}
+ c.globalAlpha=1;c.strokeStyle=F.augeRot;c.lineWidth=1.5;c.beginPath();c.arc(gx,gy,pup,0,TAU);c.stroke();c.fillStyle=F.augeKern;c.beginPath();c.arc(gx-pup*.2,gy-pup*.25,Math.max(.9,pup*.26),0,TAU);c.fill();c.restore();
+ c.globalAlpha=1;for(const q of[-1,1]){lidlinie(q);c.strokeStyle=F.augeB;c.lineWidth=1.5;c.stroke()}
+ c.globalAlpha=1;c.lineCap='butt'}
 /* ---------- Arcane eye ----------
    Same data as the eye of the other looks: progress as a ring, what is overdue per area as an arc, open steps in binary, deadlines per quarter outside.
    Everything is made of dots. Behind it lies the {7,3} tiling of the hyperbolic plane, it shifts with the gaze (Möbius map). The iris is a phyllotaxis whose angle
@@ -292,13 +316,14 @@ function arkan(){
 const clamp01=v=>v<0?0:v>1?1:v;
 field.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||Look.id!=='arkan')return;const b=orbit.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/innerWidth,y=(e.clientY-b.top-b.height/2)/innerHeight;blick.zx=Math.max(-15,Math.min(15,x*42));blick.zy=Math.max(-7,Math.min(9,y*22))});
 field.addEventListener('pointerleave',()=>{blick.zx=blick.zy=0});
-function running(){return visible&&!field.hidden&&!document.hidden&&document.documentElement.dataset.mv==='an'}
+Auge.schau=(x,y)=>{blick.zx=x*15;blick.zy=y*8};
+function running(){return visible&&!field.hidden&&!document.hidden&&document.documentElement.dataset.mv==='an'&&!Look.spar}
 function loop(ts){raf=0;if(!running())return;if(ts-last>60){t+=Math.min(.15,(ts-last)*.001);last=ts;render()}raf=Look.spaeter(loop,80)}
 function run(){if(!running()){Look.halt(raf);raf=0}else if(!raf)raf=Look.spaeter(loop,0)}
 groups.forEach((el,i)=>{el.addEventListener('pointerenter',()=>{active=i;render()});el.addEventListener('pointerleave',()=>{active=-1;render()})});
 new ResizeObserver(size).observe(orbit);
 new IntersectionObserver(es=>{visible=es[es.length-1].isIntersecting;run()}).observe(orbit);
 new MutationObserver(()=>{size();run()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-look','data-mv']});
-field.addEventListener('toggle',()=>{size();run()});document.addEventListener('visibilitychange',run);
+field.addEventListener('toggle',()=>{size();run()});document.addEventListener('visibilitychange',run);Look.neu(run);
 P.hook('draw','',update);clock();setInterval(()=>{if(!document.hidden)clock()},1000);document.fonts.ready.then(size);
 }
