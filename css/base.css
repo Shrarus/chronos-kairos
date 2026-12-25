@@ -1457,7 +1457,7 @@ header::before{mask-image:linear-gradient(to right,transparent,#000 30% 70%,tran
 :root[data-look] body{padding-left:var(--rail);font:15px/1.45 var(--ft);background:linear-gradient(90deg,transparent 98%,#1aff7106 98%) 0 0/72px 100%}
 #rain{opacity:.16}#scan{z-index:29;opacity:.10}
 /* Code rain is the look the app starts with, there one should see the characters fall: faintly behind text, clearly behind the board */
-:root[data-look=nacht] #rain{opacity:.42}:root[data-look=nacht] body.atBoard #rain{opacity:.85}:root[data-look=nacht] main.w.w{background:color-mix(in srgb,var(--bg) 82%,transparent)}:root[data-look=nacht] .mbrett{background:none}
+:root[data-look=nacht] #rain{opacity:.42}:root[data-look=nacht] body.atBoard #rain{opacity:.85}:root[data-look=nacht] body:not(.atWar,.atBoard) main.w.w{--gr:color-mix(in srgb,var(--bg) 82%,transparent);background:linear-gradient(var(--gr) calc(100% - 140px),transparent)}:root[data-look=nacht] .mbrett{background:none}
 :root[data-look] :is(button.b,a.b,.f,.tafel,.area,.chip,.ms-sg,.ms-lz,.ms-st,.wk>button:first-child,.hz-kap,dialog,.bd-gn,.st-heb,.st-ur){border-radius:0;box-shadow:none}
 :root[data-look] :is(.b,.b.klein){font:500 13px/1.3 var(--fm);letter-spacing:-.03em;padding:6px 11px;background:var(--bg)}
 :root[data-look] .b.bad{background:var(--bg)}
