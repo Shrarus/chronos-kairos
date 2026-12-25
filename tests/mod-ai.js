@@ -5,8 +5,8 @@ const T=require('./lib'),S=require('./ai-server'),{ok,D}=T,JETZT=D.HEUTE+'T10:00
 const LEER={titel:'',grund:'',neu:[],aendern:[],verschieben:[],teilen:[],messziele:[],werte:[],stunden_je_woche:0,fragen:[]};
 const NEU={start:'',stunden:'',nach:'',notiz:'',bereich:'',grund:''};
 const auf=async(o={})=>{S.zurueck();const t=await T.auf({w:1440,h:1000,plan:D.plan({n:120}),jetzt:JETZT,ansicht:'ki',netz:S.netz,lager:S.lager('claude'),...o}),p=t.p;
- /* The clock of the page stands still, so it runs along until the condition is met */
- t.bis=async(name,f,x,max=12000)=>{for(let n=0;n<max;n+=100){if(await p.evaluate(f,x))return ok(name,true);await p.clock.runFor(100)}return ok(name,false,await p.evaluate(()=>document.querySelector('.ki-log')?.innerText.slice(-300)))};
+ /* The clock of the page stands still, so it runs along until the condition is met. A real server (t.echt) needs real time as well, a fast machine would otherwise be through before it has spoken. */
+ t.bis=async(name,f,x,max=12000)=>{for(let n=0;n<max;n+=100){if(await p.evaluate(f,x))return ok(name,true);await p.clock.runFor(100);if(t.echt)await new Promise(g=>setTimeout(g,40))}return ok(name,false,await p.evaluate(()=>document.querySelector('.ki-log')?.innerText.slice(-300)))};
  t.frag=async q=>{await p.fill('#ki-t',q);await p.press('#ki-t','Control+Enter')};
  t.fertig=()=>t.bis('Answer finished',()=>document.querySelector('.ki-lauf').hidden);
  t.text=s=>p.evaluate(s=>document.querySelector(s)?.innerText||'',s);
@@ -83,7 +83,7 @@ weg:async()=>{
 
 /* Stop in the middle of the answer, then ask on. A real server speaks piece by piece for this. */
 strom:async()=>{
- await S.start();const t=await auf({lager:S.lager('lokal')}),p=t.p,lang='This is a long sentence about your plan. '.repeat(30);
+ await S.start();const t=await auf({lager:S.lager('lokal')}),p=t.p;t.echt=true;const lang='This is a long sentence about your plan. '.repeat(30);
  S.antworte([{text:lang,langsam:25},{text:'In short: yes.'}]);await t.frag('Tell me something');
  await t.bis('Text grows',()=>document.querySelector('.ki-lauf .ki-tx').innerText.length>60);
  ok('Question is at the top',await p.evaluate(()=>{const r=document.querySelector('.ki-du').getBoundingClientRect(),o=document.querySelector('#oben').getBoundingClientRect();return r.top<o.bottom+60||r.top<200}));

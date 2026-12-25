@@ -45,7 +45,7 @@ Only errors and a summary are shown. The exit code is 1 as soon as something fai
 | `ai.js`, `ai-plan.js`, `mod-ai.js`, `evaluation.js` | providers, checking of proposals, chat, evaluation |
 | `subscription.js` | Claude subscription through Claude Code: the page “Connection” in all states, chat, errors. The connection itself is checked by `desktop/tests/claude.js` |
 | `sync.js`, `devices.js`, `offline.js` | GitHub, second device, installation, new versions |
-| `recovery.js` | no signal while saving, open windows, old backups, full storage, a broken `plan.json` |
+| `recovery.js` | no signal while saving, open windows, old backups, full storage, a broken `plan.json`, files from somebody else |
 | `shell.js` | `js/shell.js`: nothing changes in the browser, and with a simulated program everything is missing that makes sense only in a browser |
 | `start.js`, `phone.js` | first start, use on the phone |
 | `polish.js` | the phone version: app bar and bar below, filter, sheets, gestures, quick entry, table, board, form, then every view at 360 and 412 px, with an empty plan, with letters twice as large and sideways |
