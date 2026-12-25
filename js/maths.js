@@ -169,6 +169,6 @@ const logistisch=(X,y,w,m0,s0)=>{const n=m0.length,b=Float64Array.from(m0);let L
  return{b,L}};
 /* Probability for the features x with its 80% range. Uncertain weights pull it towards the middle (MacKay). */
 const logitWert=({b,L},x)=>{let m=0;for(let i=0;i<b.length;i++)m+=b[i]*x[i];const v=loese(L,x);let s=0;for(let i=0;i<b.length;i++)s+=v[i]*x[i];const d=1.2816*Math.sqrt(s);return{p:sigmoid(m/Math.sqrt(1+Math.PI*s/8)),u:sigmoid(m-d),o:sigmoid(m+d),m}};
-return{TAU,PHI,GOLD,QUADRAT,clamp,mix,weich,aus,einaus,hash,rng,halton,rauschen,fbm,grat,phyllotaxis,quasi,superformel,siegel,abst,delaunay,kantenAus,voronoi,flaeche,imVieleck,huelle,aura,
+return{TAU,PHI,GOLD,QUADRAT,clamp,mix,weich,aus,einaus,hash,rng,halton,streu:gitterwert,rauschen,fbm,grat,phyllotaxis,quasi,superformel,siegel,abst,delaunay,kantenAus,voronoi,flaeche,imVieleck,huelle,aura,
  vereinigung,spannbaum,persistenz,haeufungen,gelenke,spektral,dichte,isolinien,stroemung,rk4,mal,durch,moebius,hypAbst,hypRadius,geodaete,pflasterung,julia,mandelbrot,kardioide,bruchlinie,apollonius,lorenz,hopf,koerper,drehe,koerperLinien,wilson,quantil,entropie,normal,normalInv,gemeinsam,cholesky,loese,sigmoid,logistisch,logitWert};
 })();

@@ -195,7 +195,7 @@ function male(jetzt){lauf=null;if(S.v!=='missionen'||!c.isConnected||!B)return;f
  /* A slight sway and the pointer hint at the depth without anyone turning it */
  const g0=K.gier,n0=K.nick;if(!ru&&!zug){K.gier+=(Math.sin(t*.31)*.9+(zeiger&&!Look.handy()?(zeiger[0]/W-.5)*4.2:0))*RAD*(fokus?.6:1);K.nick+=(Math.cos(t*.23)*.5-(zeiger&&!Look.handy()?(zeiger[1]/H-.5)*2.6:0))*RAD}K.stell();
  g.setTransform(D,0,0,D,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);const f=F(),a=offen();
- {const p=platz(),v=g.createRadialGradient(K.ox,K.oy,0,K.ox,K.oy,Math.max(p.w,p.h)*.62);v.addColorStop(0,f.dunkel+'e6');v.addColorStop(.62,f.dunkel+'c4');v.addColorStop(1,f.dunkel+'66');g.fillStyle=v;g.fillRect(0,0,W,H)}
+ {const p=platz(),v=g.createRadialGradient(K.ox,K.oy,0,K.ox,K.oy,Math.max(p.w,p.h)*.62);const u=Look.ultra?['a6','70','00']:['e6','c4','66'];v.addColorStop(0,f.dunkel+u[0]);v.addColorStop(.62,f.dunkel+u[1]);v.addColorStop(1,f.dunkel+u[2]);g.fillStyle=v;g.fillRect(0,0,W,H)}
  /* Ground under the plates, so that nothing shines through from behind */
  st.kern=s0.kern=f.hell;st.schein=s0.schein=f.a;g.globalCompositeOperation='lighter';g.lineJoin='round';rand(t,zu);const tie=Math.max(a,stilArt()==='dom'?.3:form()==='kreis'?.16:.07);plane(tie*weich((zu-.4)/.8),t);for(const id of B.ids){const q=M.get(id);if(q)strang(q,tie*weich((zu-.6)/.8),t)}
   if(stilArt()==='baum')B.ids.forEach((id,i)=>{const q=M.get(id);if(q)stil().krone(C,q,a,t,zu,i)});

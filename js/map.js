@@ -321,12 +321,13 @@ function anomalie(g,ort,t,F,staerke=1,alt=false){if(!ort||ort.x<-200)return;cons
  /* Ring of light, brighter on the approaching side */
  const E=1.16*Math.min(66,H*.115);if(W>=760&&!B.hand)for(let i=0;i<150;i++){const w=M.TAU*i/150+t*.03,l=.5+.5*Math.cos(w+2.5),x=b/2+E*Math.cos(w),y=h/2+E*Math.sin(w)/1.35;if(rand){const X=x+ox;if(X<0||X>=W||y+oy>=rand[X/2|0])continue}const c=i%25?A:HL;f.p(x,y,i%25?.55:1.1,c[0],c[1],c[2],(.12+.6*l*l)*staerke)}
  fernbild.width=f.w;fernbild.height=f.h;f.in(fernbild.getContext('2d'));g.globalAlpha=1;g.drawImage(fernbild,ox,oy,b,h)}
-/* The arcane rain falls above the battlefield too: strong in the sky behind the terrain, only as a veil in front of it. The mask follows the silhouette. */
-const regenbild=document.createElement('canvas'),regenmaske=document.createElement('canvas'),regenquelle=el('rain');
+/* The arcane rain falls above the battlefield too: strong in the sky behind the terrain, only as a veil in front of it. The mask follows the silhouette. The buildings of the ultra arcane rain (js/ultra.js) stand in the same sky. */
+const regenbild=document.createElement('canvas'),regenmaske=document.createElement('canvas'),regenquelle=el('rain'),bauquelle=el('ultra');
 function maske(){const b=regenmaske.width=Math.max(1,W>>1),h=regenmaske.height=Math.max(1,H>>1),c=regenmaske.getContext('2d'),I=c.createImageData(b,h),d=I.data,R=Tiefe.rand,m=W<760;
  for(let x=0;x<b;x++){const r=Math.min(H*.62,R[x]??H*.4);for(let y=0;y<h;y++){const Y=y*2,o=Math.min(1,Math.max(0,(Y-(m?H*.27:0))/26)),v=Y<r?1:Math.max(0,.36*(1-(Y-r)/(H*.62)));d[(y*b+x)*4+3]=255*o*(Y<r?v:v*Math.min(1,.55+r/H))}}
  c.putImageData(I,0,0)}
 function regen(c){const q=regenquelle,r=canvas.getBoundingClientRect();if(!q.width||r.bottom<0||r.top>innerHeight)return;const k=q.width/innerWidth,b=regenbild.width=W,h=regenbild.height=H,g=regenbild.getContext('2d');
+ if(Look.ultra&&bauquelle.width>1){const f=bauquelle.width/innerWidth;g.globalAlpha=.78;g.drawImage(bauquelle,r.left*f,r.top*f,r.width*f,r.height*f,0,0,b,h);g.globalAlpha=1;g.globalCompositeOperation='lighter'}
  g.drawImage(q,r.left*k,r.top*k,r.width*k,r.height*k,0,0,b,h);g.globalCompositeOperation='destination-in';g.drawImage(regenmaske,0,0,b,h);
  c.globalCompositeOperation='lighter';c.globalAlpha=1;c.drawImage(regenbild,0,0,W,H);c.globalCompositeOperation='source-over';c.globalAlpha=1}
 /* Points of the world onto the screen. Distance lies in haze, silhouettes glow. */

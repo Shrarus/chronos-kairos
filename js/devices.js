@@ -142,7 +142,7 @@ chg('gr.wahl',e=>{(A||V).nur=e.value==='nur'});
 sub('gr.nimm',f=>arbeite(f,'Connecting',async()=>{
  const a=A,keep=$('#c-keep',f).checked;await Store.connect({...a.z,keep},{nur:a.nur});
  const d=a.inhalt;if(d.k&&kiDa())try{KI.importiere(d.k);if(!keep)for(const[x,k]of Object.entries(d.k.schluessel||{}))KI.schluessel(x,k,{merken:false})}catch(e){console.warn('KI:',e.message)}
- if(d.l&&typeof d.l==='object')try{localStorage.setItem('kairos2-look',JSON.stringify({look:['arkan','nacht','stadt'].includes(d.l.look)?d.l.look:'arkan',mv:d.l.mv!==false}))}catch(_){}
+ if(d.l&&typeof d.l==='object')try{localStorage.setItem('kairos2-look',JSON.stringify({look:['ultra','arkan','nacht','stadt'].includes(d.l.look)?d.l.look:'ultra',mv:d.l.mv!==false}))}catch(_){}
  if(d.f&&typeof d.f==='object')P.setFn(Object.fromEntries(Object.entries(d.f).filter(([k,v])=>P.FN[k.split('.')[0]]?.local&&['number','boolean','string'].includes(typeof v)&&String(v).length<60)));
  try{sessionStorage.setItem('kairos2-meldung',`Connected to ${a.z.owner}/${a.z.repo}`)}catch(_){}schuetze();location.reload()}));
 

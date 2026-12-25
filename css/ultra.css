@@ -1,0 +1,12 @@
+/* ==================== Ultra arcane rain ====================
+   The look of the arcane rain (css/arcane.css, css/rain.css) with the buildings of js/ultra.js behind it. Here is only what differs: the canvas, and grounds that let the building through. */
+#ultra{position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none;display:none}
+:root[data-ultra] #ultra{display:block}
+/* Battlefield: the black behind the eye gets smaller, the sky belongs to the city */
+:root[data-ultra] #stage{background:radial-gradient(ellipse 34% 40% at 50% 17%,#000 46%,transparent),linear-gradient(transparent 42%,#000 66%)}
+/* Mission Board: the hypercube is the room the hologram stands in */
+:root[data-ultra] .mbrett{background:none}
+/* Pages with text: the building stands further back, the grounds of the panels carry the text */
+:root[data-ultra] body:not(.atWar,.atBoard) #ultra{opacity:.4}
+:root[data-ultra] main.w{background:#0000005c}
+:root[data-ultra] #lks #lk{white-space:normal;text-align:left;line-height:1.3}

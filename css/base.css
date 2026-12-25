@@ -1514,11 +1514,21 @@ header::before{mask-image:linear-gradient(to right,transparent,#000 30% 70%,tran
  #schwebend .bd-fab{right:7px;width:42px;height:42px}
 }
 @media(min-width:1600px){:root[data-look]{--rail:198px}}
-@media(min-width:1200px) and (max-height:765px){
- #oben .station{padding-block:12px}.local{padding-top:9px}
+@media(min-width:1200px) and (max-height:845px){
+ #oben .station{padding-block:9px 10px}#oben .station .ident{margin-bottom:7px}#oben .station .seal{width:28px;height:28px}#oben .station h1 span{font-size:17px}
  #clock{font-size:18px}
  :root[data-look] #tabs button,:root[data-look] #kn .b{min-height:36px}
  #tabs,#kn,#lks{padding-block:5px}
+}
+@media(min-width:1200px) and (min-height:846px) and (max-height:925px){:root[data-look] #tabs button{min-height:46px}}
+/* Small laptops with the bars of a browser: name and clock share one line, so that everything has room without scrolling */
+@media(min-width:1200px) and (max-height:735px){
+ :root[data-look] #tabs button,:root[data-look] #kn .b{min-height:32px}
+ :root[data-look] #lks button{min-height:26px}
+ :root[data-look] #kn #new{margin-top:3px;min-height:36px}
+ :root[data-look] #kn #mem{min-height:40px}
+ #oben .station>*{display:inline-block;vertical-align:bottom}#oben .station .seal,#stamp{display:none}#oben .station .ident{margin:0 11px 0 0}#oben .station .local{padding-bottom:4px}
+ :root[data-look] #oben .station #clock{font-size:16px;letter-spacing:0;line-height:21px}
 }
 #oben #leiste{background:var(--bg);border-bottom-color:var(--line2)}
 #leiste .ms-le:not(.knapp){padding-block:7px;column-gap:18px;row-gap:5px}
@@ -1617,9 +1627,6 @@ main:has(#view[data-v=heute]) .queue{order:2;margin:0}
 dialog{background:var(--bg);box-shadow:0 10px 60px #000b}
 #cfgh,#edh,.bk{background:var(--soft);font-size:20px}
 :root[data-look] .station .ident h1{font:600 11px/1.2 var(--fm);letter-spacing:.24em;white-space:nowrap}
-#oben .station .ident h1 span{font-size:23px}
-#oben .station .ident .seal{max-width:44px}
-#oben .station .ident{flex-wrap:nowrap}
 .sector .sdata{grid-column:2;white-space:nowrap;letter-spacing:-.03em}
 .sphase{grid-column:3;grid-row:3;white-space:nowrap;font:400 11px/1.5 var(--fm);opacity:.85}
 .splot span.cursor{background-color:color-mix(in srgb,currentColor 30%,transparent);outline:1px solid currentColor;outline-offset:1px}
@@ -1935,8 +1942,12 @@ dialog{background:var(--bg);box-shadow:0 10px 60px #000b}
 :root[data-look] #tabs button[data-nav="missionen"]{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='1.6'%3E%3Cpath d='M12 1.5L21.5 7V17L12 22.5L2.5 17V7ZM12 12L21.5 7M12 12V22.5M12 12L2.5 7'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
 :root[data-look] #tabs button[data-nav="schlachtfeld"]{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='1.6'%3E%3Cpath d='M1 12Q12 -1 23 12Q12 25 1 12Z M12 0V7M12 17V24M5 2L19 22M19 2L5 22'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3C/svg%3E");letter-spacing:-.03em}
 @media(min-width:1200px){
- #oben .station{order:2;padding:14px;border-bottom:none;border-top:1px solid var(--line);margin-top:auto}
- #oben .station .ident{display:none}
+ /* The name of the project and the clock always stay in view, also when the bar is taller than the window */
+ #oben .station{order:2;position:sticky;bottom:0;z-index:1;padding:13px 14px 14px;border-bottom:none;border-top:1px solid var(--line);margin-top:auto;background:var(--ground)}
+ #oben .station .ident{gap:10px;margin-bottom:12px}
+ #oben .station .seal{width:34px;height:34px}
+ #oben .station h1{font:500 12px/1.25 var(--fm);letter-spacing:.04em;text-transform:none}
+ #oben .station h1 span{font:600 20px/1.1 var(--fm);letter-spacing:.03em}
  #oben .station .local{padding:0}
  #oben #lks{margin-top:0}
  #oben #tabs{padding-top:0}

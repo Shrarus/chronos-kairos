@@ -50,6 +50,8 @@
 :root[data-look=arkan] #kn .b{font:400 12px var(--fl);letter-spacing:-.045em;background:#030008}
 :root[data-look=arkan] #lks button{font:400 11px var(--fl);letter-spacing:-.05em}
 :root[data-look=arkan] #kn #opt.neu::after{border-radius:50%;box-shadow:none}
+:root[data-look=arkan] #oben .station h1{font:500 12px/1.25 var(--fl);letter-spacing:-.02em}
+:root[data-look=arkan] #oben .station h1 span{font:800 25px/1 'Big Shoulders Display',Zeichen,var(--fd);letter-spacing:.09em;text-transform:uppercase;color:#f6efff}
 :root[data-look=arkan] #clock{font:500 27px/1 var(--fd);letter-spacing:.05em;color:#dcc2ff}
 @media(min-width:1200px){
  :root[data-look=arkan] #oben>nav{background:#00000090;border-right-color:var(--line)}

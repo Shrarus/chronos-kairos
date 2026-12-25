@@ -204,6 +204,8 @@ dialog.hn-blatt{width:100%;max-width:560px;margin:auto auto 0;max-height:calc(10
 .hn-g button::before{content:"";flex:none;width:21px;height:21px;background:var(--act);-webkit-mask:var(--sig) center/contain no-repeat;mask:var(--sig) center/contain no-repeat}
 .hn-g button[aria-current]{background:var(--soft2)}
 .hn-g button:disabled{color:var(--mut)}
+.hn-name{display:flex;align-items:baseline;gap:8px;margin:0 2px 13px;font:500 13px/1 var(--fl,var(--fm));color:var(--mut)}.hn-name b{font:600 21px/1 var(--fd);letter-spacing:.04em;color:var(--ink)}
+:root[data-look=arkan] .hn-name b{font:800 25px/1 'Big Shoulders Display',Zeichen,var(--fd);letter-spacing:.09em;text-transform:uppercase}
 .hn-g small{display:block;color:var(--mut);font-size:13px;font-weight:400}
 .hn-g .nz{margin-left:auto}
 .hn-g>:last-child:nth-child(odd),.hn-g:has(.hn-kn)>:last-child:nth-child(even){grid-column:1/-1}
