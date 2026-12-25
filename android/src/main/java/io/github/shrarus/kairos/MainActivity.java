@@ -17,7 +17,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -31,7 +30,6 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -256,8 +254,8 @@ public final class MainActivity extends Activity {
         });
     }
 
-    /** Paints the strips behind status bar and gesture bar, everything else in the ground color */
-    private static final class Rand extends Drawable {
+    /** Paints the strips behind status bar and gesture bar, everything else in the ground color. In front of the page the lock has only one color. */
+    private final class Rand extends Drawable {
         private final Paint p = new Paint();
         private int oben, unten, grund, hoeheOben, hoeheUnten;
 
@@ -277,7 +275,9 @@ public final class MainActivity extends Activity {
         @Override
         public void draw(@NonNull Canvas c) {
             Rect r = getBounds();
-            streifen(c, r, r.top, r.bottom, grund);
+            boolean zu = sperre != null && sperre.zu();
+            streifen(c, r, r.top, r.bottom, zu ? sperre.grund() : grund);
+            if (zu) return;
             streifen(c, r, r.top, r.top + hoeheOben, oben);
             streifen(c, r, r.bottom - hoeheUnten, r.bottom, unten);
         }
@@ -582,8 +582,11 @@ public final class MainActivity extends Activity {
         l.setPadding(m, 3 * m, m, 3 * m);
         l.addView(text(R.string.alt_titel, 22, R.color.text));
         l.addView(text(R.string.alt_text, 16, R.color.leise));
-        l.addView(knopf(R.string.alt_knopf, v -> oeffneAussen("https://play.google.com/store/apps/details?id=com.google.android.webview")));
-        l.addView(knopf(R.string.nochmal, v -> baue("")));
+        Board farben = Board.farbig(this);
+        LinearLayout.LayoutParams wo = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        wo.bottomMargin = m / 2;
+        l.addView(Knopf.bau(this, R.string.alt_knopf, farben, v -> oeffneAussen("https://play.google.com/store/apps/details?id=com.google.android.webview")), wo);
+        l.addView(Knopf.bau(this, R.string.nochmal, farben, v -> baue("")), wo);
         ScrollView r = new ScrollView(this);
         r.addView(l);
         rahmen.removeAllViews();
@@ -598,14 +601,5 @@ public final class MainActivity extends Activity {
         t.setTextColor(getColor(farbe));
         t.setPadding(0, 0, 0, Math.round(16 * getResources().getDisplayMetrics().density));
         return t;
-    }
-
-    private Button knopf(int was, View.OnClickListener tu) {
-        Button b = new Button(this);
-        b.setText(was);
-        b.setAllCaps(false);
-        b.setGravity(Gravity.CENTER);
-        b.setOnClickListener(tu);
-        return b;
     }
 }

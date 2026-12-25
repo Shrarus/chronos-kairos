@@ -42,6 +42,7 @@ html body #anfang::backdrop{background:linear-gradient(transparent 30%,color-mix
 .anf-q{display:flex;flex-wrap:wrap;gap:6px}
 .anf-q .b{min-height:44px}
 .anf-ziel .anf-z{margin-left:auto;padding:0}
+@media(max-width:760px){dialog .anf-ziel .anf-z,dialog.anf-ziel .anf-z{order:10;flex:1 0 100%;margin:0;text-align:center}}
 @media(max-width:560px){.anf-b{grid-template-columns:repeat(2,minmax(0,1fr))}.anf-q{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.anf-q .b{padding-inline:2px;font-size:13px;white-space:nowrap}.anf-h{max-width:78vw}.anf-ziel .anf-z{margin-left:0}}
 
 /* Bar: says in every view that this is an example */

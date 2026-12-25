@@ -97,8 +97,8 @@ const bildchen=art=>{const o=form(art,6,1),k=9;return h`<svg class="ch-i ch-${ar
 const WIND=1.75,SPANNE=TAU*WIND,B_=.476/TAU,BE=.476,BAHN=.14,BREIT=BAHN*6,VOR=.62,LAM=BAHN*BE;
 const ort=(L,w,v)=>{const q=w-L.v,r=L.R*Math.exp(-B_*q-BE*v),a=-Math.PI/2-q;return[L.x+r*Math.cos(a),L.y+r*Math.sin(a),r,a]};
 const mitteBahn=i=>(i+.5)*BAHN;
-function einpassen(B,rand){let x0=0,x1=0,y0=0,y1=0;for(let q=-VOR;q<TAU;q+=.02){const r=Math.exp(-B_*q),a=-Math.PI/2-q,x=r*Math.cos(a),y=r*Math.sin(a);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
- const R=Math.min((B.w-2*rand)/(x1-x0),(B.h-2*rand)/(y1-y0));return{R,x:B.x+B.w/2-R*(x0+x1)/2,y:B.y+B.h/2-R*(y0+y1)/2,v:0,ziel:0}}
+function einpassen(B,rand,ry=rand){let x0=0,x1=0,y0=0,y1=0;for(let q=-VOR;q<TAU;q+=.02){const r=Math.exp(-B_*q),a=-Math.PI/2-q,x=r*Math.cos(a),y=r*Math.sin(a);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ const R=Math.min((B.w-2*rand)/(x1-x0),(B.h-2*ry)/(y1-y0));return{R,x:B.x+B.w/2-R*(x0+x1)/2,y:B.y+B.h/2-R*(y0+y1)/2,v:0,ziel:0}}
 
 function rechne(K){
  const roh=beispiel?erfunden(K.heute):K.alle,a=K.rvon,b=K.rbis,jetzt=b>=K.heute,alle=roh.map(s=>ergebnis(s,K.heute)).filter(Boolean);
@@ -114,7 +114,7 @@ function rechne(K){
 
 /* Positions in spiral coordinates (angle w, across v). Because figures shrink at the same rate as the spiral, the minimum distance is the same angle everywhere. */
 function baue(M,B,K){
- const N=M.drin.length+M.ohne.length,mob=B.mobil,L=einpassen(B,mob?18:30);if(M.sp){L.v=L.ziel=M.sp.ziel}M.sp=L;
+ const N=M.drin.length+M.ohne.length,mob=B.mobil,L=einpassen(B,mob?18:30,mob?28:30);if(M.sp){L.v=L.ziel=M.sp.ziel}M.sp=L;
  M.sig=LAM*(N<=12?.74:N<=40?.56:.43)*(mob?1.12:1);const d0=M.sig*2.15,SP=M.SP=SPANNE-(M.ohne.length?1.05:0),tagW=SP/M.ext;M.tagW=tagW; /* room at the very inside for completed steps without a day */
  const setze=(l,a,b)=>{if(!l.length)return;const d=Math.min(d0,(b-a)/l.length);for(let z=0;z<60;z++){let ruhe=true;for(let j=1;j<l.length;j++){const f=d-(l[j].w-l[j-1].w);if(f>1e-4){l[j].w+=f/2;l[j-1].w-=f/2;ruhe=false}}l[0].w=Math.max(a,l[0].w);l[l.length-1].w=Math.min(b,l[l.length-1].w);if(ruhe)break}};
  for(let i=0;i<6;i++){const l=M.drin.filter(e=>e.i===i).sort((p,q)=>p.alter-q.alter||(p.id<q.id?-1:1));for(const e of l){e.w=(e.alter+.5)*tagW;e.v=mitteBahn(i)}setze(l,d0*.5,SP);
@@ -216,7 +216,8 @@ function male(g,M,B,t,f){
  /* On the way through time: the day that is now at the top */
  if(L.v>.3){const[x0,y0]=ort(L,L.v,-.03),[x1,y1]=ort(L,L.v,BREIT+.03);g.globalAlpha=auf*.7;g.strokeStyle=F.gold;g.lineWidth=1;g.setLineDash([2,5]);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([]);bogen(g,L,L.v,-(px*.85+4)/(L.R*BE),P.fD(P.addD(M.b,-Math.min(M.ext-1,Math.floor(L.v/M.tagW)))),px,F.gold,auf)}
  /* Names of the tracks at the mouth of the spiral */
- if(mob){/* On the phone each name continues its own track */
+ if(mob&&L.R*LAM<9.5)M.zNamen=[0,0,0,0];/* tracks too narrow for letters: the row of areas above names the colors */
+ else if(mob){/* On the phone each name continues its own track */
   const w0=(M.stand.length||L.v>0?L.v-VOR:0),kn=['Career','Degrees','Visib.','Money','Projects','Life'];g.font=schrift(11);g.textAlign='center';g.textBaseline='middle';const cw=g.measureText('0').width;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for(let i=0;i<6;i++){const an=K.reihe<0||K.reihe===i;g.globalAlpha=auf*(an?.95:.35)*(menge?.5:1);g.fillStyle=an?F.bereich[i]:F.matt;let w=w0;for(const z of' '+kn[i]){const[x,y,r,a]=ort(L,w,mitteBahn(i));w-=cw/r;g.save();g.translate(x,y);g.rotate(a+Math.PI/2);g.fillText(z,0,.5);g.restore();x0=Math.min(x0,x-6);x1=Math.max(x1,x+6);y0=Math.min(y0,y-6);y1=Math.max(y1,y+6)}}M.zNamen=[x0,y0,x1,y1]}
  else{const w0=M.stand.length||L.v>0?L.v-VOR:0,Y=[];for(let i=0;i<6;i++){const[x,y]=ort(L,w0,mitteBahn(i));Y.push([x,y])}const dy=Math.max(mob?11.5:14,(Y[5][1]-Y[0][1])/5),x=Math.max(...Y.map(q=>q[0]))+(mob?10:16),kn=['Career','Degrees','Visib.','Money','Projects','Life'],kz=mob||x>B.x+B.w-112,nb=mob?54:64,eng_=kz&&x>B.x+B.w-nb,xn=eng_?B.x+B.w-nb:x,y0=eng_?B.y+9:Math.max(B.y+8,(Y[0][1]+Y[5][1])/2-dy*2.5);g.font=schrift(px);g.textAlign='left';g.textBaseline='middle';
@@ -238,7 +239,7 @@ function male(g,M,B,t,f){
  /* A few strong labels */
  if(M.raum)g.restore();M.schilder=[];
  if(e_){werfe(g,M,B,F,f,e_,flug,t);return}
- if(auf>.6){g.save();const Zn=[...M.zMarken,M.zNamen.slice(),[L.x-(mob?20:34),L.y-L.R-(mob?20:26),L.x+(mob?20:34),L.y-L.R+2]];if(M.beispiel)Zn.push([B.x+10,B.y+10,B.x+(mob?170:218),B.y+36]);
+ if(auf>.6){g.save();const Zn=[...(mob||B.h<380?M.zMarken:[]),M.zNamen.slice(),[L.x-(mob?20:34),L.y-L.R-(mob?20:26),L.x+(mob?20:34),L.y-L.R+2]];if(M.beispiel)Zn.push([B.x+10,B.y+10,B.x+(mob?170:218),B.y+36]);
   if(M.n){const tx=pct(M.w.p),gr_=mob?17:26,[x,y]=herzOrt(L);g.textAlign='center';g.textBaseline='middle';g.font=schrift(px);const b2=g.measureText('on time').width;g.font=schrift(gr_,600);const bw=Math.max(b2,g.measureText(tx).width)/2+7,o=y-gr_*.78;g.globalAlpha=.84;g.fillStyle=F.dunkel;g.beginPath();g.roundRect(x-bw,o-3,bw*2,gr_+px+11,9);g.fill();g.globalAlpha=1;g.fillStyle=F.hell;g.fillText(tx,x,o+gr_/2+2);g.font=schrift(px);g.fillStyle=F.tinte||F.hell;g.fillText('on time',x,o+gr_+px/2+4);Zn.push([x-bw,o-3,x+bw,o+gr_+px+8])}
   else{const[x,y]=herzOrt(L);g.globalAlpha=1;g.font=schrift(px);g.fillStyle=F.matt;g.textAlign='center';g.textBaseline='middle';g.fillText('no result yet',x,y)}
   if(da){const p=M.karte.get(da.id);if(!p.weg)schild(g,M,B,Zn,p.x,p.y,[kurz(da.titel,mob?26:38),kurz(satzE(da),mob?38:52)],F.hell,F,p.s*1.75+16)}
@@ -255,7 +256,7 @@ const imRaum=(M,x,y)=>{const t=M.raum?.t;return t?[t[0]*x+t[2]*y+t[4],t[1]*x+t[3
 /* The step is thrown up from its day, turns over and is caught in the middle, with the day and what was different */
 function werfe(g,M,B,F,f,e,p,t){
  if(!p||f.auf<.6)return;const mob=B.mobil||B.h<380,L=M.sp,gr=mob?25:34,Z_=e.zeilen,zh=mob?16:18,hoch=gr*2+12+(Z_.length+1)*zh,X=L.x-L.R*.03,Y=L.y-hoch/2+gr-2,u=f.ruhig||e.fertig?1:clamp((e.s-.62)/.8),da=f.ruhig||e.fertig?1:weich(clamp((e.s-1.3)/.3)),[x0,y0]=imRaum(M,p.x,p.y);if(!u&&!f.ruhig)return;
- const w=weich(u),x=mix(x0,X,w),y=mix(y0,Y,w)-Math.sin(Math.PI*u)*(mob?70:110),s=mix(p.s,gr,einaus(u)),r=Math.max(hoch/2+14,...Z_.map(z=>z.length*(mob?6.7:7.3)/2+18));
+ const w=weich(u),x=mix(x0,X,w),y=mix(y0,Y,w)-Math.sin(Math.PI*u)*(mob?70:110),s=mix(p.s,gr,einaus(u)),r=Math.max(hoch/2+14,...Z_.map((z,i)=>Math.hypot(z.length*(mob?6.7:7.3)/2+9,Y+gr+18+zh*(i+1)+6-L.y)));
  g.save();g.globalAlpha=.9*da;g.fillStyle=F.dunkel;g.beginPath();g.arc(X,L.y,r,0,TAU);g.fill();
  g.globalAlpha=da*.9;g.strokeStyle=F.gold;g.lineWidth=1.2;g.beginPath();g.arc(X,L.y,r,0,TAU);g.stroke();g.beginPath();for(let k=0;k<72;k++){const a=TAU*k/72+(f.ruhig?0:t*.04),l=k%6?4:8;g.moveTo(X+(r+4)*Math.cos(a),L.y+(r+4)*Math.sin(a));g.lineTo(X+(r+4+l)*Math.cos(a),L.y+(r+4+l)*Math.sin(a))}g.stroke();
  /* Trail of the throw */

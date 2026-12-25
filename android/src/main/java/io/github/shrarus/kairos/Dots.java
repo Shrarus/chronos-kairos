@@ -82,4 +82,17 @@ final class Dots {
         }
         return l;
     }
+
+    /** So wide is the end of a main button */
+    static final double KANTE = 17;
+
+    /** The left end of the main button: the area dissolves into dots, as on the page. Mirrored it is the right one. */
+    static List<Dots> kante(double hoch) {
+        List<Dots> l = new ArrayList<>();
+        int spalten = 5, reihen = Math.max(1, (int) Math.round(hoch * spalten / KANTE));
+        double g = KANTE / spalten, h = hoch / reihen;
+        for (int s = 0; s < spalten; s++)
+            for (int k = s % 2; k < reihen; k++) l.add(new Dots(g * (s + .5), h * (k + (s % 2 == 0 ? .5 : 0)), g * (.14 + .13 * s), VOLL));
+        return l;
+    }
 }

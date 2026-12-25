@@ -317,13 +317,13 @@ const clamp01=v=>v<0?0:v>1?1:v;
 field.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||Look.id!=='arkan')return;const b=orbit.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/innerWidth,y=(e.clientY-b.top-b.height/2)/innerHeight;blick.zx=Math.max(-15,Math.min(15,x*42));blick.zy=Math.max(-7,Math.min(9,y*22))});
 field.addEventListener('pointerleave',()=>{blick.zx=blick.zy=0});
 Auge.schau=(x,y)=>{blick.zx=x*15;blick.zy=y*8};
-function running(){return visible&&!field.hidden&&!document.hidden&&document.documentElement.dataset.mv==='an'}
+function running(){return visible&&!field.hidden&&!document.hidden&&document.documentElement.dataset.mv==='an'&&!Look.spar}
 function loop(ts){raf=0;if(!running())return;if(ts-last>60){t+=Math.min(.15,(ts-last)*.001);last=ts;render()}raf=Look.spaeter(loop,80)}
 function run(){if(!running()){Look.halt(raf);raf=0}else if(!raf)raf=Look.spaeter(loop,0)}
 groups.forEach((el,i)=>{el.addEventListener('pointerenter',()=>{active=i;render()});el.addEventListener('pointerleave',()=>{active=-1;render()})});
 new ResizeObserver(size).observe(orbit);
 new IntersectionObserver(es=>{visible=es[es.length-1].isIntersecting;run()}).observe(orbit);
 new MutationObserver(()=>{size();run()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-look','data-mv']});
-field.addEventListener('toggle',()=>{size();run()});document.addEventListener('visibilitychange',run);
+field.addEventListener('toggle',()=>{size();run()});document.addEventListener('visibilitychange',run);Look.neu(run);
 P.hook('draw','',update);clock();setInterval(()=>{if(!document.hidden)clock()},1000);document.fonts.ready.then(size);
 }

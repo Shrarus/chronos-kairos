@@ -3,6 +3,7 @@
    P.mod.motion={
     dazu({ort,name,text,schuettel(kraft,{quelle}),neige?(x,y),gilt?()}) registers what a shake does at one place, returns a function that removes it.
       ort 'karte' | 'linse:<id>' | 'view:<id>' | 'dialog:<id of the dialog or its data-ort>' | '*' fallback for views. name (two or three words) and text (one sentence) may be functions.
+      hinweis?(sentence) shows the one-time hint itself instead of the card.
       kraft 0..1, quelle 'sensor' | 'knopf'. neige is called with the tilt, neige:true only switches the sensor on for “neigung”. gilt() false: the fallback applies.
     schuettle(kraft=.6)  what a shake would do here, for the button and the tests      hier()  the entry of the open place or null
     neigung {x,y}        −1..1, like a ball on the glass: right edge down x>0, lower edge down y>0. Relative to how the phone was held      bewegt()  did the tilt just change?
@@ -59,7 +60,7 @@ function schuettle(kraft=.6,quelle='knopf'){const e=hier();if(!e)return false;zu
 /* iOS reports the direction of the pull, everybody else that of the support */
 const VZ=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?-1:1;
 const neigung={x:0,y:0},ROH=[];let echt=false,hoert=false,det=null,stufe='',G=null,A0=null,tm=0,bezug=null,ziel={x:0,y:0},wann=-1e9,rief={x:0,y:0},ruf=0;
-const bewegtSich=()=>R.dataset.mv==='an',willNeigen=()=>on('neigen')&&bewegtSich()&&!!E.get(ort())?.neige;
+const bewegtSich=()=>R.dataset.mv==='an'&&!Look.spar,willNeigen=()=>on('neigen')&&bewegtSich()&&!!E.get(ort())?.neige;
 const willSchuetteln=()=>HAT&&opt('schuetteln.stufe')!=='aus'&&!!hier();
 function messung(e){
  const g=e.accelerationIncludingGravity,a=e.acceleration,hg=g&&g.x!=null&&g.y!=null&&g.z!=null,ha=a&&a.x!=null&&a.y!=null&&a.z!=null;if(!hg&&!ha)return;
@@ -95,7 +96,7 @@ function stelle(){
  setze(e);if(e)hinweis(o,e)}
 document.addEventListener('visibilitychange',pruefe);KLEIN.addEventListener('change',pruefe);
 hook('draw','',pruefe);hook('fn','',pruefe);
-{const s=(e,o)=>e&&new MutationObserver(pruefe).observe(e,o);s(document.body,{subtree:true,attributes:true,attributeFilter:['open']});s(document.body,{childList:true});s($('#theatre'),{attributes:true,attributeFilter:['data-linse']});s(R,{attributes:true,attributeFilter:['data-mv']})}
+{const s=(e,o)=>e&&new MutationObserver(pruefe).observe(e,o);s(document.body,{subtree:true,attributes:true,attributeFilter:['open']});s(document.body,{childList:true});s($('#theatre'),{attributes:true,attributeFilter:['data-linse']});s(R,{attributes:true,attributeFilter:['data-mv']});Look.neu(pruefe)}
 /* iOS asks for permission, and only after a tap: the first use of the button is that tap */
 let gefragt=false;const frage=()=>{const D=window.DeviceMotionEvent;if(gefragt||echt||typeof D?.requestPermission!=='function')return;gefragt=true;Promise.resolve(D.requestPermission()).then(()=>{if(hoert){removeEventListener('devicemotion',messung);hoert=false}pruefe()}).catch(()=>{gefragt=false})};
 
@@ -112,14 +113,14 @@ function setze(e){
 /* Once per place and at most once per visit, and only when the sensor really works */
 let gezeigt=false;
 function hinweis(o,e){if(gezeigt||!echt||!willSchuettelnJetzt||$('.bw-karte')||$('dialog[open]')||Store.inProbe&&!P.items().length)return;const s=P.S.bw||{};if(s[o])return;gezeigt=true;
- setTimeout(()=>{if(ort()!==o||hier()!==e||$('.bw-karte'))return;P.S.bw={...P.S.bw,[o]:1};P.keep();ergebnis({satz:`Shake the phone: ${wert(e.text)}`,cls:'hinweis'})},900)}
+ setTimeout(()=>{if(ort()!==o||hier()!==e||$('.bw-karte'))return;P.S.bw={...P.S.bw,[o]:1};P.keep();const satz=`Shake the phone: ${wert(e.text)}`;e.hinweis?e.hinweis(satz):ergebnis({satz,cls:'hinweis'})},900)}
 
 /* ==================== Result ==================== */
 let K=null;const sag=document.createElement('div');sag.className='vh';sag.setAttribute('role','status');document.body.append(sag);
 function zu(){if(!K)return false;const k=K;K=null;k.el.remove();k.o.zu?.();return true}
 function ergebnis(o){
  zu();const el=document.createElement('div');el.className='bw-karte'+(o.cls?' '+o.cls:'')+(o.wo?' drin':'');el.setAttribute('role','group');el.setAttribute('aria-label',o.titel||'Result');
- set(el,h`${o.titel?h`<h3>${o.titel}</h3>`:''}<p>${o.satz}</p>${o.html||''}${o.punkte?.length?h`<ul>${o.punkte.map(p=>h`<li>${p.id&&P.it(p.id)?h`<button type="button" data-ed="${p.id}">${p.text}</button>`:h`<span>${p.text}</span>`}${p.wert!=null&&p.wert!==''?h`<b${p.rot?h` class="rot"`:''}>${p.wert}</b>`:''}</li>`)}</ul>`:''}${o.knoepfe?.length?h`<div class="row">${o.knoepfe.map((k,i)=>h`<button type="button" class="b klein${i?'':' pri'}" data-n="${i}">${k.text}</button>`)}</div>`:''}<button type="button" class="bw-zu" aria-label="Close"></button>`);
+ set(el,h`${o.titel?h`<h3>${o.titel}</h3>`:''}<p>${o.satz}</p>${o.html||''}${o.punkte?.length?h`<ul>${o.punkte.map(p=>h`<li${String(p.wert??'').length>20?h` class="lang"`:''}>${p.id&&P.it(p.id)?h`<button type="button" data-ed="${p.id}">${p.text}</button>`:h`<span>${p.text}</span>`}${p.wert!=null&&p.wert!==''?h`<b${p.rot?h` class="rot"`:''}>${p.wert}</b>`:''}</li>`)}</ul>`:''}${o.knoepfe?.length?h`<div class="row">${o.knoepfe.map((k,i)=>h`<button type="button" class="b klein${i?'':' pri'}" data-n="${i}">${k.text}</button>`)}</div>`:''}<button type="button" class="bw-zu" aria-label="Close"></button>`);
  const m={el,o,zeit:jetzt(),zu:()=>{if(K===m)zu()}};
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('bw-zu'))return m.zu();if(b.dataset.n){const k=o.knoepfe[+b.dataset.n];if(!k.bleibt)m.zu();try{k.los?.()}catch(f){console.error('Shake:',f)}}});
  (o.wo||$$('dialog[open]').pop()||document.body).append(el);K=m;const text=[o.titel,el.querySelector('p').textContent].filter(Boolean).join('. ');sag.textContent='';setTimeout(()=>{sag.textContent=text},60);

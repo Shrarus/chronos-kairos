@@ -93,6 +93,8 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:color-mix(in srgb,var
  /* ---------- Fixed at the lower edge ---------- The button for something new is in the bar */
  #schwebend .bd-fab{display:none!important}
  html body #toast{left:10px;right:10px;transform:none;max-width:none;justify-content:space-between}
+ /* Above everything that stands at the lower edge, see “Lower edge” in js/phone.js */
+ :root[data-look] body>#toast{bottom:var(--toast-u,calc(20px + var(--unten,0px)))}
  html{scroll-padding-bottom:calc(16px + var(--unten,0px))}
  :root[data-look] body:not(.atWar) main.w{margin-bottom:var(--unten,0px);padding-bottom:28px;min-height:0;background:var(--ground);box-shadow:none}
  :root[data-look] body:not(.atWar):has(.hz-lauf) main.w{padding-bottom:96px}
@@ -281,6 +283,9 @@ dialog.hn-blatt{width:100%;max-width:560px;margin:auto auto 0;max-height:calc(10
  .bd-pal .bd-kn .b{flex:1 1 0;min-height:48px}
  :root[data-look] .bd-pal .bd-vs .chip{background:var(--soft)}
 }
+
+/* No focus frame for fingers. The class comes with Tab or an arrow key and goes with the next touch, see “Focus frame” in js/phone.js. A field still shows its border and the cursor. */
+@media(pointer:coarse){:root:not(.tasten) :is(:focus-visible,.f:focus){outline:none!important}}
 
 /* An empty date or time says so. The pattern mm/dd/yyyy only appears while the field is being filled in. */
 @media(pointer:coarse){

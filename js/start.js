@@ -103,7 +103,7 @@ function hinAn(){
  if(hin||!st().neu||st().hin||!aufKarte()||wahl||fenster()||Linsen.offen||!Karte.ort||!P.open().some(x=>x.e))return;
  const box=document.createElement('div');box.id='anf-hin';set(box,HIN.map(([k,t])=>h`<div class="anf-h" data-h="${k}" role="note"><p>${t}</p><button type="button" class="zu" data-act="anf.hin" aria-label="Hide hint"></button></div>`));
  zone.append(box);hin=box;merke({hin:1});hinOrt()}
-function hinWeg(k){if(!hin)return;if(k)$(`[data-h="${k}"]`,hin)?.remove();if(!k||!hin.childElementCount){hin.remove();hin=null}}
+function hinWeg(k){if(!hin)return;if(k)$(`[data-h="${k}"]`,hin)?.remove();if(!k||!hin.childElementCount){hin.remove();hin=null}else hinOrt()}
 act('anf.hin',b=>hinWeg(b.closest('.anf-h').dataset.h));
 /* First the lens and the period, then the mountain: its hint looks for a peak that still has room beside it. */
 function hinOrt(){
@@ -111,9 +111,11 @@ function hinOrt(){
  const lage=(e,x,y)=>{const w=e.offsetWidth;return[P.clamp(x-w/2,8,Math.max(8,W-w-8)),y,w,e.offsetHeight]};
  const setz=(e,x,[l,y,w],ueber)=>{e.classList.remove('neben');e.classList.toggle('ueber',!!ueber);e.style.left=Math.round(l)+'px';e.style.top=Math.round(y)+'px';e.style.setProperty('--pf',Math.round(P.clamp(x-l,12,w-12))+'px')};
  const L=H('linse'),Z=H('zeit'),B=H('punkt');
+ /* On a phone the rows lie close together: one hint after the other, above its target */
+ if(m.mobil){const an=hin.firstElementChild;for(const e of hin.children)e.hidden=e!==an;if(an!==B){const r=$(an===L?'.mal[data-linse="gefuege"]':'.spans')?.getBoundingClientRect();an.hidden=!r?.width;if(!an.hidden){const x=r.left-z.left+r.width/2;setz(an,x,lage(an,x,r.top-z.top-12-an.offsetHeight),true)}return}}
+ else{
  if(L){const r=$('.mal[data-linse="gefuege"]')?.getBoundingClientRect();L.hidden=!r?.width;if(!L.hidden){const x=r.left-z.left+r.width/2,q=lage(L,x,r.bottom-z.top+10);setz(L,x,q);voll.push(q)}}
- if(Z){const r=$('#signalZ').getBoundingClientRect();Z.hidden=!r.width;if(m.mobil){const x=r.left-z.left+90,q=lage(Z,x,r.top-z.top-12-Z.offsetHeight);setz(Z,x,q,true);voll.push(q)}
-  else{const h=Z.offsetHeight,x=r.right-z.left+14,y=r.top-z.top+(r.height-h)/2;Z.classList.add('neben');Z.style.left=Math.round(x)+'px';Z.style.top=Math.round(y)+'px';voll.push([x,y,Z.offsetWidth,h])}}
+ if(Z){const r=$('#signalZ').getBoundingClientRect();Z.hidden=!r.width;{const h=Z.offsetHeight,x=r.right-z.left+14,y=r.top-z.top+(r.height-h)/2;Z.classList.add('neben');Z.style.left=Math.round(x)+'px';Z.style.top=Math.round(y)+'px';voll.push([x,y,Z.offsetWidth,h])}}}
  if(!B)return;let g=null,d=1/0;const frei=([x,y,w,h])=>y>oben+30&&y+h<oben+landE.clientHeight-24&&!voll.some(([a,b,c,e])=>x<a+c+10&&a<x+w+10&&y<b+e+12&&b<y+h+12);
  for(const x of P.open()){const o=Karte.ort(x.id);if(!o)continue;for(const ueber of[false,true]){const q=lage(B,o[0],ueber?o[1]+oben-26-B.offsetHeight:o[1]+oben+20);if(!frei(q))continue;const n=Math.hypot((o[0]-m.W*.56)/m.W,(o[1]-m.H*.6)/m.H)+(x.id===ziel0?-.2:0)+(ueber?.1:0);if(n<d){d=n;g=[x.id,o[0],q,ueber]}}}
  B.hidden=!g;if(g){ziel0=g[0];setz(B,g[1],g[2],g[3])}}

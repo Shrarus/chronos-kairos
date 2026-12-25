@@ -31,6 +31,7 @@ Only errors and a summary are shown. The exit code is 1 as soon as something fai
 | `input.js` | quick entry and search in English and German: every line of a group must mean the same |
 | `map.js`, `frame.js` | battlefield and the shared frame of the lenses |
 | `faults.js`, `resources.js`, `targeting.js`, `lattice.js`, `chronicle.js` | the five lenses, with small plans whose result was worked out by hand |
+| `lens-motion.js` | the lenses in the hand: what a shake calculates, worked out by hand, that it never changes the plan, sheet, tilt, the version without motion, labels, frame time |
 | `maths.js`, `resources-maths.js` | calculations without a browser |
 | `look.js` | three looks: width, contrast, motion |
 | `ai.js`, `ai-plan.js`, `mod-ai.js`, `evaluation.js` | providers, checking of proposals, chat, evaluation |
@@ -39,6 +40,7 @@ Only errors and a summary are shown. The exit code is 1 as soon as something fai
 | `recovery.js` | no signal while saving, open windows, old backups, full storage, a broken `plan.json` |
 | `shell.js` | `js/shell.js`: nothing changes in the browser, and with a simulated program everything is missing that makes sense only in a browser |
 | `start.js`, `phone.js` | first start, use on the phone |
+| `polish.js` | the phone version: app bar and bar below, filter, sheets, gestures, quick entry, table, board, form, then every view at 360 and 412 px, with an empty plan, with letters twice as large and sideways |
 | `android.js` | the bridge between the page and the Android app, with a simulated app. The app itself is checked by `android/check/` in the emulator |
 | `phone-system.js` | what goes to widgets, reminders and the running timer of the Android app, and what comes back from there |
 | `years.js` | years follow the plan, also in 2031, with an old plan and after a typo |

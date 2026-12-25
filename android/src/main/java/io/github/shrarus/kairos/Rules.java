@@ -243,6 +243,14 @@ final class Rules {
         return Math.max(0, (hoehe - kopf - Math.round(22 * schrift)) / zeile);
     }
 
+    /** Height of the heading of the next day and of one of its rows. They are only read, not ticked, so they may be lower. */
+    static int dannKopf(float schrift) { return Math.round(18 + 16 * schrift); }
+
+    static int dannZeile(float schrift) { return Math.round(8 + 19 * schrift); }
+
+    /** How many steps of the next day fit into what today leaves free. Without at least one the heading would be pointless. */
+    static int dannZeilen(int rest, int alle, float schrift) { return Math.max(0, Math.min(alle, (rest - dannKopf(schrift)) / dannZeile(schrift))); }
+
     /** #rrggbb from the page as a color, otherwise the replacement */
     static int farbe(String s, int sonst) {
         return s != null && s.matches("#[0-9a-fA-F]{6}") ? 0xff000000 | Integer.parseInt(s.substring(1), 16) : sonst;

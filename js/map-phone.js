@@ -4,7 +4,7 @@
    need more hours than are free. Height is hours, the number in a mark is steps. */
 {
 const{$,h,set,act,hook,clamp,it}=P,I=Karte.innen,k=Karte.k,B=k.B,R=document.documentElement,zone=$('#theatre'),stage=$('#stage'),land=$('#land'),topo=$('#topo'),TAU=Math.PI*2,jetzt=()=>performance.now();
-const bewegt=()=>R.dataset.mv==='an'&&!matchMedia('(prefers-reduced-motion:reduce)').matches,spuere=(a,s)=>P.mod.motion?.spuere?.(a,s),FH=new Map(),fH=v=>{const n=Math.round(v*10);let t=FH.get(n);if(!t){if(FH.size>900)FH.clear();FH.set(n,t=P.fN(v,1)+' h')}return t},eins=(d)=>P.fDk(d);
+const bewegt=()=>R.dataset.mv==='an'&&!matchMedia('(prefers-reduced-motion:reduce)').matches,spuere=(a,s)=>P.mod.motion?.spuere?.(a,s),FH=new Map(),fH=v=>{const n=Math.round(v*10);let t=FH.get(n);if(!t){if(FH.size>900)FH.clear();FH.set(n,t=P.fN(v,1)+'\u00a0h')}return t},eins=(d)=>P.fDk(d);
 const Hd=Karte.handy={oben:112,unten:0,fluss:false,puls:[],licht,male,finger,naeher,heim};
 const MO='"JetBrains Mono",Zeichen,monospace',FT=()=>getComputedStyle(R).getPropertyValue('--ft')||'sans-serif';let ft='';
 
@@ -23,8 +23,8 @@ function sammle(){
  Hd.puls=marken.filter(m=>m.d===2||m.l.cell===wahl).slice(0,8).map(m=>m.l)}
 /* Red is only what is overdue or lies in a bottleneck, gold what is due within a week. Everything else has the color of its area. */
 const ton=m=>m.d===2?Look.f.rot:m.d===1?Look.f.gold:I.modus==='front'?I.farben[m.l.i]:I.tinte(m.l.cell);
-/* The anomaly hangs in the sky where no mark is in its way, and shifts with the turn */
-Hd.anomalie=()=>{if(k.zoom>1.3||k.y<-.16)return{x:-900,y:-900,s:.7};const{W,H}=Karte.mass||{W:400,H:700},d=-(k.yaw-B.y0)*W*(B.tief?.5:.16),y=Hd.oben+(B.tief?48:34);let x=0,b=-1;for(const v of B.tief?[.79,.62,.45,.24]:[.63,.80,.45]){let n=1e3;for(const m of marken)if(Math.abs(m.y-y)<62)n=Math.min(n,Math.abs(m.x-v*W-d));if(n>72){x=v;break}if(n>b){b=n;x=v}}return{x:x*W+d,y,s:.7}};
+/* The anomaly is the sign of the Chronicle. On the phone all five lenses stand in the row below, so the sky stays free for the mountains. */
+Hd.anomalie=()=>({x:-900,y:-900,s:.7});
 const radius=m=>(m.z.length>1?15.5:13)+(m.n>99?3:0);
 /* In the arcane rain the rings are made of dots, in the other looks of lines */
 function licht(f,g){
@@ -67,7 +67,10 @@ const last=p=>p.budget>0?p.load/p.budget:p.load>0?2:0;
 function skala(g,F,W,H){
  const N=I.N,pr=I.project,ab=I.abschnitte,vorn=H-Hd.unten-2,rueck=I.modus==='elite',v=g.createLinearGradient(0,0,66,0);v.addColorStop(0,F.dunkel);v.addColorStop(.62,F.dunkel+'cc');v.addColorStop(1,F.dunkel+'00');g.fillStyle=v;const yo=Math.max(Hd.oben,pr(N+k.gang*0+.5,3,0)[1]-10);g.fillRect(0,yo,66,vorn-yo+30);
  /* Areas */
- g.textAlign='center';for(let i=0;i<6;i++){const q=pr(k.gang-.35,i+.5,0),x=q[0],y=Math.min(q[1]+6,vorn-15);if(x<12||x>W-12)continue;const an=I.reihe===i,name=I.NAMEN(i),t=kurzName(i);texte.push([x,y,58,34]);
+ g.textAlign='center';const Y=[...Array(6)].map((_,i)=>pr(k.gang-.35,i+.5,0)).map(q=>[q[0],Math.min(q[1]+6,vorn-15)]);
+ /* The names stand on a dark strip, otherwise they drown in the dots of the first period */
+ {const y0=Math.min(...Y.map(q=>q[1]))-34,s=g.createLinearGradient(0,y0,0,y0+17);s.addColorStop(0,F.dunkel+'00');s.addColorStop(1,F.dunkel+'e8');g.fillStyle=s;g.fillRect(0,y0,W,H-y0)}
+ for(let i=0;i<6;i++){const[x,y]=Y[i];if(x<12||x>W-12)continue;const an=I.reihe===i,name=I.NAMEN(i),t=kurzName(i);texte.push([x,y,58,34]);
   ruhe.push({art:'bereich',i,x,y:y+4,w:56,h:44});g.globalAlpha=I.reihe<0||an?1:.45;Staub.zeichne(g,name,x,y-9,7,I.farben[i],F.hell,1.1);schrift(g,11.5,an?600:500);g.fillStyle=an?F.hell:I.farben[i];g.fillText(t,clamp(x,g.measureText(t).width/2+3,W-g.measureText(t).width/2-3),y+8);g.globalAlpha=1}
  let zuletzt=1e4;g.textAlign='left';
  ab.forEach((p,j)=>{const y=(pr(j+.5,3,0)[1]);if(y>vorn+2||y<Hd.oben+4)return;const heiss=p.over&&!rueck,y2=pr(j+1.5,3,0)[1],raum=zuletzt-y;
@@ -85,7 +88,7 @@ function skalaQuer(g,F,W,H){
 /* ==================== Camera ==================== */
 let raf=0,ziel=null;const NAH=4.2,FERN=.8;
 const halt=()=>{cancelAnimationFrame(raf);raf=0;ziel=null};
-function grenzen(){const z=k.zoom,r=Math.max(0,z-1);k.zoom=clamp(z,FERN,NAH);k.x=clamp(k.x,-.52*r-.05,.52*r+.05);k.y=clamp(k.y,-.42*r-(blattH?.45:.04),.55*r+.05);k.yaw=clamp(k.yaw,B.y0-.62,B.y0+.62);k.pitch=clamp(k.pitch,.42,1.2)}
+function grenzen(){const z=k.zoom,r=Math.max(0,z-1);k.zoom=clamp(z,FERN,NAH);k.x=clamp(k.x,-.52*r-.05,.52*r+.05);k.y=clamp(k.y,-.42*r-(blattH||Hd.be?.45:.04),.55*r+.05);k.yaw=clamp(k.yaw,B.y0-.62,B.y0+.62);k.pitch=clamp(k.pitch,.42,1.2)}
 /* Glide to {x,y,zoom,yaw,pitch,gang} */
 function fahre(z,ms=340,danach){halt();const von={};for(const n in z)von[n]=k[n];const setz=v=>{for(const n in z)k[n]=von[n]+(z[n]-von[n])*v};if(!bewegt()){setz(1);I.redraw();danach?.();return}
  const t0=jetzt();ziel=z;Hd.fluss=true;const geh=()=>{const t=Math.min(1,(jetzt()-t0)/ms),v=1-Math.pow(1-t,3);setz(v);if(t<1){raf=requestAnimationFrame(geh);Karte.zeichne()}else{raf=0;ziel=null;Hd.fluss=false;I.redraw();danach?.()}};raf=requestAnimationFrame(geh)}
@@ -101,7 +104,7 @@ function heim(){wahl=null;zuKarte();if(I.offset){I.schiebe(-Math.round(I.offset*
 const F=new Map();let eine=null,zwei=null,tipp=null;
 /* Which period lies under this height of the screen? Inverse of the projection on the ground */
 const periodeBei=y=>{const{H}=Karte.mass,sp=Math.sin(k.pitch),az=B.az*H*k.zoom*sp/.64,c=(y-H*(B.my+k.y))/az,q=Math.max(.02,1+4*B.pk*c),v=(Math.sqrt(q)-1)/(2*B.pk);return(v/(1.35*Math.sin(k.yaw))+1)*I.N/2+k.gang};
-const stelle=(e)=>{const r=topo.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const stelle=(e)=>{const r=land.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
 let rast=0;
 function rasten(){const n=Math.round(k.gang);if(n!==rast){rast=n;spuere('tick')}}
 /* What the finger has shifted becomes the new time range. Heavy work only after the movement. */
@@ -262,19 +265,23 @@ function beben(kraft){if(I.modus==='elite')I.modusSetzen('front');wahl=null;zuKa
  const ende=()=>{be.A=0;be.s=1;Hd.fluss=false;I.redraw();sag(q,kraft)};if(!bewegt()){ende();return}
  Hd.fluss=true;const geh=()=>{const t=(jetzt()-t0)/ms;if(Hd.be!==be)return;if(t>=1){ende();return}be.w=t*ms/1000*17;be.A=A*Math.min(1,t*7)*Math.pow(1-t,1.3);be.s=clamp((t-.22)/.7,0,1);be.s=be.s*be.s*(3-2*be.s);bebt=requestAnimationFrame(geh);Karte.zeichne()};bebt=requestAnimationFrame(geh)}
 /* The ground closes again */
-function heile(){const be=Hd.be;if(!be)return;cancelAnimationFrame(bebt);if(!bewegt()||P.S.v!=='schlachtfeld'){Hd.be=null;Hd.fluss=false;I.redraw();return}const t0=jetzt(),s0=be.s;Hd.fluss=true;const geh=()=>{if(Hd.be!==be)return;const t=(jetzt()-t0)/420;if(t>=1){Hd.be=null;Hd.fluss=false;I.redraw();return}be.A=0;be.s=s0*(1-t)*(1-t);bebt=requestAnimationFrame(geh);Karte.zeichne()};bebt=requestAnimationFrame(geh)}
+function heile(){const be=Hd.be;if(!be)return;cancelAnimationFrame(bebt);if(k.zoom<1||k.zoom<=1.02&&k.y)fahre({x:0,y:0,zoom:1},380);if(!bewegt()||P.S.v!=='schlachtfeld'){Hd.be=null;Hd.fluss=false;I.redraw();return}const t0=jetzt(),s0=be.s;Hd.fluss=true;const geh=()=>{if(Hd.be!==be)return;const t=(jetzt()-t0)/420;if(t>=1){Hd.be=null;Hd.fluss=false;I.redraw();return}be.A=0;be.s=s0*(1-t)*(1-t);bebt=requestAnimationFrame(geh);Karte.zeichne()};bebt=requestAnimationFrame(geh)}
 function sag(q,kraft){const n=q.L.length,m=q.alle,art=['','Strong','Medium','Light'][q.ab]+' quake',T=Object.entries(q.n).sort((a,b)=>b[1]-a[1]).map(([w,c])=>c+' '+WORT[w][c===1?0:1]);let weg=false;
- P.mod.motion.ergebnis({titel:art,satz:!m?'There is nothing on the map that could fall.':n?`${n} of ${P.pl(m,'step','steps')} would not hold: ${T.join(', ')}.`:`All ${P.pl(m,'step holds','steps hold')}.`+(q.ab>1?' A stronger shake tests more.':''),
+ const m0=P.mod.motion.ergebnis({titel:art,satz:!m?'There is nothing on the map that could fall.':n?`${n} of ${P.pl(m,'step','steps')} would not hold: ${T.join(', ')}.`:`All ${P.pl(m,'step holds','steps hold')}.`+(q.ab>1?' A stronger shake tests more.':''),
   punkte:q.L.slice(0,3).map(e=>({id:e.r.x.id,text:e.r.x.t,wert:e.g[0][2],rot:e.g[0][0]===3})),
-  knoepfe:[...(n?[{text:'Show one by one',los:()=>{weg=true;einzeln(q)}}]:[]),...(q.ab>1&&m?[{text:'Shake harder',los:()=>{weg=true;beben(Math.min(1,q.ab===3?.6:.9))}}]:[])],zu:()=>setTimeout(()=>{if(!weg)heile()},0)})}
+  knoepfe:[...(n?[{text:'Show one by one',los:()=>{weg=true;einzeln(q)}}]:[]),...(q.ab>1&&m?[{text:'Shake harder',los:()=>{weg=true;beben(Math.min(1,q.ab===3?.6:.9))}}]:[])],zu:()=>setTimeout(()=>{if(!weg)heile()},0)});if(n)hebe(m0.el)}
+/* The card leaves visible what it talks about: the map moves up, and if that is not enough goes a little farther away, until the weak marks stand above the card. The heaviest ones count first. */
+function hebe(el){const be=Hd.be,r=land.getBoundingClientRect(),unten=el.getBoundingClientRect().top-r.top-30,oben=Hd.oben+26,{W,H}=Karte.mass,L=I.orte.filter(l=>be?.z[l.cell.i*I.N+l.cell.j]).sort((a,b)=>be.z[b.cell.i*I.N+b.cell.j]-be.z[a.cell.i*I.N+a.cell.j]).flatMap(l=>[l.pin[1],Math.min(I.project(l.cell.j+.5,l.cell.i+.5,0)[1]+6,l.pin[1]+190)]);if(!L.length||unten-oben<60)return;
+ let a=L[0],b=L[0];for(const y of L){const p=Math.min(a,y),q=Math.max(b,y);if((q-p)*FERN<=unten-oben){a=p;b=q}}if(b<=unten&&a>=oben)return;const f=clamp((unten-oben)/Math.max(1,b-a),FERN/k.zoom,1),z=umPunkt(f,W/2,b);fahre({zoom:z.zoom,x:z.x,y:z.y+(Math.min(unten,Math.max(b,oben+(b-a)*f))-b)/H},420)}
 /* In the card the overdue days already stand in the line above */
 const worte=G=>G.filter(g=>g[1]!=='spaet').map(g=>g[2]).join(', ');
 /* The weak steps in the card, the map follows from one to the next */
 function einzeln(q){Hd.be=null;K={c:null,l:q.L.map(e=>({...e.r,c:e.c,grund:worte(e.g)})),n:0,kopf:'',boden:true};zeigeStelle()}
 function zeigeStelle(){const r=K.l[K.n];wahl=r.c;I.select(r.c.i,r.c.j,false,false);requestAnimationFrame(()=>{if(K)zeigK()})}
 
-/* Tilt: see paint() in map.js. The eye looks where the phone leans. */
-let nz=0;Hd.neig=null;function neige(x,y){Auge.schau(x,y);if(document.hidden)return;Hd.neig=Math.abs(x)+Math.abs(y)<.01?null:{x,y};const t=jetzt();if(!Hd.fluss&&t-nz>30){nz=t;Karte.male()}}
+/* Tilt: the finished picture is sheared around the middle of the terrain, near rows go one way and far ones the other. That looks like a small turn of the camera and costs no drawing.
+   Names and numbers lean with it by a few pixels at most. The anomaly in the sky moves against it, the eye looks where the phone leans. */
+Hd.neig=null;let nr=0;function neige(x,y){Auge.schau(x,y);Hd.neig=Math.abs(x)+Math.abs(y)<.01?null:{x,y};if(nr||document.hidden)return;nr=requestAnimationFrame(()=>{nr=0;const n=Hd.neig;topo.style.transform=n&&B.hand&&bewegt()?`matrix(${1+Math.abs(n.x)*.045},0,${(n.x*.045).toFixed(4)},${1+Math.abs(n.y)*.02},0,${(n.y*4).toFixed(2)})`:''})}
 P.mod.motion?.dazu({ort:'karte',name:'Test the ground',text:'Shows which steps would not hold: overdue, waiting, postponed again and again, or without enough hours before the deadline.',gilt:()=>P.S.v==='schlachtfeld'&&B.hand&&P.open().length>0,schuettel:beben,neige});
 
 /* ==================== Frame ==================== */
@@ -291,6 +298,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!karte.hidden&&!$('
 Object.defineProperty(Hd,'auf',{get:()=>!B.hand||P.S.v!=='schlachtfeld'?'':!karte.hidden?'karte':zone.classList.contains('oculus')?'auge':zone.classList.contains('expanded')?'gross':''});
 Hd.zurueck=()=>{const a=Hd.auf;if(!a)return false;if(a==='karte')Hd.zu();else $(a==='auge'?'#orbit':'#expandZ').click();return true};
 /* Large view: in the app the status bar and the gesture bar go as well. Back or the same button leads out. */
-Hd.gross=an=>{if(!B.hand)return;zuKarte();document.body.classList.toggle('karte-gross',an);Programm.tu('vollbild',{an});requestAnimationFrame(()=>{mess();I.redraw()})};
+Hd.beben=beben;Hd.gross=an=>{if(!B.hand)return;zuKarte();document.body.classList.toggle('karte-gross',an);Programm.tu('vollbild',{an});requestAnimationFrame(()=>{mess();I.redraw()})};
 Hd.zu=()=>zuKarte()&&(I.select(-1,-1,false,false),true);Hd.oeffne=(id)=>{const c=Karte.von.get(id);if(c)oeffne(c,id)};
 }

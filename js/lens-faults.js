@@ -403,6 +403,7 @@ function sprung(m,B,e){if(e.geo?.lage===m.lage)return e.geo;
  for(const b of e.q.bruch){const j=K.in(addD(K.heute,b.t));if(j>=0&&b.t>=0)G.je.set(j,(G.je.get(j)||0)+1)}
  /* Names: the first ones to break, each where it covers no other break */
  const c=document.createElement('canvas').getContext('2d');SCHRIFT(c,11,600);const belegt=[],meide=G.L.map(o=>o.p);
+ if(G.fern){/* Breaks outside the time range shown are at least counted */const t=`${l.length?G.fern+' more break':pl(G.fern,'step breaks','steps break')} outside this range`,w=c.measureText(t).width+14;G.rest={t,w,h:20,x:Math.max(m.p0.x+2,Math.min(m.X(T.x1)-6,B.w-6)-w),y:m.p0.y+8};belegt.push(G.rest)}
  G.schild=G.L.slice().sort((a,b)=>b.b.h-a.b.h||a.b.t-b.b.t).slice(0,m.mob?4:6).map(o=>{const t=kuerze(c,o.p.titel,m.mob?140:210),u=o.b.um===null?'no end in sight':`${pl(o.b.um,'day','days')} late`,w=Math.max(c.measureText(t).width,c.measureText(u).width)+14,h=36;let best=null,bk=1/0;
   for(const r of[16,28,44,64,90,120])for(let a=0;a<14;a++){const wi=a/14*TAU,x=clamp(o.p.x+Math.cos(wi)*(r+w/2)-w/2,m.p0.x,B.w-w-4),y=clamp(o.p.y+Math.sin(wi)*(r+h/2)-h/2,m.p0.y,m.p1.y-h);let k=r;for(const q of meide)if(q.x>x-9&&q.x<x+w+9&&q.y>y-9&&q.y<y+h+9)k+=q===o.p?400:70;for(const b of belegt)if(x<b.x+b.w+5&&x+w+5>b.x&&y<b.y+b.h+5&&y+h+5>b.y)k+=2000;if(k<bk){bk=k;best={x,y,w,h}}}
   if(!best||bk>=700)return null;belegt.push(best);return{o,t,u,...best}}).filter(Boolean);
@@ -426,6 +427,7 @@ function einsturz(g,m,B,t,f,bb){
  /* Below: how many break in which period */
  const T=m.A.TE.zeit,n=m.A.L.length,zx=q=>m.X(mix(T.x0+26,T.x1-26,q)),v=clamp((p-.7)/.3);
  if(v>0){SCHRIFT(g,11,700);g.textAlign='center';g.textBaseline='middle';for(const[j,k]of G.je){const x=zx((j+.5)/n),y=m.p1.y+(m.mob?9:12)+(m.mob?7:12),bw=g.measureText(k).width+6;g.globalAlpha=v;g.fillStyle=F.dunkel;g.fillRect(x-bw/2,y-8,bw,16);g.fillStyle=F.rot;g.fillText(k,x,y+.5)}
+  if(G.rest){const s=G.rest;kasten(g,F,s.x,s.y,s.w,s.h,v*.92);g.globalAlpha=v;g.textAlign='left';SCHRIFT(g,11,600);g.fillStyle=F.rot;g.fillText(s.t,s.x+7,s.y+10.5);g.textAlign='center'}
   for(const s of G.schild){const kx=clamp(s.o.p.x,s.x,s.x+s.w),ky=clamp(s.o.p.y,s.y,s.y+s.h),d=Math.hypot(kx-s.o.p.x,ky-s.o.p.y)||1;g.globalAlpha=v*.9;g.strokeStyle=F.rot;g.lineWidth=1;g.beginPath();g.moveTo(s.o.p.x+(kx-s.o.p.x)/d*10,s.o.p.y+(ky-s.o.p.y)/d*10);g.lineTo(kx,ky);g.stroke();kasten(g,F,s.x,s.y,s.w,s.h,v*.92);g.globalAlpha=v;g.fillStyle=F.rot;g.fillRect(s.x,s.y,2,s.h);g.textAlign='left';SCHRIFT(g,11,600);g.fillStyle=F.hell;g.fillText(s.t,s.x+8,s.y+11);SCHRIFT(g,11,500);g.fillStyle=F.rot;g.fillText(s.u,s.x+8,s.y+26);g.textAlign='center'}}
  g.restore();g.globalAlpha=1}
 const monat=m=>P.MON[+m.slice(5)-1]+' '+m.slice(0,4);

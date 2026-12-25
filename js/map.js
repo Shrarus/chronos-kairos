@@ -30,7 +30,14 @@ function load(){
  }
  sync();
 }
+/* On the phone the map begins with the smallest range that shows four fifths of the dated open steps, so that a small plan fills the landscape too. A range that was tapped stays,
+   and a range once found only changes when it no longer fits (less than half in view, or twice as many steps). */
+let gewaehlt=false,passt0=0;
+function passend(){
+ if(gewaehlt||offset||!P.loaded||!matchMedia('(max-width:760px),(max-height:500px) and (max-width:1199px)').matches)return;const T=P.today(),L=P.open().map(x=>x.pd||x.e).filter(Boolean),n=L.length;if(!n)return;
+ const teil=s=>{const e=P.addD(T,s);return L.filter(d=>d<e).length/n};if(passt0&&n<passt0*2&&teil(span)>=.5)return;passt0=n;span=[28,84,364].find(s=>teil(s)>=.8)||364}
 function profile(){
+ passend();
  now=P.today();N=span===7||span===28?7:span===84?12:13;bins=span/N;
  start=P.addD(now,Math.round(span*(offset-(prev()?1:0))));end=P.addD(start,span-1);
  const until=P.addD(now,7);
@@ -189,15 +196,15 @@ function sync(){
 /* Volumetric map. The point cloud follows the same cell values as the matrix.
    Upright phone (tief): time runs into the depth, in front is today, at the horizon the end of the time range, the six areas lie side by side.
    B: factors of the projection. gang: shift through time in periods while a finger moves the map, afterwards it becomes part of offset. */
-const HAND=matchMedia('(max-width:760px),(max-height:500px) and (max-width:1199px)'),B={};let gang=0,stand='';
+const HAND=matchMedia('(max-width:760px),(max-height:500px) and (max-width:1199px)'),B={};let gang=0,stand='',karg=0;/* karg 0..1: how few mountains there are, only on the phone */
 let yaw=-.13,pitch=.69,zoom=1,panX=0,panY=0,points=[],drag=null,screen=false,dirty=0,pulse=0,live=false,schriftDa=false;
-const cx=canvas.getContext('2d'),terrain=document.createElement('canvas'),g=terrain.getContext('2d');
+const cx=canvas.getContext('2d'),terrain=document.createElement('canvas'),g0=terrain.getContext('2d');let g=g0,direkt=false;
 const PI=Math.PI,TAU2=PI*2,C=Math.cos,S=Math.sin,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 let W,H,D,project,locations=[],routes=[],columns=[],flat=[],ghost=[];
 function redraw(){if(!dirty)dirty=requestAnimationFrame(()=>{dirty=0;map()})}
 const nord=()=>{yaw=B.y0;pitch=B.p0;zoom=1;panX=panY=gang=0};
-function stelle(){const hand=HAND.matches,tief=hand&&W<H*1.1,s=[hand,tief].join();
- Object.assign(B,tief?{tief,ux:1.35,vz:.58,pk:.18,mx:.527,my:.565,fl:.60,az:.203,zh:.20,y0:-PI/2-.06,p0:.80}:{tief,ux:1,vz:1,pk:.088,mx:.5,my:W<760?.70:hand?.60:.657,fl:hand?.41:W>=760?.415:.478,az:W<760?.26:hand?.315:.30,zh:.255,y0:-.13,p0:.69},{hand});
+function stelle(){const hand=HAND.matches,tief=hand&&W<H*1.1,s=[hand,tief].join();karg=hand?clamp(1-vals.filter(c=>c.val>0).length/12,0,1):0;
+ Object.assign(B,tief?{tief,ux:1.35,vz:.58,pk:.18,mx:.527,my:.565,fl:.60,az:.203,zh:.20*(1+.5*karg),y0:-PI/2-.06,p0:.80}:{tief,ux:1,vz:1,pk:.088,mx:.5,my:W<760?.70:hand?.60:.657,fl:hand?.41:W>=760?.415:.478,az:W<760?.26:hand?.315:.30,zh:.255,y0:-.13,p0:.69},{hand});
  if(stand!==s){const war=stand;stand=s;if(war||hand)nord()}}
 /* ==================== Arcane rain: terrain, horizon and anomaly made of dots ====================
    The height field is fixed in the world and is only computed for new data. Every camera move projects the dots again and checks them against a depth buffer,
@@ -221,14 +228,15 @@ const BERG=[
  (q,R,f)=>{const n=Math.floor(4*R*R/(q*q*.95));for(let i=1;i<=n;i++)f((M.halton(i,2)*2-1)*R,(M.halton(i,3)*2-1)*R,.6+.75*M.halton(i,5))}];
 const huegel=d=>.72*Math.exp(-2.51*d*d)+.28*Math.exp(-3.1*d);
 function baueWelt(focus,F,mobile){
- const t=B.tief,cp=t?.76*H/N:.83*W/N,rp=t?.116*W:.156*H,zp=(t?.18:.255)*H,key=[W,H,N,t,mode,Look.id,F.a,P.rev,now,offset,span,focus.map(f=>[f.a.toFixed(4),f.u.toFixed(2),f.clr,f.c.visible].join()).join('|')].join(';');
+ const t=B.tief,cp=t?.76*H/N:.83*W/N,rp=t?.116*W:.156*H,zp=(t?.18*(1+.5*karg):.255)*H,key=[W,H,N,t,mode,Look.id,F.a,P.rev,now,offset,span,focus.map(f=>[f.a.toFixed(4),f.u.toFixed(2),f.clr,f.c.visible].join()).join('|')].join(';');
  if(Welt.key===key)return Welt;
  const st=mobile?4:5.4,dx=st/cp,dz=st/rp,x0=t?-1.1:-2.4,z0=t?-2.7:-.5,nb=t?N+4.6:N+4.8,zb=t?11.4:7.45,nx=Math.ceil(nb/dx)+1,nz=Math.ceil(zb/dz)+1,B_=new Float32Array(nx*nz),R=new Float32Array(nx*nz),E=new Int16Array(nx*nz).fill(-1),T=new Float32Array(nx*nz);
  focus.forEach((m,n)=>{if(m.a<=0)return;const r=1.55,i0=Math.max(0,Math.ceil((m.u-r-x0)/dx)),i1=Math.min(nx-1,Math.floor((m.u+r-x0)/dx)),j0=Math.max(0,Math.ceil((m.v-r-z0)/dz)),j1=Math.min(nz-1,Math.floor((m.v+r-z0)/dz));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const u=x0+i*dx-m.u,v=z0+j*dz-m.v,d=Math.sqrt(u*u+v*v);if(d>r)continue;const w=m.a*huegel(d)*Math.min(1,(r-d)*4),k=j*nx+i;if(w>B_[k]){B_[k]=w;E[k]=n;T[k]=d}}});
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=x0+i*dx,z=z0+j*dz,w=B_[k];
   if(w>.004){const f=M.grat(x*1.9+7,z*1.9+3,4,.8),e=clamp(T[k]*2.6,0,1);R[k]=w*(1+e*(f-.55)*1.05)}
-  if(w<.06)R[k]+=.022*(1-w/.06)*(M.rauschen(x*2.2+5,z*2.2)-.2)}
+  if(w<.06)R[k]+=(.022+.05*karg)*(1-w/.06)*(M.rauschen(x*2.2+5,z*2.2)-.2)}
+ /* The fewer mountains, the more the plain itself shows: more and brighter dots on gentle dunes, far below the lowest mountain */
  const probe=(A,x,z)=>{const u=clamp((x-x0)/dx,0,nx-1.001),v=clamp((z-z0)/dz,0,nz-1.001),i=u|0,j=v|0,a=u-i,b=v-j,k=j*nx+i;return(A[k]*(1-a)+A[k+1]*a)*(1-b)+(A[k+nx]*(1-a)+A[k+nx+1]*a)*b};
  const wer=(x,z)=>E[clamp(Math.round((z-z0)/dz),0,nz-1)*nx+clamp(Math.round((x-x0)/dx),0,nx-1)];
  /* Light from the back left, grazing. The rest lies in the dark. */
@@ -251,7 +259,7 @@ function baueWelt(focus,F,mobile){
  /* On the phone a bottleneck is a red band across the whole width: that is what must be seen first */
  if(t&&!prev())for(const p of periods)if(p.over)for(let k=0,x=p.j+.08;x<p.j+.96;x+=5.6/cp,k++)for(let z=-2.6+(k&1)*3.4/rp;z<8.6;z+=6.8/rp)if(probe(B_,x,z)<.05)satz(x,z,.002,1.15,RO,.8);
  /* Calm ground: few dots, weighted with fractional Brownian motion */
- const ng=Math.round(W*H/(mobile?150:190));for(let i=1;i<ng;i++){const x=x0+M.halton(i,2)*(nb-.1),z=z0+M.halton(i,3)*(zb-.1);if(probe(B_,x,z)>.03)continue;const f=M.fbm(x*.8,z*.8,3,.6)*.5+.5,a=clamp((f-.36)*1.7,0,1);if(a>.05)satz(x,z,probe(R,x,z),.5+.3*a,KA,.75*a)}
+ const ng=Math.round(W*H/(mobile?150:190)*(1+1.4*karg)),GR=Staub.misch(KA,A,.6*karg);for(let i=1;i<ng;i++){const x=x0+M.halton(i,2)*(nb-.1),z=z0+M.halton(i,3)*(zb-.1);if(probe(B_,x,z)>.03)continue;const f=M.fbm(x*.8,z*.8,3,.6)*.5+.5,a=clamp((f-.36)*1.7,0,1);if(a>.05)satz(x,z,probe(R,x,z),.5+.3*a+.42*karg,GR,Math.min(1,(.75+.9*karg)*a+.22*karg))}
  Object.assign(Welt,{key,nx,nz,x0,z0,dx,dz,R,B:B_,E,n:qn,hoehe:(x,z)=>probe(R,x,z)});return Welt}
 /* Depth buffer at half resolution: greatest nearness v per pixel */
 function tiefe(w,pr,grob){const s=grob?4:2,zw=Math.ceil(W/s),zh=Math.ceil(H/s);if(Tiefe.w!==zw||Tiefe.h!==zh||Tiefe.s!==s)Object.assign(Tiefe,{w:zw,h:zh,s,v:new Float32Array(zw*zh),k:new Int32Array(zw*zh),rand:new Float32Array(zw)});
@@ -315,11 +323,11 @@ function regen(c){const q=regenquelle,r=canvas.getBoundingClientRect();if(!q.wid
  c.globalCompositeOperation='lighter';c.globalAlpha=1;c.drawImage(regenbild,0,0,W,H);c.globalCompositeOperation='source-over';c.globalAlpha=1}
 /* Points of the world onto the screen. Distance lies in haze, silhouettes glow. */
 function gelaende(w,cy,sy,ax,az,zamp,fast){
- const f=lichtfeld,flink=f.D===1&&B.hand&&!!Karte.handy?.fluss,{ux,vz,pk}=B,xm=W*(B.mx+panX),ym=H*(B.my+panY),Z=Tiefe.v,zw=Tiefe.w,zh=Tiefe.h,zs=Tiefe.s,zt=zs>2?.10:.055,schritt=flink&&Karte.traege>20?18:fast&&!B.hand&&Karte.dauer>45?18:9,be=B.hand&&Karte.handy?.be||null,RO=rgb(Look.f.rot),ist=c=>(row<0||row===c.i)&&(col<0||col===c.j)&&!pool,an=vals.map(ist);
+ const f=lichtfeld,flink=f.D===1&&B.hand&&!!Karte.handy?.fluss,{ux,vz,pk}=B,xm=W*(B.mx+panX),ym=H*(B.my+panY),Z=Tiefe.v,zw=Tiefe.w,zh=Tiefe.h,zs=Tiefe.s,zt=zs>2?.10:.055,schritt=flink&&Karte.grob?18:fast&&!B.hand&&Karte.dauer>45?18:9,be=B.hand&&Karte.handy?.be||null,RO=rgb(Look.f.rot),ist=c=>(row<0||row===c.i)&&(col<0||col===c.j)&&!pool,an=vals.map(ist);
  if(be){/* Quake: a wave runs from the front edge through the ground, and the dots of the steps that would not hold slide down their mountain. be: {A strength in px, w phase, n share of weak steps per field, s progress 0–1} */
-  for(let i=0;i<w.n;i+=9){const o=Q[i+8],q=(i/9*.61803)%1,m=o>=0&&q<be.n[o]?clamp(be.s*1.5-q/be.n[o]*.5,0,1):0,c=m?vals[o].m0:null,X=c?Q[i]+(Q[i]-c[0])*.55*m:Q[i],Z0=c?Q[i+1]+(Q[i+1]-c[1])*.55*m:Q[i+1],hh=Q[i+2]*(1-.86*m),a=2*(X-gang)/N-1,b=Z0/3-1,u=a*cy*ux-b*.58*sy,v=a*1.35*sy+b*cy*vz,k=1+pk*v;
+  const lauter=schritt>9?1.5:1;for(let i=0;i<w.n;i+=flink?schritt:9){const o=Q[i+8],q=(i/9*.61803)%1,m=o>=0&&q<be.n[o]?clamp(be.s*1.5-q/be.n[o]*.5,0,1):0,c=m?vals[o].m0:null,X=c?Q[i]+(Q[i]-c[0])*.55*m:Q[i],Z0=c?Q[i+1]+(Q[i+1]-c[1])*.55*m:Q[i+1],hh=Q[i+2]*(1-.86*m),a=2*(X-gang)/N-1,b=Z0/3-1,u=a*cy*ux-b*.58*sy,v=a*1.35*sy+b*cy*vz,k=1+pk*v;
    const r=Math.hypot(u,(1.4-v)*.8),W0=be.A*Math.sin(r*6.5-be.w)*(1+1.8*hh),x=xm+u*ax*k+W0*.35,y=ym+v*az*k-hh*zamp*k+W0;if(x<1||x>=W-1||y<1||y>=H-1)continue;if(!m&&Z[(y/zs|0)*zw+(x/zs|0)]>v+.16)continue;
-   const d=(.60+.40*clamp((v+1.1)/2.1,0,1))*(o>=0&&!an[o]?.17:1)*(1-.25*m),t=m*.85;f[flink?'s':'p'](x,y,Q[i+3]*(1+.35*m),Q[i+4]+(RO[0]-Q[i+4])*t,Q[i+5]+(RO[1]-Q[i+5])*t,Q[i+6]+(RO[2]-Q[i+6])*t,Q[i+7]*d)}
+   const d=(.60+.40*clamp((v+1.1)/2.1,0,1))*(o>=0&&!an[o]?.17:1)*(1-.25*m),t=m*.85;f[flink?'s':'p'](x,y,Q[i+3]*(1+.35*m),Q[i+4]+(RO[0]-Q[i+4])*t,Q[i+5]+(RO[1]-Q[i+5])*t,Q[i+6]+(RO[2]-Q[i+6])*t,Q[i+7]*d*lauter)}
   if(be.A>.3)return}
  else for(let i=0;i<w.n;i+=schritt){const a=2*(Q[i]-gang)/N-1,b=Q[i+1]/3-1,u=a*cy*ux-b*.58*sy,v=a*1.35*sy+b*cy*vz,k=1+pk*v,x=xm+u*ax*k;if(x<1||x>=W-1)continue;const y=ym+v*az*k-Q[i+2]*zamp*k;if(y<1||y>=H-1)continue;
   if(Z[(y/zs|0)*zw+(x/zs|0)]>v+zt)continue;const d=.60+.40*clamp((v+1.1)/2.1,0,1);f[flink?'s':'p'](x,y,Q[i+3]*(.86+.2*(v+1)/2),Q[i+4],Q[i+5],Q[i+6],Q[i+8]>=0&&!an[Q[i+8]]?(schritt>9?1.5:1)*Q[i+7]*d*(B.hand?.38:.17):(schritt>9?1.5:1)*Q[i+7]*d)}
@@ -414,13 +422,18 @@ function anker(F,hoehe,sichtbar){
   for(const e of L)flecht(mitte(e.ab),mitte(e.zu),.52,null);[...grad].sort((a,b)=>b[1]-a[1]).slice(0,4).forEach(([c])=>flecht([s.u,s.v],mitte(c),.40,s))}
  if(lampenOrt.length){/* Light paths from the completed steps on the horizon to the anomaly, only while pointing */const o=platz('chronik'),L=neu('chronik'),st=Math.ceil(lampenOrt.length/90);lampenOrt.forEach(([x,y,c],i)=>{if(i%st)return;const dx=o.x-x,dy=o.y-y,l=Math.hypot(dx,dy)||1,n=Math.floor(l/8);for(let k=0;k<n;k++){const t=k/n;if((1-t)*l<74)break;const b=Math.sin(PI*t)*Math.min(46,l*.12);L.push([x+dx*t,y+dy*t-b,k?.55:1.7,c,k?.30+.4*t:1,true])}})}
  return aus}
+let netz={v:null,k:'',L:[],voll:false,n:0};
+/* The dot field covers everything anyway */
+const arkanEilig=e=>e&&Look.id==='arkan';
 function map(){
  if(!vals.length||field.hidden||!box.clientWidth||linseOffen()&&Karte.fertig)return;
  const uhr=performance.now();W=box.clientWidth;H=box.clientHeight;stelle();
  /* While the phone map moves it is drawn coarser: a quarter of the pixels, no rain, no writing in the terrain, sky from the last full picture. The full picture follows as soon as it rests. */
- const eilig=B.hand&&!!Karte.handy?.fluss;D=Math.min(eilig?1:2,devicePixelRatio||1);
- {const b=Math.round(W*D),h=Math.round(H*D);if(canvas.width!==b||canvas.height!==h){canvas.width=terrain.width=b;canvas.height=terrain.height=h}else g.clearRect(0,0,W*2+9,H*2+9)}
+ const eilig=B.hand&&!!Karte.handy?.fluss;D=Math.min(eilig?1:2,devicePixelRatio||1);direkt=eilig;g=eilig?cx:g0;/* in motion straight onto the visible canvas, that saves one copy per frame */
+ {const b=Math.round(W*D),h=Math.round(H*D);if(canvas.width!==b||canvas.height!==h){canvas.width=terrain.width=b;canvas.height=terrain.height=h}else if(!arkanEilig(eilig))g.clearRect(0,0,W*2+9,H*2+9)}
  cx.setTransform(D,0,0,D,0,0);g.setTransform(D,0,0,D,0,0);g.globalAlpha=1;
+ /* Time between two pictures in motion. Too slow: fewer dots and rows until it runs smoothly again. */
+ if(eilig){const d=uhr-(Karte.zuletzt||0);if(d<400){Karte.traege=(Karte.traege||16)*.8+d*.2;if(Karte.traege>27)Karte.grob=true;else if(Karte.traege<17.4)Karte.grob=false}Karte.zuletzt=uhr}
  const arkan=Look.id==='arkan',schmal=W<760,{hand,tief}=B,F=Look.f,mint=F.a,glacier=F.hell,dark=F.dunkel,edge=F.kante,red=F.rot,gold=F.gold;
  const mobile=W<580,compact=W<860,fast=drag?.move||Karte.handy?.fluss;
  const cy=C(yaw),sy=S(yaw),sp=S(pitch),cp=C(pitch);
@@ -514,22 +527,26 @@ function map(){
  const detail=fast?6:mobile?10:14,ud=fast?7:mobile?10:Math.min(24,Math.ceil(W/(N*4.5)));
  const be=hand&&Karte.handy?.be||null,contour=[],reihe=(a,b,d)=>Array.from({length:Math.floor((b-a)/d+1e-6)+1},(_,k)=>a+k*d);
  /* From far to near: usually the areas, with time running into the depth the periods */
- const fein=tief?clamp(Math.round(H*.70*zoom/N/(fast?10:5.5)),3,fast?12:40):detail,aussen=tief?reihe(N+3,-1,-1/fein):reihe(-.48,6.9,1/fein),innen=tief?reihe(-2.3,8.3,1/(fast?4:8)):reihe(-2.3,N+2.349,1/ud);
+ const fein=tief?clamp(Math.round(H*.70*zoom/N/(eilig&&Karte.grob?17:fast?10:5.5)),eilig&&Karte.grob?2:3,fast?12:40):detail,aussen=tief?reihe(N+3,-1,-1/fein):reihe(-.48,6.9,1/fein),innen=tief?reihe(-2.3,8.3,1/(eilig&&Karte.grob?3:fast?4:8)):reihe(-2.3,N+2.349,1/ud);
+ /* Heights stay the same while only the camera moves */
+ const nk=[aussen.length,innen.length,N,ceiling,mode,tief].join();if(netz.v!==vals||netz.k!==nk)netz={v:vals,k:nk,L:[],voll:false};netz.n=0;
  for(const a0 of aussen){
    const pointsZ=[];
    for(const b0 of innen){
-    const x=tief?a0:b0,z=tief?b0:a0;let h=0,owner=null,distance=1e5;
+    const x=tief?a0:b0,z=tief?b0:a0,n0=netz.n++;let h=0,owner=null,relief,f;
+    if(netz.voll){const t=netz.L,q=n0*4;h=t[q];relief=t[q+1];f=t[q+2];owner=focus[t[q+3]]||null}else{let distance=1e5,wer=-1;
     const i0=Math.floor(z),j0=Math.floor(x);
     for(let i=Math.max(0,i0-1);i<=Math.min(5,i0+1);i++)for(let j=Math.max(0,j0-1);j<=Math.min(N-1,j0+1);j++){
       const m=focus[i*N+j];if(!m.a)continue;
       const dx=x-m.u,dz=z-m.v,ds=dx*dx+dz*dz;
       const w=m.a*Math.exp(-2.51*ds);
-      if(w>h){h=w;owner=m;distance=ds}
+      if(w>h){h=w;owner=m;distance=ds;wer=i*N+j}
     }
     const a=clamp(Math.sqrt(distance)*3.2,0,1);
-    const f=.55*noise(4*x,3.8*z)+.27*noise(x*11,z*12)+.18*noise(x*27,z*26);
+    f=.55*noise(4*x,3.8*z)+.27*noise(x*11,z*12)+.18*noise(x*27,z*26);
     const texture=(f-.45)*.13+.075*noise(x*1.3,z*1.8);
-    const relief=h*(1+a*(f-.62)*1.12)+a*texture;
+    relief=h*(1+a*(f-.62)*1.12)+a*texture;
+    netz.L.push(h,relief,f,wer)}
     const weich=be&&owner?be.n[owner.c.i*N+owner.c.j]*be.s:0,p=project(x,z,relief*(1-.75*weich*(.55+.9*f))),strength=Math.min(1,h*2.1);
     if(be){const u=(p[0]-W*mx)/W*1.6,w0=be.A*S(Math.hypot(u,(1.4-p[2])*.8)*6.5-be.w)*(1+1.8*relief);p[0]+=w0*.35;p[1]+=w0}
     const far=!owner||h<.028,hot=!far&&active(owner.c),glow=far?mint:hand&&owner.c.p.over&&!prev()||weich>.02&&f>Math.min(.8,1.02-weich)?red:owner.clr;
@@ -537,12 +554,13 @@ function map(){
    }
    contour.push(pointsZ)
  }
+ netz.voll=true;
  for(let k=0;k<contour.length;k++){
   const pts=contour[k],q=pts.map(e=>e.p),last=q[q.length-1];
   /* The curtain hides what lies behind. On the phone it ends at the foot of the row, that is a tenth of the area. */
   if(hand){const fuss=[];for(let n=pts.length-1;n>=0;n-=n>3?3:Math.max(1,n))fuss.push(project(pts[n].x,pts[n].z,-.03));line([...q,...fuss],null,1,0,dark)}
   else line([...q,[last[0],H+500],[q[0][0],H+500]],null,1,0,dark);
-  line(q,edge,.24+.19*(k%5===0),.7);
+  if(!eilig)line(q,edge,.24+.19*(k%5===0),.7);
   if(eilig){/* In motion: one stroke per row and color */const E=new Map();let v=null;for(let n=0;n<pts.length;n++){const e=pts[n],c=e.glow+(e.far?0:e.hot?2:1);if(v&&(e.p[0]>-20||v.p[0]>-20)&&(e.p[0]<W+20||v.p[0]<W+20)){let w=E.get(c);if(!w)E.set(c,w={g:e.glow,a:e.far?.21:e.hot?.82:.2,l:[]});w.l.push(v.p,e.p);if(k&&!e.far&&n%2===0)w.l.push(contour[k-1][n].p,e.p)}v=e}
    g.lineWidth=.9;for(const w of E.values()){g.beginPath();for(let i=0;i<w.l.length;i+=2){g.moveTo(w.l[i][0],w.l[i][1]);g.lineTo(w.l[i+1][0],w.l[i+1][1])}g.strokeStyle=w.g;g.globalAlpha=w.a;g.stroke()}continue}
   let group=[],before='',intensity=0;
@@ -765,18 +783,16 @@ function map(){
   const x=n*11+4,k=Math.floor(rnd(n,90)*skyCodes.length),y=H*(.16+rnd(n,2)*.49);
   if(n%3===0)columns.push({x,y,v:rnd(n,9),code:skyCodes.slice(k,k+9)});
  }
- text('az',Math.round(yaw*180/PI)+'° / '+Math.round(pitch*180/PI)+'°');
- if(arkan&&!eilig)maske();Karte.dauer=performance.now()-uhr;if(eilig)Karte.traege=(Karte.traege||0)*.85+Karte.dauer*.15;schriftDa=document.fonts.check('500 11px "JetBrains Mono"');screen=true;Karte.fertig=true;if(!eilig)for(const f of Karte.nachher)f(Karte.mass);paint(performance.now())
+ if(!hand)text('az',Math.round(yaw*180/PI)+'° / '+Math.round(pitch*180/PI)+'°');
+ if(arkan&&!eilig)maske();Karte.dauer=performance.now()-uhr;schriftDa=document.fonts.check('500 11px "JetBrains Mono"');screen=true;Karte.fertig=true;if(!eilig)for(const f of Karte.nachher)f(Karte.mass);paint(performance.now())
 }
 function paint(ms){
  if(!screen)return;
- cx.setTransform(D,0,0,D,0,0);cx.globalAlpha=1;cx.clearRect(0,0,W,H);
- /* Tilt: the finished picture is sheared around the middle of the terrain, near rows go one way and far ones the other. That looks like a small turn of the camera and costs nothing. */
- const ng=B.hand&&Karte.handy?.neig||null;if(ng){const q=ng.x*.036,s=1+Math.abs(q)*1.2,y0=H*.52;cx.save();cx.transform(s,0,q,1+ng.y*.012,-q*y0-(s-1)*W/2,-ng.y*.012*y0+ng.y*3)}cx.drawImage(terrain,0,0,W,H);if(ng)cx.restore();
- const fixed=document.documentElement.dataset.mv!=='an';if(fixed)ms=2300;
+ cx.setTransform(D,0,0,D,0,0);cx.globalAlpha=1;if(!direkt){cx.clearRect(0,0,W,H);cx.drawImage(terrain,0,0,W,H)}
+ const fixed=document.documentElement.dataset.mv!=='an'||Look.spar;if(fixed)ms=2300;
  const t=ms*.001,arkan=Look.id==='arkan';
  const eilig=B.hand&&!!Karte.handy?.fluss;if(arkan&&!eilig)regen(cx);
- {const o=platz('chronik');if(W<760&&!B.hand)o.y+=14;if(ng){o.x-=ng.x*9;o.y-=ng.y*5}anomalie(cx,o,t,Look.f,arkan?1:.62,eilig)}cx.globalAlpha=1;
+ {const o=platz('chronik');if(W<760&&!B.hand)o.y+=14;const ng=B.hand&&Karte.handy?.neig;if(ng){o.x-=ng.x*9;o.y-=ng.y*5}anomalie(cx,o,t,Look.f,arkan?1:.62,eilig)}cx.globalAlpha=1;
  for(const r of routes){
   const k=Math.floor(((t*.24+r.path[0][0]*.013)%1+1)%1*50);
   for(let n=0;n<4;n++){
@@ -784,7 +800,7 @@ function paint(ms){
     cx.fillStyle=n===0?Look.f.puls:r.clr;cx.globalAlpha=.9-n*.21;if(arkan){cx.beginPath();cx.arc(x,y,1.5-n*.2,0,TAU2);cx.fill()}else cx.fillRect(x-1,y-1,2.4,2.4)
   }
  }
- cx.font='9px "JetBrains Mono",Zeichen, monospace';
+ if(!eilig)cx.font='9px "JetBrains Mono",Zeichen, monospace';
  if(!eilig)for(const c of columns){
   const y=c.y-(t*(6+c.v*10)+120*c.v)%100;
   if(arkan){/* Arcane rain: each digit is a dot size */if(W<760)continue;for(let k=0;k<c.code.length;k++){const r=.5+.13*(+c.code[k]||0);cx.globalAlpha=.34*(1-k/9);cx.fillStyle=Look.f.regen;cx.fillRect(c.x-r,y+k*7-r,2*r,2*r)}continue}
@@ -820,7 +836,7 @@ function paint(ms){
  cx.globalAlpha=1
 }
 let at=0;
-function flow(ms){pulse=null;if(!live||linseOffen()||field.hidden||document.hidden||document.documentElement.dataset.mv!=='an')return;
+function flow(ms){pulse=null;if(!live||linseOffen()||field.hidden||document.hidden||Look.spar||document.documentElement.dataset.mv!=='an')return;
  const r=canvas.getBoundingClientRect(),da=r.bottom>0&&r.top<innerHeight;if(da&&Math.abs(ms-at)>=60){at=ms;paint(ms)}pulse=Look.spaeter(flow,da?80:240)}
 function startMotion(){Look.halt(pulse);pulse=Look.spaeter(flow,0)}
 function findPoint(e){
@@ -911,7 +927,7 @@ el('focusZ').onclick=()=>el('openZ').click();
 document.addEventListener('keydown',e=>{if(field.hidden||e.key!=='Escape'||one('dialog[open]')||linseOffen())return;if(showPanel||col>=0||row>=0)closePanel();else if(zone.classList.contains('oculus'))el('orbit').click();else if(expanded)el('expandZ').click()});
 el('orbit').addEventListener('keydown',keyboard);
 all('button[data-layer]').forEach(b=>b.onclick=()=>{const kam=linseOffen();if(kam)Linsen.zu(true);if(mode===b.dataset.layer&&!kam){if(fremd())Karte.handy.schicht();else el('openZ').click()}else{mode=b.dataset.layer;reboot()}});
-all('button[data-days]').forEach(b=>b.onclick=()=>{span=+b.dataset.days;reboot()});
+all('button[data-days]').forEach(b=>b.onclick=()=>{span=+b.dataset.days;gewaehlt=true;reboot()});
 bind('backZ',()=>{offset--;col=-1;pool=false;showPanel=false;load()});bind('nextZ',()=>{offset++;col=-1;pool=false;showPanel=false;load()});bind('epoch',reboot);
 bind('lessZ',()=>{if(fremd())return Karte.handy.naeher(1/1.35);zoom=clamp(zoom-.15,.72,1.65);redraw()});bind('moreZ',()=>{if(fremd())return Karte.handy.naeher(1.35);zoom=clamp(zoom+.15,.72,1.65);redraw()});
 bind('northZ',()=>{if(fremd())return Karte.handy.heim();nord();redraw()});
@@ -921,7 +937,7 @@ bind('keyZ',()=>el('keyDialog').showModal());
 bind('kiZ',()=>P.mod.ki?.oeffne?.({von:'karte'}));
 new ResizeObserver(redraw).observe(box);
 new IntersectionObserver(es=>{live=es[es.length-1].isIntersecting;startMotion()}).observe(box);
-new MutationObserver(()=>{teams=areas.map((_,i)=>hue(i));redraw();startMotion()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-look','data-mv']});
+new MutationObserver(()=>{teams=areas.map((_,i)=>hue(i));redraw();startMotion()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-look','data-mv']});let gespart=false;Look.neu(()=>{if(gespart!==Look.spar){gespart=Look.spar;startMotion()}});
 Karte.zustand=()=>({span,offset,start:P.addD(P.today(),Math.round(span*offset)),N,bins,reihe:row,modus:mode,zellen:vals,abschnitte:periods,areas});
 Karte.ort=id=>{const c=Karte.von?.get(id);return c?flat[c.i*N+c.j]||null:null};
 /* Two fingers (start.js): zoom by f, move by dx, dy */

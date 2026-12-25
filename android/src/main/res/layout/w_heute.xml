@@ -21,5 +21,7 @@
         <LinearLayout android:id="@+id/liste" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
 
         <TextView android:id="@+id/unten" style="@style/WidgetKlein" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="3" android:paddingStart="14dp" android:paddingTop="2dp" android:paddingEnd="14dp" />
+
+        <LinearLayout android:id="@+id/dann" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
     </LinearLayout>
 </FrameLayout>

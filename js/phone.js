@@ -53,7 +53,7 @@ function bogen(el,o={}){
  const lege=(px,gleit)=>{if(m.eigen){cancelAnimationFrame(lauf);const a=y,t0=performance.now(),setz=v=>{y=v;el.style.setProperty('--blatt',Math.round(v)+'px');m.onZug?.(v)},geh=()=>{const t=Math.min(1,(performance.now()-t0)/240);setz(a+(px-a)*(1-(1-t)**3));if(t<1)lauf=requestAnimationFrame(geh)};gleit&&bewegt()&&a?geh():setz(px);return}
   y=px;el.style.transition=gleit&&bewegt()?'transform .26s cubic-bezier(.2,.8,.2,1)':'none';el.style.transform=`translate3d(0,${Math.round(H-px)}px,0)`;m.onZug?.(px)};
  const zeig=(gleit=true)=>{i=P.clamp(i,0,P0.length-1);if(!m.eigen)el.style.height=H+'px';el.dataset.stufe=i;el.classList.toggle('voll',frei());if(!frei())rolle().scrollTop=0;griff.setAttribute('aria-label',oben()&&P0.length>1?'Make the panel smaller':'Make the panel larger');griff.setAttribute('aria-expanded',i>0);lege(P0[i],gleit);if(!m.eigen)R.style.setProperty('--hn-bogen',P0[i]+'px')};
- const setz=(n,gleit)=>{const a=i;i=P.clamp(n,0,P0.length-1);zeig(gleit);if(a!==i)m.onStufe?.(i,P0[i])};
+ const setz=(n,gleit)=>{const a=i;i=P.clamp(n,0,P0.length-1);zeig(gleit);if(a!==i){m.onStufe?.(i,P0[i]);eckig()}};
  const dran=()=>{if(an&&el.firstElementChild!==griff)el.prepend(griff)};
  const lage=g=>{if(weg)return;const soll=hoch();if(soll&&!an){an=true;el.classList.add('hn-bogen');el.classList.toggle('eigen',!!m.eigen);dran()}else if(!soll&&an){an=false;ab()}if(an){mess();zeig(g===true)}};
  const ab=()=>{cancelAnimationFrame(lauf);griff.remove();el.classList.remove('hn-bogen','voll','zieht-blatt','eigen');delete el.dataset.stufe;for(const k of['transform','transition','height'])el.style[k]='';el.style.removeProperty('--blatt');y=0;R.style.removeProperty('--hn-bogen')};
@@ -205,5 +205,19 @@ document.addEventListener('gesturestart',e=>{if(e.target.closest?.('#theatre'))e
   return an};
  let t=0;const sicht=()=>{if(!lage())return;clearTimeout(t);t=setTimeout(()=>{const f=feld();if(!f)return;const r=f.getBoundingClientRect(),d=f.closest('dialog'),u=d?.querySelector('.fuss,.bd-ef,.mm-fu')?.offsetHeight||0;if(r.top<v.offsetTop+50||r.bottom>v.offsetTop+v.height-u-8)f.scrollIntoView({block:'center'})},60)};
  v?.addEventListener('resize',sicht);v?.addEventListener('scroll',lage);document.addEventListener('focusin',()=>setTimeout(sicht,250));document.addEventListener('focusout',()=>setTimeout(lage,80))}
-P.mod.handy={klein:()=>klein.matches,hoch,blatt:bogen,bewegt,hinaus,spuere:(a,k)=>P.mod.motion?.spuere?.(a,k)};
+/* ---- Lower edge ---- One thing above the other, never on top of it: bar, rows of the battlefield, lens panel, running time, selection bar, then the hint of js/motion.js, then the message.
+   --frei-u: first free height above everything that stands there. --toast-u: the same above the hint. Both are kept up to date while a hint or a message is to be seen. */
+const SOCKEL='#tabs,#male,#signalZ,#cameraZ,#werkZ,#linsenTafel.hn-bogen,.hz-lauf,.bd-wb',sieht=e=>{if(!e||e.hidden)return null;const r=e.getBoundingClientRect();return r.width&&r.height&&getComputedStyle(e).visibility!=='hidden'?r:null};
+const ecke=()=>{const t=sieht($('body>#toast')),e=$('body>.bw-karte'),k=sieht(e),v=(n,x)=>{if(R.style.getPropertyValue(n)!==x)x?R.style.setProperty(n,x):R.style.removeProperty(n)};if(!t&&!k)return;if(!klein.matches){v('--frei-u','');v('--toast-u','');return}
+ const h=innerHeight,leiste=sieht($('#tabs'));let u=0;for(const r of $$(SOCKEL).map(sieht).filter(r=>r&&r.bottom>h*.4&&r.width>innerWidth*.3).sort((a,b)=>b.bottom-a.bottom))if(r.bottom>=h-u-16)u=Math.max(u,h-r.top);
+ /* The diamond of the bar stands out a little */
+ const frei=Math.min(u+(leiste&&u&&u<=h-leiste.top?20:10),h-190);v('--frei-u',Math.round(frei)+'px');v('--toast-u',Math.round(Math.min(k?parseFloat(getComputedStyle(e).bottom)+e.offsetHeight+10:frei,h-76))+'px')};
+let eckZ=0;const eckig=()=>{ecke();clearTimeout(eckZ);eckZ=setTimeout(ecke,320)};
+new MutationObserver(eckig).observe($('#toast'),{attributes:true,attributeFilter:['hidden']});new MutationObserver(eckig).observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});addEventListener('resize',eckig);P.hook('draw','',eckig);
+
+/* ---- Focus frame ---- With fingers there is none: neither after Back nor when a window closes and its button gets the focus again. With a real keyboard, Tab or an arrow key brings it back (css/phone.css). */
+addEventListener('keydown',e=>{if(e.key==='Tab'||/^Arrow/.test(e.key)&&!e.target.matches?.('input,textarea,select,[contenteditable=true]'))R.classList.add('tasten')},true);
+for(const t of['pointerdown','touchstart'])addEventListener(t,()=>R.classList.remove('tasten'),{capture:true,passive:true});
+
+P.mod.handy={klein:()=>klein.matches,hoch,blatt:bogen,bewegt,hinaus,ecke:eckig,spuere:(a,k)=>P.mod.motion?.spuere?.(a,k)};
 }

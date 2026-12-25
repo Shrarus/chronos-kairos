@@ -56,6 +56,10 @@
         <item quantity="one">%d step open</item>
         <item quantity="other">%d steps open</item>
     </plurals>
+    <plurals name="w_schritte">
+        <item quantity="one">%d step</item>
+        <item quantity="other">%d steps</item>
+    </plurals>
     <plurals name="spaet">
         <item quantity="one">%d day late</item>
         <item quantity="other">%d days late</item>

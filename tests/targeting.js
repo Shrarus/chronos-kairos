@@ -424,7 +424,7 @@ T.teile({
     await p.clock.runFor(200);
     const r = await p.evaluate(() => {
         const r = document.querySelector('#linse').getBoundingClientRect();
-        return [r.left, r.top, Linsen.O.m.X, Linsen.O.m.Y];
+        return [r.left, r.top, Linsen.O.m.X + Linsen.O.sx, Linsen.O.m.Y + Linsen.O.sy];
       }),
       cdp = await t.c.newCDPSession(p),
       pt = (x, y) => [{x: r[0] + r[2] + x, y: r[1] + r[3] + y}];
@@ -438,7 +438,7 @@ T.teile({
     await p.clock.runFor(100);
     const c1 = await p.evaluate(() => Linsen.O.m.c.slice());
     ok('swiping moves the view', Math.hypot(c1[0] - c0[0], c1[1] - c0[1]) > 0.05, [c0, c1]);
-    /* Swiping vertically scrolls the page and leaves the view where it was */
+    /* On the phone the lens is a fixed layer: swiping vertically moves the view as well, the page behind it stands still */
     const y0 = await p.evaluate(() => scrollY);
     await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: pt(0, 60)});
     for (let k = 1; k <= 10; k++) {
@@ -449,8 +449,7 @@ T.teile({
     await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
     await p.clock.runFor(1300);
     const c2 = await p.evaluate(() => [scrollY, ...Linsen.O.m.c]);
-    ok('vertical swipe scrolls', c2[0] > y0 + 20, [y0, c2]);
-    ok('view stays while scrolling', Math.hypot(c2[1] - c1[0], c2[2] - c1[1]) < 1e-3, [c1, c2]);
+    ok('vertical swipe moves the view, not the page', c2[0] === y0 && c2[2] > c1[1] + 0.05, [y0, c1, c2]);
     ok('no overflow', (await t.ueber()) <= 0);
     await t.c.close();
   },

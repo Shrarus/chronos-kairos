@@ -6,7 +6,7 @@
 {
 const{TAU,clamp,einaus,weich,moebius,hypRadius,hypAbst,huelle,siegel}=Mathe,h=P.h,NB='\u00a0',MONO='"JetBrains Mono",Zeichen,monospace';
 /* Little room, upright or sideways: short labels */
-const eng=B=>B.mobil||B.h<380;
+const eng=B=>B.mobil||B.h<380,quer=B=>B.h<380&&B.w>B.h;
 const RING=[3,4,5,2,1,0];                                         // areas clockwise from the top, left and right as on the map
 const PKT={reihe:25,wert:20,frist:30,frei:12,heute:8,muss:5};     // maximum points, 100 in total
 const STUFEN=[[1,'now',50],[2,'soon',25],[3,'later',12.5]];    // distance, word, priority at this ring
@@ -228,7 +228,7 @@ function platziere(g,M,B,S,p,ab,voll,pflicht=false){
 const grundKurz=q=>q.gesperrt?(q.rueck?'waiting for a reply':'blocked'):q.s.ueber?P.pl(-q.tage,'day','days')+' overdue':q.tage===0?'due today':q.tage===1?'due tomorrow':q.tage!==null&&q.tage<=14?`due in ${P.pl(q.tage,'day','days')}`:q.macht?`unblocks ${P.pl(q.macht,'step','steps')}`:q.s.plan===P.today()?'planned for today':q.tage!==null?`due ${P.fD(q.s.frist)}`:`value ${P.fN(q.wert,0)}`;
 
 /* On the phone the name of the target stands in the upper corner. It is drawn on its own, so it stays there while the picture makes room for the sheet. */
-const oben=(g,B,F,q)=>B.h<380?schild(g,[[(q.rang?q.rang+' ':'')+kurz(q.titel,22),13,700,F.hell],[tageText(q),11,500,q.s.ueber?F.rot:F.tinte],[stdText(q),11,500,F.tinte],['Value '+P.fN(q.wert,0),11,500,F.tinte]],F)
+const oben=(g,B,F,q)=>quer(B)?schild(g,[[(q.rang?q.rang+' ':'')+kurz(q.titel,22),13,700,F.hell],[tageText(q),11,500,q.s.ueber?F.rot:F.tinte],[stdText(q),11,500,F.tinte],['Value '+P.fN(q.wert,0),11,500,F.tinte]],F)
  :schild(g,[[(q.rang?q.rang+' ':'')+kurz(q.titel,Math.floor((B.w-20)/7.9)),13,700,F.hell],[kurz([tageText(q),stdText(q),'Value '+P.fN(q.wert,0)].join(' · '),Math.floor((B.w-20)/6.7)),11,500,q.s.ueber?F.rot:F.tinte]],F);
 function schilder(g,M,B,f,F0,Fp){
  const F=f.f,klein=eng(B),voll=[],punkt=q=>M.punkte[q.n],o=moebius([0,0],M.c),dx=M.X+o[0]*M.Rz,dy=M.Y+o[1]*M.Rz;
@@ -261,7 +261,7 @@ function legende(g,M,B,F){
 /* ==================== Shaking: the next target is chambered ==================== */
 const FLUG=.3,SITZT=1.3;
 /* What counts most for this step, as [points, text], the strongest first */
-const stark=(q,n)=>q.teile.filter(z=>z.p>0).sort((a,b)=>b.p-a.p).slice(0,n).map(z=>[z.p,z.name==='Recommendation'?'Recommended, '+z.text:z.name==='Unblocks others'?z.text[0].toUpperCase()+z.text.slice(1):z.name+' '+z.text.split(',')[0]]);
+const stark=(q,n)=>q.teile.filter(z=>z.p>0).sort((a,b)=>b.p-a.p).slice(0,n).map(z=>[z.p,z.name==='Recommendation'?'Recommended, '+z.text.replace(/ of \d+$/,''):z.name==='Unblocks others'?z.text[0].toUpperCase()+z.text.slice(1):z.name+' '+z.text.split(',')[0]]);
 /* A drum with up to five chambers turns around the target. The chamber at the top holds the number of the target. Below it stands what the target owes its place to. */
 function trommel(g,M,B,f,e){
  const F=f.f,q=M.von(e.id),p=q&&M.punkte[q.n];if(!p)return;const klein=eng(B),n=e.von,da=f.ruhig||e.fertig?1:weich(clamp((e.s-.12)/.35)),dreh=f.ruhig||e.fertig?1:einaus(clamp((e.s-.1)/(SITZT-.1))),sitzt=f.ruhig||e.fertig?1:clamp((e.s-SITZT)/.22),X=e.s<FLUG+.9&&!e.fertig&&!f.ruhig?M.X:p.x,Y=e.s<FLUG+.9&&!e.fertig&&!f.ruhig?M.Y:p.y,r=M.mr+(klein?33:44),b=klein?11:13;
@@ -275,7 +275,7 @@ function trommel(g,M,B,f,e){
  for(let k=0;k<n;k++){const w=-Math.PI/2+(k+1)*TAU/n-weg-TAU/n,x=X+r*Math.cos(w),y=Y+r*Math.sin(w),an=k===e.nr&&sitzt>0;g.globalAlpha=da;g.fillStyle=F.dunkel;g.beginPath();g.arc(x,y,b-1,0,TAU);g.fill();if(an){g.globalAlpha=da*sitzt;g.fillStyle=F.hell;g.fill()}g.globalAlpha=da*(an?1:.75);g.strokeStyle=an?F.hell:F.a;g.lineWidth=an?1.6:1.1;g.stroke();g.fillStyle=an?F.dunkel:F.tinte;g.font=`700 ${klein?12:13}px ${MONO}`;g.fillText(k+1,x,y+.5)}
  /* Four angles close around the target when it sits */
  if(sitzt>0){const a=r+b+10+(1-einaus(sitzt))*46,l=10;g.globalAlpha=sitzt;g.strokeStyle=F.hell;g.lineWidth=1.8;g.beginPath();for(const[u,v]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const x=p.x+u*a*.78,y=p.y+v*a*.78;g.moveTo(x-u*l,y);g.lineTo(x,y);g.lineTo(x,y-v*l)}g.stroke();
-  const flach=B.h<380,Z=flach?e.stark.slice(0,2):e.stark,zh=klein?18:21,gr=flach?11:klein?12:13.5;g.textAlign='left';let bp=0,bt=0;const T=Z.map(([z,tx])=>{const pz='+'+P.fN(z,1);g.font=`700 ${gr}px ${MONO}`;bp=Math.max(bp,g.measureText(pz).width);g.font=`500 ${gr}px ${MONO}`;const k=kurz(tx,Math.floor((B.w-40)/(gr*.6))-7);bt=Math.max(bt,g.measureText(k).width);return[pz,k]});
+  const flach=quer(B),Z=flach?e.stark.slice(0,2):e.stark,zh=klein?18:21,gr=flach?11:klein?12:13.5;g.textAlign='left';let bp=0,bt=0;const T=Z.map(([z,tx])=>{const pz='+'+P.fN(z,1);g.font=`700 ${gr}px ${MONO}`;bp=Math.max(bp,g.measureText(pz).width);g.font=`500 ${gr}px ${MONO}`;const k=kurz(tx,Math.floor((B.w-40)/(gr*.6))-7);bt=Math.max(bt,g.measureText(k).width);return[pz,k]});
   /* On the phone below the target, on the computer beside it */
   const br=bp+10+bt,x0=klein?clamp(p.x-br/2,8,B.w-br-8):p.x+a*.78+26,y0=klein?p.y+a*.78+20:p.y-(T.length-1)*zh/2,g0=a*.78;
   if(!klein){g.globalAlpha=.7*sitzt;g.lineWidth=1;g.beginPath();g.moveTo(p.x+g0+4,p.y);g.lineTo(x0-10,p.y);g.moveTo(x0-10,y0-zh/2);g.lineTo(x0-10,y0+(T.length-.5)*zh);g.stroke()}
@@ -285,7 +285,7 @@ function schuettle(M,K,kraft,{n}){
  const Z=M.ziele,q=Z[n%Z.length],nr=n%Z.length;if(!q)return null;const nach=Z[nr+1],S=stark(q,3),G=gruende(q).slice(0,3).join(', '),vsp=nach?r1(q.p-nach.p):0,heute=P.today(),kn=[];
  if(P.rw&&P.on('heute')&&q.s.plan!==heute)kn.push({text:'Plan for today',tipp:'Enters today as the planned day of this step. You can undo it.',los:()=>P.patch(q.id,{pd:heute},`“${kurz(q.titel,40)}” is planned for today`)});
  kn.push({text:'Open entry',ed:q.id});if(Z.length>1&&!eng(M.B))kn.push({text:nr+1<Z.length?'Next target':'Back to the first',los:()=>Linsen.schuettle(.6)});
- return{id:q.id,nr,von:Z.length,stark:S,dauer:1.7,hoch:Math.min(0,46-(M.Y-M.Rz-20)),titel:Z.length>1?`Target ${nr+1} of ${Z.length}`:'The only target',
+ return{id:q.id,nr,von:Z.length,stark:S,dauer:1.7,hoch:Math.min(0,46-(M.Y-M.Rz-20)),fuss:eng(M.B)?M.Y+(M.mr+54)*.78+20+(Math.min(S.length,quer(M.B)?2:3)-1)*18+32:0,titel:Z.length>1?`Target ${nr+1} of ${Z.length}`:'The only target',
   satz:`“${q.titel}”: ${G}. ${P.fN(q.p,0)} of 100 points${nach?vsp>0?`, ${P.fN(vsp,1)} ahead of “${kurz(nach.titel,30)}”`:`, as many as “${kurz(nach.titel,30)}”`:''}.`,
   knoepfe:kn,takte:[[.35,'klick',.5],[.6,'klick',.6],[.9,'klick',.7],[SITZT,'schwer',.6],[1.7,'gut',1]],
   tafel:wahl=>({vor:h`<section class="lt-g" style="--k:${M.K.f.bereich[q.i]}"><h3>Why it is in this place</h3>${teilListe(q,M)}</section>`,gruppen:[{titel:'The best five',farbe:M.K.f.hell,max:5,text:'Another shake goes to the next one.',zeilen:Z.map(z=>zeile(z,M,wahl))}]})}}
@@ -323,9 +323,9 @@ function male(g,M,B,t,f){
  else{const k=[M.stand,f.hover,f.wahl,M.feuer,M.stil,M.flug?'f':'',!!f.e,f.f.a].join();if(k!==M.kb){M.kb=k;szene(vorn(M,B,D))}
   g.save();if(f.auf<1){g.globalAlpha=f.auf;g.beginPath();g.arc(M.X,M.Y,M.Rz*.12+(Math.hypot(B.w,B.h)/2+40)*f.auf,0,TAU);g.clip()}g.drawImage(M.blatt,0,0,B.W,B.H);g.restore()}
  g.restore();const F=f.f,R=M.Rz;if(eng(B)&&F0){/* If the picture has moved up below the name, a strip keeps the name free */
-  const o=clamp((44-(M.Y-M.Rz-20+f.sy))/24);if(o>0){const v=g.createLinearGradient(0,-f.sy,0,58-f.sy);v.addColorStop(0,F.dunkel);v.addColorStop(.72,F.dunkel);v.addColorStop(1,'transparent');g.globalAlpha=o*.94;g.fillStyle=v;g.fillRect(-f.sx,-f.sy,B.w,58)}
-  g.globalAlpha=f.auf;oben(g,B,F,F0).mal(5-f.sx,4-f.sy)}
+  const o=clamp((44-(M.Y-M.Rz-20+f.sy))/24);if(o>0){const v=g.createLinearGradient(0,-f.sy,0,58-f.sy);v.addColorStop(0,F.dunkel);v.addColorStop(.72,F.dunkel);v.addColorStop(1,'transparent');g.globalAlpha=o*.94;g.fillStyle=v;g.fillRect(-f.sx,-f.sy,B.w,58)}}
  if(e?.id&&!M.zieht&&(!f.wahl||f.wahl===e.id))trommel(g,M,B,f,e);else if(!M.flug&&(!M.zieht||M.lenkt||eng(B)))schweif(g,M,B,t,f,F0,Fp);
+ if(eng(B)&&F0){g.globalAlpha=f.auf;oben(g,B,F,F0).mal(5-f.sx,4-f.sy)}
  if(f.ruhig||M.flug||e)return;
  /* Measuring wave: runs outward from you at constant hyperbolic speed and so gets slower and slower toward the rim */
  const d=(t*.42)%6.2;if(d<4.6){const r=hypRadius(d),a=M.c[0]**2+M.c[1]**2,n=1-r*r*a;g.globalAlpha=f.auf*.34*Math.sin(Math.PI*clamp(d/4.6));g.strokeStyle=F.a;g.lineWidth=1;g.setLineDash([1,5]);g.beginPath();g.arc(M.X-M.c[0]*(1-r*r)/n*R,M.Y-M.c[1]*(1-r*r)/n*R,r*(1-a)/n*R,0,TAU);g.stroke();g.setLineDash([])}
@@ -333,7 +333,7 @@ function male(g,M,B,t,f){
  g.fillStyle=F.hell;for(let i=0;i<Math.min(24,M.bahnen.length);i++){const[a,b]=M.bahnen[i],s=(t*.16+i*.37)%1,z=moebius(unterwegs(a,b,weich(s)),M.c);g.globalAlpha=f.auf*Math.sin(Math.PI*s);g.beginPath();g.arc(M.X+z[0]*R,M.Y+z[1]*R,1.9,0,TAU);g.fill()}g.globalAlpha=1}
 
 function baue(M,B){
- M.B=B;const rand=eng(B)?16:20;M.R=Math.max(60,B.r-rand+(eng(B)?6:10));M.X=B.cx;M.Y=eng(B)?Math.min(B.cy+16,B.h-M.R-18):B.cy;if(!eng(B))M.R=Math.min(M.R,B.h/2-21);
+ M.B=B;const rand=eng(B)?16:20;M.R=Math.max(60,B.r-rand+(eng(B)?6:10));M.X=B.cx;M.Y=eng(B)?Math.min(B.cy+16,B.h-M.R-18):B.cy;if(!eng(B))M.R=Math.min(M.R,B.h/2-21);else if(!quer(B)&&2*M.R>B.h-84){/* the name on top keeps its own strip */M.R=B.h/2-42;M.Y=B.h-M.R-18}
  lege(M,B);M.punkte=M.Q.map((q,n)=>{q.n=n;return{id:q.id,q,i:q.i,titel:q.titel,stumm:q.fern,x:0,y:0,r:3,tip:q.titel+'\n'+(q.gesperrt?wartetAuf(q):`Rank ${q.rang||'–'}, priority ${P.fN(q.p,0)}: ${grundKurz(q)}`)}});
  M.k0='';M.stil=(M.stil||0)+1;if(M.w){const q=M.von(M.w);if(q&&!M.flug)M.c=q.z.slice()}projiziere(M);M.fk=(fokus(M,M.w)||{z:[0,0]}).z.slice()}
 

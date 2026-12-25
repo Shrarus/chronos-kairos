@@ -20,7 +20,7 @@ There is no permission for exact alarms, microphone, calendar, storage or batter
 | `src/main/java/…/MainActivity.java` | the window: start picture, load the page, links to the outside, margins and their colors, keyboard, back, text from other apps, restart after a crash of the page |
 | `src/main/java/…/Shell.java` | what the page gets from the app, and nothing more |
 | `src/main/java/…/Phone.java`, `Voice.java` | what needs the open window: vibration, full screen, voice entry, reading aloud, calendar, shortcuts |
-| `src/main/java/…/Lock.java` | app lock |
+| `src/main/java/…/Lock.java`, `Knopf.java` | app lock, and the main button for the few screens without a page |
 | `src/main/java/…/Notes.java`, `Board.java` | what the app knows without the page: the extract of the plan, and the list of what was ticked outside |
 | `src/main/java/…/Reminders.java`, `Running.java` | reminders and the running timer as notifications |
 | `src/main/java/…/Widgets.java`, `Dots.java`, `QuickTile.java` | three widgets and their pictures, tile in the quick settings |
@@ -52,6 +52,8 @@ node tests/run.js android phone-system             # both sides of the bridge, w
 android/check/emulator.sh APP.apk PICTURES       # sets up an emulator and operates the app, needs KVM
 node android/check/device.mjs PICTURES           # the same on a device or emulator that is already running
 ```
+
+`emulator.sh` works through Android 16 first, that result counts. After that it tries the latest images, first the version that is on phones and then its newest update. Something wrong there is only a warning. New images restart their services after booting, so it waits until they are quiet and the user is unlocked: before that Android starts no ordinary app and says it does not exist. If an image goes down, the reasons are in `crash-*.txt`.
 
 `device.mjs` deletes the app’s data along the way. Never use it on a phone with a real plan. It needs a test image (`google_apis`), because a finished app can be queried from outside only there.
 

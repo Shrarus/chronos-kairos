@@ -140,6 +140,20 @@ public class RulesTest {
     }
 
     @Test
+    public void naechsterTagImWidget() {
+        int kopf = Rules.dannKopf(1), zeile = Rules.dannZeile(1);
+        assertEquals(0, Rules.dannZeilen(kopf + zeile - 1, 5, 1)); // a heading alone says nothing
+        assertEquals(1, Rules.dannZeilen(kopf + zeile, 5, 1));
+        assertEquals(5, Rules.dannZeilen(900, 5, 1));
+        assertEquals(0, Rules.dannZeilen(900, 0, 1));
+        assertEquals(0, Rules.dannZeilen(-60, 5, 2));
+        for (float schrift : new float[] {.85f, 1, 1.3f, 2}) for (int h = 0; h < 400; h += 7) {
+            int n = Rules.dannZeilen(h, 20, schrift);
+            assertTrue(n == 0 || Rules.dannKopf(schrift) + n * Rules.dannZeile(schrift) <= h);
+        }
+    }
+
+    @Test
     public void farben() {
         assertEquals(0xff12ab9f, Rules.farbe("#12Ab9f", 1));
         for (String s : new String[] {null, "", "red", "#123", "#12345678", "#12345g", "rgb(1,2,3)"}) assertEquals(1, Rules.farbe(s, 1));
@@ -169,6 +183,13 @@ public class RulesTest {
         assertEquals(1, zahl(Dots.band(200, 6, 1, 300), Dots.VOLL));
         List<Dots> b = Dots.band(200, 6, 4, 4);
         assertEquals(b.size(), zahl(b, Dots.VOLL));
+        // The end of a button: from the edge inwards the dots grow until they touch
+        float vorher = 0;
+        for (Dots d : Dots.kante(52)) {
+            assertTrue(d.x > 0 && d.x < Dots.KANTE && d.y > 0 && d.y < 52 && d.r >= vorher - .001);
+            vorher = d.r;
+        }
+        assertTrue(vorher > Dots.KANTE / 5 / 2);
         // Nothing may stick out of its picture, in any size
         for (double g = 40; g <= 170; g += 13) for (List<Dots> l : List.of(Dots.ring(g, 1.7), Dots.woche(g, g / 2, new double[] {9, 1, 2, 3, 4, 5, 6}, new double[7], 0), Dots.band(g, 6, 1, 2)))
             for (Dots d : l) assertTrue(d.x - d.r >= -.01 && d.x + d.r <= g + .01 && d.y - d.r >= -.01 && d.y + d.r <= g + .01);

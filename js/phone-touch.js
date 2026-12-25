@@ -67,6 +67,10 @@ document.addEventListener('contextmenu',e=>{if(!klein()||!P.rw||!on('mehrfach')|
 /* ---- A new view comes in ---- from the side it lies on: within a section by its tabs, between sections by the bar below. */
 const ORT=['schlachtfeld','heute','plan','ki'],platz=i=>{const g=P.VIEW[i]?.gr,o=ORT.indexOf(g);return(o<0?8:o)*100+(g?P.views(g).indexOf(i):0)};
 let vor=S.v,richtung=0;
-P.hook('draw','',()=>{if(vor===S.v)return;const n=richtung||Math.sign(platz(S.v)-platz(vor));richtung=0;vor=S.v;if(!klein()||!H.bewegt()||S.v==='schlachtfeld')return;
- $('#view').animate([{transform:`translateX(${n*26}px)`,opacity:0},{transform:'none',opacity:1}],{duration:190,easing:'cubic-bezier(.2,.7,.2,1)'})});
+/* A device that draws fewer than about 18 pictures a second gets no movement: it would only see a half-finished one. Measured after every change, so it comes back by itself. */
+let traege=false,misst=false;const messen=()=>{if(misst||document.hidden)return;misst=true;const z=[];let a=0;const f=t=>{if(a)z.push(t-a);a=t;if(z.length<9)requestAnimationFrame(f);else{misst=false;traege=z.sort((x,y)=>x-y)[4]>55}};requestAnimationFrame(f)};
+setTimeout(messen,1500);
+let kommt=null;
+P.hook('draw','',()=>{if(vor===S.v)return;const n=richtung||Math.sign(platz(S.v)-platz(vor));richtung=0;vor=S.v;kommt?.cancel();kommt=null;if(!klein())return;messen();if(traege||!H.bewegt()||S.v==='schlachtfeld')return;
+ const a=kommt=$('#view').animate([{transform:`translateX(${n*26}px)`,opacity:0},{transform:'none',opacity:1}],{duration:190,easing:'cubic-bezier(.2,.7,.2,1)'});a.onfinish=()=>{if(kommt===a)kommt=null}});
 }

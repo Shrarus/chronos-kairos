@@ -2132,4 +2132,5 @@ dialog{background:var(--bg);box-shadow:0 10px 60px #000b}
  #field #theatre.oculus .sector .sname{font-size:10px}
  #field #theatre.oculus .sector .sname span{display:none}
 }
-
+/* Lines only for a screen reader hang at the end of the page and must not make it a pixel longer */
+body>.vh{top:0;left:0}

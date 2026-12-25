@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { writeFileSync, mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { verbinde, bis, pause, liste, karteDa } from '../../.github/scripts/cdp.mjs';
 
 const APP = 'io.github.shrarus.kairos', ordner = process.argv[2] || 'bilder', { ok, teil: abschnitt, ende } = liste();
@@ -13,13 +14,16 @@ mkdirSync(ordner, { recursive: true });
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', timeout: 60000, maxBuffer: 1 << 27, stdio: ['ignore', 'pipe', 'pipe'] });
 const sh = b => adb('shell', b), leise = b => { try { return sh(b); } catch { return ''; } };
 const hinweis = (n, w) => console.log(`Note  ${n}  [${typeof w === 'string' ? w.trim() : JSON.stringify(w)}]`);
-const bild = n => { try { writeFileSync(`${ordner}/android-${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { timeout: 60000, maxBuffer: 1 << 27 })); } catch (e) { console.log('No picture ' + n + ': ' + e.message); } };
+/* On some new images screencap crashes in the graphics code of the emulator and writes its error message instead of a picture. Then the emulator itself takes it. */
+const bild = n => { const f = resolve(ordner, `android-${n}.png`); try { const b = execFileSync('adb', ['exec-out', 'screencap', '-p'], { timeout: 60000, maxBuffer: 1 << 27 }); if (b[0] === 0x89) writeFileSync(f, b); else adb('emu', 'screenrecord', 'screenshot', f); } catch (e) { console.log('No picture ' + n + ': ' + e.message); } };
 const vorn = () => leise('dumpsys activity activities').match(/(?:topResumedActivity|ResumedActivity)[=:].*? ([\w.]+)\/[\w.$]+/)?.[1] || '';
 const nummer = () => leise(`pidof ${APP}`).trim().split(/\s+/)[0] || '';
 
 /* If the device disappears along the way, that says nothing about the app. Exit code 3, so that emulator.sh starts over. */
 const geraetDa = () => { try { return adb('get-state').trim() === 'device'; } catch { return false; } };
-const teil = async (name, tu) => { if (!geraetDa()) { console.log('\nThe device is gone'); process.exit(3); } const von = Date.now(); await abschnitt(name, tu); console.log(`      ${Math.round((Date.now() - von) / 1000)} s`); };
+/* The same if Android restarts its services: whatever was open is gone then. The reason stands in the log, so that nobody blames the wrong one. */
+const dienste = () => leise('pidof system_server').trim(), anfangs = dienste();
+const teil = async (name, tu) => { if (!geraetDa()) { console.log('\nThe device is gone'); process.exit(3); } const jetzt = dienste(); if (jetzt && jetzt !== anfangs) { console.log(`\nAndroid has restarted its services (${anfangs}, now ${jetzt})\n` + leise('logcat -b crash -d | tail -60')); process.exit(3); } const von = Date.now(); await abschnitt(name, tu); console.log(`      ${Math.round((Date.now() - von) / 1000)} s`); };
 
 /* ---- Android's own interface, such as the file picker ---- */
 const knoten = () => [...adb('exec-out', 'uiautomator', 'dump', '/dev/tty').matchAll(/<node [^>]*>/g)].map(([z]) => {
@@ -32,7 +36,11 @@ const imFenster = async (x, y) => { const w = await bis('Page on the screen', ()
 const taste = n => sh(`input keyevent ${n}`);
 
 /* ---- App and page ---- */
-const starte = (mehr = '') => sh(`am start -W -n ${APP}/.MainActivity ${mehr || '-a android.intent.action.MAIN -c android.intent.category.LAUNCHER'}`);
+/* Until the user is unlocked, Android knows no activity of ordinary apps and answers “does not exist”. On a phone nobody can tap anything then, here the check may be too early. */
+const nutzer = () => leise('am get-started-user-state 0').trim() || 'no answer', schlaf = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const starte = (mehr = '', nochmal = true) => { const b = `am start -W -n ${APP}/.MainActivity ${mehr || '-a android.intent.action.MAIN -c android.intent.category.LAUNCHER'}`; try { return sh(b); } catch (e) {
+  const wie = nutzer(); console.log(`am start did not work, the user is ${wie}:\n${`${e.stdout || ''}${e.stderr || ''}`.trim() || e.message}`); if (!nochmal || wie === 'RUNNING_UNLOCKED') throw Error('am start did not work, see above');
+  for (let i = 0; i < 40 && nutzer() !== 'RUNNING_UNLOCKED'; i++) schlaf(3000); console.log(`Once more, the user is ${nutzer()}`); return starte(mehr, false); } };
 const stopp = () => sh(`am force-stop ${APP}`);
 let s, laeuft = false;
 async function seite() {
@@ -60,11 +68,12 @@ const schliesse = async () => { taste(3); await pause(2500); sh(`am kill ${APP}`
 const zeitAmGeraet = () => +sh('date +%s') * 1000;
 const stelleUhr = async ms => { leise('settings put global auto_time 0'); leise(`cmd alarm set-time ${Math.round(ms)}`); await pause(1500); if (Math.abs(zeitAmGeraet() - ms) > 60000) { leise(`su 0 toybox date @${Math.round(ms / 1000)}`); await pause(1500); } return Math.abs(zeitAmGeraet() - ms) < 60000; };
 /** Share of the screen that is nearly white. Raw picture: 16 bytes in front, then four bytes for each pixel. */
-const weiss = () => { const b = execFileSync('adb', ['exec-out', 'screencap'], { timeout: 60000, maxBuffer: 1 << 27 }), n = Math.floor((b.length - 16) / 4); let hell = 0, z = 0; for (let i = 0; i < n; i += 997) { const k = 16 + i * 4; z++; if (b[k] > 235 && b[k + 1] > 235 && b[k + 2] > 235) hell++; } return Math.round(hell / z * 100) / 100; };
+const weiss = () => { const b = execFileSync('adb', ['exec-out', 'screencap'], { timeout: 60000, maxBuffer: 1 << 27 }), n = Math.floor((b.length - 16) / 4); if (n < 1e5) return -1; let hell = 0, z = 0; for (let i = 0; i < n; i += 997) { const k = 16 + i * 4; z++; if (b[k] > 235 && b[k + 1] > 235 && b[k + 2] > 235) hell++; } return Math.round(hell / z * 100) / 100; };
 
 await teil('Start', async () => {
   hinweis('Android', ['release', 'sdk'].map(n => leise('getprop ro.build.version.' + n).trim()).join(' / API ') + ', ' + leise('getprop ro.build.type'));
   hinweis('WebView', leise('dumpsys webviewupdate | grep -m1 "Current WebView package"'));
+  hinweis('User', nutzer());
   hinweis('App', leise(`dumpsys package ${APP} | grep -E "versionName|versionCode|targetSdk" | head -2 | tr -s " \\n" " "`));
   const rechte = leise(`dumpsys package ${APP}`).match(/requested permissions:\n([\s\S]*?)\n\s*(?:install|runtime|User|declared)/)?.[1].trim().split(/\s+/) || [];
   const soll = ['INTERNET', 'POST_NOTIFICATIONS', 'POST_PROMOTED_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'USE_BIOMETRIC', 'VIBRATE'];
@@ -174,11 +183,11 @@ await teil('Widget on the home screen', async () => {
   await nachVorn(); await seite(); hinweis('What this phone offers', await s.werte(() => kairosProgramm.kann.join(' ')));
   /* Noon, so that nothing here falls into the night. The clock is put right again at the end. */
   ok('the clock can be set for the check', await stelleUhr(await s.werte(() => new Date().setHours(12, 0, 0, 0)))); stopp(); await pause(800); starte(); await seite();
-  await s.werte(() => { P.setFn({ heute: true, timer: true, zeitbloecke: true, schnell: true, erinnerung: true, melder: true, 'erinnerung.titel': true, 'erinnerung.vor': 0, 'erinnerung.wann': 'nie' }); const p = P.items().find(x => x.t === 'Test goal').id; P.save([P.neu({ t: 'Widget probe', p, pd: P.today(), h: 1 }, 1), P.neu({ t: 'Second probe', p, pd: P.today(), h: .5 }, 2)], 'Test'); }); await pause(1500);
+  await s.werte(() => { P.setFn({ heute: true, timer: true, zeitbloecke: true, schnell: true, erinnerung: true, melder: true, 'erinnerung.titel': true, 'erinnerung.vor': 0, 'erinnerung.wann': 'nie' }); const p = P.items().find(x => x.t === 'Test goal').id; P.save([P.neu({ t: 'Widget probe', p, pd: P.today(), h: 1 }, 1), P.neu({ t: 'Second probe', p, pd: P.today(), h: .5 }, 2), P.neu({ t: 'Third probe', p, pd: P.addD(P.today(), 1), h: 1.5 }, 3)], 'Test'); }); await pause(1500);
   const a = await s.werte(() => Programm.tu('anheften', { welches: 'heute' })); ok('the home screen is asked', a?.an === true, a); if (!a?.an) return;
   await pause(2000); bild('20-widget-question'); tippe(await finde('Question of the home screen', k => k.an && /add to home|automatically/i.test(k.text))); await pause(2500);
   ok('the process is gone', await schliesse()); const da = k => k.text === 'Widget probe'; let k = await finde('Widget', da, 10000).catch(() => null); if (!k) { sh('input swipe 900 1200 150 1200 200'); await pause(1500); k = await finde('Widget on the second page', da, 10000).catch(() => null); }
-  bild('21-widget'); const t = texte(); ok('the steps of today are in the widget', !!k && t.includes('Second probe'), t); if (!k) return;
+  bild('21-widget'); const t = texte(); ok('the steps of today are in the widget', !!k && t.includes('Second probe'), t); if (!k) return; ok('below it the next day, only to read', t.includes('Tomorrow') && t.includes('Third probe') && !knoten().some(k => k.sagt.endsWith(': Third probe')), t);
   tippe(await finde('Circle to tick off', k => k.sagt === 'Mark as done: Widget probe')); const an = await finde('Ticked', k => k.sagt === 'Mark as not done: Widget probe', 15000).catch(() => null); ok('a tap ticks it off at once, without the app', !!an); await pause(800); bild('22-widget-ticked');
   starte(); await seite(); await pause(1500); const x = await schritt('Widget probe'), l = await s.werte(() => P.undo.at(-1)?.label); ok('then it is in the plan, under its name', x.st === 'fertig' && x.d === await s.werte(() => P.today()) && /home screen/.test(l), { st: x.st, d: x.d, l });
   await s.werte(() => P.doUndo()); await pause(1500); ok('and can be taken back', (await schritt('Widget probe')).st !== 'fertig'); taste(3); await pause(2000); ok('the widget follows', !!await finde('Open again', k => k.sagt === 'Mark as done: Widget probe', 10000).catch(() => null)); });
@@ -193,10 +202,15 @@ await teil('Reminder while the app is closed', async () => {
   const k = await finde('Button in the notification', k => /^done$/i.test(k.text), 10000).catch(() => null); ok('Done is right on it', !!k, k ? '' : texte()); if (k) { tippe(k); await pause(2500); ok('then it is gone', !mitteilung('Second probe')); } await schublade(false);
   starte(); await seite(); await pause(1500); ok('and the step is done', (await schritt('Second probe')).st === 'fertig'); });
 
+/** What a button out here sends. The receiver is closed to other apps, only root and Kairos itself get through. */
+const drueck = tat => leise(`su 0 am broadcast -a ${APP}.TUN --es tat ${tat} --es schritt '' --es wo mitteilung -n ${APP}/.Signals 2>&1`).split('\n').filter(Boolean).at(-1) || 'no answer';
 await teil('Running timer', async () => {
   await nachVorn(); await seite(); await s.werte(() => { P.S.syFrag = 1; P.mod.heute.starte(P.items().find(x => x.t === 'Widget probe').id); }); const m = await bis('Notification of the timer', () => mitteilung('channel=lauf'), 15000).catch(() => ''); ok('runs in the notifications', m.includes('Widget probe') && /showChronometer=Boolean \(true\)/.test(m), m.split('\n')[0]);
   hinweis('Live update', /PROMOTED_ONGOING/.test(m) ? 'promoted' : 'not promoted'); ok('the process is gone', await schliesse()); ok('it stays without the app', !!mitteilung('channel=lauf')); await schublade(true); bild('24-timer');
-  const k = await finde('Stop', k => /^stop$/i.test(k.text), 10000).catch(() => null); ok('Stop is right on it', !!k, k ? '' : texte()); if (k) { tippe(k); await pause(2500); ok('then it is gone', !mitteilung('channel=lauf')); } await schublade(false);
+  await schublade(false);
+  /* The running clock keeps uiautomator from ever reading the shade. So the button is read from the notification and what it sends is sent. That a tap on such a button arrives has been shown with the reminder. */
+  const knoepfe = [...mitteilung('channel=lauf').matchAll(/^\s*\[\d\] "([^"]*)" -> PendingIntent/gm)].map(m => m[1]); ok('Pause, Stop and Done are right on it', knoepfe.join() === 'Pause,Stop,Done', knoepfe);
+  hinweis('Stop', drueck('stopp')); await pause(2500); ok('Stop ends it, still without the app window', !mitteilung('channel=lauf') && vorn() !== APP);
   starte(); await seite(); await pause(1500); ok('and the plan knows', await s.werte(() => !P.mod.heute.lauf())); });
 
 await teil('Text from other apps', async () => {
@@ -208,7 +222,11 @@ await teil('Text from other apps', async () => {
   hinweis('Broadcast from outside', leise(`am broadcast -a ${APP}.TUN --es tat fertig --es schritt x -n ${APP}/.Signals 2>&1`).split('\n').filter(Boolean).at(-1) || 'refused'); });
 
 await teil('Tile', async () => {
-  await nachVorn(); await seite(); taste(3); await pause(800); const t = `${APP}/${APP}.QuickTile`; leise(`cmd statusbar add-tile ${t}`); sh('cmd statusbar expand-settings'); await pause(3000); bild('26-tile'); leise(`cmd statusbar click-tile ${t}`); await bis('Kairos', () => vorn() === APP, 15000).catch(() => {}); await pause(1500);
+  const t = `${APP}/${APP}.QuickTile`, klick = async n => { sh('cmd statusbar expand-settings'); await pause(3000); bild(n); leise(`cmd statusbar click-tile ${t}`); }, laeuft = () => s.werte(() => !!P.mod.heute.lauf());
+  await nachVorn(); await seite(); leise(`cmd statusbar add-tile ${t}`); if (await laeuft()) { await s.werte(() => { P.mod.heute.stoppe(); }); await pause(800); }
+  await s.werte(() => { P.mod.heute.starte(P.items().find(x => x.t === 'Widget probe').id); }); await bis('Notification of the timer', () => mitteilung('channel=lauf'), 15000).catch(() => {}); taste(3); await pause(800); await klick('26-tile-stop'); await pause(2500);
+  ok('while the timer runs the tile stops it', !mitteilung('channel=lauf') && vorn() !== APP, vorn()); leise('cmd statusbar collapse'); await nachVorn(); await seite(); await pause(1000); ok('the plan knows', !await laeuft());
+  taste(3); await pause(800); await klick('26-tile'); await bis('Kairos', () => vorn() === APP, 15000).catch(() => {}); await pause(1500);
   ok('the tile opens the entry', vorn() === APP && await s.werte(() => !!document.querySelector('dialog[open]')), vorn()); leise('cmd statusbar collapse'); leise(`cmd statusbar remove-tile ${t}`); await nachVorn(); await allesZu(); });
 
 await teil('Shake', async () => {
@@ -231,7 +249,7 @@ await teil('Main views with an invented plan', async () => {
   await nachVorn(); await seite(); const { items, x } = createRequire(import.meta.url)('../../tests/data.js').plan({ heute: await s.werte(() => P.today()), n: 140 }); await s.werte((i, x) => { P.save([...Object.entries(i), ...Object.entries(x)], 'Test plan', { raw: true }); }, items, x); await pause(2500);
   for (const v of ['schlachtfeld', 'heute', 'woche', 'auslastung', 'monate', 'ki', 'funktionen']) { if (!await s.werte(v => !!P.VIEW[v], v)) { hinweis(v, 'does not exist'); continue; } await s.werte(v => { P.go(v); }, v); await pause(1800); bild('40-' + v); const u = await s.werte(() => document.documentElement.scrollWidth - innerWidth); ok(v + ': nothing sticks out', u <= 0, u); }
   await s.werte(() => { P.go('schlachtfeld'); }); await pause(800); await s.werte(() => { Linsen.auf('bruch', document.querySelector('[data-linse="bruch"]')); }); await pause(2500); bild('41-lens'); taste(4); await pause(1000); ok('Back closes the lens', await s.werte(() => !Linsen.offen));
-  for (let i = 0; i < 2; i++) { await s.werte(() => { document.querySelector('#lk').click(); }); await pause(1800); bild('42-look-' + await s.werte(() => document.documentElement.dataset.look)); } await s.werte(() => { document.querySelector('#lk').click(); }); await pause(800); });
+  for (let i = 0; i < 2; i++) { const ms = await s.werte(async () => { const t = performance.now(); document.querySelector('#lk').click(); for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); return Math.round(performance.now() - t); }), look = await s.werte(() => document.documentElement.dataset.look); hinweis('Look ' + look, `three frames after ${ms} ms`); await pause(4000); bild('42-look-' + look); } await s.werte(() => { document.querySelector('#lk').click(); }); await pause(800); });
 
 await teil('Cold start', async () => {
   const zeiten = []; for (let i = 0; i < 4; i++) { taste(3); await pause(1200); stopp(); await pause(1500); leise('logcat -c -b system,main'); const a = starte().match(/TotalTime: (\d+)/)?.[1], f = await bis('Fully drawn', () => leise('logcat -d -s ActivityTaskManager:I').match(/Fully drawn [^:]*kairos[^:]*: \+(?:(\d+)s)?(\d+)ms/), 20000).catch(() => null); zeiten.push([+a, f ? (+f[1] || 0) * 1000 + +f[2] : null]); }

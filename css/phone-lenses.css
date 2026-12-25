@@ -7,7 +7,7 @@
  /* Tools of the page that would lie on the lens */
  body.linsenblick :is(#schwebend .bd-fab,#oben #kn){display:none!important}
  :root[data-look] #field #theatre.linse{--scope:100%!important;--fr:44px;--zr:44px;--lr:52px;--zu:calc(var(--zr) + var(--lr));--ot:env(safe-area-inset-top,0px);position:fixed;inset:0 0 var(--unten,0px);z-index:8;overflow:hidden;border:0}
- #field #theatre.linse .layers{display:none}
+ :root[data-look] #field #theatre.linse :is(.layers,#lageZ,#werkZ,#karteZ){display:none}
  #field #theatre.linse #stage{position:absolute;inset:0;height:auto}
  :root[data-look] #field #theatre.linse .fieldgrid{top:0;height:calc(var(--fr) + var(--ot));padding:var(--ot) 0 0;grid-template:var(--fr)/1fr 1fr;align-items:stretch}
  :root[data-look] #field #theatre.linse .fieldgrid .sect,:root[data-look] #field #theatre.linse .fieldgrid .sect:last-child{height:var(--fr);grid-column:auto;grid-row:1;grid-template:var(--fr)/repeat(3,1fr)}
@@ -44,6 +44,9 @@
  #field #theatre #linsenTafel .lt-kopf .bw-knopf{grid-area:1/2/3/3;display:inline-flex;align-items:center;width:auto}
  #field #theatre #linsenTafel .lt-zu{grid-area:1/3/3/4;width:44px;height:44px;margin-right:-8px}
  #field #theatre #linsenTafel .lt-satz{margin:0 0 10px;font-size:15px;line-height:19px;min-height:57px}
+ #field #theatre #linsenTafel .lt-tipp{display:flex;align-items:center;gap:4px;margin:0 0 10px;border:1px solid var(--line2);padding-left:10px;font-size:13px;line-height:18px;color:var(--mut)}
+ #field #theatre #linsenTafel .lt-tipp span{flex:1;padding:7px 0}
+ #field #theatre #linsenTafel .lt-tipp button{flex:none;width:44px;height:44px;font-size:20px;color:var(--mut)}
  #field #theatre #linsenTafel .lt-w{min-height:48px}
  #field #theatre #linsenTafel .lt-antwort{margin:0 0 6px;padding-bottom:8px;gap:8px}
  /* The title of the answer names the value, so slider and button share one line */
@@ -64,6 +67,14 @@
  #field #theatre #linsenTafel[data-stufe="0"]:not([data-w]) .lt-satz{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 12px}
  /* Halfway up and higher the zoom would lie on the panel */
  #field #theatre.linse:has(#linsenTafel[data-stufe="2"]) #cameraZ{visibility:hidden}
+}
+/* Narrow: the question gets a row of its own, the sentence one line more */
+@media(max-width:389px) and (min-height:501px),(max-width:389px) and (orientation:portrait){
+ :root[data-look] #field #theatre #linsenTafel{height:168px}
+ #field #theatre #linsenTafel .lt-kopf{grid-template-rows:34px 20px}
+ #field #theatre #linsenTafel .lt-kopf p{grid-area:2/1/3/4}
+ #field #theatre #linsenTafel .lt-kopf :is(.bw-knopf,.lt-zu){grid-row:1/2;margin-top:-6px}
+ #field #theatre #linsenTafel[data-stufe="0"]:not([data-w]) .lt-satz{-webkit-line-clamp:4}
 }
 /* Sideways: the panel stays at the side, the lenses stand above it */
 @media(max-height:500px) and (max-width:1199px) and (orientation:landscape){

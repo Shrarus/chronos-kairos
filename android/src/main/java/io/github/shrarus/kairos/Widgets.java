@@ -23,9 +23,12 @@ import android.widget.RemoteViews;
 
 import org.json.JSONObject;
 
+import java.time.LocalDate;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -170,7 +173,39 @@ public final class Widgets {
         v.setTextViewText(R.id.unten, unten);
         v.setTextColor(R.id.unten, b.leise);
         v.setViewVisibility(R.id.unten, unten.isEmpty() ? View.GONE : View.VISIBLE);
+        float s = schrift(c);
+        dann(c, v, b, verdeckt || n < alle ? 0 : Rules.dannZeilen(Math.round(hoch) - kopf - n * Rules.zeilenHoehe(s) - (unten.isEmpty() ? 0 : Math.round(22 * s)), b.dann.size(), s));
         return v;
+    }
+
+    /** What today leaves free shows the next day with open steps, quieter and only to read: ticking belongs to today */
+    private static void dann(Context c, RemoteViews v, Board b, int n) {
+        v.setViewVisibility(R.id.dann, n > 0 ? View.VISIBLE : View.GONE);
+        v.removeAllViews(R.id.dann);
+        if (n == 0) return;
+        int m = 0;
+        for (Board.Zeile z : b.dann) m += z.minuten;
+        int zahl = b.dann.size();
+        String schritte = c.getResources().getQuantityString(R.plurals.w_schritte, zahl, zahl);
+        RemoteViews k = new RemoteViews(c.getPackageName(), R.layout.w_dann_kopf);
+        k.setTextViewText(R.id.tag, b.dannTag.equals(LocalDate.now().plusDays(1)) ? c.getString(R.string.morgen) : b.dannTag.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH));
+        k.setTextColor(R.id.tag, b.text);
+        k.setTextViewText(R.id.menge, m > 0 ? schritte + ", " + c.getString(R.string.stunden, Rules.stunden(m / 60.)) : schritte);
+        k.setTextColor(R.id.menge, b.leise);
+        v.addView(R.id.dann, k);
+        for (Board.Zeile z : b.dann.subList(0, n)) {
+            RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.w_dann);
+            bild(r, R.id.punkt, R.drawable.w_punkt, b.zeichen);
+            r.setTextViewText(R.id.titel, z.titel);
+            r.setTextColor(R.id.titel, b.leise);
+            r.setTextViewText(R.id.unter, z.zeit.isEmpty() ? dauer(c, z.minuten) : z.zeit);
+            r.setTextColor(R.id.unter, b.leise);
+            v.addView(R.id.dann, r);
+        }
+    }
+
+    private static String dauer(Context c, int minuten) {
+        return minuten <= 0 ? "" : minuten < 60 ? c.getString(R.string.minuten, minuten) : c.getString(R.string.stunden, Rules.stunden(minuten / 60.));
     }
 
     private static RemoteViews zeile(Context c, Board b, Board.Zeile z) {
@@ -183,7 +218,7 @@ public final class Widgets {
         }
         List<String> l = new ArrayList<>();
         if (!z.zeit.isEmpty()) l.add(z.zeit);
-        if (z.minuten > 0) l.add(z.minuten < 60 ? c.getString(R.string.minuten, z.minuten) : c.getString(R.string.stunden, Rules.stunden(z.minuten / 60.)));
+        if (z.minuten > 0) l.add(dauer(c, z.minuten));
         if (z.spaet > 0) l.add(c.getResources().getQuantityString(R.plurals.spaet, z.spaet, z.spaet));
         v.setTextViewText(R.id.titel, titel);
         v.setTextColor(R.id.titel, z.fertig ? b.leise : b.text);

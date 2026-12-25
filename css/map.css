@@ -15,14 +15,14 @@
    From the top: small eye with the sentence, the five layers, then only landscape. Within reach of the thumb: tools, lenses, time.
    --zr row with the time   --lr row with the lenses   --kr head   --er row with the layers. The first two have the same height inside a lens (css/phone-lenses.css): nothing jumps when one opens. */
 @media(max-width:760px),(max-height:500px) and (max-width:1199px){
- :root[data-look] #field #theatre:not(.linse){--zr:44px;--lr:54px;--kr:62px;--er:46px;--ot:env(safe-area-inset-top,0px);--scope:auto!important;position:fixed;inset:0 0 var(--unten,0px);z-index:3;display:block;overflow:hidden;border:0;background:var(--ground)}
+ :root[data-look] #field #theatre:not(.linse){/* Letters with a fixed place grow with the text size of the phone only a little (--gross, js/phone.js) */--fs:calc(min(var(--gross,1),1.12)/var(--gross,1));--zr:44px;--lr:54px;--kr:62px;--er:46px;--ot:env(safe-area-inset-top,0px);--scope:auto!important;position:fixed;inset:0 0 var(--unten,0px);z-index:3;display:block;overflow:hidden;border:0;background:var(--ground)}
  :root[data-look] #field #theatre:not(.linse) #stage{position:absolute;inset:0;height:auto;background:none;overflow:hidden}
  #field #theatre:not(.linse) #stage::after{display:none}
  /* Close up the terrain reaches behind the sentence, it has to stay readable */
  #field #theatre:not(.linse):not(.expanded) #stage::before{content:"";position:absolute;z-index:2;inset:0 0 auto;height:calc(var(--ot) + var(--kr) + var(--er) + 26px);pointer-events:none;background:linear-gradient(var(--ground) 30%,color-mix(in srgb,var(--ground) 72%,transparent) 74%,transparent)}
  #field #theatre:not(.linse) #nightSky{display:none}
  #field #theatre:not(.linse) #land{top:0;bottom:calc(var(--zr) + var(--lr))}
- #field #theatre:not(.linse) #topo{touch-action:none}
+ #field #theatre:not(.linse) #topo{touch-action:none;transform-origin:50% 56%}
  /* Everything that belongs to the computer */
  #field #theatre:not(.linse) :is(#warClock,#keyZ,#strip,#intel,#beacon){display:none!important}
  #field #theatre>#atlasZ{display:none}
@@ -35,8 +35,8 @@
  #field #theatre:not(.linse).oculus .fieldgrid{z-index:6}
  :root[data-look] #lageZ{position:absolute;z-index:3;top:var(--ot);left:max(70px,calc(62px + env(safe-area-inset-left,0px)));right:108px;height:var(--kr);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left;color:var(--ink);background:none;border:0;padding:0;min-width:0}
  #lageZ :is(b,span){max-width:100%}
- #lageZ b{color:var(--ink);font:600 16px/1.15 var(--ft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}
- #lageZ span{font:400 12.5px/1.25 var(--ft);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #lageZ b{color:var(--ink);font:600 calc(16px*var(--fs))/1.15 var(--ft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}
+ #lageZ span{font:400 calc(12.5px*var(--fs))/1.25 var(--ft);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #lageZ.rot b{color:var(--red)}
  /* Layers: word and number */
  #field #theatre:not(.linse) .commands{display:contents}
@@ -44,31 +44,31 @@
  :root[data-look] #field #theatre:not(.linse) .layers button{min-height:var(--er);height:var(--er);display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0;border:0;background:none;box-shadow:none;color:var(--mut);position:relative}
  :root[data-look] #field #theatre:not(.linse) .layers button i{display:none}
  :root[data-look] #field #theatre:not(.linse) .layers button span{display:block;font:500 0/1 var(--ft);opacity:1}
- #field #theatre:not(.linse) .layers button span::after{content:attr(data-wort);font-size:12px;letter-spacing:0;text-transform:none}
- :root[data-look] #field #theatre:not(.linse) .layers button b{font:600 15px/1 var(--fm);letter-spacing:-.03em;text-transform:none;color:var(--tone,var(--ink))}
+ #field #theatre:not(.linse) .layers button span::after{content:attr(data-wort);font-size:calc(12px*var(--fs));letter-spacing:0;text-transform:none}
+ :root[data-look] #field #theatre:not(.linse) .layers button b{font:600 calc(15px*var(--fs))/1 var(--fm);letter-spacing:-.03em;text-transform:none;color:var(--tone,var(--ink))}
  #field #theatre:not(.linse) .layers button::after{content:"";position:absolute;left:14%;right:14%;bottom:1px;height:2px;background:currentColor;opacity:0}
  :root[data-look] #field #theatre:not(.linse) .layers button[aria-pressed=true]{color:var(--ink);background:none;box-shadow:none}
  #field #theatre:not(.linse) .layers button[aria-pressed=true]::after{opacity:1}
  /* Tools above the lens row: test the ground on the left, camera on the right */
  #werkZ{position:absolute;z-index:3;left:max(8px,env(safe-area-inset-left,0px));bottom:calc(var(--zr) + var(--lr) + 2px);display:flex;height:42px;align-items:center}
  #werkZ:empty{display:none}
- #werkZ .bw-knopf{background:color-mix(in srgb,var(--ground) 72%,transparent)}
+ #werkZ .bw-knopf{font-size:calc(13px*var(--fs));background:color-mix(in srgb,var(--ground) 72%,transparent)}
  :root[data-look] #field #theatre:not(.linse) #cameraZ{right:max(2px,env(safe-area-inset-right,0px));bottom:calc(var(--zr) + var(--lr) + 2px);height:42px;gap:0;border:0;padding:0;background:color-mix(in srgb,var(--ground) 62%,transparent);border-radius:21px}
- :root[data-look] #field #theatre:not(.linse) #cameraZ button{min-width:42px;width:42px;min-height:42px;padding:0;font-size:19px;color:var(--act)}
+ :root[data-look] #field #theatre:not(.linse) #cameraZ button{min-width:42px;width:42px;min-height:42px;padding:0;font-size:calc(19px*var(--fs));color:var(--act)}
  /* Lenses */
  :root[data-look] #field #theatre:not(.linse) #male{inset:auto 0 var(--zr);height:var(--lr);width:auto;margin:0;display:flex;gap:0;background:var(--ground);border-top:1px solid var(--line2);pointer-events:auto;z-index:4}
  :root[data-look] #field #theatre:not(.linse) #male .mal{position:relative;left:auto!important;top:auto!important;transform:none;flex:1 1 0;min-width:0;width:auto;height:100%;margin:0;padding:2px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
  #field #theatre:not(.linse) #male .mal canvas{width:34px;height:34px}
- :root[data-look] #field #theatre:not(.linse) #male .mal>span{padding:0;font:500 11.5px/1.1 var(--ft);letter-spacing:0;color:var(--mut);background:none}
- :root[data-look] #field #theatre:not(.linse) #male .mal>b{display:block;position:absolute;top:3px;left:calc(50% + 11px);padding:0 3px;font:600 11px/1.3 var(--fm);color:var(--act);background:var(--ground)}
+ :root[data-look] #field #theatre:not(.linse) #male .mal>span{padding:0;font:500 calc(11.5px*var(--fs))/1.1 var(--ft);letter-spacing:0;color:var(--mut);background:none}
+ :root[data-look] #field #theatre:not(.linse) #male .mal>b{display:block;position:absolute;top:3px;left:calc(50% + 11px);padding:0 3px;font:600 calc(11px*var(--fs))/1.3 var(--fm);color:var(--act);background:var(--ground)}
  :root[data-look] #field #theatre:not(.linse) #male .mal>b:not(.kurz),:root[data-look] #field #theatre:not(.linse) #male .zurueck{display:none}
  /* One row for the time */
  :root[data-look] #field #theatre:not(.linse) #signalZ{inset:auto auto 0 0;height:var(--zr);width:176px;padding:0;gap:0;border:0;background:var(--ground);z-index:4}
- :root[data-look] #field #theatre:not(.linse) #signalZ :is(#backZ,#nextZ){flex:0 0 40px;min-width:40px;height:var(--zr);min-height:var(--zr);padding:0;font-size:22px}
- :root[data-look] #field #theatre:not(.linse) #signalZ #epoch{flex:1;min-width:0;height:var(--zr);min-height:var(--zr);padding:0;font:500 12px/1.3 var(--fm);letter-spacing:-.02em;white-space:normal;text-align:center}
+ :root[data-look] #field #theatre:not(.linse) #signalZ :is(#backZ,#nextZ){flex:0 0 40px;min-width:40px;height:var(--zr);min-height:var(--zr);padding:0;font-size:calc(22px*var(--fs))}
+ :root[data-look] #field #theatre:not(.linse) #signalZ #epoch{flex:1;min-width:0;height:var(--zr);min-height:var(--zr);padding:0;font:500 calc(12px*var(--fs))/1.3 var(--fm);letter-spacing:-.02em;white-space:normal;text-align:center}
  #field #theatre:not(.linse) #signalZ,#field #theatre:not(.linse) #signalZ button{touch-action:pan-y}
  :root[data-look] #field #theatre:not(.linse) .spans{position:absolute;z-index:3;left:0;right:0;bottom:0;height:var(--zr);padding:0 2px 0 176px;display:flex;gap:0;background:var(--ground);border:0;border-top:1px solid var(--line)}
- :root[data-look] #field #theatre:not(.linse) .spans button{flex:1;min-width:0;min-height:var(--zr);height:var(--zr);padding:0;font:500 13px/1 var(--fm)}
+ :root[data-look] #field #theatre:not(.linse) .spans button{flex:1;min-width:0;min-height:var(--zr);height:var(--zr);padding:0;font:500 calc(13px*var(--fs))/1 var(--fm)}
  :root[data-look] #field #theatre:not(.linse) #zeroZ{display:none!important}
  /* Card from below. Without js/phone.js it is an ordinary panel. */
  #karteZ:not([hidden]){display:block;position:absolute;z-index:7;left:0;right:0;bottom:0;max-height:62%;overflow:auto;padding:0 14px 16px;background:var(--bg);border-top:1px solid var(--line2);font:400 15px/1.45 var(--ft);color:var(--ink)}
@@ -104,6 +104,7 @@
 @media(max-height:500px) and (max-width:1199px) and (orientation:landscape){
  :root[data-look] #field #theatre:not(.linse){left:var(--hr,68px);--lr:0px;--kr:56px;--er:44px}
  #field #theatre:not(.linse) #land{bottom:var(--zr)}
+ #field #theatre:not(.linse):not(.expanded) #stage::before{height:calc(var(--ot) + var(--kr) + 14px)}
  #lageZ{right:auto;width:min(33vw,270px)}
  :root[data-look] #field #theatre:not(.linse) #cameraZ{flex-direction:column;height:auto;bottom:calc(var(--zr) + 6px)!important}
  #werkZ{left:auto;right:max(2px,env(safe-area-inset-right,0px));bottom:calc(var(--zr) + 178px)!important}#werkZ .bw-knopf{width:42px;padding:0;justify-content:center}#werkZ .bw-knopf span{display:none}
@@ -117,4 +118,4 @@
  :root[data-look] #field #theatre:not(.linse) #signalZ :is(#backZ,#nextZ){flex-basis:34px;min-width:34px}
  #karteZ:not([hidden]){left:auto;width:min(46vw,360px);top:54px;max-height:none;border-top:0;border-left:1px solid var(--line2)}
 }
-@media(max-height:500px) and (max-width:900px) and (orientation:landscape){:root[data-look] #field #theatre:not(.linse) #male .mal>span{font-size:11px}:root[data-look] #field #theatre:not(.linse) #male .mal canvas{width:26px;height:26px}}
+@media(max-height:500px) and (max-width:900px) and (orientation:landscape){:root[data-look] #field #theatre:not(.linse) #male .mal>span{font-size:calc(11px*var(--fs))}:root[data-look] #field #theatre:not(.linse) #male .mal canvas{width:26px;height:26px}}

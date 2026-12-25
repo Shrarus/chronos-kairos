@@ -34,6 +34,9 @@ final class Board {
     }
 
     final List<Zeile> heute = new ArrayList<>();
+    /** The next day that has open steps, and these steps. null: nothing in the days the extract covers */
+    LocalDate dannTag;
+    final List<Zeile> dann = new ArrayList<>();
     /** Hours per weekday, Monday first */
     final double[] plan = new double[7], frei = new double[7];
     int wochentag, fertig;
@@ -42,6 +45,13 @@ final class Board {
     int grund, text, leise, zeichen, warn;
 
     private Board() { }
+
+    /** Only the colors of the look */
+    static Board farbig(Context c) {
+        Board b = new Board();
+        b.farben(c, Notes.lies(c, Notes.TAFEL).optJSONObject("farben"));
+        return b;
+    }
 
     static Board von(Context c) {
         Board b = new Board();
@@ -84,10 +94,16 @@ final class Board {
                 case "offen": f = false; break;
                 default: tag = am.plusDays(1); f = false;
             }
-            // What was finished on another day is no longer interesting, what is meant for later not yet
-            if (tag.isAfter(heute) || f && tag.isBefore(heute)) continue;
-            Zeile z = new Zeile(x.optString("id"), x.optString("t"), x.optString("z"), x.optInt("m"), f ? 0 : (int) ChronoUnit.DAYS.between(tag, heute), f);
-            if (f) hinten.add(z);
+            if (f && !tag.equals(heute)) continue; // what was finished on another day is no longer interesting
+            boolean spaeter = tag.isAfter(heute);
+            Zeile z = new Zeile(x.optString("id"), x.optString("t"), x.optString("z"), x.optInt("m"), f || spaeter ? 0 : (int) ChronoUnit.DAYS.between(tag, heute), f);
+            if (spaeter) {
+                if (dannTag == null || tag.isBefore(dannTag)) {
+                    dannTag = tag;
+                    dann.clear();
+                }
+                if (tag.equals(dannTag)) dann.add(z);
+            } else if (f) hinten.add(z);
             else this.heute.add(z);
         }
         fertig = hinten.size();

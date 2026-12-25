@@ -281,7 +281,7 @@ jobs:
     name: Android in the emulator
     needs: [fassung, android]
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       FASSUNG: ${{ needs.fassung.outputs.fassung }}
     steps:
@@ -310,7 +310,7 @@ jobs:
           tools=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -name '3[67].*' ! -name '*-rc*' | sort -V | tail -1)
           "$tools/apksigner" sign --ks wegwerf.p12 --ks-pass env:WEGWERF --out probe.apk paket/*.apk
       - name: Operate the app
-        timeout-minutes: 45
+        timeout-minutes: 55
         run: |
           mkdir -p bilder
           ./android/check/emulator.sh probe.apk bilder 2>&1 | tee bilder/check.txt

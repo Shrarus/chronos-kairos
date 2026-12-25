@@ -9,8 +9,8 @@ const zone=el('theatre'),feld=el('field'),land=el('land'),flaeche=el('linse'),ma
 /* zx,zy,zz: pan and zoom by hand. sx,sy: shift that keeps the chosen point in the middle of what the sheet leaves free. e: result of a shake, neigt: until when a tilt has to be drawn. */
 const O={offen:null,m:null,b:null,k:null,wahl:null,hover:null,start:0,von:null,zx:0,zy:0,zz:1,sx:0,sy:0,fest:null,raf:0,letzt:0,takt:40,dreck:true,sauber:false,k0:'',e:null,n:0,neigt:0,bl:0,q:1,grob:1,hand:0,get bogen(){return bogen}};
 const bewegt=()=>document.documentElement.dataset.mv==='an',mobil=()=>innerWidth<=760;
-/* On an upright phone the panel is a sheet (js/phone.js). GUCK is what always shows of it: handle, name, question and three lines. */
-const hoch=()=>!!P.mod.handy?.hoch?.(),klein=()=>!!P.mod.handy?.klein?.(),GUCK=134;
+/* On an upright phone the panel is a sheet (js/phone.js). GUCK is what always shows of it: handle, name, question and three lines. On a narrow phone the question has a row of its own and the sentence four lines. */
+const hoch=()=>!!P.mod.handy?.hoch?.(),klein=()=>!!P.mod.handy?.klein?.();let GUCK=134;
 
 /* ==================== Data for all lenses ==================== */
 /* Raw data per step, independent of map layer and time range. Valid until the next change to the plan. */
@@ -33,7 +33,7 @@ function kontext(){
 
 /* ==================== Registration and structure points ==================== */
 function dazu(l){L.set(l.id,l);malen();
- if(l.schuettle)P.mod.motion?.dazu({ort:'linse:'+l.id,name:l.stoss.name,text:l.stoss.text,schuettel:(kraft,{quelle})=>schuettle(kraft,quelle),neige:()=>{O.neigt=performance.now()+260;lauf()},gilt:()=>!!O.m&&!O.m.fehler&&l.stoss.gilt?.(O.m,O.k)!==false})}
+ if(l.schuettle)P.mod.motion?.dazu({ort:'linse:'+l.id,name:l.stoss.name,text:l.stoss.text,schuettel:(kraft,{quelle})=>schuettle(kraft,quelle),neige:()=>{O.neigt=performance.now()+260;lauf()},hinweis:tipp,gilt:()=>!!O.m&&!O.m.fehler&&l.stoss.gilt?.(O.m,O.k)!==false})}
 const da=()=>REIHE.map(id=>L.get(id)).filter(Boolean);
 const farbe=l=>typeof l.farbe==='function'?l.farbe(Look.f):Look.f[l.farbe||'a'];
 function malen(){
@@ -64,7 +64,7 @@ const malLauf=()=>{if(!mraf)mraf=Look.spaeter(malSchleife,0)};
 function auf(id,knopf){
  const l=L.get(id);if(!l||feld.hidden)return;const war=O.offen;if(war?.ende)try{war.ende(O.m)}catch(_){}
  const r=(knopf||male).getBoundingClientRect();
- O.offen=l;O.wahl=O.hover=O.e=O.fest=null;O.n=0;O.zx=O.zy=O.sx=O.sy=0;O.zz=1;O.k0='';O.takt=l.takt||40;
+ O.offen=l;O.wahl=O.hover=O.e=O.fest=O.tipp=null;O.n=0;O.zx=O.zy=O.sx=O.sy=0;O.zz=1;O.k0='';O.takt=l.takt||40;
  zone.classList.add('linse');zone.dataset.linse=id;zone.classList.remove('oculus');document.body.classList.add('linsenblick');
  flaeche.hidden=tafel.hidden=false;for(const b of male.querySelectorAll('.mal')){b.style.left=b.style.top='';b.setAttribute('aria-pressed',String(b.dataset.linse===id))}
  if(!war){O.flug=true}else O.flug=false;
@@ -81,7 +81,7 @@ function zu(still=false){
  Karte.fertig=false;Karte.weiter();if(!still)male.querySelector(`[data-linse="${l.id}"]`)?.focus({preventScroll:true})}
 /* Area: B.x,B.y,B.w,B.h is the free space next to the panel, B.W,B.H the whole drawing area */
 function masse(){const W=flaeche.clientWidth,H=flaeche.clientHeight,D=Math.min(2,devicePixelRatio||1);if(!W||!H)return null;
- const rand=!hoch()&&!tafel.hidden?tafel.offsetWidth:0,unten=hoch()?GUCK:klein()?0:innerWidth<=1300||zone.clientWidth<=1120?102:56,w=W-rand,h0=H-unten;
+ GUCK=innerWidth<390?168:134;const rand=!hoch()&&!tafel.hidden?tafel.offsetWidth:0,unten=hoch()?GUCK:klein()?0:innerWidth<=1300||zone.clientWidth<=1120?102:56,w=W-rand,h0=H-unten;
  return{W,H,D,x:0,y:0,w,h:h0,cx:w/2,cy:h0/2,r:Math.min(w,h0)/2-(mobil()?10:18),mobil:mobil(),breit:w>=760}}
 function rechne(){
  const l=O.offen;if(!l)return;const K=O.k=kontext(),B=masse();if(!B)return;O.e=null;O.n=0;
@@ -102,18 +102,21 @@ const antwort=e=>{const b=(k,i)=>k.ed?h`<button type="button" class="b klein${i?
 const reihe=(z,an)=>h`<li class="lt-z${an?' an':''}"${z.farbe?h` style="--k:${z.farbe}"`:''}><button type="button" class="lt-w" data-act="linse.wahl" data-w="${z.id}" data-k="lw${z.id}" aria-pressed="${an}"><span class="lt-t">${z.titel}</span>${z.wert!=null&&z.wert!==''?h`<span class="lt-v">${z.wert}</span>`:''}${z.info?h`<small>${z.info}</small>`:''}</button>${an&&(z.mehr||P.it(z.id))?h`<div class="lt-m">${z.mehr||''}${P.it(z.id)?h`<button type="button" class="b klein" data-ed="${z.id}">Open entry</button>`:''}</div>`:''}</li>`;
 function schreibe(){
  const l=O.offen;if(!l||!O.m)return;const E=O.e?.fertig?O.e:null,t0=l.tafel(O.m,O.wahl,O.k)||{},t1=E&&(typeof E.tafel==='function'?E.tafel(O.wahl):E.tafel),t=E?{...t0,...t1,satz:'',knoepfe:null,vor:t1?.vor||'',nach:'',leer:'',rechnung:E.rechnung||t0.rechnung}:t0,oben=tafel.scrollTop,fok=document.activeElement?.closest?.('#linsenTafel [data-k]')?.dataset.k;
- set(tafel,h`${E?kopf(l,E.titel,'Close the answer'):kopf(l)}${E?antwort(E):''}${t.satz?h`<p class="lt-satz" aria-live="polite">${t.satz}</p>`:''}${t.werte?.length?h`<dl class="lt-werte">${t.werte.map(([n,w,tp])=>h`<div${tp?h` data-tip="${tp}"`:''}><dt>${n}</dt><dd>${w}</dd></div>`)}</dl>`:''}${t.vor||''}${!E&&(t.knoepfe?.length||stoss(l))?h`<div class="row lt-kn">${(t.knoepfe||[]).map((k,i)=>h`<button type="button" class="b klein" data-act="linse.knopf" data-w="${i}" data-k="lk${i}"${k.an!=null?h` aria-pressed="${!!k.an}"`:''}>${k.text}</button>`)}${stoss(l)}</div>`:''}${P.slots('linse',l,t)}${(t.gruppen||[]).map((q,i)=>h`<section class="lt-g"${q.farbe?h` style="--k:${q.farbe}"`:''}><h3>${q.id?h`<button type="button" data-act="linse.wahl" data-w="${q.id}" data-k="lg${q.id}" aria-pressed="${O.wahl===q.id}">${q.titel}</button>`:q.titel}</h3>${q.text?h`<p>${q.text}</p>`:''}<ul>${q.zeilen.slice(0,O['mehr'+i]||q.max||8).map(z=>reihe(z,O.wahl===z.id))}</ul>${q.zeilen.length>(O['mehr'+i]||q.max||8)?h`<button type="button" class="lnk" data-act="linse.mehr" data-w="${i}">Show ${q.zeilen.length-(O['mehr'+i]||q.max||8)} more</button>`:''}</section>`)}${t.leer?h`<p class="lt-leer">${t.leer}</p>`:''}${t.nach||''}${t.rechnung?h`<details class="lt-r" data-auf="linse-${l.id}"${P.auf('linse-'+l.id)}><summary>How this is calculated</summary>${t.rechnung}</details>`:''}`);
+ set(tafel,h`${E?kopf(l,E.titel,'Close the answer'):kopf(l)}${E?antwort(E):''}${t.satz?h`<p class="lt-satz" aria-live="polite">${t.satz}</p>`:''}${O.tipp&&!E?h`<p class="lt-tipp"><span>${O.tipp}</span><button type="button" data-act="linse.tipp" aria-label="Close the hint">×</button></p>`:''}${t.werte?.length?h`<dl class="lt-werte">${t.werte.map(([n,w,tp])=>h`<div${tp?h` data-tip="${tp}"`:''}><dt>${n}</dt><dd>${w}</dd></div>`)}</dl>`:''}${t.vor||''}${!E&&(t.knoepfe?.length||stoss(l))?h`<div class="row lt-kn${t.knoepfe?.length?'':' allein'}">${(t.knoepfe||[]).map((k,i)=>h`<button type="button" class="b klein" data-act="linse.knopf" data-w="${i}" data-k="lk${i}"${k.an!=null?h` aria-pressed="${!!k.an}"`:''}>${k.text}</button>`)}${stoss(l)}</div>`:''}${P.slots('linse',l,t)}${(t.gruppen||[]).map((q,i)=>h`<section class="lt-g"${q.farbe?h` style="--k:${q.farbe}"`:''}><h3>${q.id?h`<button type="button" data-act="linse.wahl" data-w="${q.id}" data-k="lg${q.id}" aria-pressed="${O.wahl===q.id}">${q.titel}</button>`:q.titel}</h3>${q.text?h`<p>${q.text}</p>`:''}<ul>${q.zeilen.slice(0,O['mehr'+i]||q.max||8).map(z=>reihe(z,O.wahl===z.id))}</ul>${q.zeilen.length>(O['mehr'+i]||q.max||8)?h`<button type="button" class="lnk" data-act="linse.mehr" data-w="${i}">Show ${q.zeilen.length-(O['mehr'+i]||q.max||8)} more</button>`:''}</section>`)}${t.leer?h`<p class="lt-leer">${t.leer}</p>`:''}${t.nach||''}${t.rechnung?h`<details class="lt-r" data-auf="linse-${l.id}"${P.auf('linse-'+l.id)}><summary>How this is calculated</summary>${t.rechnung}</details>`:''}`);
  O.t=t;O.folge=(t.gruppen||[]).flatMap(q=>[...(q.id?[q.id]:[]),...q.zeilen.map(z=>z.id)]);tafel.scrollTop=oben;if(fok)tafel.querySelector(`[data-k="${CSS.escape(fok)}"]`)?.focus({preventScroll:true})}
 /* ---- The sheet of the upright phone ---- Steps: a glance (or the chosen entry, or the answer to a shake), half, everything up to the row of areas */
 let bogen=null;
 const eintrag=()=>O.wahl&&(tafel.querySelector('.lt-z.an')||tafel.querySelector('.lt-g h3 [aria-pressed=true]')?.closest('h3')||tafel.querySelector('.gf-wahl'));
 /* Distance from the top of the content. The handle puts itself in front only after a redraw, so it does not count. */
 const tief=e=>{let y=0;for(;e&&e!==tafel;e=e.offsetParent)y+=e.offsetTop;return y-(tafel.querySelector('.hn-griff')?22:0)};
-function stufen(){const frei=flaeche.clientHeight,k=22+(tafel.querySelector('.lt-kopf')?.offsetHeight||40),e=eintrag(),a=!e&&tafel.querySelector('.lt-antwort');let u=GUCK;
- if(e)u=k+e.offsetHeight+8;else if(a){const z=a.querySelector('.lt-kn');u=22+tief(z)+z.offsetHeight+10}u=M.clamp(u,GUCK,Math.max(GUCK,frei*.52));return[u,Math.max(u+40,frei*.58),frei]}
+function stufen(){const frei=flaeche.clientHeight,k=22+(tafel.querySelector('.lt-kopf')?.offsetHeight||40),e=eintrag(),a=!e&&tafel.querySelector('.lt-antwort'),tp=!e&&!a&&tafel.querySelector('.lt-tipp');let u=GUCK;
+ if(tp)u=22+tief(tp)+tp.offsetHeight+9;else if(e)u=k+e.offsetHeight+8;else if(a){const z=a.querySelector('.lt-kn');u=22+tief(z)+z.offsetHeight+10}u=M.clamp(u,GUCK,Math.max(GUCK,frei*.52));return[u,Math.max(u+40,frei*.58),frei]}
 function blatt(){if(!O.offen||bogen||!klein()||!P.mod.handy?.blatt)return;
  bogen=P.mod.handy.blatt(tafel,{eigen:true,rollt:1,kopf:'.lt-kopf',stufe:0,stufen,onQuer:r=>{const l=da(),i=l.indexOf(O.offen);if(i>=0)auf(l[(i+r+l.length)%l.length].id)},
   onStufe:()=>hin(),onZug:px=>{const d=px-(O.bl||px);O.bl=px;if(O.fest)O.fest[1]-=d/2;zone.style.setProperty('--blatt-h',Math.round(px)+'px');O.dreck=true;lauf()}});hin()}
+/* The one-time hint that shaking does something here (js/motion.js) stands in the sheet, so that it covers neither the lenses nor the time */
+function tipp(satz){if(!O.offen||O.e)return;O.tipp=satz;schreibe();guck()}
+P.act('linse.tipp',()=>{O.tipp=null;schreibe();guck()});
 /* Measures the sheet again and shows the chosen entry right below the head */
 function guck(){if(!bogen)return;bogen.neu(true);hin()}
 function hin(){if(!bogen||!hoch())return;const e=eintrag();if(e)tafel.scrollTop=tief(e)-(tafel.querySelector('.lt-kopf')?.offsetHeight||40);else if(!bogen.stufe())tafel.scrollTop=0}
@@ -132,7 +135,7 @@ const spuere=(a,k)=>P.mod.motion?.spuere?.(a,k);
 function schuettle(kraft=.6,quelle='knopf',o={}){
  const l=O.offen;if(!l?.schuettle||!O.m||O.m.fehler)return false;let e;
  try{e=l.schuettle(O.m,O.k,M.clamp(kraft),{n:O.n,...o})}catch(f){console.error('Shake '+l.id+':',f);return false}if(!e)return false;
- if(!o.still){O.n++;O.grob=Math.min(1,O.grob*1.12)}if(O.wahl){O.wahl=null;l.gewaehlt?.(O.m,null,O.b,O.k)}O.fest=null;
+ if(!o.still){O.n++;O.grob=Math.min(1,O.grob*1.12);O.tipp=null}if(O.wahl){O.wahl=null;l.gewaehlt?.(O.m,null,O.b,O.k)}O.fest=null;
  O.e=Object.assign(e,{kraft,start:performance.now(),dauer:bewegt()&&!o.still?e.dauer||1.4:0,takt:0,p:0,s:0,fertig:false});
  if(!o.still)spuere('beben',kraft);if(!O.e.dauer)fertig();O.dreck=true;lauf();return true}
 function fertig(){const e=O.e;if(!e||e.fertig)return;e.fertig=true;e.p=1;e.s=e.dauer||9;const i=e.takte?.length;if(e.dauer&&i&&e.takt<i){const[,a,k]=e.takte[i-1];spuere(a,k)}
@@ -150,7 +153,7 @@ const ortVon=id=>{const p=O.m.punkte.find(p=>p.id===id);if(p)return p;const w=O.
 function schiebe(ms){
  const B=O.b;let x=0,y=0;if(B&&hoch()){const z=O.wahl||O.e?.fertig&&(O.e.ort||O.e.id),p=z&&ortVon(z);if(O.fest)[x,y]=O.fest;else if(p){const e=O.offen.eigenerZoom;const px=e?p.x:(p.x-B.cx)*O.zz+B.cx+O.zx,g=B.w*Math.max(.16,O.zz-1);
    /* Sideways the whole width is visible anyway: only a point near the edge moves in a little. Zoomed in, it goes to the middle. */
-   x=M.clamp((O.zz>1.05?B.w/2:M.clamp(px,B.w*.3,B.w*.7))-px,-g,g);y=(B.H-(O.bl||GUCK))/2-(e?p.y:(p.y-B.cy)*O.zz+B.cy+O.zy);if(!O.wahl&&O.e.hoch!=null)y=Math.max(y,O.e.hoch)}
+   x=M.clamp((O.zz>1.05?B.w/2:M.clamp(px,B.w*.3,B.w*.7))-px,-g,g);y=(B.H-(O.bl||GUCK))/2-(e?p.y:(p.y-B.cy)*O.zz+B.cy+O.zy);if(!O.wahl&&O.e.hoch!=null)y=Math.max(y,O.e.hoch);if(!O.wahl&&O.e.fuss)y=Math.min(y,B.H-(O.bl||GUCK)-O.e.fuss)}
   /* What an answer shows must stay above its own sheet, which can be higher than the glance */
   else if(O.e?.fertig&&O.e.fuss)y=Math.min(0,B.H-(O.bl||GUCK)-O.e.fuss)}
  const dx=x-O.sx,dy=y-O.sy;if(!bewegt()||Math.hypot(dx,dy)<.6){O.sx=x;O.sy=y;return Math.hypot(dx,dy)>=.6&&!bewegt()}const k=1-Math.exp(-Math.min(80,Math.max(8,ms-O.letzt))/95);O.sx+=dx*k;O.sy+=dy*k;return true}
@@ -160,7 +163,7 @@ function schritt(ms){O.raf=0;const l=O.offen;if(!l||feld.hidden||document.hidden
  const stoss=e&&!e.fertig,flink=bewegt()&&(stoss||O.gleitet||performance.now()<O.neigt),pause=flink?M.clamp((O.dauer||0)*1.2-8,0,70):O.takt,hand=klein()&&(flink||ms<O.hand);
  if((hand?O.grob:1)!==O.q&&O.b){O.q=hand?O.grob:1;punkte(O.b);O.dreck=true;O.zug=0;O.zn=0}
  if(stoss){e.s=(performance.now()-e.start)/1000;e.p=M.clamp(e.s/e.dauer);while(e.takte&&e.takt<e.takte.length-1&&e.s>=e.takte[e.takt][0]){const[,a,k]=e.takte[e.takt++];spuere(a,k)}if(e.p>=1){fertig();O.dreck=true}}
- if(O.dreck&&!flink||(laeuft||O.dreck)&&ms-O.letzt>=pause){O.gleitet=O.m?schiebe(ms):false;if(hand)feinheit(ms-O.letzt);O.letzt=ms;O.dreck=false;const a=performance.now();bild(ms,auf);const d=performance.now()-a;O.takt=M.clamp(d*2.2,l.takt||40,140);O.dauer=d}
+ if(O.dreck&&!flink||(laeuft||O.dreck)&&ms-O.letzt>=pause){O.gleitet=O.m?schiebe(ms):false;if(hand)feinheit(ms-O.letzt);O.letzt=ms;O.dreck=false;const a=performance.now();bild(ms,auf);/* Without motion a lens places its points only while drawing: look once more whether the chosen one sits in the middle */if(!bewegt()&&O.m&&schiebe(ms))bild(ms,auf);const d=performance.now()-a;O.takt=M.clamp(d*2.2,l.takt||40,140);O.dauer=d}
  /* Smooth while opening and while something answers the hand, then on the shared clock */
  if(auf<1||O.dreck||flink||O.q<1||O.gleitet&&bewegt())O.raf=requestAnimationFrame(schritt);else if(laeuft)O.spaet=Look.spaeter(ms=>{O.spaet=null;if(!O.raf)schritt(ms)},O.takt)}
 /* Slow phone: if the pictures follow the hand too late, they get coarser as long as something moves, and sharp again as soon as it rests */
@@ -223,4 +226,4 @@ document.addEventListener('visibilitychange',()=>{lauf();malLauf()});
 new MutationObserver(()=>{O.dreck=true;lauf();malLauf()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-mv']});
 P.hook('draw','',()=>{malLauf();if(feld.hidden&&O.offen)zu(true)});
 Muster.css();
-return{dazu,auf,zu,neu,finger,loslassen,waehle,schuettle,beruhige,spuere,get offen(){return O.offen},O,koerper,zeichen,kontext,roh,farbe,REIHE,AREAS}})();
+return{dazu,auf,zu,neu,finger,loslassen,waehle,schuettle,beruhige,spuere,tipp,get offen(){return O.offen},O,koerper,zeichen,kontext,roh,farbe,REIHE,AREAS}})();
