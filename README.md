@@ -1,6 +1,6 @@
 # ChronOS Kairos
 
-A planner for goals that take years. Goals, stages and steps with hours, dates and dependencies become a map: time runs from left to right, each of the six areas of life is a ridge, and a mountain is as high as the work that lies there. You see where work piles up, where hours run out and what has to be done first, and you open the step behind it with one tap. It is a web page without a server of its own. It runs on phone and laptop, works offline, and keeps the plan on your devices and, if you want, in your own private GitHub repository.
+A planner for goals that take years. Goals, stages and steps with hours, dates and dependencies become a map: time runs from left to right, each area of life is a ridge, and a mountain is as high as the work that lies there. You see where work piles up, where hours run out and what has to be done first, and you open the step behind it with one tap. It is a web page without a server of its own. It runs on phone and laptop, works offline, and keeps the plan on your devices and, if you want, in your own private GitHub repository.
 
 ![The map: six rows of dotted mountains over one year, with an eye above them that shows open steps per area, and five signs that open the lenses](docs/pictures/map.webp)
 
@@ -37,6 +37,8 @@ The other four, top left to bottom right: Fault zones, Lattice, Resources, Chron
 **Mission Board.** All goals as a hologram. From the front it is a structured board, turned a little it opens into the depth of time with every sub-goal behind it. Drag a mission closer to the middle, and its priority changes in the whole app. Drop one on another, and they are linked. Alchemical signs show what goes wrong: too few hours, collisions, a date that will not hold. In a trial you try everything out first and see the consequences, calculated in the app without an AI: [how it works](docs/mission-board.md).
 
 ![The Mission Board: on the left from the front, with glowing seals around a core and signs beside them, on the right turned, with stages, steps and months in the depth](docs/pictures/board.webp)
+
+**Your own areas.** The plan starts with six areas of life. Rename them, reorder them, add your own, up to twelve, and choose one set of symbols for all of them. They get a color, a dot pattern, a ridge on the map and a field beside the eye like the others.
 
 Behind the map are ordinary views for day, week, plan, forecast, metrics and review. They contain more than 130 features, each of which can be switched off.
 
@@ -135,7 +137,7 @@ Current Chrome, Edge, Firefox and Safari, on phones Safari from iOS 16.4 and Chr
 
 ## Known limits
 
-- The six areas of life are fixed.
+- A plan has at most twelve areas of life.
 - The choice of years follows the plan: from the first date to at least four years from today. Dates more than ten years back or fifteen ahead stay in the plan but do not stretch any view.
 - One plan per browser. There are no shared plans for several people.
 - Reminders come only while the app is open. For reliable ones, export the calendar file.

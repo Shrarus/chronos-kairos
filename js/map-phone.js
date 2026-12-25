@@ -1,6 +1,6 @@
 'use strict';
 /* Battlefield on the phone. map.js draws the terrain, this file everything a finger needs: marks, scale, gestures, the sentence at the top, the card from below.
-   Upright, time runs into the depth: today lies in front, the end of the time range at the horizon. Side by side stand the six areas. A red band is a period in which the steps
+   Upright, time runs into the depth: today lies in front, the end of the time range at the horizon. Side by side stand the areas. A red band is a period in which the steps
    need more hours than are free. Height is hours, the number in a mark is steps. */
 {
 const{$,h,set,act,hook,clamp,it}=P,I=Karte.innen,k=Karte.k,B=k.B,R=document.documentElement,zone=$('#theatre'),stage=$('#stage'),land=$('#land'),topo=$('#topo'),TAU=Math.PI*2,jetzt=()=>performance.now();
@@ -65,15 +65,17 @@ const kurzName=i=>I.NAMEN(i).replace(/^My (.)/,(_,b)=>b.toUpperCase());
 let ruhe=[];
 const last=p=>p.budget>0?p.load/p.budget:p.load>0?2:0;
 function skala(g,F,W,H){
- const N=I.N,pr=I.project,ab=I.abschnitte,vorn=H-Hd.unten-2,rueck=I.modus==='elite',v=g.createLinearGradient(0,0,66,0);v.addColorStop(0,F.dunkel);v.addColorStop(.62,F.dunkel+'cc');v.addColorStop(1,F.dunkel+'00');g.fillStyle=v;const yo=Math.max(Hd.oben,pr(N+k.gang*0+.5,3,0)[1]-10);g.fillRect(0,yo,66,vorn-yo+30);
+ const N=I.N,pr=I.project,Z=I.zeilen,mi=Z/2,ab=I.abschnitte,vorn=H-Hd.unten-2,rueck=I.modus==='elite',v=g.createLinearGradient(0,0,66,0);v.addColorStop(0,F.dunkel);v.addColorStop(.62,F.dunkel+'cc');v.addColorStop(1,F.dunkel+'00');g.fillStyle=v;const yo=Math.max(Hd.oben,pr(N+k.gang*0+.5,I.zeilen/2,0)[1]-10);g.fillRect(0,yo,66,vorn-yo+30);
  /* Areas */
- g.textAlign='center';const Y=[...Array(6)].map((_,i)=>pr(k.gang-.35,i+.5,0)).map(q=>[q[0],Math.min(q[1]+6,vorn-15)]);
+ g.textAlign='center';const Y=[...Array(Z)].map((_,i)=>pr(k.gang-.35,i+.5,0)).map(q=>[q[0],Math.min(q[1]+6,vorn-15)]);
  /* The names stand on a dark strip, otherwise they drown in the dots of the first period */
  {const y0=Math.min(...Y.map(q=>q[1]))-34;Hd.boden=y0+12;const s=g.createLinearGradient(0,y0,0,y0+17);s.addColorStop(0,F.dunkel+'00');s.addColorStop(1,F.dunkel+'e8');g.fillStyle=s;g.fillRect(0,y0,W,H-y0)}
- for(let i=0;i<6;i++){const[x,y]=Y[i];if(x<12||x>W-12)continue;const an=I.reihe===i,name=I.NAMEN(i),t=kurzName(i);texte.push([x,y,58,34]);
-  ruhe.push({art:'bereich',i,x,y:y+4,w:56,h:44});g.globalAlpha=I.reihe<0||an?1:.45;Staub.zeichne(g,name,x,y-9,7,I.farben[i],F.hell,1.1);schrift(g,11.5,an?600:500);g.fillStyle=an?F.hell:I.farben[i];g.fillText(t,clamp(x,g.measureText(t).width/2+3,W-g.measureText(t).width/2-3),y+8);g.globalAlpha=1}
+ /* More than six stand closer than their names are wide: then each has its number, and the chosen one its name on top of its neighbors */
+ const weit=Z>1?Math.abs(Y[1][0]-Y[0][0]):W;schrift(g,11.5,600);const eng=Z>6&&Y.some((_,i)=>g.measureText(kurzName(i)).width>weit-4),br=eng?Math.min(56,weit):56,rand=eng?6:12;
+ for(const i of[...Y.keys()].sort((a,b)=>(a===I.reihe)-(b===I.reihe))){const[x,y]=Y[i];if(x<rand||x>W-rand)continue;const an=I.reihe===i,t=eng&&!an?String(i+1).padStart(2,'0'):kurzName(i);texte.push([x,y,br+2,34]);
+  ruhe.push({art:'bereich',i,x,y:y+4,w:br,h:44});g.globalAlpha=I.reihe<0||an?1:.45;P.bmale(g,I.bereiche[i],x,y-9,7,I.farben[i],F.hell,1.1);schrift(g,11.5,an?600:500);const w=g.measureText(t).width,tx=clamp(x,w/2+3,W-w/2-3);if(eng&&an)zettel(g,tx,y+8,w+8,15,1);g.fillStyle=an?F.hell:I.farben[i];g.fillText(t,tx,y+8);g.globalAlpha=1}
  let zuletzt=1e4;g.textAlign='left';
- ab.forEach((p,j)=>{const y=(pr(j+.5,3,0)[1]);if(y>vorn+2||y<Hd.oben+4)return;const heiss=p.over&&!rueck,y2=pr(j+1.5,3,0)[1],raum=zuletzt-y;
+ ab.forEach((p,j)=>{const y=(pr(j+.5,mi,0)[1]);if(y>vorn+2||y<Hd.oben+4)return;const heiss=p.over&&!rueck,y2=pr(j+1.5,mi,0)[1],raum=zuletzt-y;
   if(raum<15&&!heiss||raum<13)return;zuletzt=y;const an=I.spalte===j;schrift(g,an||heiss?12:11.5,an||heiss?600:500);g.fillStyle=heiss?F.rot:an?F.hell:F.matt;g.globalAlpha=1;const t=I.kopf(p.a);g.fillText(t,8,y);const w=g.measureText(t).width;texte.push([8+w/2,y,w+6,15]);ruhe.push({art:'zeit',j,x:28,y,w:64,h:Math.max(24,y-y2)});
   /* Hours needed against hours free. The mark in the middle of the bar is “full”. */
   if(y-y2>25&&!rueck){const q=clamp(last(p),0,1.5),b=44;g.globalAlpha=.32;g.fillStyle=F.matt;g.fillRect(8,y+10,b,2);g.globalAlpha=1;g.fillStyle=heiss?F.rot:F.frei;g.fillRect(8,y+9.5,Math.max(1.5,b*q/1.5),3);g.fillStyle=F.hell;g.fillRect(8+b/1.5-.5,y+7,1,8)}
@@ -81,9 +83,10 @@ function skala(g,F,W,H){
 /* Sideways time runs to the right as on the computer: dates along the front edge, areas at the left */
 function skalaQuer(g,F,W,H){
  const N=I.N,pr=I.project,vorn=H-12,rueck=I.modus==='elite';let xz=-99;g.textAlign='center';
- I.abschnitte.forEach((p,j)=>{const q=pr(j+.5,6.35,0),x=q[0],y=Math.min(q[1]+6,vorn),heiss=p.over&&!rueck,t=I.kopf(p.a);if(x<20||x>W-20)return;schrift(g,11.5,heiss?600:500);const w=g.measureText(t).width+8;if(x-xz<w+4&&!heiss)return;xz=x;zettel(g,x,y,w,16);g.fillStyle=heiss?F.rot:I.spalte===j?F.hell:F.matt;g.fillText(t,x,y+.5);texte.push([x,y,w,16]);ruhe.push({art:'zeit',j,x,y,w:Math.max(w,40),h:28});
+ I.abschnitte.forEach((p,j)=>{const q=pr(j+.5,I.rv(6.35),0),x=q[0],y=Math.min(q[1]+6,vorn),heiss=p.over&&!rueck,t=I.kopf(p.a);if(x<20||x>W-20)return;schrift(g,11.5,heiss?600:500);const w=g.measureText(t).width+8;if(x-xz<w+4&&!heiss)return;xz=x;zettel(g,x,y,w,16);g.fillStyle=heiss?F.rot:I.spalte===j?F.hell:F.matt;g.fillText(t,x,y+.5);texte.push([x,y,w,16]);ruhe.push({art:'zeit',j,x,y,w:Math.max(w,40),h:28});
   if(heiss||I.modus==='supply'){const f=p.budget-p.load,s=(heiss?'+':'')+fH(Math.abs(f))+(heiss?'':' free');if(p.b<P.today())return;const w2=g.measureText(s).width+8,yy=y-18;if(frei(x,yy,w2,15)){zettel(g,x,yy,w2,16);g.fillStyle=heiss?F.rot:F.frei;g.fillText(s,x,yy+.5);texte.push([x,yy,w2,16])}}});
- g.textAlign='left';for(let i=0;i<6;i++){const q=pr(-.55,i+.5,0),name=kurzName(i),an=I.reihe===i;schrift(g,11.5,an?600:500);const w=g.measureText(name).width+22,x=Math.max(6,q[0]-w),y=Math.min(q[1],vorn-18);if(y<Hd.oben||q[1]>vorn+30)continue;ruhe.push({art:'bereich',i,x:x+w/2,y,w:w+10,h:26});g.globalAlpha=I.reihe<0||an?1:.45;zettel(g,x+w/2,y,w+4,17,.6);Staub.zeichne(g,name,x+7,y,5.5,I.farben[i],F.hell,1);g.fillStyle=an?F.hell:I.farben[i];g.fillText(name,x+17,y+.5);texte.push([x+w/2,y,w,16]);g.globalAlpha=1}}
+ /* From eight on the rows are lower than a line of writing: number and sign, in two columns */
+ g.textAlign='left';const eng=I.zeilen>7;for(let i=0;i<I.zeilen;i++){const q=pr(-.55,i+.5,0),an=I.reihe===i,name=eng&&!an?String(i+1).padStart(2,'0'):kurzName(i);schrift(g,11.5,an?600:500);const w=g.measureText(name).width+22,x=Math.max(6,q[0]-w-(eng&&i%2&&!an?w+4:0)),y=Math.min(q[1],vorn-18);if(y<Hd.oben||q[1]>vorn+30)continue;ruhe.push({art:'bereich',i,x:x+w/2,y,w:w+10,h:26});g.globalAlpha=I.reihe<0||an?1:.45;zettel(g,x+w/2,y,w+4,17,.6);P.bmale(g,I.bereiche[i],x+7,y,5.5,I.farben[i],F.hell,1);g.fillStyle=an?F.hell:I.farben[i];g.fillText(name,x+17,y+.5);texte.push([x+w/2,y,w,16]);g.globalAlpha=1}}
 
 /* ==================== Camera ==================== */
 let raf=0,ziel=null;const NAH=4.2,FERN=.8;

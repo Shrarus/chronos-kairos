@@ -9,7 +9,7 @@ const PAL={
  nacht:{a:'#56ff9a',hell:'#d8ffdf',dunkel:'#000502',kante:'#267853',rot:'#ff2751',gold:'#ffd45c',frei:'#59dfff',regen:'#56fba6',puls:'#d5ffea',dunst:'#03261599',augeA:'#61ff9a',augeB:'#b4ffd4',augeRot:'#ff375c',augeGlut:['#0c3922','#04100d','#02060500'],augeKern:'#ffcee0',kreuz:'#e3ffe9'},
  arkan:{a:'#b57aff',hell:'#f3eaff',dunkel:'#000000',kante:'#4a22a0',rot:'#ff2e88',gold:'#ffbdf0',frei:'#7388ff',regen:'#8a3dff',puls:'#ffffff',dunst:'#12043199',augeA:'#a862ff',augeB:'#e2cdff',augeRot:'#ff2e88',augeGlut:['#1d0647','#080214','#00000000'],augeKern:'#ffe0f4',kreuz:'#f3eaff'}};
 const LOOKS=['arkan','nacht','stadt'],NAME={arkan:'Arcane rain',nacht:'Code rain',stadt:'Neon city'},THEMA={arkan:'#000000',nacht:'#000000',stadt:'#05070e'};
-const farben=()=>{const c=getComputedStyle(document.documentElement);Look.id=L.look;Look.f={...PAL[L.look],bereich:['beruf','studium','sicht','geld','projekt','leben'].map(b=>c.getPropertyValue('--'+b).trim()||PAL[L.look].a),tinte:c.getPropertyValue('--ink').trim(),matt:c.getPropertyValue('--mut').trim(),linie:c.getPropertyValue('--line2').trim()}};
+const farben=()=>{const c=getComputedStyle(document.documentElement);Look.id=L.look;Look.f={...PAL[L.look],bereich:(typeof P==='undefined'?['beruf','studium','sicht','geld','projekt','leben']:P.BEREICHE).map(b=>c.getPropertyValue('--'+b).trim()||PAL[L.look].a),tinte:c.getPropertyValue('--ink').trim(),matt:c.getPropertyValue('--mut').trim(),linie:c.getPropertyValue('--line2').trim()}};
 const R=document.documentElement,RM=matchMedia('(prefers-reduced-motion: reduce)'),K='kairos2-look';
 let L={look:'arkan',mv:!RM.matches};try{Object.assign(L,JSON.parse(localStorage.getItem(K)||'{}'))}catch(_){}
 if(!LOOKS.includes(L.look))L.look='arkan';
@@ -22,6 +22,8 @@ const ENG=matchMedia('(max-width:760px),(max-height:500px) and (max-width:1199px
 Look.spar=false;Look.handy=()=>HANDY.matches;Look.tempo=()=>{if(Look.spar)return 4;if(!HANDY.matches)return 1;const r=performance.now()-wach;return r>6e4||document.querySelector('dialog[open]:not(#anfang)')?4:r>2e4?2:1};
 Look.spaeter=(f,ms)=>{const g=HANDY.matches?80:40,j=performance.now(),x={r:0};x.t=setTimeout(()=>{x.r=requestAnimationFrame(f)},Math.max(0,Math.round((j+Math.max(ms,ms&&g)*Look.tempo())/g)*g-j));return x};
 Look.halt=x=>{if(x){clearTimeout(x.t);cancelAnimationFrame(x.r)}};
+/* The areas or their colors are different ones: read them again and tell everybody who draws */
+Look.frisch=()=>{farben();Look.melde()};
 const on=()=>L.mv&&!document.hidden&&!Look.spar,$=s=>document.querySelector(s);
 const rng=s=>()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
 /* City */

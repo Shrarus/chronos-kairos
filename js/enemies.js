@@ -22,14 +22,17 @@ function lageVon(c){const k=P.rev+P.today();if(k!==zuRev){zuRev=k;zu=new WeakMap
 const hoehe=d=>Look.id==='arkan'?.72*Math.exp(-2.51*d*d)+.28*Math.exp(-3.1*d):Math.exp(-2.51*d*d);
 /* Direction in the terrain that points to the viewer, so that the pieces always stand in front of their peak */
 function vorn(){const k=Karte.k,b=k.B;return Math.atan2(C(k.yaw)*b.vz,1.35*S(k.yaw))}
-function platz(m,w,r){const u=m.u+r*C(w),v=m.v+r*S(w),d=r;return Karte.pr(2*u/I.N-1,v/3-1,m.a*hoehe(d))}
+function platz(m,w,r){const u=m.u+r*C(w),v=m.v+r*S(w),d=r;return I.project(u,v,m.a*hoehe(d))}
 /* Places in formation: [angle from the front, distance], in the order of Figuren.HEER. The strong ones stand close to the peak, the pawns in front of them. */
 const FAECHER=[[[0,.5]],[[-.3,.44],[.45,.58]],[[0,.42],[-.62,.6],[.62,.6]],[[-.35,.42],[.5,.46],[-.8,.64],[.1,.7]],[[0,.4],[-.8,.46],[.8,.46],[-.38,.7],[.38,.7]],[[0,.4],[-.8,.44],[.8,.44],[-.62,.72],[0,.76],[.62,.72]],[[-.32,.42],[.38,.42],[-1.05,.46],[1.05,.46],[-.62,.7],[.05,.76],[.66,.7]]];
 let bestand=[];
 /* No piece covers a mark: it stands beside it. On the phone the names of the areas stay free as well. */
-function ausweichen(p){const hand=Karte.k.B.hand,r=hand?21:11,tief=hand?Karte.handy?.boden:0;if(tief&&p[1]>tief)p[1]=tief-(p[1]-tief)*.12;for(const q of I.orte){const dx=p[0]-q.pin[0],dy=p[1]-4-q.pin[1];if(Math.abs(dx)<r&&Math.abs(dy)<r*.8)p[0]=q.pin[0]+(dx<0?-r:r)}return p}
+function ausweichen(p){const hand=Karte.k.B.hand,r=hand?21:11,tief=hand?Karte.handy?.boden:0;if(tief&&p[1]>tief)p[1]=tief-(p[1]-tief)*.12;for(const q of I.orte){const dx=p[0]-q.pin[0],dy=p[1]-4-q.pin[1];if(Math.abs(dx)<r&&Math.abs(dy)<r*.8)p[0]=q.pin[0]+(dx<0?-r:r)}
+ /* With more than six rows the peaks stand so close that a piece would cover the label of the next one: it steps below it */
+ for(const q of texte)if(Math.abs(p[0]-q.p[0])<q.rect[0]/2+4&&p[1]>q.p[1]-q.rect[1]/2-1&&p[1]-13<q.p[1]+q.rect[1]/2)p[1]=q.p[1]+q.rect[1]/2+13;return p}
+let texte=[];
 /* Pieces of all visible peaks, from far to near */
-function stelleAuf(){bestand=[];if(!an()||!Karte.mass)return;const w0=vorn(),{W,mobil}=Karte.mass,hand=Karte.k.B.hand,/* Small and quiet: the map stays the picture, the pieces are a sign on it. Only the tapped peak shows them larger. */g0=(hand?3.2:mobil?3.2:Math.min(5.4,Math.max(3.4,W/I.N*.037)))*Math.min(1.5,Karte.k.zoom);
+function stelleAuf(){bestand=[];if(!an()||!Karte.mass)return;texte=I.zeilen>6&&!Karte.k.B.hand?I.schilder.sort((a,b)=>a.p[1]-b.p[1]):[];const w0=vorn(),{W,mobil}=Karte.mass,hand=Karte.k.B.hand,/* Small and quiet: the map stays the picture, the pieces are a sign on it. Only the tapped peak shows them larger. */g0=(hand?3.2:mobil?3.2:Math.min(5.4,Math.max(3.4,W/I.N*.037)))*Math.min(1.5,Karte.k.zoom);
  for(const o of I.orte){const l=lageVon(o.cell);if(!l)continue;const m=o.m,z={o,l,m,w:I.date(o.cell.p.a),key:o.i*61+o.j*17,g:o.selected&&I.spalte>=0?g0*(hand?1.6:1.75):g0,E:[]};
   if(l.n){/* Only the tapped peak shows its whole army, the others the strongest: four, or two where besieged peaks stand close together. Otherwise they cover each other. */const wahl=z.g>g0,eng=I.orte.some(q=>q!==o&&lageVon(q.cell)?.n&&Math.hypot(q.p[0]-o.p[0],q.p[1]-o.p[1])<g0*14),F=FAECHER[(wahl?l.n:Math.min(l.n,eng?2:4))-1],weit=wahl?1.35:1;z.E=F.map(([a,r],k)=>{const p=ausweichen(platz(m,w0+a,r*weit));return{x:p[0],y:p[1],t:p[2],k,art:Figuren.HEER[l.n][k],leise:!wahl,s:z.g*(1+.13*p[2])*(k?wahl?.92:.8:eng?1.05:1.2)}}).sort((a,b)=>a.t-b.t)}
   else z.S=Array.from({length:7},(_,k)=>{const p=platz(m,w0+(k-3)*.36,.5);return[p[0],p[1]]});
@@ -73,7 +76,7 @@ let bisZeit=0,uhr=null;function schnell(ms){if(!bewegt()||P.opt('feinde.feuer')!
 let schilder=[];
 function tafeln(g,F){const hand=Karte.k.B.hand,{W,H}=Karte.mass,da=[];schilder=[];const px=hand?10.5:11;g.font='600 '+px+'px "JetBrains Mono",Zeichen,monospace';g.textAlign='left';g.textBaseline='middle';
  for(const z of bestand.filter(z=>z.l.n).sort((a,b)=>Number(b.o.selected)-Number(a.o.selected)||b.l.p-a.l.p||a.key-b.key)){if(da.length>=(hand?3:W<860?4:6))break;
-  const t=z.l.ueber?'missed':P.mod.vorhersage.fP(z.l.p),b=g.measureText(t).width+17,y=Math.max(...z.E.map(e=>e.y))+13,x=M.clamp(z.o.p[0],b/2+2,W-b/2-2);if(y>(hand?(Karte.handy?.boden||H)+4:H-22)||da.some(q=>Math.abs(q[0]-x)<(q[2]+b)/2+3&&Math.abs(q[1]-y)<17)||I.orte.some(o=>o!==z.o&&Math.abs(o.pin[0]-x)<b/2+8&&Math.abs(o.pin[1]-y)<15))continue;
+  const t=z.l.ueber?'missed':P.mod.vorhersage.fP(z.l.p),b=g.measureText(t).width+17,y=Math.max(...z.E.map(e=>e.y))+13,x=M.clamp(z.o.p[0],b/2+2,W-b/2-2);if(y>(hand?(Karte.handy?.boden||H)+4:H-22)||da.some(q=>Math.abs(q[0]-x)<(q[2]+b)/2+3&&Math.abs(q[1]-y)<17)||I.orte.some(o=>o!==z.o&&Math.abs(o.pin[0]-x)<b/2+8&&Math.abs(o.pin[1]-y)<15)||texte.some(q=>Math.abs(q.p[0]-x)<(q.rect[0]+b)/2+2&&Math.abs(q.p[1]-y)<q.rect[1]/2+9))continue;
   da.push([x,y,b]);const l=x-b/2;g.globalAlpha=.9;g.fillStyle=F.dunkel;g.fillRect(l,y-8,b,16);g.globalAlpha=z.o.selected?1:.4;g.strokeStyle=F.rot;g.lineWidth=1;g.strokeRect(l+.5,y-7.5,b-1,15);g.globalAlpha=1;g.fillStyle=F.rot;weg(g,[l+4,y-3.5,l+12,y-3.5,l+8,y+4]);g.fill();g.fillStyle=F.hell;g.fillText(t,l+15,y+.5);schilder.push({x,y,b,i:z.o.i,j:z.o.j,t})}g.globalAlpha=1}
 
 Karte.bild((g,mass,t)=>{if(!an())return;const F=Look.f,ruhig=!bewegt(),flink=Karte.k.B.hand&&!!Karte.handy?.fluss,feuerAn=!ruhig&&!flink&&P.opt('feinde.feuer')==='an';stelleAuf();if(!ruhig)pruefeWahl(t);
@@ -82,7 +85,7 @@ Karte.bild((g,mass,t)=>{if(!an())return;const F=Look.f,ruhig=!bewegt(),flink=Kar
   if(!feuerAn&&!flink){/* The line of fire says without motion who attacks whom */const a=los(z.E.find(e=>!e.k)),b=z.o.p;g.setLineDash([2,4]);g.strokeStyle=F.rot;g.globalAlpha=.8;g.lineWidth=1.2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([]);g.globalAlpha=1}
   for(const e of z.E)figur(g,e,F)}
  if(feuerAn)for(const z of bestand)if(z.l.n)feuer(g,z,t,F);
- ende=ende.filter(e=>t-e.t<1.5&&t>=e.t);if(feuerAn)for(const e of ende)e.P.forEach(([u,v,h],i)=>{const k=(t-e.t-i*.09)/1;if(k<0||k>1)return;const p=Karte.pr(2*u/e.N-1,v/3-1,h);knall(g,p[0],p[1]-8,(i?20:46)*(Karte.k.B.hand?.75:1),k,e.s+i,F,i?F.rot:F.gold)});
+ ende=ende.filter(e=>t-e.t<1.5&&t>=e.t);if(feuerAn)for(const e of ende)e.P.forEach(([u,v,h],i)=>{const k=(t-e.t-i*.09)/1;if(k<0||k>1)return;const p=I.project(u*I.N/e.N,v,h);knall(g,p[0],p[1]-8,(i?20:46)*(Karte.k.B.hand?.75:1),k,e.s+i,F,i?F.rot:F.gold)});
  if(!flink)tafeln(g,F);g.restore()});
 
 /* A completed step blows up the enemies on its peak */

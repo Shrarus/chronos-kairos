@@ -20,7 +20,7 @@ fn({id:'erfahrung',gr:G,name:'Forecast that learns',text:'Learns from every dead
 
 /* ==================== What is known about a step ====================
    Every feature is 0 for an ordinary step, so an unknown value never counts for or against anything. */
-const NAMEN=['','Postponed before','Size of the step','No estimate','Waits for others','Over its estimate','Little enjoyment','Low confidence','High risk'],AREAS=Object.keys(AREA);
+const NAMEN=['','Postponed before','Size of the step','No estimate','Waits for others','Over its estimate','Little enjoyment','Low confidence','High risk'],AREAS=P.BEREICHE;
 /* What is assumed before there is any data: mean and spread of each weight */
 const VOR=[[-.85,.8],[.7,.4],[.35,.4],[.2,.4],[.15,.4],[.5,.4],[.3,.4],[.4,.4],[.3,.4]],ORT=.5;
 const minuten=x=>+P.s.minuten(x.id)||0,schon=x=>(+x.vs||0)+(+rec('fc/'+x.id)?.n||0);

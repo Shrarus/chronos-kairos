@@ -132,12 +132,12 @@ P.act('hn.mtu',b=>{b.closest('dialog').close();men[+b.dataset.w]?.run()});
 /* ---- Filters ---- In the view there is only the search line and what is active. The fields themselves move into the sheet and back, so there is only one of each. */
 let fiB=null,chl=[];
 function chips(){
- chl=[];if(S.a)chl.push([P.AREA[S.a],()=>stell('#fa','')]);if(S.y)chl.push([S.y,()=>stell('#fy','')]);if(S.p)chl.push(['With parked',()=>{$('#fp').click()}]);
+ chl=[];if(P.AREA[S.a])chl.push([P.AREA[S.a],()=>stell('#fa','')]);if(S.y)chl.push([S.y,()=>stell('#fy','')]);if(S.p)chl.push(['With parked',()=>{$('#fp').click()}]);
  for(const f of P.aktiv(P.FILTER)){const c=f.chip?.();if(c)chl.push(c)}
  const n=chl.length,c=$('#hn-chips'),b=$('#hn-fb');b.textContent=n?`Filter ${n}`:'Filter';b.classList.toggle('an',n>0);b.setAttribute('aria-label',n?`Filter, ${n} active`:'Filter');
  c.hidden=!n;P.set(c,chl.map(([t],i)=>h`<button type="button" class="chip" data-act="hn.chip" data-w="${i}" aria-label="Remove filter ${t}">${t}</button>`));fiNeu()}
 P.act('hn.chip',b=>chl[+b.dataset.w]?.[1]());
-function fiNeu(){if(!fiB)return;const e=fiB.el,f=P.fokus(e),wahl=(a,l,w)=>l.map(([k,t,c])=>h`<button type="button" class="chip" data-act="${a}" data-w="${k}" data-k="${a}${k}" aria-pressed="${String(w)===k}"${c?h` style="--c:var(--${c})"`:''}>${c?h`<i></i>`:''}${t}</button>`);
+function fiNeu(){if(!fiB)return;const e=fiB.el,f=P.fokus(e),wahl=(a,l,w)=>l.map(([k,t,c])=>h`<button type="button" class="chip" data-act="${a}" data-w="${k}" data-k="${a}${k}" aria-pressed="${String(w)===k}"${c?h` style="--c:var(--${c})"`:''}>${c?P.bzeichen(c,18,true)||h`<i></i>`:''}${t}</button>`);
  P.set($('.hn-fa',e),h`<h3>Area</h3><div class="chips">${wahl('hn.fa',[['','All'],...Object.entries(P.AREA).map(([k,t])=>[k,t,k])],S.a||'')}</div><h3>Period</h3><div class="chips">${wahl('hn.fy',[['','All years'],...P.YRS.map(y=>[y,y])],S.y||'')}</div><h3>Also</h3>`);
  const m=P.items().filter(x=>x.p&&!P.kids(x.id).length&&P.passt(x)).length;P.set($('.hn-fuss',e),h`<button type="button" class="b" data-act="hn.fnull"${chl.length||S.q?'':h` disabled`}>Reset</button><button type="button" class="b pri" data-act="blatt.zu">Show ${P.pl(m,'step','steps')}</button>`);f()}
 P.act('hn.fa',b=>stell('#fa',b.dataset.w));P.act('hn.fy',b=>stell('#fy',b.dataset.w));

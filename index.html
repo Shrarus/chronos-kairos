@@ -9,25 +9,26 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kairos"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
 <!-- stile -->
-<link rel="stylesheet" href="css/fonts.css?v=8fd464d393">
-<link rel="stylesheet" href="css/base.css?v=8fd464d393">
-<link rel="stylesheet" href="css/lenses.css?v=8fd464d393">
-<link rel="stylesheet" href="css/map.css?v=8fd464d393">
-<link rel="stylesheet" href="css/arcane.css?v=8fd464d393">
-<link rel="stylesheet" href="css/lens-faults.css?v=8fd464d393">
-<link rel="stylesheet" href="css/lens-targeting.css?v=8fd464d393">
-<link rel="stylesheet" href="css/lens-lattice.css?v=8fd464d393">
-<link rel="stylesheet" href="css/lens-chronicle.css?v=8fd464d393">
-<link rel="stylesheet" href="css/mod-ai.css?v=8fd464d393">
-<link rel="stylesheet" href="css/forecast.css?v=8fd464d393">
-<link rel="stylesheet" href="css/board.css?v=8fd464d393">
-<link rel="stylesheet" href="css/start.css?v=8fd464d393">
-<link rel="stylesheet" href="css/devices.css?v=8fd464d393">
-<link rel="stylesheet" href="css/motion.css?v=8fd464d393">
-<link rel="stylesheet" href="css/phone.css?v=8fd464d393">
-<link rel="stylesheet" href="css/phone-views.css?v=8fd464d393">
-<link rel="stylesheet" href="css/phone-lenses.css?v=8fd464d393">
-<link rel="stylesheet" href="css/phone-system.css?v=8fd464d393">
+<link rel="stylesheet" href="css/fonts.css?v=8dca82259a">
+<link rel="stylesheet" href="css/base.css?v=8dca82259a">
+<link rel="stylesheet" href="css/lenses.css?v=8dca82259a">
+<link rel="stylesheet" href="css/map.css?v=8dca82259a">
+<link rel="stylesheet" href="css/arcane.css?v=8dca82259a">
+<link rel="stylesheet" href="css/areas.css?v=8dca82259a">
+<link rel="stylesheet" href="css/lens-faults.css?v=8dca82259a">
+<link rel="stylesheet" href="css/lens-targeting.css?v=8dca82259a">
+<link rel="stylesheet" href="css/lens-lattice.css?v=8dca82259a">
+<link rel="stylesheet" href="css/lens-chronicle.css?v=8dca82259a">
+<link rel="stylesheet" href="css/mod-ai.css?v=8dca82259a">
+<link rel="stylesheet" href="css/forecast.css?v=8dca82259a">
+<link rel="stylesheet" href="css/board.css?v=8dca82259a">
+<link rel="stylesheet" href="css/start.css?v=8dca82259a">
+<link rel="stylesheet" href="css/devices.css?v=8dca82259a">
+<link rel="stylesheet" href="css/motion.css?v=8dca82259a">
+<link rel="stylesheet" href="css/phone.css?v=8dca82259a">
+<link rel="stylesheet" href="css/phone-views.css?v=8dca82259a">
+<link rel="stylesheet" href="css/phone-lenses.css?v=8dca82259a">
+<link rel="stylesheet" href="css/phone-system.css?v=8dca82259a">
 <!-- /stile -->
 </head><body>
 <canvas id="rain" aria-hidden="true"></canvas><div id="scan" aria-hidden="true"></div>
@@ -151,7 +152,7 @@
  <dl class="zs">
  <dt>Tap</dt><dd>Tap the eye to enlarge it.</dd>
  <dt>Outer numbers</dt><dd>The large ones count open steps in the whole plan. Next to them, if there is room, you see open and active steps in binary, the number of goals and the estimated hours.</dd>
- <dt>Areas</dt><dd>01 Career, 02 Degrees, 03 Visibility, 04 Money, 05 My projects, 06 Life</dd>
+ <dt>Areas</dt><dd><span id="bereicheZ">01 Career, 02 Degrees, 03 Visibility, 04 Money, 05 My projects, 06 Life</span><p>You can rename them, change their order and colors, and add your own, up to twelve. Press “Areas” above your plan. “Symbols” there gives all of them the signs of one set, for example runes.</p></dd>
  <dt>Bars</dt><dd>Twenty bars show the deadlines of the next five years, one per quarter. The first is the current quarter and includes everything overdue.</dd>
  <dt>Ring, arcs</dt><dd>The ring follows your progress, the arcs follow what is overdue, relative to the largest area.</dd>
  <dt>Σ Ω Δ</dt><dd>Σ counts active steps, Ω goals and Δ deadlines within the next seven days.</dd>
@@ -176,7 +177,7 @@
 <h2 class="wide" id="edh" tabindex="-1">Entry</h2>
 <label class="wide">What<input class="f" id="e-t" maxlength="200" required></label>
 <label>Belongs to<select class="f" id="e-p"></select></label>
-<label id="lb">Area<select class="f" id="e-b"></select></label>
+<label id="lb">Area<span class="bz-feld"><i id="e-bz" aria-hidden="true"></i><select class="f" id="e-b"></select></span></label>
 <label>Start<input class="f" id="e-s" type="date" min="2000-01-01" max="2099-12-31"></label><label>Deadline<input class="f" id="e-e" type="date" min="2000-01-01" max="2099-12-31"></label>
 <label>Status<select class="f" id="e-st"></select></label>
 <label>Hours (estimate)<input class="f" id="e-h" type="number" min="0" step="0.5" inputmode="decimal"></label>
@@ -202,55 +203,56 @@
 <section id="c-weg" aria-labelledby="c-w-h"><h3 id="c-w-h">This device</h3><div id="c-wegt"></div><div class="row"><button class="b bad" type="button" id="c-out">Remove from this device</button></div></section>
 </div></dialog>
 <!-- skripte -->
-<script src="js/signs.js?v=8fd464d393"></script>
-<script src="js/symbols.js?v=8fd464d393"></script>
-<script src="js/look.js?v=8fd464d393"></script>
-<script src="js/store.js?v=8fd464d393"></script>
-<script src="js/shell.js?v=8fd464d393"></script>
-<script src="js/ai.js?v=8fd464d393"></script>
-<script src="js/core.js?v=8fd464d393"></script>
-<script src="js/charts.js?v=8fd464d393"></script>
-<script src="js/app.js?v=8fd464d393"></script>
-<script src="js/features.js?v=8fd464d393"></script>
-<script src="js/mod-metrics.js?v=8fd464d393"></script>
-<script src="js/mod-minmax.js?v=8fd464d393"></script>
-<script src="js/mod-planning.js?v=8fd464d393"></script>
-<script src="js/mod-today.js?v=8fd464d393"></script>
-<script src="js/mod-review.js?v=8fd464d393"></script>
-<script src="js/mod-controls.js?v=8fd464d393"></script>
-<script src="js/mod-data.js?v=8fd464d393"></script>
-<script src="js/mod-workload.js?v=8fd464d393"></script>
-<script src="js/mod-google.js?v=8fd464d393"></script>
-<script src="js/ai-plan.js?v=8fd464d393"></script>
-<script src="js/mod-ai.js?v=8fd464d393"></script>
-<script src="js/mod-evaluation.js?v=8fd464d393"></script>
-<script src="js/mod-forecast.js?v=8fd464d393"></script>
-<script src="js/maths.js?v=8fd464d393"></script>
-<script src="js/patterns.js?v=8fd464d393"></script>
-<script src="js/motion.js?v=8fd464d393"></script>
-<script src="js/eye.js?v=8fd464d393"></script>
-<script src="js/map.js?v=8fd464d393"></script>
-<script src="js/map-phone.js?v=8fd464d393"></script>
-<script src="js/pieces.js?v=8fd464d393"></script>
-<script src="js/enemies.js?v=8fd464d393"></script>
-<script src="js/hologram.js?v=8fd464d393"></script>
-<script src="js/omens.js?v=8fd464d393"></script>
-<script src="js/board.js?v=8fd464d393"></script>
-<script src="js/board-logos.js?v=8fd464d393"></script>
-<script src="js/lenses.js?v=8fd464d393"></script>
-<script src="js/lens-shake.js?v=8fd464d393"></script>
-<script src="js/lens-faults.js?v=8fd464d393"></script>
-<script src="js/lens-resources.js?v=8fd464d393"></script>
-<script src="js/lens-targeting.js?v=8fd464d393"></script>
-<script src="js/lens-lattice.js?v=8fd464d393"></script>
-<script src="js/lens-chronicle.js?v=8fd464d393"></script>
-<script src="js/qr.js?v=8fd464d393"></script>
-<script src="js/devices.js?v=8fd464d393"></script>
-<script src="js/example.js?v=8fd464d393"></script>
-<script src="js/start.js?v=8fd464d393"></script>
-<script src="js/phone.js?v=8fd464d393"></script>
-<script src="js/phone-touch.js?v=8fd464d393"></script>
-<script src="js/motion-views.js?v=8fd464d393"></script>
-<script src="js/phone-system.js?v=8fd464d393"></script>
+<script src="js/signs.js?v=8dca82259a"></script>
+<script src="js/symbols.js?v=8dca82259a"></script>
+<script src="js/look.js?v=8dca82259a"></script>
+<script src="js/store.js?v=8dca82259a"></script>
+<script src="js/shell.js?v=8dca82259a"></script>
+<script src="js/ai.js?v=8dca82259a"></script>
+<script src="js/core.js?v=8dca82259a"></script>
+<script src="js/charts.js?v=8dca82259a"></script>
+<script src="js/app.js?v=8dca82259a"></script>
+<script src="js/features.js?v=8dca82259a"></script>
+<script src="js/areas.js?v=8dca82259a"></script>
+<script src="js/mod-metrics.js?v=8dca82259a"></script>
+<script src="js/mod-minmax.js?v=8dca82259a"></script>
+<script src="js/mod-planning.js?v=8dca82259a"></script>
+<script src="js/mod-today.js?v=8dca82259a"></script>
+<script src="js/mod-review.js?v=8dca82259a"></script>
+<script src="js/mod-controls.js?v=8dca82259a"></script>
+<script src="js/mod-data.js?v=8dca82259a"></script>
+<script src="js/mod-workload.js?v=8dca82259a"></script>
+<script src="js/mod-google.js?v=8dca82259a"></script>
+<script src="js/ai-plan.js?v=8dca82259a"></script>
+<script src="js/mod-ai.js?v=8dca82259a"></script>
+<script src="js/mod-evaluation.js?v=8dca82259a"></script>
+<script src="js/mod-forecast.js?v=8dca82259a"></script>
+<script src="js/maths.js?v=8dca82259a"></script>
+<script src="js/patterns.js?v=8dca82259a"></script>
+<script src="js/motion.js?v=8dca82259a"></script>
+<script src="js/eye.js?v=8dca82259a"></script>
+<script src="js/map.js?v=8dca82259a"></script>
+<script src="js/map-phone.js?v=8dca82259a"></script>
+<script src="js/pieces.js?v=8dca82259a"></script>
+<script src="js/enemies.js?v=8dca82259a"></script>
+<script src="js/hologram.js?v=8dca82259a"></script>
+<script src="js/omens.js?v=8dca82259a"></script>
+<script src="js/board.js?v=8dca82259a"></script>
+<script src="js/board-logos.js?v=8dca82259a"></script>
+<script src="js/lenses.js?v=8dca82259a"></script>
+<script src="js/lens-shake.js?v=8dca82259a"></script>
+<script src="js/lens-faults.js?v=8dca82259a"></script>
+<script src="js/lens-resources.js?v=8dca82259a"></script>
+<script src="js/lens-targeting.js?v=8dca82259a"></script>
+<script src="js/lens-lattice.js?v=8dca82259a"></script>
+<script src="js/lens-chronicle.js?v=8dca82259a"></script>
+<script src="js/qr.js?v=8dca82259a"></script>
+<script src="js/devices.js?v=8dca82259a"></script>
+<script src="js/example.js?v=8dca82259a"></script>
+<script src="js/start.js?v=8dca82259a"></script>
+<script src="js/phone.js?v=8dca82259a"></script>
+<script src="js/phone-touch.js?v=8dca82259a"></script>
+<script src="js/motion-views.js?v=8dca82259a"></script>
+<script src="js/phone-system.js?v=8dca82259a"></script>
 <!-- /skripte -->
 </body></html>

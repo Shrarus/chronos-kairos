@@ -27,12 +27,16 @@ Designs are made for Arcane rain first and then checked in the other two. Colors
 | `--line`, `--line2` | hairlines, emphasized lines |
 | `--act`, `--actink` | leading color for everything that can be operated, and the text on it |
 | `--warn`, `--good` | danger, on track |
-| `--beruf` to `--leben` | the six areas in text and borders, with `--m-` in front as surfaces in charts |
+| `--beruf` to `--leben` | the six areas in text and borders, with `--m-` in front as surfaces in charts. An own area has the same two variables with its id |
+| `--fk-1` to `--fk-16` | the tones an area can have, `--fkm-` as surfaces. The first six are those of the six areas |
 | `--fd`, `--ft`, `--fm` | fonts for headings, text and numbers |
 
 ## Symbols
 
-- **Six areas, six dot patterns.** Honeycomb, Fibonacci lattice, wave rings, grid, Sierpiński triangle, scattered dots. An area can be recognized without its color too.
+- **Every area has its dot pattern.** The six at the start have honeycomb, Fibonacci lattice, wave rings, grid, Sierpiński triangle and scattered dots. Own areas get octagons with squares, Truchet arcs, a Fibonacci quasicrystal, the snub square tiling, the Moore curve and a beat of two waves. An area can be recognized without its color too.
+- **Areas are the person's own.** One to twelve, with a name, a tone, a symbol and a place in the order. All tones of a look have at least 4.5 to 1 against the ground, differ from each other and keep away from the red of danger. An own area takes the free tone that is farthest from those in use.
+- **One set of symbols for all areas.** Signs of one set share an origin and a hand, so they are chosen together. A single sign from another set is possible, but one step further away (“Any symbol…”). Without a set the areas have seals: drawn ones for the six, for own ones the letters of the name as a path over a magic square.
+- **More rows, same field.** The rows on the battlefield share the same depth, however many there are, and the ring of the eye is divided equally. Up to seven areas have a tall field beside the eye, from eight on a field is one line. On the phone names become numbers from seven rows on, and only the chosen row shows its name.
 - **Five lenses, five bodies.** Fault zones is a tetrahedron with a radiation sign, Resources an icosahedron with a drop, Targeting an octahedron with a rifle, Lattice a cube with a knot, and Chronicle a dodecahedron with a spiral, far away on the horizon.
 - **The eye** shows the open steps and the progress of each area.
 - **The Mission Board** speaks in signs. Without Logos no name and no number stands on it. Every sign tells its meaning when you point at it, and Logos writes all of it out. How serious an omen is shows in its frame: circle, diamond, spiked. Depth is time, nothing else.

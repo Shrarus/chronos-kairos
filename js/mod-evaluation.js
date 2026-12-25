@@ -219,7 +219,7 @@ act('aw.ein',()=>einlesen());inp('aw.ein',()=>{$('#aw-ein-f').textContent=''});
 document.addEventListener('paste',e=>{const f=e.target;if(f?.id==='aw-ein'&&!f.value)setTimeout(()=>{if(f.value.length>200)einlesen(true)},0)});
 chg('aw.zeig',e=>{A.zeig=e.value;later()});
 act('aw.heute',b=>{const x=it(b.dataset.id);if(x)P.patch(x.id,{pd:today()},'Planned for today')});
-act('aw.schritt',()=>{const z=jetzt(),s=z?.r.schritt;if(!s?.titel)return;const E=it('eingang'),ops=E?[]:[P.neu({id:'eingang',t:'Inbox',b:'leben',n:'This is where quick notes collect. Move them into a goal when you have time.'})],o=P.neu({t:s.titel,p:'eingang',pd:today(),q:'ki',n:[s.warum,s.anfang&&'How to start: '+s.anfang].filter(Boolean).join('\n')},1);
+act('aw.schritt',()=>{const z=jetzt(),s=z?.r.schritt;if(!s?.titel)return;const E=it('eingang'),ops=E?[]:[P.neu({id:'eingang',t:'Inbox',b:P.auffang(),n:'This is where quick notes collect. Move them into a goal when you have time.'})],o=P.neu({t:s.titel,p:'eingang',pd:today(),q:'ki',n:[s.warum,s.anfang&&'How to start: '+s.anfang].filter(Boolean).join('\n')},1);
  save([...ops,o,[z.key,{...rec(z.key),sa:o[0]}]],'Step for today created')});
 act('aw.antwort',()=>{const z=jetzt();if(z)P.mod.ki.oeffne({von:'auswertung',text:`In the evaluation you asked:\n${z.r.fragen.map(t=>'- '+t).join('\n')}\n\nMy answer: `})});
 act('aw.weg',async()=>{const z=jetzt();if(z&&await P.ask({title:'Delete evaluation',text:'What you applied from it stays in the plan.',ok:'Delete',bad:true})){A.zeig='';save([[z.key,null]],'Evaluation deleted')}});

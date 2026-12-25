@@ -29,6 +29,7 @@ Only errors and a summary are shown. The exit code is 1 as soon as something fai
 |---|---|
 | `views.js`, `clicks.js` | every view without a message and without sideways overflow, real clicks and taps |
 | `input.js` | quick entry and search in English and German: every line of a group must mean the same |
+| `areas.js` | own areas: adding, names, colors, order, moving goals, undo, symbols, two devices, untrusted records, and one to twelve areas in every view, on the battlefield and in the lenses |
 | `map.js`, `frame.js` | battlefield and the shared frame of the lenses |
 | `faults.js`, `resources.js`, `targeting.js`, `lattice.js`, `chronicle.js` | the five lenses, with small plans whose result was worked out by hand |
 | `motion.js` | shaking, tilting, vibration: the detector with invented sensor values (walking, stairs, driving, putting down must not trigger), places, hint, result card, the numbers behind the shakes worked out by hand, every view with a rich, a tiny and an empty plan, face down |

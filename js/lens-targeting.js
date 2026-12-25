@@ -7,7 +7,7 @@
 const{TAU,clamp,einaus,weich,moebius,hypRadius,hypAbst,huelle,siegel}=Mathe,h=P.h,NB='\u00a0',MONO='"JetBrains Mono",Zeichen,monospace';
 /* Little room, upright or sideways: short labels */
 const eng=B=>B.mobil||B.h<380,quer=B=>B.h<380&&B.w>B.h;
-const RING=[3,4,5,2,1,0];                                         // areas clockwise from the top, left and right as on the map
+const ring=n=>{const l=Math.ceil(n/2),R=[...Array(n).keys()];return[...R.slice(l),...R.slice(0,l).reverse()]}; // areas clockwise from the top, left and right as on the map
 const PKT={reihe:25,wert:20,frist:30,frei:12,heute:8,muss:5};     // maximum points, 100 in total
 const STUFEN=[[1,'now',50],[2,'soon',25],[3,'later',12.5]];    // distance, word, priority at this ring
 const DMIN=.42,DMAX=4.45,SCHRITT=.8,r1=v=>Math.round(v*10)/10,std=v=>P.fN(v,1)+NB+'h',kurz=(t,n)=>t.length>n?t.slice(0,n-1).replace(/[\s,.;:–-]+\S{0,3}$/,'')+'…':t;
@@ -70,9 +70,9 @@ const vdc=n=>{let f=.5,r=0;n++;while(n>0){r+=f*(n%2);n=n>>1;f/=2}return r};
 /* Hyperbolic circle around z with radius s: a circle again on the disk, result [center x, y, radius] */
 const kreis=(z,s)=>{const q=hypRadius(s)**2,a=z[0]*z[0]+z[1]*z[1],n=1-q*a,f=(1-q)/n;return[z[0]*f,z[1]*f,Math.sqrt(q)*(1-a)/n]};
 function lege(M,B){
- const klein=eng(B),R=M.R,N=Array(6).fill(0);for(const q of M.Q)N[q.i]++;
- const g=N.map((n,i)=>n*(M.K.reihe<0||M.K.reihe===i?1:.3)),G=g.reduce((a,b)=>a+b,0),min=(klein?.6:.46),sek=[];let a=-Math.PI/2;
- for(const i of RING){const w=min+(TAU-6*min)*(G?g[i]/G:1/6);sek[i]={i,a,b:a+w,n:N[i],ziele:[]};a+=w}
+ const klein=eng(B),R=M.R,nB=M.K.bereiche.length,N=Array(nB).fill(0);for(const q of M.Q)N[q.i]++;
+ const g=N.map((n,i)=>n*(M.K.reihe<0||M.K.reihe===i?1:.3)),G=g.reduce((a,b)=>a+b,0),min=Math.min(klein?.6:.46,TAU/nB*.75),sek=[];let a=-Math.PI/2;
+ for(const i of ring(nB)){const w=min+(TAU-nB*min)*(G?g[i]/G:1/nB);sek[i]={i,a,b:a+w,n:N[i],ziele:[]};a+=w}
  M.sek=sek;
  for(const s of sek){const Z=new Map();for(const q of M.Q)if(q.i===s.i){const k=q.s.ziel||'';Z.has(k)?Z.get(k).push(q):Z.set(k,[q])}
   const L=[...Z].map(([id,l])=>({id,l,ord:P.it(id)?.ord??1e9,titel:P.it(id)?.t||''})).sort((x,y)=>x.ord-y.ord),W=L.reduce((n,z)=>n+Math.sqrt(z.l.length),0),b0=s.b-s.a-.16;let o=s.a+.08;
@@ -167,7 +167,8 @@ function rand(g,M,B,f){
  /* Borders of the areas: shortest paths from the center to the rim */
  const o=moebius([0,0],M.c);g.strokeStyle=F.a;g.globalAlpha=.7;g.setLineDash([1.5,5]);g.lineWidth=1.3;g.beginPath();for(const s of M.sek){const e=wo(s.a);bogen(g,o,[Math.cos(e)*.99999,Math.sin(e)*.99999],X,Y,R)}g.stroke();g.setLineDash([]);
  g.font=`600 ${klein?11:12}px ${MONO}`;const zw=g.measureText('0').width;
- for(const s of M.sek){let a=wo(s.a),e=wo(s.b);while(e<a)e+=TAU;const dim=M.K.reihe>=0&&M.K.reihe!==s.i,m=(a+e)/2,name=klein?{4:'Projects',2:'Visib.',1:'Degrees'}[s.i]||M.K.namen[s.i]:M.K.namen[s.i],txt=name+' '+s.n,halb=(txt.length+2)*zw/2/r,passt=halb*2<e-a-.06;
+ for(const s of M.sek){let a=wo(s.a),e=wo(s.b);while(e<a)e+=TAU;const dim=M.K.reihe>=0&&M.K.reihe!==s.i,m=(a+e)/2,name=klein?M.K.kurz[s.i]:M.K.namen[s.i];let txt=name+' '+s.n,halb=(txt.length+2)*zw/2/r,passt=halb*2<e-a-.06;
+  /* More than six share the rim: where a name does not fit, the number of the area stands there */if(!passt&&M.K.namen.length>6){txt=String(s.i+1).padStart(2,'0');halb=(txt.length+2)*zw/2/r;passt=halb*2<e-a-.06}
   g.globalAlpha=dim?.28:.95;g.strokeStyle=Muster.fuellung(g,s.i,F.bereich[s.i],klein?18:22,1.25);g.lineWidth=b-2;g.beginPath();
   if(passt){g.arc(X,Y,r,a+.02,m-halb);g.moveTo(X+r*Math.cos(m+halb),Y+r*Math.sin(m+halb));g.arc(X,Y,r,m+halb,e-.02)}else if(e-a>.05)g.arc(X,Y,r,a+.02,e-.02);g.stroke();
   g.globalAlpha=dim?.4:1;g.fillStyle=dim?F.matt:F.tinte;if(passt){ringText(g,txt,X,Y,r,m,TAU);for(let k=-1;k<=1;k++){const v=m+k*halb*.8,x=X+r*Math.cos(v),y=Y+r*Math.sin(v);M.namen.push([x-16,y-9,x+16,y+9])}}
