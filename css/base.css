@@ -1932,6 +1932,7 @@ dialog{background:var(--bg);box-shadow:0 10px 60px #000b}
 
 /* BATTLEFIELD */
 #tabs{counter-reset:tab -1}
+:root[data-look] #tabs button[data-nav="missionen"]{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='1.6'%3E%3Cpath d='M12 1.5L21.5 7V17L12 22.5L2.5 17V7ZM12 12L21.5 7M12 12V22.5M12 12L2.5 7'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
 :root[data-look] #tabs button[data-nav="schlachtfeld"]{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='1.6'%3E%3Cpath d='M1 12Q12 -1 23 12Q12 25 1 12Z M12 0V7M12 17V24M5 2L19 22M19 2L5 22'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3C/svg%3E");letter-spacing:-.03em}
 @media(min-width:1200px){
  #oben .station{order:2;padding:14px;border-bottom:none;border-top:1px solid var(--line);margin-top:auto}

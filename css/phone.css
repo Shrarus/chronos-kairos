@@ -18,15 +18,15 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:color-mix(in srgb,var
  :root{--hn:56px;--hs:env(safe-area-inset-bottom,0px);--hb:52px;--so:env(safe-area-inset-top,0px);--ob0:calc(var(--hb) + var(--so));--ob:var(--ob0)!important}
  :root.hn-ab,:root:has(>body.atWar){--ob:var(--so)!important}
  /* ---------- Bar with the sections ---------- Two places on the left, three on the right: they share the rest so that the button for something new is exactly in the middle */
- #tabs [data-nav=schlachtfeld]{order:1}#tabs [data-nav=heute]{order:2}#hn-plus{order:3}#tabs :is([data-nav=plan],[data-nav=strategie]){order:4}#tabs [data-nav=ki]{order:5}#hn-mehr{order:6}
+ #tabs [data-nav=schlachtfeld]{order:1}#tabs [data-nav=missionen]{order:2}#hn-plus{order:3}#tabs [data-nav=heute]{order:4}#tabs [data-nav=plan]{order:5}#tabs :is([data-nav=ki],[data-nav=strategie]){order:6}#hn-mehr{order:7}#tabs:not(:has([data-nav=missionen])) [data-nav=heute]{order:2}
  :root[data-look] #oben #tabs #hn-plus{flex:0 0 72px;padding:0;overflow:visible;color:var(--actink);z-index:1}
  :root[data-look] #oben #tabs #hn-plus::before{position:absolute;width:42px;height:42px;background:var(--act);-webkit-mask:none;mask:none;transform:rotate(45deg);box-shadow:0 0 0 5px var(--ground)}
  :root[data-look] #oben #tabs #hn-plus::after{display:block;position:relative;width:20px;height:20px;content:"";opacity:1;background:linear-gradient(var(--actink),var(--actink)) center/20px 3px no-repeat,linear-gradient(var(--actink),var(--actink)) center/3px 20px no-repeat;border:0;transform:none;inset:auto}
  :root[data-look] #oben #tabs #hn-plus:active::before{background:var(--ink)}
  :root[data-look] #oben #tabs{position:fixed;z-index:9;margin:0;padding:0;overflow:visible;background:var(--ground)}
  :root[data-look] #oben #tabs button{display:none;position:relative;flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 0 4px;min-height:var(--hn);border:0;background:none;color:var(--mut);font:500 11px/1.1 var(--ft);letter-spacing:0;text-transform:none;text-shadow:none}
- :root[data-look] #oben #tabs :is([data-nav=schlachtfeld],[data-nav=heute],[data-nav=plan],[data-nav=ki],#hn-mehr,#hn-plus){display:flex}
- :root[data-look] #oben #tabs:not(:has([data-nav=ki])) [data-nav=strategie]{display:flex}
+ :root[data-look] #oben #tabs :is([data-nav=schlachtfeld],[data-nav=missionen],[data-nav=heute],[data-nav=plan],#hn-mehr,#hn-plus){display:flex}
+ :root[data-look] #oben #tabs:not(:has([data-nav=missionen])) [data-nav=ki],:root[data-look] #oben #tabs:not(:has(:is([data-nav=missionen],[data-nav=ki]))) [data-nav=strategie]{display:flex}
  :root[data-look] #oben #tabs button::before{display:block;width:22px;height:22px;margin:0}
  :root[data-look] #oben #tabs button::after{display:none}
  :root[data-look] #oben #tabs button[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--act) 20%,var(--ground))}
@@ -116,7 +116,7 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:color-mix(in srgb,var
  :root{--unten:calc(var(--hn) + var(--hs))!important}
  :root[data-look] #oben #tabs{inset:auto 0 0;display:flex;width:auto;height:var(--unten);padding-bottom:var(--hs);border:0;border-top:1px solid var(--line2);box-shadow:0 -10px 22px var(--ground)}
  :root[data-look] #oben #tabs button[aria-pressed=true]{box-shadow:inset 0 2px var(--act)}
- :root[data-look] #oben #tabs :is([data-nav=schlachtfeld],[data-nav=heute]){flex:1.5 1 0}
+ :root[data-look] #oben #tabs [data-nav=schlachtfeld]{flex:1.4 1 0}:root[data-look] #oben #tabs [data-nav=missionen]{flex:1.6 1 0}:root[data-look] #oben #tabs:not(:has([data-nav=missionen])) [data-nav=heute]{flex:1.5 1 0}
  :root[data-look] #oben #tabs #hn-plus::before{top:calc(50% - 31px);left:calc(50% - 21px)}
  :root[data-look] #oben #tabs #hn-plus::after{top:-10px}
  :root[data-look] #oben #tabs #hn-plus{margin-top:-14px;height:calc(100% + 14px)}

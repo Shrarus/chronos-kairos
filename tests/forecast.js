@@ -1,4 +1,4 @@
-/* Forecast that learns, enemies on the battlefield, Mission Board. The plans are made by hand, so the result is known beforehand. */
+/* Forecast that learns and enemies on the battlefield. The plans are made by hand, so the result is known beforehand. */
 const T = require('./lib'), {ok} = T;
 const HEUTE = '2027-09-15', tag = n => new Date(Date.parse(HEUTE) + n * 864e5).toISOString().slice(0, 10);
 const UI = {start: {weg: 1, hin: 1}};
@@ -15,8 +15,6 @@ function plan(o = {}) {
 }
 const auf = o => T.auf({plan: plan(o), jetzt: HEUTE + 'T10:00:00', ui: UI, ...o});
 const p = (t, i) => t.p.evaluate(i => P.mod.vorhersage.schritt(i).p, i);
-const ordnung = t => t.p.evaluate(() => P.mod.board.ziele().map(x => x.id).join());
-const zurueck = t => t.p.evaluate(() => P.doUndo());
 
 T.teile({
   lernen: async () => {
@@ -52,15 +50,6 @@ T.teile({
     ok('overdue counts as missed', r.ueber === 1 && r.ue);
     ok('900 hours in 20 days do not work', r.voll > .9, r.voll);
     ok('number of enemies grows from 0 to 7', r.f.join() === '0,0,1,4,7,7', r.f);
-  },
-  leer: async () => {
-    const t = await T.auf({plan: 'leer', jetzt: HEUTE + 'T10:00:00', ui: UI, ansicht: 'missionen'});
-    ok('empty board says how it fills', (await t.p.locator('#view').innerText()).includes('No missions yet'));
-    await t.p.evaluate(() => P.mod.vorhersage && document.querySelector('[data-act="fc.weg"]'));
-    await t.p.evaluate(() => P.save([['z', {t: 'Alone', b: 'leben', st: 'offen', ord: 1}]], 'x'));
-    await t.p.clock.runFor(600);
-    ok('a new goal appears by itself', (await t.p.locator('.mb-r').count()) === 1);
-    ok('without dates it invents nothing', (await t.p.locator('.mb-r').innerText()).includes('No date to hold yet'));
   },
   feinde: async () => {
     const t = await auf({}), f = () => t.p.evaluate(() => {Karte.male(); return Object.fromEntries(Karte.feinde.bestand.flatMap(z => z.o.cell.list.map(q => [q.x.id, z.l.n])))});
@@ -100,76 +89,6 @@ T.teile({
       Karte.male(); const a = d(); Karte.male(); return {gleich: a === d(), n: z.E.length, mv: document.documentElement.dataset.mv};
     });
     ok('without motion the enemies stand still and are there', n.gleich && n.n > 0, n);
-  },
-  einfach: async () => {
-    const t = await auf({ansicht: 'missionen'}), {p: s} = t;
-    ok('opens simple', (await s.locator('[data-act="mb.art"][aria-pressed=true]').innerText()) === 'Simple' && (await s.locator('.mb-r').count()) === 3);
-    ok('all goals in their order', (await ordnung(t)) === 'spaet,puenkt,frisch');
-    await s.locator('[data-act="mb.runter"][data-id=spaet]').click();
-    await s.clock.runFor(400);
-    ok('arrow moves down', (await ordnung(t)) === 'puenkt,spaet,frisch', await ordnung(t));
-    ok('the plan has the same order', (await s.evaluate(() => P.kids('').map(x => x.id).join())) === 'puenkt,spaet,frisch');
-    await zurueck(t);
-    ok('one undo takes it back', (await ordnung(t)) === 'spaet,puenkt,frisch');
-    await s.clock.runFor(400);
-    const a = await s.locator('.mb-r[data-id=frisch] .mb-nr').boundingBox(), b = await s.locator('.mb-r[data-id=spaet] .mb-nr').boundingBox();
-    await s.mouse.move(a.x + 5, a.y + 8); await s.mouse.down(); await s.mouse.move(a.x + 8, a.y - 30, {steps: 4}); await s.mouse.move(b.x + 5, b.y + 8, {steps: 6}); await s.clock.runFor(100); await s.mouse.up();
-    await s.clock.runFor(500);
-    ok('dragged to the top', (await ordnung(t)).startsWith('frisch'), await ordnung(t));
-    await s.locator('.mb-o summary').click();
-    await s.clock.runFor(1500);
-    ok('says what the order changes', /top to bottom/.test(await s.locator('.mb-o').innerText()));
-    await s.locator('.mb-q').first().click();
-    await s.clock.runFor(300);
-    ok('front line explains itself', /Experience/.test(await s.locator('dialog[open]').innerText()));
-  },
-  komplex: async () => {
-    const t = await auf({ansicht: 'missionen'}), {p: s} = t;
-    await s.locator('[data-act="mb.art"][data-w=komplex]').click();
-    await s.clock.runFor(500);
-    ok('a card per goal, a group per area', (await s.locator('.mb-n').count()) === 3 && (await s.locator('.mb-h').count()) === 3);
-    ok('enemies stand on the branch', (await s.locator('.mb-x').count()) > 0);
-    const griff = async id => {const b = await s.locator(`[data-karte=${id}] .mb-c .mb-nr`).boundingBox(); return [b.x + 4, b.y + 6]},
-      ziehe = async (von, nach) => {await s.mouse.move(...von); await s.mouse.down(); await s.mouse.move((von[0] + nach[0]) / 2, (von[1] + nach[1]) / 2, {steps: 5}); await s.mouse.move(...nach, {steps: 5}); await s.mouse.up(); await s.clock.runFor(400)},
-      gruppe = id => s.evaluate(id => P.rec('mb/n/' + id)?.k, id), b4 = await s.evaluate(() => JSON.stringify(P.items()));
-    await ziehe(await griff('spaet'), await griff('puenkt'));
-    ok('dropped on another group it joins', (await gruppe('spaet')) === 'a:beruf', await gruppe('spaet'));
-    ok('it does not cover the other card', await s.evaluate(() => {const [a, b] = ['spaet', 'puenkt'].map(i => document.querySelector('[data-karte=' + i + '] .mb-c').getBoundingClientRect()); return a.top >= b.bottom || b.top >= a.bottom}));
-    ok('the goals themselves stay untouched', (await s.evaluate(() => JSON.stringify(P.items()))) === b4);
-    const f = await s.locator('#mbFeld').boundingBox();
-    await ziehe(await griff('spaet'), [f.x + f.width / 2, f.y + f.height - 40]);
-    ok('dropped outside it stands alone', (await gruppe('spaet')) === '-', await gruppe('spaet'));
-    await s.locator('[data-karte=puenkt] .mb-c').focus();
-    const x0 = await s.evaluate(() => P.rec('mb/n/puenkt').x);
-    await s.keyboard.press('ArrowRight'); await s.keyboard.press('ArrowRight'); await s.clock.runFor(1200);
-    ok('arrow keys move the card', (await s.evaluate(() => P.rec('mb/n/puenkt').x)) === x0 + 48);
-    await s.locator('[data-act="mb.neu"]').click(); await s.clock.runFor(200);
-    await s.locator('dialog[open] input').first().fill('My group'); await s.keyboard.press('Enter'); await s.clock.runFor(500);
-    ok('group of its own', (await s.locator('.mb-h.eigen').innerText()).includes('My group'));
-    await s.locator('[data-act="mb.menue"][data-id=frisch]').click(); await s.clock.runFor(200);
-    await s.locator('dialog[open] [data-act="mb.in"]', {hasText: 'My group'}).click(); await s.clock.runFor(400);
-    ok('the menu does the same as dragging', (await s.evaluate(() => P.recs('mb/c/')[0].id === P.rec('mb/n/frisch').k)));
-    await s.keyboard.press('Escape'); await s.clock.runFor(300);
-    await s.locator('[data-act="mb.ordnung"]').click(); await s.clock.runFor(400);
-    ok('tidying up forgets places and keeps groups', await s.evaluate(() => P.recs('mb/n/').every(r => r.x === undefined) && !!P.rec('mb/n/frisch').k));
-    await s.evaluate(() => P.save([['frisch', null], ['frisch-1', null], ['frisch-2', null]], 'x'));
-    ok('a deleted goal leaves nothing behind', await s.evaluate(() => !P.rec('mb/n/frisch')));
-    ok('no sideways overflow', (await t.ueber()) <= 0);
-  },
-  handy: async () => {
-    const t = await auf({w: 390, h: 844, touch: true}), {p: s} = t;
-    await s.clock.runFor(800);
-    await s.locator('#werkZ .mb-zu').tap(); await s.clock.runFor(600);
-    ok('from the map to the board', (await s.locator('.mb-r').count()) === 3);
-    ok('no sideways overflow', (await t.ueber()) <= 0);
-    const klein = () => s.evaluate(() => [...document.querySelectorAll('.mb button:not([data-ed]),.mb-kopf button')].filter(b => b.offsetParent && b.closest('.mb-welt') === null && b.getBoundingClientRect().height < 32).map(b => b.dataset.act));
-    ok('targets are large enough', !(await klein()).length, await klein());
-    await s.locator('[data-act="mb.art"][data-w=komplex]').tap(); await s.clock.runFor(500);
-    ok('mind map below each other', (await s.locator('.mb-n').count()) === 3 && (await t.ueber()) <= 0);
-    /* Swiping in the map must not change the view */
-    await s.evaluate(() => {const f = document.getElementById('mbFeld'), r = f.getBoundingClientRect(), z = (a, x) => {const q = new Touch({identifier: 1, target: f, clientX: x, clientY: r.top + 200}); f.dispatchEvent(new TouchEvent(a, {bubbles: true, cancelable: true, touches: a === 'touchend' ? [] : [q], changedTouches: [q]}))}; z('touchstart', 320); for (let x = 300; x > 60; x -= 30) z('touchmove', x); z('touchend', 60)});
-    await s.clock.runFor(600);
-    ok('a swipe stays in the mind map', (await s.evaluate(() => P.S.v)) === 'missionen');
   },
   gedaechtnis: async () => {
     const pl = plan(); pl.items['frisch-1'].e = tag(10);

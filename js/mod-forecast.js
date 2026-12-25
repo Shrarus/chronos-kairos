@@ -6,7 +6,8 @@
      pV  predecessors a late predecessor hands its delay on, as far as the days in between do not absorb it
    Mathe.gemeinsam joins them: they tend to happen together, so they are neither added nor multiplied as if independent.
    Memory      fc/<step>  {n deadlines that had to be moved at the last moment or later, p forecast in % that was frozen two weeks before the deadline, e that deadline, d day of freezing}
-   P.mod.vorhersage  {schritt(id), ziel(id), feinde(p), stufe(p), erfahrung(), pruefung(), blatt(id), rechenweg()}
+   P.mod.vorhersage  {schritt(id, z), ziel(id, z), feinde(p), stufe(p), erfahrung(), pruefung(), blatt(id), rechenweg()}
+   z are the levers of a trial (P.mod.strategie.LEER): the same calculation as if the plan already were like that.
    Nothing here changes a date, a status or an order. */
 {
 const{h,fn,on,opt,rec,recs,act,it,kids,memo,today,addD,diffD,fDk,fD,fN,pl,sum,AREA}=P,clamp=(v,a=0,b=1)=>P.clamp(v,a,b),St=()=>P.mod.strategie,G='strategie';
@@ -14,7 +15,7 @@ const fP=p=>Math.round(p*100)+'%';
 /* RHO: how strongly the risks hang together. HALB: after so many days an experience counts half. ZAEH: average delay assumed before there is data, in days, worth three cases. */
 const RHO=.5,HALB=300,ZAEH=10,FRUEH=14;
 
-fn({id:'erfahrung',gr:G,name:'Forecast that learns',text:'Learns from every deadline you kept or missed how likely each open step is to be late. The battlefield shows it as enemies, the Mission Board as a front line.',from:'Logistic regression',std:true,opts:[
+fn({id:'erfahrung',gr:G,name:'Forecast that learns',text:'Learns from every deadline you kept or missed how likely each open step is to be late. The battlefield shows it as enemies, the Mission Board as rings and signs.',from:'Logistic regression',std:true,opts:[
  {id:'ab',name:'Enemies appear from',type:'num',min:10,max:80,step:5,std:50,unit:'% chance of missing the deadline',text:'Below that a peak counts as held.'}]});
 
 /* ==================== What is known about a step ====================
@@ -23,8 +24,8 @@ const NAMEN=['','Postponed before','Size of the step','No estimate','Waits for o
 /* What is assumed before there is any data: mean and spread of each weight */
 const VOR=[[-.85,.8],[.7,.4],[.35,.4],[.2,.4],[.15,.4],[.5,.4],[.3,.4],[.4,.4],[.3,.4]],ORT=.5;
 const minuten=x=>+P.s.minuten(x.id)||0,schon=x=>(+x.vs||0)+(+rec('fc/'+x.id)?.n||0);
-function merkmale(x,ziele){const m=minuten(x),q=x.h>0&&m?m/60/x.h:0,z=[1,Math.log2(1+schon(x)),x.h>0?clamp((Math.log2(1+x.h)-2)/2,-1,2):0,+!(x.h>0),+!!x.dp,q>1?Math.min(2,Math.log2(q)):0,+x.fr?(5.5-x.fr)/4.5:0,+x.si?clamp((70-x.si)/30,-1,2):0,+x.ri?(x.ri-5)/5:0];
- const b=P.area(x),g=P.root(x).id;for(const a of AREAS)z.push(+(a===b));for(const i of ziele)z.push(+(i===g));return z}
+function merkmale(x,ziele,gz=P.root(x)){const m=minuten(x),q=x.h>0&&m?m/60/x.h:0,z=[1,Math.log2(1+schon(x)),x.h>0?clamp((Math.log2(1+x.h)-2)/2,-1,2):0,+!(x.h>0),+!!x.dp,q>1?Math.min(2,Math.log2(q)):0,+x.fr?(5.5-x.fr)/4.5:0,+x.si?clamp((70-x.si)/30,-1,2):0,+x.ri?(x.ri-5)/5:0];
+ const b=P.area(gz),g=gz.id;for(const a of AREAS)z.push(+(a===b));for(const i of ziele)z.push(+(i===g));return z}
 /* All deadlines whose outcome is known: completed steps, and open ones whose day has passed */
 const faelle=()=>memo('fc-f',()=>{const T=today(),l=[];for(const x of P.steps()){if(!x.e)continue;const f=x.st==='fertig'&&x.d;if(!f&&x.e>=T)continue;l.push({x,y:+(!f||x.d>x.e),tage:f?Math.max(0,diffD(x.e,x.d)):diffD(x.e,T),fertig:!!f,am:f?x.d:x.e})}
  return l.sort((a,b)=>a.am<b.am?-1:a.am>b.am?1:0)});
@@ -34,33 +35,37 @@ function lerne(l,T=today()){const M=Mathe,ziele=[...new Set(l.map(z=>P.root(z.x)
 const erfahrung=()=>memo('fc-m',()=>{const l=faelle(),zu=l.filter(z=>z.y&&z.fertig),r=lerne(l),n=l.length,k=sum(l,z=>z.y);return{...r,n,k,quote:n?k/n:null,verzug:(sum(zu,z=>z.tage)+ZAEH*3)/(zu.length+3)}});
 
 /* ==================== The single step ==================== */
-const tagStd=()=>Math.max(.2,(St()?.woche?.()||P.cap)/7);
+const tagStd=z=>Math.max(.2,(z?.std||St()?.woche?.()||P.cap)/7);
+/* A trial: the goal a step then belongs to, whether it is parked then, its deadline then */
+const zielIn=(x,z)=>{if(z?.um)for(const y of[x,...P.anc(x)])if(Object.hasOwn(z.um,y.id))return it(z.um[y.id])||P.root(x);return P.root(x)};
+const ruht=(x,z)=>{if(!z||!z.park.length&&!z.da.length)return P.parked(x);const g=zielIn(x,z);return z.park.includes(g.id)||x.st==='geparkt'&&x.id!==g.id||P.anc(x).some(a=>a.p&&a.st==='geparkt')||g.st==='geparkt'&&!z.da.includes(g.id)};
+const fristIn=(x,z)=>{const n=z&&x.e&&!x.fix&&z.ver[zielIn(x,z).id];return n?addD(x.e,n*7):x.e};
 /* Predecessors that are still open. A goal or a stage stands for all of its open steps. */
-const vorher=x=>!x.dp||!on('abhaengig')?[]:[...new Set(String(x.dp).split(/\s+/).map(it).filter(Boolean).flatMap(v=>kids(v.id).length?P.leaves(v):[v]))].filter(v=>v.id!==x.id&&v.st!=='fertig'&&!P.parked(v));
+const vorher=(x,z)=>!x.dp||!on('abhaengig')?[]:[...new Set(String(x.dp).split(/\s+/).map(it).filter(Boolean).flatMap(v=>kids(v.id).length?P.leaves(v):[v]))].filter(v=>v.id!==x.id&&v.st!=='fertig'&&!ruht(v,z));
 /* How far you work in the order of the deadlines: all pairs of completed steps, how often the one due earlier was also done earlier (Kendall).
    The runs always take the step due first. The less you do that, the less their waiting time says about a single step. 0.6 is assumed before there is data, worth 40 pairs. */
 const ordnung=()=>memo('fc-o',()=>{const l=faelle().filter(z=>z.fertig).slice(-60);let a=0,n=0;for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const e=diffD(l[i].x.e,l[j].x.e),d=diffD(l[i].am,l[j].am);if(e&&d){n++;a+=Math.sign(e*d)}}return clamp((a+.6*40)/(n+40),0,.9)});
 /* Chance that the hours are not enough although this step comes before all others: its own hours against those until the deadline, errors of estimates spread by half */
-const alleine=(x,h,tage)=>{const r=Math.max(.1,(h>0?h:P.opt('termincheck.annahme')||2)-minuten(x)/60),da=tagStd()*St().tempo().f*Math.max(1,tage+1);return 1-Mathe.normal(Math.log(da/r)/.5)};
-const alle=()=>memo('fc-s',()=>new Map()),LAUF=new Set();
+const alleine=(x,h,tage,z)=>{const r=Math.max(.1,(h>0?h:P.opt('termincheck.annahme')||2)-minuten(x)/60),da=tagStd(z)*St().tempo().f*Math.max(1,tage+1);return 1-Mathe.normal(Math.log(da/r)/.5)};
+const FAECHER=()=>memo('fc-s',()=>new Map()),alle=z=>{const F=FAECHER(),k=z?JSON.stringify(z):'';if(!F.has(k)){if(F.size>24)for(const i of F.keys())if(i)F.delete(i);F.set(k,new Map())}return F.get(k)},LAUF=new Set();
 /* {p, pE, u, o (80% range of the experience), pK, pV, vor [{x,p}], ueber: the deadline has passed, art 'offen'|'ueber'|'ohne'} */
-function schritt(id){const C=alle();if(C.has(id))return C.get(id);const x=it(id);let r=null;
- if(x&&on('erfahrung')&&P.isLeaf(x)&&x.st!=='fertig'&&!P.parked(x)&&!LAUF.has(id)){LAUF.add(id);try{r=rechne(x)}finally{LAUF.delete(id)}}
+function schritt(id,z=null){const C=alle(z);if(C.has(id))return C.get(id);const x=it(id);let r=null;
+ if(x&&on('erfahrung')&&P.isLeaf(x)&&x.st!=='fertig'&&!ruht(x,z)&&!LAUF.has(id)){LAUF.add(id);try{r=rechne(x,{z})}finally{LAUF.delete(id)}}
  if(!LAUF.size||r)C.set(id,r);return r}
-function rechne(x,{e=x.e,h=x.h,ohneVor=false}={}){const M=Mathe,T=today(),E=erfahrung(),z=merkmale({...x,h},E.ziele),q=M.logitWert(E.m,z),js=St().jeSchritt().get(x.id);
+function rechne(x,{z:Z=null,e=fristIn(x,Z),h=x.h,ohneVor=false}={}){const M=Mathe,T=today(),E=erfahrung(),z=merkmale({...x,h},E.ziele,zielIn(x,Z)),q=M.logitWert(E.m,z),js=St().jeSchritt(Z||undefined).get(x.id),e0=fristIn(x,Z);
  if(!e)return{x,p:null,art:'ohne',pE:q.p,u:q.u,o:q.o,z};
- const ueber=e<T,reihe=js?js.ab(x.e?diffD(x.e,e):0)??0:0,w=ordnung(),pK=ueber?1:w*reihe+(1-w)*alleine(x,h,diffD(T,e)),frei=t=>Math.exp(-Math.max(0,t)/E.verzug),vor=ohneVor?[]:vorher(x).map(v=>{const s=schritt(v.id);if(!s)return null;const p=s.art==='ohne'?s.pE*.5:s.p*frei((v.e<T?diffD(T,e):diffD(v.e,e))-(h>0?h:2)/tagStd());return{x:v,p,eigen:s.p}}).filter(Boolean).sort((a,b)=>b.p-a.p);
+ const ueber=e<T,reihe=js?js.ab(e0?diffD(e0,e):0)??0:0,w=ordnung(),pK=ueber?1:w*reihe+(1-w)*alleine(x,h,diffD(T,e),Z),frei=t=>Math.exp(-Math.max(0,t)/E.verzug),vor=ohneVor?[]:vorher(x,Z).map(v=>{const s=schritt(v.id,Z),ve=s&&s.e;if(!s)return null;const p=s.art==='ohne'?s.pE*.5:s.p*frei((ve<T?diffD(T,e):diffD(ve,e))-(h>0?h:2)/tagStd(Z));return{x:v,p,eigen:s.p}}).filter(Boolean).sort((a,b)=>b.p-a.p);
  const pV=M.gemeinsam(vor.map(v=>v.p),RHO);
- return{x,z,art:ueber?'ueber':'offen',ueber,pE:q.p,u:q.u,o:q.o,pK,pV,vor,p:ueber?1:M.gemeinsam([q.p,pK,pV],RHO)}}
+ return{x,z,e,art:ueber?'ueber':'offen',ueber,pE:q.p,u:q.u,o:q.o,pK,pV,vor,p:ueber?1:M.gemeinsam([q.p,pK,pV],RHO)}}
 
 /* ==================== The whole goal ====================
    The chance of the target date from the runs, and next to it the habits: every open step may be late, and its delay may last until the target date */
-const ziel=id=>memo('fc-z'+id,()=>{const x=it(id);if(!x||!on('erfahrung')||P.done(x)||P.parked(x))return null;const r=St().rechne().von.get(id);if(!r||r.soll===null)return null;
- const T=today(),E=erfahrung(),l=P.leaves(x).filter(k=>k.st!=='fertig'&&!P.parked(k)).map(k=>schritt(k.id)).filter(s=>s&&s.p!==null),soll=addD(T,r.soll);if(soll<T)return{x,p:1,ueber:true,soll,pK:1,pE:1,l:l.sort((a,b)=>b.p-a.p)};
- const last=l.map(s=>({s,p:(s.ueber?1:s.p)*Math.exp(-Math.max(0,diffD(s.ueber?T:s.x.e,soll))/E.verzug)})),pE=Mathe.gemeinsam(last.map(z=>z.p),RHO),pK=1-(r.ch??100)/100;
- return{x,soll,aus:r.aus,pK,pE,p:Mathe.gemeinsam([pE,pK],RHO),l:last.sort((a,b)=>b.p-a.p).map(z=>z.s)}});
-/* The target date if the hours really go to the goals in this order, as a chance in %: Map id → {ch, jetzt} */
-const inReihe=ids=>memo('fc-r'+ids.join(),()=>{const S=St(),a=S.rechne().von,b=S.rechne({...S.LEER,rei:ids}).von;return new Map([...b].map(([i,g])=>[i,{ch:g.ch,jetzt:a.get(i)?.ch??null}]))});
+const ziel=(id,z=null)=>{const C=alle(z),k='z:'+id;if(!C.has(k))C.set(k,ziel0(id,z));return C.get(k)};
+const blaetter=(x,z)=>!z?.um?P.leaves(x):P.items().filter(k=>P.isLeaf(k)&&zielIn(k,z).id===x.id);
+const ziel0=(id,z)=>{const x=it(id);if(!x||!on('erfahrung')||P.done(x)||(z?.park.includes(id)||P.parked(x)&&!z?.da.includes(id)))return null;const r=St().rechne(z||undefined).von.get(id);if(!r||r.soll===null)return null;
+ const T=today(),E=erfahrung(),l=blaetter(x,z).filter(k=>k.st!=='fertig'&&!ruht(k,z)).map(k=>schritt(k.id,z)).filter(s=>s&&s.p!==null),soll=addD(T,r.soll);if(soll<T)return{x,p:1,ueber:true,soll,pK:1,pE:1,l:l.sort((a,b)=>b.p-a.p)};
+ const last=l.map(s=>({s,p:(s.ueber?1:s.p)*Math.exp(-Math.max(0,diffD(s.ueber?T:s.e,soll))/E.verzug)})),pE=Mathe.gemeinsam(last.map(z=>z.p),RHO),pK=1-(r.ch??100)/100;
+ return{x,soll,aus:r.aus,pK,pE,p:Mathe.gemeinsam([pE,pK],RHO),l:last.sort((a,b)=>b.p-a.p).map(z=>z.s)}};
 
 /* ==================== In words ==================== */
 const AB=()=>opt('erfahrung.ab')/100;
@@ -116,17 +121,17 @@ function wegHtml(){const E=erfahrung(),R=pruefung(),b=E.m.b,zeile=(n,v)=>h`<tr><
  return h`<p>Every enemy on the battlefield and every percentage on the Mission Board comes from this one calculation. It uses ${basis()}.</p>
  <h3>What is connected</h3><ul class="fc-g">
  <li><b>Experience.</b> A logistic regression over your earlier deadlines. Each completed or missed step changes the weights below, and one from ten months ago counts half.</li>
- <li><b>Hours.</b> Your plan is played through ${fN(St().jeSchritt().values().next().value?.R||0)} times for the steps, up to a thousand times for the goals, with your hours per day, your pace and the usual errors in estimates. The runs take whatever is due first. You did that in about ${fP((1+ordnung())/2)} of the cases, so that is how far their waiting times count.</li>
+ <li><b>Hours.</b> Your plan is played through ${fN(St().jeSchritt().values().next().value?.R||0)} times for the steps, up to a thousand times for the goals, with your hours per day, your pace and the usual errors in estimates. The runs take whatever is due first${P.s.reihe()?', shifted by your priorities':''}. You did that in about ${fP((1+ordnung())/2)} of the cases, so that is how far their waiting times count.</li>
  <li><b>Predecessors.</b> A late step hands on its delay. Delays last ${fN(E.verzug)} days on average with you, days in between absorb it.</li>
  <li><b>All three together.</b> They are joined with a one-factor copula and a correlation of ${RHO}: someone who runs out of hours is also more likely to postpone. The same formula joins the steps of a goal.</li>
- <li><b>Your order.</b> The Mission Board calculates the chances again for the order you drag the missions into.</li></ul>
+ <li><b>Your order.</b> The missions on the Mission Board have a priority. ${P.s.reihe()?`In the runs one place further up counts ${P.s.reihe().tage?`like a deadline ${P.s.reihe().tage} days earlier`:'more than any deadline'}, so every change there moves all of these chances.`:'As soon as you change it there, the runs hand out your hours by it too.'} In a trial everything is calculated again for the order you are trying, without touching the plan.</li></ul>
  <h3>What is not connected, and why</h3><ul class="fc-g">
  <li><b>Metrics</b> such as running three times a week. There is no recorded link between a habit and the deadline of a certain step, so any formula would be invented.</li>
- <li><b>Costs and savings.</b> The plan knows what a step costs, but not whether missing money would stop it.</li>
+ <li><b>Costs and savings.</b> The plan knows what a step costs, but not whether missing money would stop it. The Mission Board warns you about it with a sign of its own, the percentages stay the same.</li>
  <li><b>Benefit.</b> It says how much a step is worth, not how likely it is. Mixing the two would make important steps look safer or more dangerous than they are.</li>
  <li><b>Journal and notes.</b> They are text. Reading a mood out of them would be a guess about you.</li>
  <li><b>Other people, illness, weather.</b> Nothing in the plan knows about them. They are only in here as far as they delayed you before.</li>
- <li><b>Groups and places on the Mission Board.</b> They are your own arrangement and mean what you want them to mean.</li></ul>
+ <li><b>Your own groups on the Mission Board and the places in its free formation.</b> They mean what you want them to mean. Only the order counts.</li></ul>
  <h3>What it has learned</h3><div class="scroll"><table class="fc-t"><thead><tr><th scope="col">Sign</th><th scope="col">Weight</th><th scope="col">Meaning</th></tr></thead><tbody>${NAMEN.slice(1).map((n,i)=>zeile(n,b[i+1]))}${AREAS.map((a,i)=>[a,b[9+i]]).filter(([,v])=>Math.abs(v)>=.05).map(([a,v])=>zeile('Area '+AREA[a],v))}</tbody></table></div>
  <h3>Does it hold?</h3>${R.rueck?h`<p>Test on your own past: learned from the older ${R.rueck.aus} deadlines, tried on the ${R.rueck.n} after them. Its error (Brier score, 0 is perfect) was ${fN(R.rueck.fehler,2)}, always saying the same average would give ${fN(R.rueck.stumpf,2)}. ${R.rueck.fehler<R.rueck.stumpf-.005?'So it knows more than the average.':'So for now it is no better than the average. More completed steps will help.'}</p>`:h`<p>There are not enough earlier deadlines for a test yet. It needs twelve.</p>`}
  <p class="mt">${R.eis.n?`Of ${pl(R.eis.n,'forecast','forecasts')} frozen two weeks before the deadline, ${fP(R.eis.p)} were expected to be missed and ${fP(R.eis.y)} were.`:'Two weeks before its deadline each forecast is frozen, so that it can be compared with what really happened.'}${R.eis.wartet?` ${pl(R.eis.wartet,'forecast is','forecasts are')} waiting for their day.`:''}</p>`}
@@ -135,5 +140,5 @@ P.cmd({fn:'erfahrung',name:'How the forecast works',run:()=>P.sheet({title:'How 
 P.aktion({fn:'erfahrung',id:'fc-warum',name:'Chance of missing the deadline',test:x=>!!schritt(x.id),run:x=>blatt(x.id)});
 P.column({fn:'erfahrung',id:'fc-p',name:'Chance of missing it',html:x=>{const s=schritt(x.id);return s&&s.p!==null?(s.ueber?'missed':fP(s.p)):''},sort:x=>schritt(x.id)?.p??-1});
 
-P.mod.vorhersage={schritt,ziel,inReihe,feinde,stufe,gruende,hebel,erfahrung,ordnung,pruefung,faelle,blatt,marken,basis,fP,ab:AB};
+P.mod.vorhersage={schritt,ziel,zielIn,ruht,fristIn,feinde,stufe,gruende,hebel,erfahrung,ordnung,pruefung,faelle,blatt,marken,basis,fP,ab:AB};
 }

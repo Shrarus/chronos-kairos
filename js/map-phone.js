@@ -206,7 +206,7 @@ function satz(){const m=I.modus,N=I.N,L=I.zellen.flat(),n=L.reduce((s,c)=>s+c.vi
 const zahl=s=>s==='––'?'–':/^[+-]?\d+[.,]\d+$|^[+-]/.test(s)?(s[0]==='-'?'−':s[0]==='+'?'+':'')+Math.round(Math.abs(parseFloat(s.replace(',','.'))))+' h':String(+s||0);
 function kopf(){for(const b of document.querySelectorAll('button[data-layer]')){const t=I.kurz[b.dataset.layer];if(t!=null){const w=b.querySelector('b'),n=zahl(String(t));if(w.textContent!==n)w.textContent=n}}
  const[a,b]=satz();set(lageB,h`<b>${a}</b><span>${b}</span>`);lageB.classList.toggle('rot',I.modus!=='elite'&&(!!eng1().length||I.modus==='danger'&&+I.kurz.danger>0));
- set(werk,h`${P.VIEW.missionen&&P.on('missionen')&&P.items().length?h`<button type="button" class="bw-knopf mb-zu" data-v="missionen" data-k="mbzu">Mission Board</button>`:''}${P.mod.motion?.knopf?.('')||''}`)}
+ set(werk,h`${P.mod.motion?.knopf?.('')||''}`)}
 /* Table and key wander into the sheet and back */
 const tafel=$('#atlasZ'),tafelPlatz=tafel.nextSibling;
 const zurueckTafel=()=>{if(tafel.parentElement!==zone)zone.insertBefore(tafel,tafelPlatz)};

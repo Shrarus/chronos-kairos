@@ -33,7 +33,8 @@ Only errors and a summary are shown. The exit code is 1 as soon as something fai
 | `faults.js`, `resources.js`, `targeting.js`, `lattice.js`, `chronicle.js` | the five lenses, with small plans whose result was worked out by hand |
 | `motion.js` | shaking, tilting, vibration: the detector with invented sensor values (walking, stairs, driving, putting down must not trigger), places, hint, result card, the numbers behind the shakes worked out by hand, every view with a rich, a tiny and an empty plan, face down |
 | `lens-motion.js` | the lenses in the hand: what a shake calculates, worked out by hand, that it never changes the plan, sheet, tilt, the version without motion, labels, frame time |
-| `forecast.js` | forecast that learns, enemies on the battlefield, Mission Board: hand-made plans with a known result, dragging, undo, keyboard, phone |
+| `forecast.js` | forecast that learns and enemies on the battlefield: hand-made plans with a known result |
+| `board.js` | Mission Board: hologram, dragging, priorities in the whole app, trial and its numbers, omens, Logos, keyboard, phone |
 | `signs.js` | the falling signs: drawings, names, the counts in `docs/signs.md`, the key |
 | `maths.js`, `resources-maths.js` | calculations without a browser |
 | `look.js` | three looks: width, contrast, motion |

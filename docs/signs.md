@@ -10,7 +10,7 @@ Rules for this list:
 
 | Origin | Signs | What they are | Source |
 |---|---|---|---|
-| Europe, early modern | 70 | Substances, vessels, operations and times. Many are known from Isaac Newton's papers, several are rare | Unicode block [Alchemical Symbols](https://en.wikipedia.org/wiki/Alchemical_Symbols_(Unicode_block)), U+1F700 to U+1F773. The code points after that are astrology and asteroids and are left out |
+| Europe, early modern | 71 | Substances, vessels, operations and times. Many are known from Isaac Newton's papers, several are rare | Unicode block [Alchemical Symbols](https://en.wikipedia.org/wiki/Alchemical_Symbols_(Unicode_block)), U+1F700 to U+1F773. The code points after that are astrology and asteroids and are left out |
 | Metals and planets | 7 | Gold, silver, quicksilver, copper, iron, tin and lead with the signs of Sun, Moon and the five planets | [Alchemical symbol](https://en.wikipedia.org/wiki/Alchemical_symbol) |
 | Twelve operations | 12 | Signs of the zodiac as a cipher for the steps of the work, from calcination to projection | Antoine-Joseph Pernety, Dictionnaire mytho-hermétique, 1758, listed in [Alchemical symbol](https://en.wikipedia.org/wiki/Alchemical_symbol) |
 | Greek and Byzantine | 2 | Gold as the Sun with a ray, from a Greek list of about 1100, and the ouroboros from the sheet of [Cleopatra the Alchemist](https://en.wikipedia.org/wiki/Cleopatra_the_Alchemist) | see the links |
@@ -31,4 +31,4 @@ Now and then the falling drops gather into one of six emblems:
 
 Emblems 3, 5 and 6 are arrangements made for this app out of the historical signs.
 
-The rain means nothing for your plan. The signs of the six areas, in the eye and on the peaks, are something else: the app computes them from the name of the area.
+The rain means nothing for your plan. On the [Mission Board](mission-board.md#the-omens) some of the same signs do have a meaning. The signs of the six areas, in the eye and on the peaks, are something else: the app computes them from the name of the area.

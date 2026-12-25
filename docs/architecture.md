@@ -38,7 +38,7 @@ The app started in German. The interface, the comments and the documents are Eng
 |---|---|
 | `beruf studium sicht geld projekt leben` | the six areas: Career, Degrees, Visibility, Money, My projects, Life |
 | `offen laeuft fertig geparkt` | the four states: Open, In progress, Done, Parked |
-| `schlachtfeld heute plan minmax strategie messen rueck ki` | the eight sections of the menu: Battlefield, Today, Plan, Min-Max, Forecast, Measure, Review, AI |
+| `schlachtfeld missionen heute plan minmax strategie messen rueck ki` | the nine sections of the menu: Battlefield, Mission Board, Today, Plan, Min-Max, Forecast, Measure, Review, AI |
 | `Karte`, `Auge`, `Linsen` | the map on the battlefield, the eye above it, the lenses |
 | `bruch wasser visier gefuege chronik` | the five lenses: Fault zones, Resources, Targeting, Lattice, Chronicle |
 | `arkan nacht stadt` | the three looks: Arcane rain, Code rain, Neon city |
@@ -68,7 +68,10 @@ The app started in German. The interface, the comments and the documents are Eng
 | `js/signs.js` | the alchemical signs of the arcane rain, origins in `docs/signs.md` |
 | `js/pieces.js` | the six chess pieces of the enemies, for canvas and page |
 | `js/enemies.js` | the forecast on the battlefield: enemies, shields, attack, defense, explosions |
-| `js/board.js` | the Mission Board, simple and complex |
+| `js/hologram.js` | camera, light pens and shapes in space on an ordinary canvas. Knows nothing about the plan |
+| `js/omens.js` | the maths of the Mission Board: what an arrangement leads to, collisions, ways out, finding an order. Draws nothing and never changes the plan |
+| `js/board.js` | the Mission Board: scene, formations, dragging, trial. [How it works](mission-board.md) |
+| `js/board-logos.js` | the words and numbers beside it: Logos and the trial console |
 | `js/lenses.js`, `js/lens-*.js` | shared frame and the five lenses |
 | `js/devices.js`, `js/qr.js` | “Storage” dialog, connection to GitHub, second device, installation |
 | `js/shell.js` | what differs when the page runs inside one of the programs (Windows, Linux, Android) |
@@ -124,7 +127,8 @@ Modules add fields of their own, among them `w` weight, `nu` benefit, `dr` urgen
 | `s/<id>`, `b/<id>` | scenarios, frozen plan snapshots |
 | `v/<id>`, `f/<id>`, `a/<id>` | templates, custom fields, saved views |
 | `p/<id>` | trash |
-| `mb/n/<goal>`, `mb/c/<id>` | Mission Board: place and group of a goal, groups of your own. The order is `ord` of the goals |
+| `mb/o` | the order of the goals was set by hand (`an` 1, `d` day). From then on it counts everywhere. The order itself is `ord` of the goals |
+| `mb/n/<goal>`, `mb/c/<id>`, `mb/v/<id>` | Mission Board: group `k` and place `x`, `y` (−1 to 1) of a goal, groups of your own, saved trials (`t` name, `z` arrangement as JSON) |
 | `fc/<step>` | forecast frozen two weeks before a deadline (`p` percent, `e` deadline, `d` day), `n` times moved on the last day |
 | `re/<id>`, `cl/<time>` | rules, evaluations by the AI |
 

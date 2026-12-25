@@ -186,12 +186,16 @@ const emit=(name,...a)=>{for(const f of hooks(name))f(...a)};
 /* Services between modules: the default is here, the better answer comes from the module while its feature is on */
 const service=(name,std)=>{STD[name]=std;s[name]=(...a)=>{const i=IMPL[name];if(i&&on(i.fn)){const r=i.f(...a);if(r!==undefined)return r}return STD[name](...a)}};
 const provide=(name,id,f)=>{IMPL[name]={fn:id,f:schutz(id,f)}};
-service('naechste',()=>open().filter(x=>x.e).sort((a,b)=>a.e.localeCompare(b.e)||a.ord-b.ord));service('naechsteName',()=>'Up next');
+service('naechste',()=>{const T=today(),l=open().filter(x=>x.e).map(x=>[x,diffD(T,x.e)+s.vorzug(x)]);return l.sort(([a,p],[b,q])=>p-q||a.ord-b.ord).map(z=>z[0])});service('naechsteName',()=>'Up next');
 /* Search: q is lower case and has no space at either end */
 service('treffer',(x,q)=>(x.t+' '+x.n+(x.tg?' #'+x.tg.split(' ').join(' #'):'')).toLowerCase().includes(q));
 service('gewicht',()=>1);
 service('wert',x=>{if(!x.e)return 10;const t=diffD(today(),x.e);return t<=0?100:Math.round(100*Math.exp(-t/90))});
 service('blockiert',()=>[]);service('puffer',()=>null);service('minuten',()=>0);service('faktor',()=>1);
+/* Priorities from the Mission Board: the missions in order and how many days of deadline one place is worth (0: strictly from top to bottom). null: nobody has set any, then only deadlines count.
+   vorzug tells for one step by how many days its deadline counts as later because of the place of its mission. */
+service('reihe',()=>null);service('vorzug',x=>{const r=s.reihe();if(!r)return 0;const m=memoF('platz',()=>new Map(r.ids.map((g,i)=>[g,i])));return(m.get(root(x).id)??r.ids.length)*(r.tage||30)});
+{const w0=s.wert;s.wert=x=>{const w=w0(x),d=w>0?s.vorzug(x):0;return d?Math.max(1,Math.round(w*Math.exp(-d/90)*10)/10):w}}
 service('stundenAm',()=>cap/7);service('messTage',()=>null);service('messListe',()=>[]);
 
 const VIEW={},NAV={};

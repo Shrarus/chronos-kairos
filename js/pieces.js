@@ -35,10 +35,10 @@ const svg=(art,gross)=>{const f=ART[art],H=(f.h+6.2)/2,b=f.b+.12;return P.h`<svg
 /* On a canvas: base in the middle at (x,y), s pixels per unit. ton  alpha of the lead color per tone */
 const TON=[.26,.4,.66],zug=(g,L,zu=true)=>{g.moveTo(L[0],L[1]);for(let i=2;i<L.length;i+=2)g.lineTo(L[i],L[i+1]);if(zu)g.closePath()};
 function male(g,art,x,y,s,F,hell=1){const f=ART[art];g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='miter';g.miterLimit=3;g.lineCap='butt';
- if(f.st){g.globalAlpha=hell;g.beginPath();for(const L of f.st)zug(g,L,false);g.strokeStyle=F.dunkel;g.lineWidth=4/s;g.stroke();g.strokeStyle=F.rot;g.lineWidth=Math.max(1.4/s,.1);g.stroke()}
- g.globalAlpha=hell;g.beginPath();for(const L of f.um)zug(g,L);g.strokeStyle=F.dunkel;g.lineWidth=4.2/s;g.stroke();g.fillStyle=F.dunkel;g.fill();
+ if(f.st){g.globalAlpha=hell;g.beginPath();for(const L of f.st)zug(g,L,false);g.strokeStyle=F.dunkel;g.lineWidth=Math.min(4/s,.55);g.stroke();g.strokeStyle=F.rot;g.lineWidth=Math.min(.25,Math.max(1.4/s,.1));g.stroke()}
+ g.globalAlpha=hell;g.beginPath();for(const L of f.um)zug(g,L);g.strokeStyle=F.dunkel;g.lineWidth=Math.min(4.2/s,.58);g.stroke();g.fillStyle=F.dunkel;g.fill();
  g.fillStyle=F.rot;g.globalAlpha=TON[0]*hell;g.fill();for(const[t,...L]of f.fl){g.globalAlpha=TON[t]*.8*hell;g.beginPath();zug(g,L);g.fill()}
- g.globalAlpha=hell;g.strokeStyle=F.rot;g.lineWidth=1.25/s;g.beginPath();for(const L of f.um)zug(g,L);g.stroke();
+ g.globalAlpha=hell;g.strokeStyle=F.rot;g.lineWidth=Math.min(1.25/s,.23);g.beginPath();for(const L of f.um)zug(g,L);g.stroke();
  if(s>=9){g.globalAlpha=.55*hell;g.strokeStyle=F.dunkel;g.lineWidth=.05;g.beginPath();for(const L of f.fu)zug(g,L,false);g.stroke();g.globalAlpha=.75*hell;g.fillStyle=F.gold;for(const[x,y,sp,ze]of f.fe)for(let i=0;i<sp*ze;i++)if((i*7+sp)%5>1)g.fillRect(x+(i%sp)*.21,y+(i/sp|0)*.22,.09,.1)}
- g.globalAlpha=hell;g.strokeStyle=F.gold;g.lineWidth=Math.max(1.5/s,.11);g.beginPath();for(const L of f.li)zug(g,L,false);g.stroke();g.restore()}
+ g.globalAlpha=hell;g.strokeStyle=F.gold;g.lineWidth=Math.min(.27,Math.max(1.5/s,.11));g.beginPath();for(const L of f.li)zug(g,L,false);g.stroke();g.restore()}
 return{ART,HEER,stufe,pfad,licht,svg,male}})();

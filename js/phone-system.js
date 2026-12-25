@@ -178,7 +178,7 @@ Programm.vom('zurueckzug',({weg})=>{
 /* Which views are used most. Older visits fade, so new habits show up. */
 let war='';
 hook('draw','kurzwege',()=>{if(S.v===war||!P.VIEW[S.v]?.name)return;war=S.v;const v={...S.syV};for(const k in v){v[k]=Math.round(v[k]*98)/100;if(v[k]<.1||!P.VIEW[k])delete v[k]}v[S.v]=(v[S.v]||0)+1;S.syV=v;keep()});
-const FEST=new Set(['schlachtfeld','heute','ki','funktionen']);
+const FEST=new Set(['schlachtfeld','missionen','heute','ki','funktionen']);
 const wege=()=>on('kurzwege')?Object.entries(S.syV||{}).filter(([k,n])=>n>=2.5&&!FEST.has(k)&&P.VIEW[k]&&(!P.VIEW[k].fn||on(P.VIEW[k].fn))).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>({id:k,name:P.VIEW[k].name})):[];
 const schalter=()=>{wenn('teilziel',{teilen:on('hineinteilen')&&!!opt('hineinteilen.menue'),auswahl:on('hineinteilen')&&!!opt('hineinteilen.auswahl')});wenn('kurz',{liste:wege()})};
 

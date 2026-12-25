@@ -21,7 +21,7 @@ const tog=(x,has)=>h`<button class="tg${has?'':' no'}" data-tg="${x.id}" data-k=
 const jeBereich=(g,f)=>Object.keys(AREA).map(k=>{const l=g.filter(x=>area(x)===k);return l.length?h`<div class="area cond" style="--c:var(--${k})">${AREA[k]}</div>${l.map(f)}`:''});
 
 /* ==================== Features of the basic views ==================== */
-P.nav('schlachtfeld','Battlefield');P.nav('heute','Today');P.nav('plan','Plan');P.nav('minmax','Min-Max');P.nav('strategie','Forecast');P.nav('messen','Measure');P.nav('rueck','Review');
+P.nav('schlachtfeld','Battlefield');P.nav('missionen','Mission Board');P.nav('heute','Today');P.nav('plan','Plan');P.nav('minmax','Min-Max');P.nav('strategie','Forecast');P.nav('messen','Measure');P.nav('rueck','Review');
 view({id:'schlachtfeld',gr:'schlachtfeld',name:'Battlefield',html:()=>''});
 P.group('messen','Measure','Set, check off and follow daily, weekly and monthly targets.');
 P.group('heute','Day and week','Plan days and weeks, match them with your hours, leave nothing behind.');

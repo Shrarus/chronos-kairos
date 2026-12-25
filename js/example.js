@@ -164,7 +164,7 @@ function plan(heute=P.today()){
  for(const[d,w]of[[-203,150],[-172,150],[-142,150],[-120,85],[-111,150],[-81,150],[-50,150],[-28,120],[-20,150]]){const t=tag(d),k='l/bsp-ruecklage/'+t.slice(0,7);x[k]??={};x[k][t.slice(8)]=w}
  for(const[d,t]of TAGEBUCH)x['j/'+tag(d)]={t};
  /* Mission Board: exam and race stand together in a group of its own, everything else in its area */
- x['mb/c/bsp-tage']={t:'Big days',x:-125,y:420};for(const z of['spa','lau'])x['mb/n/'+id(z)]={k:'bsp-tage'};
+ x['mb/c/bsp-tage']={t:'Big days'};for(const z of['spa','lau'])x['mb/n/'+id(z)]={k:'bsp-tage'};
  x['o/std']={w1:1.5,w2:1.5,w3:1.5,w4:1.5,w5:0,w6:4,w7:2};
  return{items,x,cap:12}}
 return{plan}})();

@@ -34,9 +34,9 @@ The other four, top left to bottom right: Fault zones, Lattice, Resources, Chron
 
 **Enemies and forecast.** Every kept or missed deadline teaches the app how likely the next one is to hold. Peaks that will probably be missed are surrounded by enemies built after chess pieces. The strongest one is the threat level, from pawn to king. Tap a peak to see the attack, the defense and the reasons.
 
-**Mission Board.** All goals on one board that fills itself. Simple is a list from top to bottom with a front line per goal, complex is a mind map in which you move goals and form groups.
+**Mission Board.** All goals as a hologram. From the front it is a structured board, turned a little it opens into the depth of time with every sub-goal behind it. Drag a mission closer to the middle, and its priority changes in the whole app. Drop one on another, and they are linked. Alchemical signs show what goes wrong: too few hours, collisions, a date that will not hold. In a trial you try everything out first and see the consequences, calculated in the app without an AI: [how it works](docs/mission-board.md).
 
-![The Mission Board: on the left the simple list with a front line per goal, on the right the mind map with groups, stages and enemies on the branches](docs/pictures/board.webp)
+![The Mission Board: on the left from the front, with glowing seals around a core and signs beside them, on the right turned, with stages, steps and months in the depth](docs/pictures/board.webp)
 
 Behind the map are ordinary views for day, week, plan, forecast, metrics and review. They contain more than 130 features, each of which can be switched off.
 
@@ -123,6 +123,7 @@ node tests/run.js         # all tests, needs Playwright
 ```
 
 - [docs/architecture.md](docs/architecture.md): architecture, storage format, how to add a feature, a lens or an AI provider
+- [docs/mission-board.md](docs/mission-board.md): the Mission Board, its signs and its maths
 - [docs/design.md](docs/design.md): the design language
 - [tests/README.md](tests/README.md): how to install and run the tests
 

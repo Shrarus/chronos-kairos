@@ -35,6 +35,7 @@ Designs are made for Arcane rain first and then checked in the other two. Colors
 - **Six areas, six dot patterns.** Honeycomb, Fibonacci lattice, wave rings, grid, Sierpiński triangle, scattered dots. An area can be recognized without its color too.
 - **Five lenses, five bodies.** Fault zones is a tetrahedron with a radiation sign, Resources an icosahedron with a drop, Targeting an octahedron with a rifle, Lattice a cube with a knot, and Chronicle a dodecahedron with a spiral, far away on the horizon.
 - **The eye** shows the open steps and the progress of each area.
+- **The Mission Board** speaks in signs. Without Logos no name and no number stands on it. Every sign tells its meaning when you point at it, and Logos writes all of it out. How serious an omen is shows in its frame: circle, diamond, spiked. Depth is time, nothing else.
 - **Red** always means that something has to be done: overdue, overloaded, postponed again and again. Red never comes alone, a shape goes with it.
 
 ## Surface and type

@@ -6,9 +6,10 @@ const{$,$$,h}=P,R=document.documentElement;
 const klein=matchMedia('(max-width:760px),(max-height:500px) and (max-width:1199px)'),FLACH=matchMedia('(max-height:500px) and (max-width:1199px) and (orientation:landscape)');
 /* The group comes first in the list on phones, see features.js */
 P.group('handy','Phone','What only makes sense on a phone. Applies to this device only.');
-const UNTEN=new Set(['schlachtfeld','heute','plan','ki']);
+/* Two sections on the left of the plus, three on the right. If the Mission Board is switched off, the AI takes the place that becomes free, and without the AI the forecast. */
+const imBalken=()=>{const l=bereiche().map(n=>n.id);return new Set(['schlachtfeld','missionen','heute','plan',...(l.includes('missionen')?[]:[l.includes('ki')?'ki':'strategie'])])};
 const bereiche=()=>Object.values(P.NAV).filter(n=>P.views(n.id).length),zahl=i=>P.sum(P.hooks('zahl:'+i),f=>f());
-const rest=()=>{const l=bereiche(),mitKi=l.some(n=>n.id==='ki');return l.filter(n=>!UNTEN.has(n.id)&&!(n.id==='strategie'&&!mitKi))};
+const rest=()=>{const u=imBalken();return bereiche().filter(n=>!u.has(n.id))};
 const hier=()=>P.VIEW[P.S.v]?.gr;
 /* The one button for something new. Order and place come from css/phone.css. */
 P.slot('tabs','',()=>h`<button type="button" id="hn-plus" data-act="hn.neu" aria-label="Add new"></button>`);

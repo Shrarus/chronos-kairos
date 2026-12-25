@@ -119,17 +119,17 @@ const drehbuch = nr => {
 };
 
 const BILD = {
-  // Both modes of the Mission Board next to each other
+  // The Mission Board from the front and turned, next to each other
   board: async () => {
     const t = await auf({ansicht: 'missionen', h: 1000}),
-      ab = {clip: {x: 180, y: 118, width: 1260, height: 860}};
+      ab = {clip: {x: 180, y: 0, width: 1260, height: 1000}};
     await ruhe(t);
     const a = await foto(t, ab);
-    await t.p.locator('[data-act="mb.art"][data-w=komplex]').click();
-    await t.p.clock.runFor(800);
-    await blatt('board', 2560, 874, [
-      {bild: a, x: 0, y: 0, b: 1270, h: 867, rund: 14},
-      {bild: await foto(t, ab), x: 1290, y: 0, b: 1270, h: 867, rund: 14},
+    await t.p.evaluate(() => P.mod.board.drehe(-42, -13));
+    await ruhe(t);
+    await blatt('board', 2560, 1008, [
+      {bild: a, x: 0, y: 0, b: 1270, h: 1008, rund: 14},
+      {bild: await foto(t, ab), x: 1290, y: 0, b: 1270, h: 1008, rund: 14},
     ]);
   },
   map: async () => {

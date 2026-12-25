@@ -37,9 +37,10 @@ fn({id:'bewertung',gr:G,name:'Rating',text:'Benefit, urgency, risk, certainty an
 fn({id:'rangliste',gr:G,name:'Ranking',text:'All open steps by score, with the calculation behind it. You change values right in the row.',from:'airfocus, Taskwarrior',std:true,needs:['bewertung'],view:'rangliste'});
 fn({id:'matrix',gr:G,name:'Matrix',text:'Goals and steps as dots: important and urgent, impact and effort, benefit and risk. You can drag the dots.',from:'TickTick',std:true,needs:['bewertung'],view:'matrix'});
 fn({id:'budget',gr:G,name:'Hour budget',text:'You say how many hours you have. The planner finds the steps that together bring the most.',std:true,needs:['bewertung'],view:'budget'});
-fn({id:'besterschritt',gr:G,name:'Best next step',text:'Sorts “Up next” by points for date, benefit and connections, and gives the reasons.',from:'Taskwarrior, Obsidian Tasks',std:true,opts:[
+fn({id:'besterschritt',gr:G,name:'Best next step',text:'Sorts “Up next” by points for date, benefit, connections and the priority on the Mission Board, and gives the reasons.',from:'Taskwarrior, Obsidian Tasks',std:true,opts:[
  {id:'datum',name:'Points for the date',type:'num',min:0,max:30,step:1,std:12,text:'Rises over the last 14 days, full points from one week overdue.'},
  {id:'wert',name:'Points for the score',type:'num',min:0,max:30,step:1,std:6},
+ {id:'rang',name:'Points for the priority on the Mission Board',type:'num',min:0,max:30,step:1,std:8,text:'Only once you have put your missions in an order of your own. The first gets all points, the last none.'},
  {id:'heute',name:'Points for “scheduled for today”',type:'num',min:0,max:30,step:1,std:8},
  {id:'laeuft',name:'Points for “already in progress”',type:'num',min:0,max:30,step:1,std:4},
  {id:'frei',name:'Points when others are waiting for it',type:'num',min:0,max:30,step:1,std:8},
@@ -786,6 +787,7 @@ function gruende(x){
  const r=[],t0=today(),pd=geplant(x),dazu=(t,p)=>{p=r1(p);if(p)r.push({t,p})};
  if(x.e){const t=diffD(t0,x.e);dazu(t<0?`overdue for ${pl(-t,'day','days')}`:t===0?'due today':t<=14?`due in ${pl(t,'day','days')}`:`due on ${fD(x.e)}`,pu('datum')*(t<=-7?1:t<=14?.2+(14-t)*.8/21:.2))}
  if(on('bewertung')&&!zaehltNur())dazu(`score ${fR(pkt(x))}`,pu('wert')*P.s.wert(x)/100);
+ {const R=P.s.reihe(),n=R?.ids.length||0,k=R?R.ids.indexOf(P.root(x).id):-1;if(k>=0&&n>1)dazu(`priority ${k+1} of ${n} on the Mission Board`,pu('rang')*(1-k/(n-1)))}
  if(pd&&pd<=t0)dazu(pd===t0?'scheduled for today':'was already scheduled',pu('heute'));if(x.st==='laeuft')dazu('already in progress',pu('laeuft'));
  const n=macht(x).length;if(n)dazu(n===1?'one step is waiting for it':`${n} steps are waiting for it`,pu('frei')*Math.min(1,.5+.25*n));
  if(on('bewertung')){if(x.mu)dazu('must-do',pu('pflicht'));const f=bw(x).fr;if(f.q!=='annahme'&&f.v>5)dazu('enjoyable',pu('freude')*(f.v-5)/5)}
