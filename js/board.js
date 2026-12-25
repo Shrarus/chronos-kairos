@@ -183,7 +183,7 @@ function gezogen(t){if(!zug?.an||!zug.p)return;const f=F(),[x,y]=zug.p;if(zug.ar
  if(zug.art==='mission'&&form()==='kreis'&&zug.j!==undefined&&!zug.auf&&!zug.dock){const n=B.ids.length+(zug.neu?1:0),r=R*rad(zug.j,n);st.ring(0,0,0,r,f.hell,.6,1.3,1,[2,5])}}
 
 let leer0=true;
-function male(jetzt){lauf=null;if(S.v!=='missionen'||!c.isConnected||!B)return;const ru=ruhig(),dt=Math.min(80,jetzt-(tl||jetzt));tl=jetzt;const t=ru?9.4:jetzt*.001,zu=ru?9:(jetzt-t0)*.001;treffer=[];
+function male(jetzt){lauf=null;if(S.v!=='missionen'||!c.isConnected||!B)return;frisch();const ru=ruhig(),dt=Math.min(80,jetzt-(tl||jetzt));tl=jetzt;const t=ru?9.4:jetzt*.001,zu=ru?9:(jetzt-t0)*.001;treffer=[];
  let regt=K.geh(dt,ru);for(const q of M.values()){const f=ru?1:1-Math.exp(-dt/(zug?.an?90:170));if(zug?.an&&zug.id===q.m.id&&zug.p&&zug.art==='mission'){q.x=zug.p[0];q.y=zug.p[1];q.z=-26}else{q.x+=(q.zu.x-q.x)*f;q.y+=(q.zu.y-q.y)*f;q.z=(q.z||0)*(1-f)}q.r+=(q.zu.r-q.r)*f;q.h+=(q.zu.h-q.h)*f;q.a+=(1-q.a)*f}
  for(const k of['kern','rand'])for(const e in Z[k]){const v=Z[k][e]-SCHAU[k][e];SCHAU[k][e]+=v*(ru?1:1-Math.exp(-dt/220))}reiz*=Math.exp(-dt/260);
  /* A slight sway and the pointer hint at the depth without anyone turning it */
@@ -234,13 +234,13 @@ const wo=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY
 function unter(x,y,nurZieh,ohne){let b=null,bd=1e9;for(const z of treffer){if(nurZieh&&!z.zieh||ohne&&z.id===ohne)continue;if(z.ring){const d=Math.abs(Math.hypot(x-z.x,y-z.y)-z.ring);if(d<9&&!b){const T=O.neunzig(B),i=Math.floor(((Math.atan2(y-z.y,x-z.x)+Math.PI/2)/TAU+1)%1*T.length);b={...z,tag:T[i]};bd=1e8}continue}const d=Math.hypot(x-z.x,y-z.y);if(d>z.r)continue;const w=d/z.r+(z.art==='mission'?1:z.art==='kern'?1.2:0);if(w<bd){bd=w;b=z}}return b}
 const finger=new Map();
 const zeigTip=t=>{if(t)c.dataset.tip=t;else delete c.dataset.tip};
-c.addEventListener('pointerdown',e=>{if(e.button>0&&e.button!==2&&e.button!==1)return;const[x,y]=wo(e);finger.set(e.pointerId,[x,y]);if(finger.size===2){if(zug?.an)abbruch();const[a,b]=[...finger.values()];zug={art:'zwei',d:Math.hypot(a[0]-b[0],a[1]-b[1]),z0:blick.z,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,g0:blick.g,n0:blick.n};return}
+c.addEventListener('pointerdown',e=>{frisch();if(e.button>0&&e.button!==2&&e.button!==1)return;const[x,y]=wo(e);finger.set(e.pointerId,[x,y]);if(finger.size===2){if(zug?.an)abbruch();const[a,b]=[...finger.values()];zug={art:'zwei',d:Math.hypot(a[0]-b[0],a[1]-b[1]),z0:blick.z,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,g0:blick.g,n0:blick.n};return}
  const z=unter(x,y),zi=P.rw&&!e.button?unter(x,y,true):null;zug={art:'leer',dm:Dmax,pid:e.pointerId,sx:x,sy:y,g0:blick.g,n0:blick.n,z,zi,touch:e.pointerType==='touch',t:performance.now()};
  if(zi&&(!z||z.zieh||z.art==='mission'||z.art==='omen')){zug.kann=zi.art==='mission'||zi.art==='ruhend'?'mission':'schritt';zug.id=zi.zieh.id;zug.q=zi.m&&M.get(zi.m.id)}
  /* A finger turns the board. To move a mission it rests on it for a moment first. */
  if(zug.touch&&zug.kann){const k=zug.kann;zug.kann=null;zug.halt=setTimeout(()=>{if(zug&&!zug.an&&zug.art==='leer'){zug.kann=k;zug.gehalten=true;navigator.vibrate?.(12);funke(.25)}},260)}
  try{c.setPointerCapture(e.pointerId)}catch(_){}c.classList.add('fasst');an()});
-c.addEventListener('pointermove',e=>{const[x,y]=wo(e);if(finger.has(e.pointerId))finger.set(e.pointerId,[x,y]);zeiger=e.pointerType==='touch'?null:[x,y];
+c.addEventListener('pointermove',e=>{frisch();const[x,y]=wo(e);if(finger.has(e.pointerId))finger.set(e.pointerId,[x,y]);zeiger=e.pointerType==='touch'?null:[x,y];
  if(!zug){const z=unter(x,y);zeigTip(tip(z));c.style.cursor=z?.zieh?'grab':z?'pointer':'move';hell=z;return}
  if(zug.art==='zwei'){if(finger.size<2)return;const[a,b]=[...finger.values()];blick.z=clamp(zug.z0*Math.hypot(a[0]-b[0],a[1]-b[1])/(zug.d||1),.5,4);const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;drehe(zug.g0+(mx-zug.x)*.3,zug.n0-(my-zug.y)*.3);return}
  if(e.pointerId!==zug.pid)return;const dx=x-zug.sx,dy=y-zug.sy;if(!zug.an){if(Math.hypot(dx,dy)<(zug.touch&&!zug.gehalten?9:5))return;clearTimeout(zug.halt);zug.an=true;if(zug.kann){zug.art=zug.kann;zug.vor=B;zug.heim=[...M.values()].map(q=>({m:q.m,...q.zu}));zug.neu=zug.art==='mission'&&!B.ids.includes(zug.id);zug.offen=Math.abs(K.gier)>62*RAD||Math.abs(K.nick)>62*RAD;if(zug.offen&&zug.art==='mission'){zug.art='leer'}else if(zug.neu)M.set(zug.id,{m:{...(B.liste[0]||{}),id:zug.id,x:it(zug.id),t:it(zug.id).t,b:P.area(it(zug.id)),rang:B.ids.length,p:null,soll:null,omen:[],e:null,mon:[],n:0,ges:0,d:0,p50:null},zu:{x:0,y:0,r:R*.1,h:-1},x:0,y:0,r:R*.1,h:-1,a:1,s:Mathe.siegel(it(zug.id).t,5,9),tf:{E:[],N:[],L:[],ix:new Map()}})}}
@@ -256,8 +256,10 @@ function vorschau(){const p=zug.p,l=ordnung().filter(i=>i!==zug.id),n=l.length+1
  zug.spalte=wf==='saeulen'?spalten(B.ids).bei(p[0]):null;zug.wo=0;if(wf==='strom'&&!zug.neu&&!it(zug.id).fix){const m=zug.vor.von.get(zug.id);if(m?.soll!=null)zug.wo=Math.round(((p[0]+breit())/(2*breit())*zug.dm-m.soll)/7)||0}
  if(zug.auf||zug.dock){j=alt;zug.wo=0}zug.j=j;const key=[j,zug.wo,zug.dock].join();if(key===zug.key)return;zug.key=key;const z=basis(),t={...z};if(zug.dock&&!zug.neu)t.park=[...z.park,zug.id];else{const o=l.slice();o.splice(j,0,zug.id);t.rei=o;if(zug.neu)t.da=[...z.da,zug.id],t.park=z.park.filter(i=>i!==zug.id);if(zug.wo)t.ver={...z.ver,[zug.id]:(z.ver[zug.id]||0)+zug.wo}}
  const b=O.bild(O.sauber(t));zug.bild=b;const alt0=B;B=b;const F0=orte(b.ids),jetzt=performance.now()*.001;for(const m of b.liste){let q=M.get(m.id);if(!q)continue;const h1=m.p===null?-1:1-m.p,d=h1-q.zu.h;if(q.zu.h>=0&&h1>=0&&Math.abs(d)>.015){q.d=d;q.dt=jetzt}q.m=m;q.zu={...F0.get(m.id),h:h1}}for(const i of[...M.keys()])if(!b.von.has(i)&&i!==zug.id)M.delete(i);stoss=[];clearTimeout(vorschau.t);vorschau.t=setTimeout(()=>{if(B===b)stoss=O.stoss(b)},90);void alt0}
+/* A goal can be gone while the picture still shows it: deleted a moment ago, or by a sync in the middle of dragging */
+function frisch(){if(zug?.id&&!it(zug.id))abbruch();if(B?.ids.some(i=>!it(i)))baue()}
 function abbruch(){const z=zug;zug=null;clearTimeout(z?.halt);clearTimeout(z?.vt);c.classList.remove('fasst');zeigTip('');if(z?.an&&z.art!=='leer'&&z.art!=='zwei')baue();an()}
-function los(e){finger.delete(e.pointerId);const z=zug;if(!z)return;clearTimeout(z.halt);if(z.art==='zwei'){if(finger.size<2)zug=null;c.classList.remove('fasst');return}if(z.pid!==e.pointerId)return;if(z.vt){clearTimeout(z.vt);if(z.p)vorschau()}zug=null;c.classList.remove('fasst');zeigTip('');
+function los(e){frisch();finger.delete(e.pointerId);const z=zug;if(!z)return;clearTimeout(z.halt);if(z.art==='zwei'){if(finger.size<2)zug=null;c.classList.remove('fasst');return}if(z.pid!==e.pointerId)return;if(z.vt){clearTimeout(z.vt);if(z.p)vorschau()}zug=null;c.classList.remove('fasst');zeigTip('');
  if(!z.an){tippe(z.z,z);return}if(z.art==='leer'){if(Math.abs(blick.g)<3&&Math.abs(blick.n)<3){blick.g=blick.n=0;richte()}return}
  let ja=false;if(z.art==='schritt'){if(z.auf&&z.auf!==z.q?.m.id)ja=gibAb(z.id,z.auf)}
  else if(z.dock)ja=z.neu?false:parke(z.id);else if(z.auf){baue();treffen(z.id,z.auf);return}

@@ -113,6 +113,17 @@ T.teile({
     await s.keyboard.press('Escape'); await s.evaluate(() => P.mod.board.gibAb('alpha2', 'beta')); await lauf(t, 3);
     ok('a step moves to another mission', (await s.evaluate(() => P.it('alpha2').p)) === 'beta');
   },
+  geloescht: async () => {
+    const t = await auf(), {p: s} = t; await s.evaluate(() => {P.S.mbF = 'saeulen'; P.later()}); await lauf(t, 12);
+    /* A frame can come between deleting and redrawing, and a sync can delete what you are just dragging */
+    await s.evaluate(() => {const r = requestAnimationFrame; window.requestAnimationFrame = f => {if (f.name === 'male') window.bildJetzt = f; return r(f)}; P.mod.board.an()}); await lauf(t, 2);
+    const fehler = await s.evaluate(() => {P.save([['gamma', null], ...[0, 1, 2, 3].map(i => ['gamma' + i, null])], 'x'); try {bildJetzt(performance.now()); return ''} catch (e) {return String(e)}});
+    ok('a frame right after deleting draws without an error', !fehler, fehler); await zurueck(t);
+    await lauf(t, 10); const w = await ort(t, 'gamma'); await s.mouse.move(...w); await s.mouse.down(); await s.mouse.move(w[0] - 40, w[1] - 30); await s.clock.runFor(100);
+    await s.evaluate(([x, y]) => {P.save([['gamma', null], ...[0, 1, 2, 3].map(i => ['gamma' + i, null])], 'x'); P.mod.board.leinwand.dispatchEvent(new PointerEvent('pointermove', {pointerId: 1, clientX: x, clientY: y, bubbles: true}))}, [w[0] - 60, w[1] - 50]);
+    await lauf(t, 2); await s.mouse.up(); await lauf(t, 2);
+    ok('deleted while it is dragged, the board goes on', await s.evaluate(() => P.mod.board.bild.ids.join() === 'alpha,beta'));
+  },
   versuch: async () => {
     const t = await auf(), {p: s} = t; await lauf(t, 10);
     const roh = () => s.evaluate(() => JSON.stringify([P.items(), P.recs('mb/'), P.rec('o/std')], (k, v) => k === 'u' ? undefined : v)), vor = await roh();
