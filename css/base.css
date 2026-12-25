@@ -2145,3 +2145,10 @@ dialog{background:var(--bg);box-shadow:0 10px 60px #000b}
 }
 /* Lines only for a screen reader hang at the end of the page and must not make it a pixel longer */
 body>.vh{top:0;left:0}
+/* Without the bar on the left the name stands at the top right */
+@media(min-width:1000px) and (max-width:1199px){
+ #oben .station{display:block;position:absolute;right:var(--edge);top:17px}
+ #oben .station :is(.local,.seal){display:none}
+ :root[data-look] #oben .station .ident h1{display:flex;align-items:baseline;gap:7px;font:500 12px/1.2 var(--fm);letter-spacing:.02em;text-transform:none;white-space:nowrap}
+ :root[data-look] #oben .station .ident h1 span{font:600 17px/1.2 var(--fm);letter-spacing:.03em}
+}
