@@ -90,6 +90,8 @@ There are two ways. Both show the same interface.
 
 To update, install the new file over the old one. Your plan stays. Do not uninstall the app first, that deletes the plan. Android does not back it up to your Google account either, because your keys are stored next to it. Connect a private GitHub repository, or download a backup under “Storage” now and then.
 
+Widgets, reminders while the app is closed, shaking and everything else that only a phone can do: [on the phone](phone.md).
+
 From 2027 on, Google is gradually changing how apps from outside the Play Store can be installed, so more steps may be needed. The web page is not affected.
 
 **Installing the web page.** Open https://shrarus.github.io/chronos-kairos/ in Chrome, tap the menu with the three dots and “Add to home screen”, then “Install”.

@@ -237,6 +237,8 @@ There is one page for every device. Up to 760 pixels wide, or on a flat screen l
 - **Large text.** Android enlarges only the letters. `js/phone.js` measures this: from factor 1.3 the page has the class `gross`, and `--gross` is the factor. Text with a fixed place divides by it, all other text wraps.
 - **Focus frame.** With fingers there is none. Tab or an arrow key sets the class `tasten` and shows it.
 - **Movement.** `P.mod.handy.bewegt()` is false if motion is off or the device asks for less. View changes use the Web Animations API, because drawing is synchronous. If a device draws fewer than about 18 pictures a second, they are left out.
+- **Outside the page.** What only the Android app can do goes through `Programm`. `kann(name)` says whether the app offers it. `tu(name, data)` does it and answers `null` if it is not offered or did not work, the promise is never rejected. `vom(name, f)` calls `f` whenever the app reports something and returns a function that ends it. In a browser and on a computer `kann` is always false, so no view needs a special path. The names are at the top of `js/shell.js`.
+- **Shaking.** `P.mod.motion.dazu({ort, name, text, schuettel})` registers what a shake does at a place: `karte`, `linse:<id>`, `view:<id>` or `*` for the rest. It shows and proposes, it never saves. `ergebnis({satz, knoepfe})` draws the card with the result.
 - **Switches.** Features for the phone belong to the group `handy` and are registered only if the device can offer them. Every gesture repeats something that also has a button.
 
 ## Add a lens

@@ -67,6 +67,7 @@ node android/check/device.mjs PICTURES           # the same on a device or emula
 - **The storage is secured twice.** The WebView writes `localStorage` five seconds after a change at the earliest, throttled to about 10 MB per hour. If somebody swipes the app away before that, the latest change would be lost. So the app puts every state into a file of its own right away (`nachschrift.json`) and returns it at the start if the WebView knows less. A counter decides which state is newer.
 - **WebView from 111.** Older ones show a notice instead of a broken page.
 - **The window keeps the distance to the status bar, camera and gesture bar**, not the page. From version 144 the page could do it too, but then its dialogs would lie under the status bar in portrait mode. This way every WebView behaves the same.
+- **A screen that takes a pen is still used with fingers.** The WebView counts such a screen as a pen only, `(pointer:coarse)` is then false, and shaking, vibration and the large buttons would be missing. `js/shell.js` corrects the answer in the app if the device has a touch screen. In a browser it stays as the browser says.
 
 ## What happens outside the window
 

@@ -94,7 +94,11 @@ async kann(){
 async ansichten(){
  for(const[w,h]of[[360,740],[412,867]]){const t=await T.auf({...HANDY,w,h,plan:REICH(120),ansicht:'heute',stumm:true}),p=t.p,aus=[],spaet=[];await alleAn(p);
   for(const v of await p.evaluate(()=>Object.keys(P.VIEW))){await geh(p,v,160);const r=await rand(p);if(r.length)aus.push(v,...r);if(v!=='schlachtfeld'){const y=await p.evaluate(()=>{const e=[...document.querySelectorAll('#view :is(p,h2,h3,b,button,label,select,input,.r)')].find(e=>e.getClientRects().length&&e.getBoundingClientRect().height>4);return e?Math.round(e.getBoundingClientRect().top):999});if(y>270)spaet.push(v+' '+y)}}
-  ok(w+' no view sticks out at the right',!aus.length,aus);ok(w+' content begins in the upper third',!spaet.length,spaet);ok(w+' no errors',!t.log.length,t.log.slice(0,4));await t.c.close()}},
+  ok(w+' no view sticks out at the right',!aus.length,aus);ok(w+' content begins in the upper third',!spaet.length,spaet);
+  /* a goal without steps has arrow, check box, marks and date at once: they stand below the title and none is squeezed */
+  const id=await p.evaluate(()=>{const id=P.items().find(x=>P.isLeaf(x)&&x.p&&x.st!=='fertig'&&x.e).id;for(const a of ['mm-pflicht','hz-heute','bd-raus'])P.aktionen(P.it(id)).find(y=>y.id===a)?.run(P.it(id));return id});await geh(p,'ziele');
+  const q=await p.evaluate(id=>{const r=document.querySelector(`#view .goal [data-ed="${id}"]`).parentElement,l=[...r.querySelectorAll('.mk,.due')];return{n:l.length,eng:l.filter(e=>e.scrollWidth>e.clientWidth+1||e.getBoundingClientRect().right>innerWidth).map(e=>e.textContent),y:l.every(e=>e.getBoundingClientRect().top>=r.querySelector('.ti').getBoundingClientRect().bottom-1)}},id);ok(w+' a goal without steps shows its marks in full',q.n>=3&&!q.eng.length&&q.y,q);
+  ok(w+' no errors',!t.log.length,t.log.slice(0,4));await t.c.close()}},
 async leer(){
  const t=await T.auf({...HANDY,w:360,h:740,plan:'leer',ansicht:'heute',stumm:true}),p=t.p,aus=[],stumm=[];await zuB(p);await alleAn(p);for(const v of await p.evaluate(()=>Object.keys(P.VIEW).filter(v=>v!=='schlachtfeld'))){await geh(p,v,130);const r=await rand(p);if(r.length)aus.push(v,...r);if(await p.evaluate(()=>document.querySelector('#view').innerText.trim().length)<25)stumm.push(v)}
  ok('empty plan: nothing sticks out',!aus.length,aus);ok('and every view says something',!stumm.length,stumm);ok('no errors',!t.log.length,t.log.slice(0,4));await t.c.close()},
