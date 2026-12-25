@@ -1,0 +1,132 @@
+package io.github.shrarus.kairos;
+
+import android.content.Context;
+import android.graphics.Color;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * What widgets, tile and notifications know about the plan: the extract from the page (js/phone-system.js writes it after every change) with the ticks from out here on top.
+ * It covers seven days, so the widget is right the next morning too, without anybody having opened the app.
+ */
+final class Board {
+    static final class Zeile {
+        final String id, titel, zeit;
+        final int minuten, spaet;
+        final boolean fertig;
+
+        /** zeit: 09:30 or empty. spaet: days after the date it was meant for */
+        Zeile(String id, String titel, String zeit, int minuten, int spaet, boolean fertig) {
+            this.id = id;
+            this.titel = titel;
+            this.zeit = zeit;
+            this.minuten = minuten;
+            this.spaet = spaet;
+            this.fertig = fertig;
+        }
+    }
+
+    final List<Zeile> heute = new ArrayList<>();
+    /** Hours per weekday, Monday first */
+    final double[] plan = new double[7], frei = new double[7];
+    int wochentag, fertig;
+    /** Has the page ever written anything? */
+    boolean da;
+    int grund, text, leise, zeichen, warn;
+
+    private Board() { }
+
+    static Board von(Context c) {
+        Board b = new Board();
+        JSONObject t = Notes.lies(c, Notes.TAFEL);
+        LocalDate heute = LocalDate.now();
+        b.da = t.has("l");
+        b.farben(c, t.optJSONObject("farben"));
+        b.wochentag = heute.getDayOfWeek().getValue() - 1;
+        b.schritte(t, heute, Notes.stand(c));
+        JSONObject last = t.optJSONObject("last");
+        if (last != null && Rules.istTag(last.optString("ab"))) {
+            int ab = (int) ChronoUnit.DAYS.between(LocalDate.parse(last.optString("ab")), Rules.montag(heute));
+            for (int i = 0; i < 7; i++) {
+                b.plan[i] = stunde(last.optJSONArray("plan"), ab + i);
+                b.frei[i] = stunde(last.optJSONArray("frei"), ab + i);
+            }
+        }
+        return b;
+    }
+
+    private static double stunde(JSONArray l, int i) {
+        double h = l == null || i < 0 ? 0 : l.optDouble(i, 0);
+        return Double.isFinite(h) ? Math.max(0, h) : 0;
+    }
+
+    private void schritte(JSONObject t, LocalDate heute, Map<String, JSONObject> stand) {
+        JSONArray l = t.optJSONArray("l");
+        List<Zeile> hinten = new ArrayList<>();
+        for (int i = 0; l != null && i < l.length(); i++) {
+            JSONObject x = l.optJSONObject(i);
+            if (x == null || !Rules.istTag(x.optString("d")) || !Rules.istSchritt(x.optString("id"))) continue;
+            LocalDate tag = LocalDate.parse(x.optString("d"));
+            boolean f = x.optBoolean("f");
+            JSONObject a = stand.get(x.optString("id"));
+            LocalDate am = a == null || !Rules.istTag(a.optString("d")) ? heute : LocalDate.parse(a.optString("d"));
+            if (a != null) switch (a.optString("art")) {
+                case "fertig": f = true; tag = am; break;
+                case "offen": f = false; break;
+                default: tag = am.plusDays(1); f = false;
+            }
+            // What was finished on another day is no longer interesting, what is meant for later not yet
+            if (tag.isAfter(heute) || f && tag.isBefore(heute)) continue;
+            Zeile z = new Zeile(x.optString("id"), x.optString("t"), x.optString("z"), x.optInt("m"), f ? 0 : (int) ChronoUnit.DAYS.between(tag, heute), f);
+            if (f) hinten.add(z);
+            else this.heute.add(z);
+        }
+        fertig = hinten.size();
+        this.heute.addAll(hinten);
+    }
+
+    private void farben(Context c, JSONObject f) {
+        JSONObject o = f == null ? new JSONObject() : f;
+        grund = Rules.farbe(o.optString("grund"), Color.BLACK);
+        text = Rules.farbe(o.optString("text"), c.getColor(R.color.text));
+        leise = Rules.farbe(o.optString("leise"), c.getColor(R.color.leise));
+        zeichen = Rules.farbe(o.optString("zeichen"), c.getColor(R.color.zeichen));
+        warn = Rules.farbe(o.optString("warn"), c.getColor(R.color.warn));
+    }
+
+    /** Invented steps for the picture in the list of widgets */
+    static Board beispiel(Context c) {
+        Board b = new Board();
+        b.da = true;
+        b.farben(c, null);
+        b.heute.add(new Zeile("a", c.getString(R.string.probe_1), "09:30", 45, 0, false));
+        b.heute.add(new Zeile("b", c.getString(R.string.probe_2), "", 60, 0, false));
+        b.heute.add(new Zeile("c", c.getString(R.string.probe_3), "", 20, 0, true));
+        b.fertig = 1;
+        double[] p = {3, 4.5, 6.5, 2, 3.5, 1, 0}, f = {5, 5, 5, 5, 5, 2, 0};
+        System.arraycopy(p, 0, b.plan, 0, 7);
+        System.arraycopy(f, 0, b.frei, 0, 7);
+        b.wochentag = 1;
+        return b;
+    }
+
+    /** The title of a step that a notification or a widget has named, empty if it is unknown */
+    static String titel(Context c, String id) {
+        JSONArray l = Notes.lies(c, Notes.TAFEL).optJSONArray("l");
+        for (int i = 0; l != null && i < l.length(); i++) if (l.optJSONObject(i) != null && id.equals(l.optJSONObject(i).optString("id"))) return l.optJSONObject(i).optString("t");
+        return "";
+    }
+
+    /** The step that the timer in the widget starts: the first one that is still open today */
+    static Zeile naechster(Context c) {
+        for (Zeile z : von(c).heute) if (!z.fertig) return z;
+        return null;
+    }
+}

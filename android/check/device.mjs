@@ -52,7 +52,8 @@ await teil('Start', async () => {
   hinweis('WebView', leise('dumpsys webviewupdate | grep -m1 "Current WebView package"'));
   hinweis('App', leise(`dumpsys package ${APP} | grep -E "versionName|versionCode|targetSdk" | head -2 | tr -s " \\n" " "`));
   const rechte = leise(`dumpsys package ${APP}`).match(/requested permissions:\n([\s\S]*?)\n\s*(?:install|runtime|User|declared)/)?.[1].trim().split(/\s+/) || [];
-  ok('only the two intended permissions', rechte.length === 2 && rechte.every(r => /\.(INTERNET|POST_NOTIFICATIONS)/.test(r)), rechte);
+const soll = ['INTERNET', 'POST_NOTIFICATIONS', 'POST_PROMOTED_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'USE_BIOMETRIC', 'VIBRATE'];
+  ok('only the six intended permissions', rechte.map(r => r.replace(/:$/, '').replace('android.permission.', '')).sort().join() === soll.join(), rechte);
   console.log(starte().trim()); await seite();
   const z = await s.werte(() => ({ programm: Programm.art + ' ' + Programm.fassung, chrome: navigator.userAgent.match(/Chrome\/[\d.]+/)?.[0], fenster: [innerWidth, innerHeight, devicePixelRatio], sicher: isSecureContext, bruecke: typeof kairosHuelle }));
   ok('the page runs in the app', z.programm.startsWith('android ' + (process.env.FASSUNG || '')) && z.sicher, z); laeuft = true;

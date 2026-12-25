@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One step in the widget “Today”. The circle ticks it off, the text opens it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/zeile"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="44dp"
+    android:orientation="horizontal"
+    android:paddingEnd="12dp">
+
+    <ImageView android:id="@+id/haken" android:layout_width="48dp" android:layout_height="44dp" android:padding="10dp" android:src="@drawable/w_haken" android:tint="@color/zeichen" />
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/titel" style="@style/WidgetText" android:layout_width="match_parent" android:layout_height="wrap_content"  />
+        <TextView android:id="@+id/unter" style="@style/WidgetKlein" android:layout_width="match_parent" android:layout_height="wrap_content"  />
+    </LinearLayout>
+</LinearLayout>

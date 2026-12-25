@@ -4,4 +4,9 @@
     <color name="text">#ECE4FF</color>
     <color name="leise">#A99BD0</color>
     <color name="zeichen">#B57AFF</color>
+    <color name="warn">#FFB454</color>
+    <!-- Start picture in the other two looks, from Android 12 on -->
+    <color name="grund_stadt">#05070E</color>
+    <color name="start_nacht">#52C47F</color>
+    <color name="start_stadt">#78C8FF</color>
 </resources>

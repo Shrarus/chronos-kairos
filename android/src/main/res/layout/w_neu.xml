@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget “Quick add”: one line that looks like a field, microphone, timer. Widgets.neu() fills it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToOutline="true">
+
+    <ImageView android:id="@+id/grund" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/w_grund" android:tint="@color/grund" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="4dp">
+
+        <FrameLayout android:id="@+id/tippen" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1">
+            <ImageView android:id="@+id/feld" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/w_feld" android:tint="@color/zeichen" />
+            <TextView android:id="@+id/text" style="@style/WidgetText" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="12dp" android:text="@string/neuer_schritt" />
+        </FrameLayout>
+
+        <Chronometer android:id="@+id/zeit" style="@style/WidgetText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:fontFeatureSettings="tnum" android:visibility="gone" />
+        <ImageView android:id="@+id/uhr" android:layout_width="44dp" android:layout_height="48dp" android:padding="10dp" android:src="@drawable/w_start" android:tint="@color/zeichen" />
+        <ImageView android:id="@+id/sprich" android:layout_width="44dp" android:layout_height="48dp" android:contentDescription="@string/w_sprich" android:padding="10dp" android:src="@drawable/w_mikro" android:tint="@color/zeichen" />
+    </LinearLayout>
+</FrameLayout>

@@ -30,8 +30,8 @@ At the first start Electron downloads itself. Started like this, the program use
 ## Build packages
 
 ```sh
-npm run windows    # Kairos-Setup-2.1.0.exe and Kairos-2.1.0-portable.exe
-npm run linux      # kairos_2.1.0_amd64.deb, kairos-2.1.0-x86_64.pkg.tar.zst, Kairos-2.1.0-x86_64.AppImage
+npm run windows    # Kairos-Setup-2.2.0.exe and Kairos-2.2.0-portable.exe
+npm run linux      # kairos_2.2.0_amd64.deb, kairos-2.2.0-x86_64.pkg.tar.zst, Kairos-2.2.0-x86_64.AppImage
 ```
 
 Everything ends up in `desktop/dist/`. Packing takes a few minutes.

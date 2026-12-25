@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From Android 12 on the phone draws the start picture. MainActivity.faerbe says which of the three comes next time. -->
+    <style name="Kairos" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/grund</item>
+        <item name="android:colorBackground">@color/grund</item>
+        <item name="android:colorAccent">@color/zeichen</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowSplashScreenBackground">@color/grund</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/start_arkan</item>
+    </style>
+    <style name="Kairos.Nacht">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/start_nacht</item>
+    </style>
+    <style name="Kairos.Stadt">
+        <item name="android:windowBackground">@color/grund_stadt</item>
+        <item name="android:windowSplashScreenBackground">@color/grund_stadt</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/start_stadt</item>
+    </style>
+</resources>

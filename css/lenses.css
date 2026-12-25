@@ -46,16 +46,8 @@
 @media(max-width:1020px) and (min-width:761px){#field #theatre #linsenTafel{width:290px}#field #theatre.linse #cameraZ{right:302px}#field #theatre.linse .fieldgrid .sector .sname{display:none}}
 @media(max-width:1300px) and (min-width:761px){#field #theatre.linse #male .mal[aria-pressed=true]>span{display:none}}
 @media(max-width:760px){
- #male .mal{width:74px;margin:-24px 0 0 -37px;font-size:10px}#male .mal canvas{width:48px;height:48px}#male .mal>b{display:none}#male .mal>span{padding:0 2px;letter-spacing:-.03em}
- #field #theatre.linse{--scope:clamp(440px,calc(100svh - 190px),680px)}
- #field #theatre.linse .fieldgrid{height:46px;grid-template:46px/1fr 1fr;padding:0;align-items:stretch}#field #theatre.linse .fieldgrid .sect,#field #theatre.linse .fieldgrid .sect:last-child{height:46px;grid-column:auto;grid-row:1;grid-template:46px/repeat(3,1fr)}
- #field #theatre.linse .fieldgrid .sector{grid-template:46px/22px auto;padding:0 6px;gap:5px;justify-content:center}#field #theatre.linse .fieldgrid .sector .sname{display:none}#field #theatre.linse .fieldgrid .sect .sector svg{width:20px}#field #theatre.linse .fieldgrid .sect .sector .snum{font-size:15px}
- #field #theatre.linse #linse{top:46px;height:calc(100% - 46px)}
- #field #theatre.linse #male{bottom:44px;width:100%;justify-content:space-around;gap:0}#field #theatre.linse #male .mal{min-width:48px;padding:0 3px;margin:0}#field #theatre.linse #male .mal[aria-pressed=true]>span{display:none}
- #field #theatre #linsenTafel{position:static;width:auto;height:auto;border-left:0;border-top:1px solid var(--line2);padding-inline:14px}#field #theatre #linsenTafel .lt-kopf{position:static}
- #field #theatre.linse #cameraZ{right:2px}
+ #male .mal{width:74px;margin:-24px 0 0 -37px;font-size:11px}#male .mal canvas{width:48px;height:48px}#male .mal>b{display:none}#male .mal>span{padding:0 2px;letter-spacing:-.05em}
 }
-@media(prefers-reduced-motion:no-preference){#field #theatre.linse #field #theatre #linsenTafel{animation:lt-auf .5s .35s both}@keyframes lt-auf{from{opacity:0;transform:translateX(18px)}}}
 #field #theatre #linsenTafel button{font-family:var(--ft);text-transform:none;letter-spacing:0;min-width:0;height:auto}
 #field #theatre #linsenTafel .lt-zu{display:grid;place-items:center;font-size:24px;line-height:1}
 #field #theatre #linsenTafel .lt-w{display:grid;justify-content:stretch;white-space:normal;font-size:14px}
@@ -65,3 +57,12 @@
 @media(min-width:761px) and (max-width:1300px){#field #theatre.linse #male{inset-inline:0 clamp(300px,25vw,400px);bottom:50px}}
 @media(max-width:1020px) and (min-width:761px){#field #theatre.linse #male{inset-inline:0 290px}#field #theatre.linse #cameraZ{right:302px}}
 #field #theatre.linse #expandZ{display:none}
+/* Answer to a shake: sentence, slider, buttons */
+#field #theatre #linsenTafel .lt-antwort{display:grid;gap:10px;margin:12px 0;padding:0 0 12px;border-bottom:1px solid var(--line2)}
+#field #theatre #linsenTafel .lt-antwort .lt-satz{margin:0;min-height:0}
+#field #theatre #linsenTafel .lt-antwort .lt-kn{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+#field #theatre #linsenTafel .lt-antwort .b.pri{color:var(--actink)}
+#field #theatre #linsenTafel .lt-regler{flex:1 1 100%;display:grid;grid-template-columns:auto minmax(0,1fr) 62px;align-items:center;gap:10px;color:var(--mut);font-size:13px}
+#field #theatre #linsenTafel .lt-regler input{width:100%;height:28px;margin:0;accent-color:var(--act);touch-action:none}
+#field #theatre #linsenTafel .lt-regler b{color:var(--ink);font:600 13px/1.2 var(--fm);text-align:right;white-space:nowrap}
+#field #theatre #linsenTafel .lt-notiz{color:var(--mut);font-size:13px;line-height:1.4}

@@ -1,7 +1,7 @@
 {
   "name": "kairos",
   "productName": "ChronOS Kairos",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Goal planner for several years: map of your plan, day plan, forecast and review",
   "homepage": "https://github.com/Shrarus/chronos-kairos",
   "repository": { "type": "git", "url": "https://github.com/Shrarus/chronos-kairos.git" },

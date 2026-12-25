@@ -4,9 +4,6 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -23,7 +20,6 @@ import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.provider.Settings;
-import android.util.AtomicFile;
 import android.util.Base64;
 import android.view.WindowManager;
 import android.webkit.MimeTypeMap;
@@ -41,32 +37,61 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /**
  * What the page gets from the app, and nothing more: save a file, share, copy, print, keep the screen on, show a notification, safeguard its own
- * storage. The other half is in res/raw/shell.js. This way the page can read nothing from the phone, only what it stored itself.
+ * storage, and what is in Phone, Reminders, Running and Widgets. The other half is in res/raw/shell.js. This way the page can read nothing from the phone, only what
+ * it stored itself and what somebody shares into Kairos.
  */
 final class Shell implements WebViewCompat.WebMessageListener {
     private static final int SPEICHERN = 11, ERLAUBNIS = 12;
-    private static final String KANAL = "erinnerungen", GEFRAGT = "gefragt";
+    private static final String GEFRAGT = "gefragt";
+    /** Tells the page about new ticks if it is alive right now, see tatenDa() */
+    private static Runnable sager;
 
-    private final Activity app;
+    private final MainActivity app;
+    private final Phone telefon;
     private final ExecutorService nebenher = Executors.newSingleThreadExecutor();
+    private Future<JSONObject> vorab;
+    private final List<JSONObject> wartet = new ArrayList<>();
     private JavaScriptReplyProxy leitung;
     private int erlaubnisNr;
     private volatile boolean waehlt;
 
-    Shell(Activity app) {
+    Shell(MainActivity app, Phone telefon) {
         this.app = app;
+        this.telefon = telefon;
+        vorab = lies(); // meanwhile the WebView starts, which takes longer than anything else
+        sager = () -> app.runOnUiThread(this::sagTaten);
+    }
+
+    /** In line behind everything that is still being written */
+    private Future<JSONObject> lies() {
+        return nebenher.submit(() -> new JSONObject().put("kann", new JSONArray(Phone.kann(app))).putOpt("nachschrift", nachschrift()));
+    }
+
+    /** What shell.js gets when the page is built: K */
+    JSONObject anfang() {
+        Future<JSONObject> v = vorab == null ? lies() : vorab;
+        vorab = null;
+        try {
+            return v.get().put("fassung", BuildConfig.VERSION_NAME).put("erlaubnis", erlaubnis()).put("sparsam", telefon.sparsam());
+        } catch (JSONException | ExecutionException e) {
+            throw new IllegalStateException(e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Always only our own page in the main window. The WebView has already checked the address, checking twice does no harm. */
@@ -78,7 +103,19 @@ final class Shell implements WebViewCompat.WebMessageListener {
         try {
             JSONObject a = new JSONObject(post.getData());
             nr = a.getInt("nr");
-            switch (a.getString("was")) {
+            String was = a.getString("was");
+            JSONObject d = a.optJSONObject("daten");
+            if (d == null) d = new JSONObject();
+            switch (was) {
+                case "bereit":
+                    gut(nr);
+                    app.offen(this::raus);
+                    sagTaten();
+                    break;
+                case "da":
+                    gut(nr);
+                    app.gebaut();
+                    break;
                 case "merken": merke(nr, a.getString("stand")); break;
                 case "speichern": speichere(nr, a.getString("name"), a.getString("daten")); break;
                 case "teilen": teile(nr, a.getString("titel"), a.getString("text"), a.getJSONArray("dateien")); break;
@@ -96,7 +133,8 @@ final class Shell implements WebViewCompat.WebMessageListener {
                     gut(nr);
                     break;
                 case "erlaubnis": frageErlaubnis(nr); break;
-                default: fehler(nr, "Unknown");
+                case "tafel": case "planen": case "lauf": case "getan": draussen(nr, was, d); break;
+                default: if (!telefon.tu(was, d, antwort(nr))) fehler(nr, "Unknown");
             }
         } catch (JSONException | RuntimeException e) {
             fehler(nr, "Not possible");
@@ -113,18 +151,79 @@ final class Shell implements WebViewCompat.WebMessageListener {
         }
     }
 
-    private void antworte(int nr, String fehler) {
+    private void antworte(int nr, String fehler, JSONObject daten) {
         app.runOnUiThread(() -> {
             try {
-                sende(new JSONObject().put("nr", nr).put("erlaubnis", erlaubnis()).putOpt("fehler", fehler));
+                sende(new JSONObject().put("nr", nr).put("erlaubnis", erlaubnis()).putOpt("fehler", fehler).putOpt("daten", daten));
             } catch (JSONException e) {
                 throw new IllegalStateException(e);
             }
         });
     }
 
-    private void gut(int nr) { antworte(nr, null); }
-    private void fehler(int nr, String text) { antworte(nr, text); }
+    private void gut(int nr) { antworte(nr, null, null); }
+    private void fehler(int nr, String text) { antworte(nr, text, null); }
+
+    /** An answer may come much later. If the page has been reloaded by then, its number belongs to nobody or to somebody else. */
+    private Phone.Antwort antwort(int nr) {
+        JavaScriptReplyProxy fuer = leitung;
+        return daten -> {
+            if (leitung == fuer) antworte(nr, daten == null ? "Not possible" : null, daten);
+        };
+    }
+
+    /* ---- Events ---- What happens in the app and concerns the page: a shared text, a tap on a widget. If the page is still loading or the app lock is closed, they wait. */
+    void melde(String name, JSONObject daten) {
+        try {
+            JSONObject a = new JSONObject().put("nr", 0).put("ereignis", name).put("daten", daten);
+            if (name.equals("sparsam") || name.equals("zurueckzug")) sende(a); // only the present counts
+            else {
+                wartet.add(a);
+                if (leitung != null) app.offen(this::raus);
+            }
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private void raus() {
+        if (leitung == null) return;
+        for (JSONObject a : wartet) sende(a);
+        wartet.clear();
+    }
+
+    /** Ticks from widgets and notifications. The page confirms each one once it is in the plan, until then it gets the list again and again. */
+    private void sagTaten() {
+        if (leitung == null) return;
+        JSONArray l = Notes.gibTaten(app);
+        try {
+            if (l.length() > 0) sende(new JSONObject().put("nr", 0).put("ereignis", "tun").put("daten", new JSONObject().put("liste", l)));
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** From Signals and QuickTile, on the main thread like everything here */
+    static void tatenDa() { if (sager != null) sager.run(); }
+
+    /** What the page leaves for the time without it */
+    private void draussen(int nr, String was, JSONObject d) {
+        Context c = app.getApplicationContext();
+        nebenher.execute(() -> {
+            try {
+                switch (was) {
+                    case "tafel": if (!Notes.schreib(c, Notes.TAFEL, d.toString())) throw new IOException(); break;
+                    case "planen": Reminders.plane(c, d.toString()); break;
+                    case "lauf": Running.setze(c, d); break;
+                    default: Notes.getan(c, d.getJSONArray("nrn"));
+                }
+                if (!was.equals("planen")) Widgets.alle(c);
+                gut(nr);
+            } catch (IOException | JSONException | RuntimeException e) {
+                fehler(nr, "Not possible");
+            }
+        });
+    }
 
     private void sage(int text) {
         app.runOnUiThread(() -> Toast.makeText(app, text, Toast.LENGTH_LONG).show());
@@ -132,31 +231,19 @@ final class Shell implements WebViewCompat.WebMessageListener {
 
     /* ---- Safeguard the page's storage ---- shell.js says why. The file is in the app's folder, like the storage of the WebView itself,
        and in no backup. */
-    private AtomicFile nachschriftDatei() { return new AtomicFile(new File(app.getNoBackupFilesDir(), "nachschrift.json")); }
+    private static final String NACHSCHRIFT = "nachschrift.json";
 
     private void merke(int nr, String stand) {
         nebenher.execute(() -> {
-            AtomicFile datei = nachschriftDatei();
-            FileOutputStream aus = null;
-            try {
-                aus = datei.startWrite();
-                aus.write(stand.getBytes(StandardCharsets.UTF_8));
-                datei.finishWrite(aus);
-                gut(nr);
-            } catch (IOException e) {
-                if (aus != null) datei.failWrite(aus);
-                fehler(nr, "No space left");
-            }
+            if (Notes.schreib(app, NACHSCHRIFT, stand)) gut(nr);
+            else fehler(nr, "No space left");
         });
     }
 
-    /** The last remembered state or null */
-    JSONObject nachschrift() {
-        try {
-            return new JSONObject(new String(nachschriftDatei().readFully(), StandardCharsets.UTF_8));
-        } catch (IOException | JSONException e) {
-            return null; // none there yet, or unreadable: then the storage of the WebView applies
-        }
+    /** The last remembered state as text or null. The page takes it apart, and only if it needs it: with a large plan that is a good part of the start. */
+    private String nachschrift() {
+        String s = Notes.text(app, NACHSCHRIFT);
+        return s.isEmpty() ? null : s;
     }
 
     /* ---- Save a file ---- The content waits in the app's cache while the folder is being chosen. So it also survives
@@ -181,7 +268,7 @@ final class Shell implements WebViewCompat.WebMessageListener {
             app.runOnUiThread(() -> {
                 String datei = Rules.dateiname(name), typ = MimeTypeMap.getSingleton().getMimeTypeFromExtension(Rules.endung(datei));
                 try {
-                    app.startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    app.hole(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                             .setType(typ == null ? "application/octet-stream" : typ).putExtra(Intent.EXTRA_TITLE, datei), SPEICHERN);
                     gut(nr);
                 } catch (ActivityNotFoundException e) {
@@ -289,9 +376,7 @@ final class Shell implements WebViewCompat.WebMessageListener {
     }
 
     /* ---- Notifications ---- */
-    private NotificationManager mitteilungen() { return app.getSystemService(NotificationManager.class); }
-
-    String erlaubnis() { return mitteilungen().areNotificationsEnabled() ? "granted" : "default"; }
+    String erlaubnis() { return Reminders.amt(app).areNotificationsEnabled() ? "granted" : "default"; }
 
     private void frageErlaubnis(int nr) {
         if ("granted".equals(erlaubnis())) {
@@ -318,16 +403,14 @@ final class Shell implements WebViewCompat.WebMessageListener {
 
     /** Back from the settings: notifications may be on now */
     void wiederDa() {
-        if (leitung != null) antworte(0, null);
+        if (leitung != null) antworte(0, null, null);
+        sagTaten();
     }
 
     private void teileMit(String titel, String text, String marke) {
         if (!"granted".equals(erlaubnis())) return;
-        mitteilungen().createNotificationChannel(new NotificationChannel(KANAL, app.getString(R.string.erinnerungen), NotificationManager.IMPORTANCE_DEFAULT));
-        Intent auf = new Intent(app, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
-        mitteilungen().notify(marke, 1, new Notification.Builder(app, KANAL).setSmallIcon(R.drawable.zeichen_einfarbig).setColor(app.getColor(R.color.zeichen))
-                .setContentTitle(titel).setContentText(text.replace('\n', ' ')).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true)
-                .setContentIntent(PendingIntent.getActivity(app, 0, auf, PendingIntent.FLAG_IMMUTABLE)).build());
+        Reminders.zeig(app, marke, Reminders.grund(app, Reminders.KANAL).setContentTitle(titel).setContentText(text.replace('\n', ' ')).setStyle(new Notification.BigTextStyle().bigText(text))
+                .setAutoCancel(true).setContentIntent(Ways.ansicht(app, "")));
     }
 
     /** The page reloads or is gone: whatever it left open no longer applies */
@@ -339,6 +422,7 @@ final class Shell implements WebViewCompat.WebMessageListener {
 
     void ende() {
         seiteWeg();
+        sager = null;
         nebenher.shutdown();
     }
 }

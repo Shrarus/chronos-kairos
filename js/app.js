@@ -53,7 +53,7 @@ view({id:'zeitplan',fn:'v-zeitplan',gr:'plan',name:'Timeline',filter:true,html()
   const pts=(has?dr:[x]).filter(c=>inR(c.e)).map(c=>h`<button class="dot${done(c)?' ok':''}${late(c)?' lt':''}" tabindex="-1" data-ed="${c.id}" aria-label="${c.t}" data-tip="${c.t}\n${fD(c.e)}" style="left:${pos(c.e)}%"></button>`);
   return h`<div class="tl d${d}${parked(x)?' park':''}${done(x)?' done':''}" style="${col(x)}"><div class="nm">${tog(x,has)}${tit(x,'zeitplan')}${!has&&d>0?box(x):p.n?h`<span class="cnt">${p.d}/${p.n}</span>`:''}</div><div class="trk">${gl}${balken}${pts}${P.slots('zeitplan',x,{pos,von:a,bis:b})}</div></div>${has&&S.open[x.id]?k.map(c=>row(c,Math.min(2,d+1))):''}`};
  const g=goals();if(!g.length)return nothing();
- return h`<div class="axis"><div></div><div class="trk">${marks.map(m=>h`<span style="left:${m[0]}%">${m[1]}</span>`)}</div></div>${jeBereich(g,x=>row(x,0))}<p class="mut mt">Bars: time span, filled by progress. Dots: dates below. Red line: today. Click to open an entry.</p>`}});
+ return h`<div class="axis"><div></div><div class="trk">${marks.map(m=>h`<span style="left:${m[0]}%">${m[1]}</span>`)}</div></div>${jeBereich(g,x=>row(x,0))}<p class="mut mt">Bars: time span, filled by progress. Dots: dates below. Red line: today. ${P.grob?'Tap a name':'Click'} to open an entry.</p>`}});
 
 view({id:'ziele',gr:'plan',name:'Goals',filter:true,html(){
  filter();const g=goals();if(!g.length)return nothing();
@@ -143,7 +143,7 @@ function head(){
  const fu=P.slots('schwebend');set($('#schwebend'),fu);
  status()}
 const SY={lokal:'only here',sendet:'saving',ok:'saved',offline:'offline',fehler:'Error'},SYL={lokal:'Only on this device',sendet:'Saving',ok:'Saved',offline:'Offline, will sync later',fehler:'Not synced'};
-function status(){const s=$('#sync');s.textContent=SY[Store.mode];s.dataset.m=Store.mode;$('#mem').dataset.tip=SYL[Store.mode];$('#undo').disabled=!P.undo.length;const f=Store.mode==='fehler';$('#bant').textContent=f?Store.msg:'';$('#ban').hidden=!f||!Store.msg;}
+function status(){const s=$('#sync');s.textContent=SY[Store.mode];s.dataset.m=Store.mode;$('#mem').dataset.tip=SYL[Store.mode];const z=$('#hn-sync');z.dataset.m=Store.mode;z.setAttribute('aria-label','Storage: '+SYL[Store.mode]);$('#undo').disabled=!P.undo.length;const f=Store.mode==='fehler';$('#bant').textContent=f?Store.msg:'';$('#ban').hidden=!f||!Store.msg;}
 
 /* ==================== Editing an entry ==================== */
 const F=['t','p','b','s','e','st','h','c','n'];let edId=null,xf=[],edAlt={};
@@ -266,7 +266,7 @@ function setSt(id,v){
  if(v!=='fertig'&&v!=='geparkt'&&done(x)&&k.length){toast('All sub-items are done. Open one of them again.');later();return}
  patch(id,{st:v},'Status: '+ST[v]);later()}
 P.setSt=setSt;
-document.addEventListener('submit',e=>{const p=e.target.dataset.add;if(!p)return;e.preventDefault();const i=$('input',e.target),t=i.value.trim();if(!t)return;i.value='';save([neu({p,t})],'Created. Click it to set a date.')});
+document.addEventListener('submit',e=>{const p=e.target.dataset.add;if(!p)return;e.preventDefault();const i=$('input',e.target),t=i.value.trim();if(!t)return;i.value='';save([neu({p,t})],`Created. ${P.grob?'Tap':'Click'} it to set a date.`)});
 P.drop('board',(id,st)=>setSt(id,st));
 const tippt=e=>e.target.matches?.('input:not([type=checkbox]):not([type=range]):not([type=radio]),textarea,select')||!!$('dialog[open]');
 document.addEventListener('keydown',e=>{

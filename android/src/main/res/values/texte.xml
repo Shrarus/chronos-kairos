@@ -14,4 +14,64 @@
     <string name="alt_text">Kairos shows its pages with “Android System WebView”. The one on this phone is too old or turned off. Update it in the Play Store, then open Kairos again. Your plan is kept.</string>
     <string name="alt_knopf">View in the Play Store</string>
     <string name="nochmal">Try again</string>
+    <string name="kein_text">There is no text in it that Kairos could take over.</string>
+    <string name="sprich">Say the step, for example “Read chapter 3 tomorrow, 45 minutes”</string>
+
+    <!-- App lock -->
+    <string name="gesperrt">Kairos is locked</string>
+    <string name="entsperren">Unlock</string>
+    <string name="entsperren_titel">Unlock Kairos</string>
+
+    <!-- Notifications and tile -->
+    <string name="wartet">A reminder is waiting</string>
+    <string name="fertig">Done</string>
+    <string name="morgen">Tomorrow</string>
+    <string name="uhr_start">Start timer</string>
+    <string name="uhr_stopp">Stop timer</string>
+    <string name="laufende_zeit">Running timer</string>
+    <string name="angehalten">Paused</string>
+    <string name="pause">Pause</string>
+    <string name="weiter">Continue</string>
+    <string name="stopp">Stop</string>
+    <string name="laeuft_seit">Running since %s</string>
+    <string name="bis">Until %s</string>
+    <string name="pausen">Breaks at %s</string>
+    <string name="pomo_ende">Pomodoro is over</string>
+    <string name="neuer_schritt">New step</string>
+    <string name="hinein">Add to Kairos</string>
+
+    <!-- Widgets -->
+    <string name="w_heute">Today</string>
+    <string name="w_heute_was">Today’s steps to tick off</string>
+    <string name="w_neu">Quick add</string>
+    <string name="w_neu_was">New step, voice entry and timer in one line</string>
+    <string name="w_last">Workload</string>
+    <string name="w_last_was">Planned and free hours, today and this week</string>
+    <string name="w_leer">Open Kairos once, then today’s steps appear here.</string>
+    <string name="w_nichts">Nothing planned for today</string>
+    <string name="w_verdeckt">Titles are hidden while the app lock is on.</string>
+    <string name="w_mehr">%d more</string>
+    <plurals name="w_offen">
+        <item quantity="one">%d step open</item>
+        <item quantity="other">%d steps open</item>
+    </plurals>
+    <plurals name="spaet">
+        <item quantity="one">%d day late</item>
+        <item quantity="other">%d days late</item>
+    </plurals>
+    <string name="von">%1$d of %2$d done</string>
+    <string name="minuten">%d min</string>
+    <string name="stunden">%s h</string>
+    <string name="w_fertig">Mark as done: %s</string>
+    <string name="w_doch">Mark as not done: %s</string>
+    <string name="w_uhr_fuer">Start timer: %s</string>
+    <string name="w_sprich">Say a new step</string>
+    <string name="w_von_h">of %s h</string>
+    <string name="w_heute_h">Today %1$s of %2$s hours planned</string>
+    <string name="w_woche_h">This week %1$s of %2$s h</string>
+    <!-- First letters of the days from Monday to Sunday -->
+    <string name="w_tage">MTWTFSS</string>
+    <string name="probe_1">Read chapter 3</string>
+    <string name="probe_2">Write the summary</string>
+    <string name="probe_3">Call the workshop</string>
 </resources>

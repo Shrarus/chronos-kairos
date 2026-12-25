@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The start picture shows the inner two thirds, just like the icon -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/zeichen" android:inset="16.7%" />

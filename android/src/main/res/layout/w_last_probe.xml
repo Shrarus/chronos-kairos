@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- “Workload” in the list of widgets -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToOutline="true">
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/w_grund" android:tint="@color/grund" />
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="10dp" android:importantForAccessibility="no" android:scaleType="fitCenter" android:src="@drawable/w_bild_last_innen" />
+</FrameLayout>

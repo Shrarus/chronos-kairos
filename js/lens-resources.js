@@ -213,7 +213,7 @@ function tipp(R,e){const s=e.s;if(R.art==='geld')return s.titel+'\n'+fE(e.h);if(
 
 /* Labels without overlap: row of numbers at the top, a few strong marks along the river, names of the largest lakes */
 function schilder(R,G,B,K,f){
- const T=R.txt=[],belegt=[],px=G.mob?10:11,cw=px*.602,frei=(x,y,w,h_)=>!belegt.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h_>b[1]),Z=G.zeile,D5=R.span>400;
+ const T=R.txt=[],belegt=[],px=11,cw=px*.602,frei=(x,y,w,h_)=>!belegt.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h_>b[1]),Z=G.zeile,D5=R.span>400;
  const satz=(t,x,y,farbe,o={})=>{const g=o.g||px,w=String(t).length*g*.602;T.push({t:String(t),x,y,farbe,g,al:o.al||'center',fett:o.fett,s:o.s});return w};
  const reihe=(txt,y,farbe)=>{const l=R.ab.map(a=>txt(a.j)),w=Math.max(...l.map(t=>t.length))*cw+(G.mob?3:7),st=Math.max(1,Math.ceil(w/G.sp));l.forEach((t,j)=>{if(t&&j%st===0)satz(t,G.X(j),y,farbe(j),{fett:y===Z.rest})})};
  const jahr=d=>P.MON[+d.slice(5,7)-1].slice(0,3)+'’'+d.slice(2,4);reihe(j=>D5?jahr(R.ab[j].a):fDk(R.ab[j].a),Z.dat,()=>f.matt);
@@ -236,6 +236,61 @@ function schilder(R,G,B,K,f){
   const y=[s.y+s.r+(G.mob?11:15),s.y-s.r-(G.mob?6:20)].find(y=>y+hh-12<B.h&&frei(x-w/2-3,y-10,w+6,hh)&&y-10>G.ufer(x-w/2)&&y-10>G.ufer(x+w/2)&&!R.seen.some(o=>o!==s&&Math.hypot(clamp(o.x,x-w/2,x+w/2)-o.x,clamp(o.y,y-9,y+hh-12)-o.y)<o.r+1));if(y===undefined)continue;
   belegt.push([x-w/2-3,y-10,w+6,hh]);n++;satz(t,x,y,f.tinte,{s:s.id});const q=s.fehlt+s.leer;if(!G.mob)satz(s.bedarf>EPS?(q>EPS?(q>s.bedarf-.05?`${G.m.f(s.bedarf)} missing`:`${G.m.f(s.bedarf)}, ${G.m.f(q)} missing`):G.m.f(s.bedarf)):s.nebel.length+' without an estimate',x,y+13,q>EPS?f.rot:f.matt,{s:s.id})}}
 
+/* ==================== The water finds its level ====================
+   A shake answers the question: how would the hours lie if they were spread as evenly as the deadlines allow? Beben.pegel (lens-shake.js) calculates it.
+   Columns: one period each, on its own time axis from today on. They begin as high as the hours due in it and swing until they are as high as the hours worked in it.
+   All columns share one decay, so the total stays the same at every moment: water only moves, none is added. */
+function wanne(R,B,e,K){
+ if(e.geo?.lage===B.w+'x'+B.h+R.span)return e.geo;const q=e.q,mob=B.mobil,letzter=Math.max(6,...q.l.map(a=>a.e??0),...q.l.map(a=>Math.max(0,Math.min(a.t,q.kap.length-1)))),weit=Math.min(letzter+1,Math.max(28,P.diffD(K.heute,K.bis)+1)),je=weit<=35?1:weit<=400?7:28,x0=mob?16:52,x1=B.w-(mob?12:24),y1=B.h-(mob?92:46),y0=(mob?64:92),L=[];
+ /* Weeks begin on Monday, so the first one can be short. That is also how the sentence counts. */
+ const vorn=je===1?0:P.diffD(P.montag(K.heute),K.heute),fach=d=>Math.floor((d+vorn)/je),n=fach(weit-1)+1;
+ for(let j=0;j<n;j++){const v=Math.max(0,j*je-vorn),l={j,a:P.addD(K.heute,v),vor:0,nach:0,frei:0};for(let d=v;d<Math.min((j+1)*je-vorn,q.plan.length);d++){l.nach+=q.plan[d];l.frei+=q.kap[d]}L.push(l)}
+ for(const a of q.l){const j=fach(Math.max(0,a.t));if(j<n)L[j].vor+=a.h}
+ const mv=L.reduce((a,b)=>b.vor>a.vor?b:a),mn=L.reduce((a,b)=>b.nach>a.nach?b:a),top=Math.max(EPS,mv.vor,mn.nach);
+ return e.geo={lage:B.w+'x'+B.h+R.span,L,n,je,x0,x1,y0,y1,bw:(x1-x0)/n,k:(y1-y0)/top,mv,mn,top,name:je===1?'day':je===7?'week':'4 weeks'}}
+function spiegel(g,R,B,t,f){
+ const e=f.e,W_=wanne(R,B,e,e.K),{L,x0,x1,y0,y1,bw,k}=W_,F=f.f,mob=B.mobil,ein=weich(clamp(e.p*4-.4)),s=Math.max(0,e.s-.3),d=e.p>=1?0:Math.exp(-1.9*s)*Math.cos(s*8.5)*(1-weich(clamp(e.p*5-4))),lehn=f.neig.x*(mob?16:24),da=ein*f.auf;if(da<=0)return;
+ const hoehe=l=>Math.max(0,l.nach+(l.vor-l.nach)*(e.p<.12?1:d)),y=(l,x)=>{const h=hoehe(l)*k;return y1-Math.max(0,h-(h>1?lehn*((x-x0)/(x1-x0)-.5):0))};
+ g.save();g.lineJoin='round';
+ /* Free hours as a quiet stairway: the water should stay below */
+ g.globalAlpha=da*.55;g.strokeStyle=F.matt;g.lineWidth=1;g.setLineDash([2,3]);g.beginPath();L.forEach((l,j)=>{const yy=Math.max(y0-14,y1-l.frei*k),x=x0+j*bw;j?g.lineTo(x,yy):g.moveTo(x,yy);g.lineTo(x+bw,yy)});g.stroke();g.setLineDash([]);
+ /* Before: where the hours lie now, at the deadlines */
+ g.globalAlpha=da*.9;g.strokeStyle=F.gold;g.lineWidth=1.1;g.beginPath();const lk=Math.min(2,bw*.14);L.forEach((l,j)=>{if(l.vor<=EPS)return;const x=x0+j*bw+lk,yy=y1-l.vor*k;g.moveTo(x,y1);g.lineTo(x,yy);g.lineTo(x+bw-2*lk,yy);g.lineTo(x+bw-2*lk,y1)});g.stroke();
+ /* The water */
+ const rand=[];L.forEach((l,j)=>{const n=Math.max(1,Math.round(bw/6));for(let i=0;i<=n;i++){const x=x0+(j+i/n)*bw;rand.push([x,y(l,x)])}});
+ g.beginPath();g.moveTo(x0,y1);for(const[x,yy]of rand)g.lineTo(x,yy);g.lineTo(x1,y1);g.closePath();g.globalAlpha=da*.9;g.fillStyle=F.dunkel;g.fill();g.save();g.clip();g.globalAlpha=da*.22;g.fillStyle=R.F.a;g.fillRect(x0,y0-40,x1-x0,y1-y0+40);
+ g.fillStyle=R.F.a;g.globalAlpha=da*.85;const st=mob?6:7;for(let j=0;j<=(y1-y0)/st;j++)for(let i=-1;i<=(x1-x0)/st+1;i++){const x=x0+(i+(j&1?.5:0))*st+((t*5+f.neig.x*30)%st),yy=y1-(j+.5)*st,q=Math.sin(x*.05+t*.9)+Math.sin(yy*.09-t*.7+x*.02);const gr=q>1.1?2:q>-.6?1.4:.9;g.fillRect(x-gr/2,yy-gr/2,gr,gr)}g.restore();
+ g.globalAlpha=da;g.strokeStyle=F.hell;g.lineWidth=1.6;g.beginPath();rand.forEach(([x,yy],i)=>i?g.lineTo(x,yy):g.moveTo(x,yy));g.stroke();
+ /* Hours above what is free: this part does not fit */
+ for(const l of L)if(e.p>=1&&l.nach>l.frei+.05){const x=x0+l.j*bw,a=y1-l.nach*k,b=y1-l.frei*k;g.globalAlpha=da*.8;g.fillStyle=F.rot;for(let yy=a+2;yy<b;yy+=4)g.fillRect(x+1,yy,bw-1,1.3)}
+ g.globalAlpha=da*.8;g.strokeStyle=F.kante;g.lineWidth=1;g.beginPath();g.moveTo(x0,y1+.5);g.lineTo(x1,y1+.5);g.stroke();
+ /* Text: highest column before, highest after, months below */
+ g.font='500 11px '+SCHRIFT;g.textBaseline='middle';const schreib=(txt,x,yy,farbe,al,fett)=>{g.font=(fett?600:500)+' 11px '+SCHRIFT;g.textAlign=al;g.lineWidth=4;g.strokeStyle=F.dunkel;g.strokeText(txt,x,yy);g.fillStyle=farbe;g.fillText(txt,x,yy)};
+ let frei=-1;L.forEach((l,j)=>{const m=l.a.slice(0,7),neu=!j||m!==L[j-1].a.slice(0,7)||W_.je===1&&j%7===0,tx=W_.je===1?fDk(l.a):P.MON[+m.slice(5)-1].slice(0,3)+(W_.je===28?' '+m.slice(2,4):''),x=x0+j*bw;if(!neu||x<frei||x+tx.length*6.7>B.w)return;g.globalAlpha=da;schreib(tx,x,y1+13,F.matt,'left');g.globalAlpha=da*.6;g.strokeStyle=F.kante;g.lineWidth=1;g.beginPath();g.moveTo(x+.5,y1);g.lineTo(x+.5,y1+5);g.stroke();frei=x+tx.length*6.7+8});
+ g.globalAlpha=da;schreib('Hours per '+W_.name,x0,y0-32,F.matt,'left');
+ /* The dotted line gets its name at the right, over the last whole column */
+ {const v=L[Math.max(0,L.length-2)],yy=y1-v.frei*k;if(yy>y0-10)schreib('free '+stdH(v.frei),Math.min(x1,B.w-4),yy-9,F.matt,'right')}
+ {const v=W_.mv,x=x0+(v.j+.5)*bw,tx=`due now ${stdH(v.vor)}`,b=tx.length*6.7/2;schreib(tx,clamp(x,b+4,B.w-b-4),y1-v.vor*k-11,F.gold,'center',true)}
+ /* The new level is written into the water where the water is deep enough, so that no column runs through the number */
+ if(e.p>=1){const v=W_.mn,tx=`level ${stdH(v.nach)}`,b=tx.length*6.7,x=clamp(x0+v.j*bw+5,x0+5,x1-b-4),von=Math.max(0,Math.floor((x-x0)/bw)),bis=Math.min(L.length-1,Math.floor((x+b-x0)/bw)),top=Math.max(...L.slice(von,bis+1).map(l=>y1-l.nach*k));if(y1-top>26)schreib(tx,x,top+13,F.hell,'left',true);else schreib(tx,x,y1-v.nach*k-11+(Math.abs(v.nach-W_.mv.vor)*k<16&&Math.abs(v.j-W_.mv.j)*bw<100?26:0),F.hell,'left',true)}
+ g.restore();g.globalAlpha=1}
+const nichtsDa='No open step has both hours and a deadline, so there is nothing to spread.';
+function schuettle(R,K,kraft){
+ const q=Beben.pegel(K),pc=x=>Math.round(x*100)+'\u00a0%',f=Look.f;if(!q.l.length)return{q,K,titel:'The water finds no level',satz:nichtsDa,dauer:1};
+ const v=q.vor,n=q.nach,s1=q.stufen[0],erste=q.stufen.reduce((a,b)=>b.q>a.q+1e-9?b:a,s1),tag=d=>P.addD(K.heute,d),wo=w=>w.m<=K.heute?'this week':'in the week of '+fDk(w.m),voll=q.oben>1+1e-6;let satz;
+ if(voll)satz=`Even spread evenly the hours do not fit: until ${fD(tag(erste.bis))} you would need ${pc(q.oben)} of your free hours. ${stdH(q.zuviel)} are too many.`;
+ else if(v.vor-n.nach<.5)satz=`The hours are already level: no week needs more than ${stdH(n.nach)}, at most ${pc(q.oben)} of your free hours.`;
+ else satz=`${stdH(v.vor)} are due ${wo(v)}. Spread evenly, no week needs more than ${stdH(n.nach)}, at most ${pc(q.oben)} of your free hours, and every deadline ${q.ueber?'ahead ':''}holds.`;
+ const l=voll||!P.on('heute')||!P.rw?[]:Beben.tageFuer(K,q),kn=[],fertig=q.l.filter(a=>a.e!==null);
+ if(l.length)kn.push({text:'Take over as dates',tipp:`Enters “Planned for” in ${pl(l.length,'step','steps')}. Deadlines stay.`,los(){P.save(l.map(([s,d])=>[s.id,{...P.it(s.id),pd:d}]),`${pl(l.length,'step','steps')} planned for a day`)}});
+ else if(voll&&P.on('szenarien'))kn.push({text:'Try what helps',tipp:'Opens “What if”: more hours, less work or later deadlines.',los:()=>P.go('szenarien')});
+ const notiz=[l.length&&`“Take over as dates” enters the day on which it begins in ${pl(l.length,'step','steps')} of the next 4 weeks (field “Planned for”). Deadlines stay, days you have set yourself stay, and you can undo it.`,q.ueber&&`${pl(q.ueber,'overdue step is','overdue steps are')} caught up within 4 weeks here.`,q.ohneFrist&&`${pl(q.ohneFrist,'step','steps')} without a deadline not included.`,q.ohneStunden&&`${pl(q.ohneStunden,'step','steps')} without hours not included.`].filter(Boolean).join(' ');
+ return{q,K,titel:'Level: hours spread evenly',satz,dauer:2.1,fuss:Linsen.O.b?.mobil?Linsen.O.b.h-70:0,knoepfe:kn,notiz,takte:[[.7,'tick'],[1.2,'tick'],[2.1,voll?'nein':'gut',.6]],
+  tafel:{werte:[['Fullest week, due',stdH(v.vor),'Hours of the steps whose deadline lies in this week'],['Fullest week, level',stdH(n.nach),'Hours worked in the fullest week if everything is spread evenly'],['Of the free hours',pc(q.oben),'Share of your free hours in the fullest stretch'],['Steps',q.l.length]],
+   gruppen:[{titel:'The levels',farbe:f.frei,text:'The densest stretch sets the first level. What is due later spreads over the days after that.',max:6,zeilen:q.stufen.map((s,i)=>({id:'pegel'+i,titel:`${fDk(tag(s.von))} to ${fD(tag(s.bis))}`,wert:pc(s.q),farbe:s.q>1+1e-6?f.rot:f.frei,info:`${stdH(s.h)} in ${pl(s.n,'step','steps')}`}))},
+    {titel:'In this order',farbe:f.frei,text:'The day on which each step begins, one after the other.',max:8,zeilen:fertig.map(a=>({id:a.id,titel:a.s.titel,farbe:f.bereich[a.s.i]||f.a,wert:fDk(tag(a.a)),info:`${stdH(a.h)}, done ${fDk(tag(a.e))}, ${a.t<0?'was due':'due'} ${fDk(tag(a.t))}`}))}]},
+  rechnung:h`<p><b>Level.</b> Every open step with hours and a deadline can be worked on from today until its deadline. For every stretch of time the calculation compares the hours that have to fit into it with your free hours. The densest stretch gets its level first, then the rest is calculated again without it (critical intervals). No other distribution keeps the fullest day lower. Start days and predecessors are respected.</p><p>The golden columns show the hours due in a period, the water the hours worked in it. The dotted line shows your free hours.</p>`}}
+
 /* ==================== Highlighting ==================== */
 /* Resample a polyline evenly and round off its corners (moving average, ends stay fixed) */
 function glatt(p,st,w=5){const q=[p[0],p[1]];let x=p[0],y=p[1],o=0;for(let i=2;i<p.length;i+=2){let dx=p[i]-x,dy=p[i+1]-y,d=Math.hypot(dx,dy);while(o+d>=st&&d>0){const u=(st-o)/d;x+=dx*u;y+=dy*u;q.push(x,y);dx=p[i]-x;dy=p[i+1]-y;d=Math.hypot(dx,dy);o=0}o+=d;x=p[i];y=p[i+1]}q.push(p[p.length-2],p[p.length-1]);
@@ -257,44 +312,49 @@ function wege(R,id){
 /* ==================== Image ==================== */
 const tropfen=(g,p,ph,t,v,ab,gr)=>{const n=p.length/2-1;let i=((ph*ab+t*v)%ab+ab)%ab;for(;i<n;i+=ab){const k=i|0,u=i-k,x=p[k*2]+(p[k*2+2]-p[k*2])*u,y=p[k*2+1]+(p[k*2+3]-p[k*2+1])*u;g.fillRect(x-gr/2,y-gr/2,gr,gr)}};
 function male(g,R,B,t,f){
- const G=R.G,F=R.F,Fa=f.f,wahl=f.wahl;if(!G)return;if(wahl&&R.hl?.id!==wahl)R.hl=wege(R,wahl);const hl=wahl&&(R.hl.l.length||R.hl.dabei.size||/^q\d/.test(wahl))?R.hl:null,auf=f.auf,ab=hl?.34:1,geld=R.art==='geld',bild=(c,a)=>{if(a<=0)return;g.globalAlpha=a;g.drawImage(c,0,0,B.w,B.h)};
- bild(R.grund,.9*auf);
+ const G=R.G,F=R.F,Fa=f.f,wahl=f.wahl;if(!G)return;if(wahl&&R.hl?.id!==wahl)R.hl=wege(R,wahl);const hl=wahl&&(R.hl.l.length||R.hl.dabei.size||/^q\d/.test(wahl))?R.hl:null,auf=f.auf,e=f.e,geld=R.art==='geld',bild=(c,a)=>{if(a<=0)return;g.globalAlpha=a;g.drawImage(c,0,0,B.w,B.h)};
+ /* The water answers the hand: tilting leans it, a shake lets it slosh. neig: slope of the surface, h(x): height of the wave at x. In a shake the picture then steps back behind the level. */
+ const nx=f.neig.x,sch=e&&e.p<1?(.35+.65*e.kraft)*Math.exp(-1.9*e.s):0,blass=e?mix(1,.14,weich(clamp(e.p*3.2-.25))):1,ab=(hl?.34:1)*blass,neig=-nx*.3+(sch?sch*.55*Math.sin(e.s*11):0),welle=sch>.01||Math.abs(nx)>.01,hub=x=>{const u=x/B.w-.5;return neig*u*(G.mob?46:70)+(sch?sch*(G.mob?10:16)*Math.sin(u*13+1)*Math.sin(e.s*15):0)};
+ bild(R.grund,.9*auf*(e?mix(1,.5,1-blass):1));
  /* River, revealed from the left */
- const front=mix(G.xs,G.xe+4,clamp(auf*1.25));g.save();g.beginPath();g.rect(0,0,front,B.h);g.clip();bild(R.bett,hl?.6:1);
+ const front=mix(G.xs,G.xe+4,clamp(auf*1.25));g.save();g.beginPath();g.rect(0,0,front,B.h);g.clip();if(welle){const D=R.bett.width/B.w,st=G.mob?6:10;g.globalAlpha=ab;for(let x=0;x<B.w;x+=st){const w=Math.min(st,B.w-x);g.drawImage(R.bett,x*D,0,w*D,R.bett.height,x,hub(x),w+.4,B.h)}}else bild(R.bett,(hl?.6:1)*blass);
  /* Water: beads on tracks, faster in the middle than at the bank. Their size follows the superposition of five waves (light net on the river bed). */
  const n=G.bahnen,c=G.c,b=G.b,dx=geld?(G.mob?6.4:8.4):G.mob?4.4:5.4,E1=[],E2=[],tw=t*(geld?.35:.8);g.fillStyle=F.a;g.globalAlpha=.62*ab;
- for(let i=0;i<n;i+=geld?2:1){const psi=(i+.5)/n*2-1,pr=1-.5*psi*psi,weg=t*(geld?4:11)*pr+i*.618*dx,von=G.xs+((weg%dx)+dx)%dx,lauf=weg-von+G.xs,eng=2/n*(1<<Math.min(6,G.zwei[i]));
-  for(let x=von;x<G.xe;x+=dx){const hb=b[x|0];if(hb<=0||hb*eng<(G.mob?2.5:3.1)&&G.zwei[i]<9)continue;const nn=psi*hb,q=Math.sin(x*.062+nn*.021-tw)+Math.sin(x*.031+nn*.085-tw*.7+2)+Math.sin(x*.012-nn*.11+tw*.5)+Math.sin(x*.047-nn*.052-tw*.9+4)+Math.sin(x*.071+nn*.06-tw*.6+1),y=c[x|0]+psi*hb*.965;
+ for(let i=0;i<n;i+=geld?2:1){const psi=(i+.5)/n*2-1,pr=1-.5*psi*psi,weg=(t*(geld?4:11)+nx*34)*pr+i*.618*dx,von=G.xs+((weg%dx)+dx)%dx,lauf=weg-von+G.xs,eng=2/n*(1<<Math.min(6,G.zwei[i]));
+  for(let x=von;x<G.xe;x+=dx){const hb=b[x|0];if(hb<=0||hb*eng<(G.mob?2.5:3.1)&&G.zwei[i]<9)continue;const nn=psi*hb,q=Math.sin(x*.062+nn*.021-tw)+Math.sin(x*.031+nn*.085-tw*.7+2)+Math.sin(x*.012-nn*.11+tw*.5)+Math.sin(x*.047-nn*.052-tw*.9+4)+Math.sin(x*.071+nn*.06-tw*.6+1),y=c[x|0]+psi*hb*.965+(welle?hub(x):0);
    const w=1-Math.abs(q)*.8;if(w>.12){(w>.68?E2:E1).push(x,y);continue}const gr=geld?(G.mob?1.6:2.2):q>0?1.5:1;g.fillRect(x-gr/2,y-gr/2,gr,gr)}}
  g.globalAlpha=ab;g.fillStyle=F.a;let gr=geld?(G.mob?2.6:3.6):2.1;for(let i=0;i<E1.length;i+=2)g.fillRect(E1[i]-gr/2,E1[i+1]-gr/2,gr,gr);g.fillStyle=F.h;gr=geld?(G.mob?2.8:3.8):2.3;for(let i=0;i<E2.length;i+=2)g.fillRect(E2[i]-gr/2,E2[i+1]-gr/2,gr,gr);
  g.restore();
  /* Inflows: falling drops, the same number of hours per track */
- const y0=G.zeile.q,Sm=Math.max(EPS,...R.S);for(let j=0;j<R.N;j++){const s=R.S[j],x=G.X(j),an=clamp(auf*2.4-j/R.N*1.2),stark=hl?(hl.q.has(j)?1:.3):1;if(an<=0)continue;
+ const y0=G.zeile.q,Sm=Math.max(EPS,...R.S);for(let j=0;j<R.N;j++){const s=R.S[j],x=G.X(j),an=clamp(auf*2.4-j/R.N*1.2),stark=(hl?(hl.q.has(j)?1:.3):1)*blass;if(an<=0)continue;
   if(s>EPS){const br=Math.min(G.sp*.8,s*G.px),nl=clamp(Math.round(br/(G.mob?2.6:3)),1,20);g.fillStyle=F.a;for(let i=0;i<nl;i++){const vv=nl>1?i/(nl-1)*2-1:0,xz=x+vv*br/2,xq=x+vv*Math.min(4,br*.2),hz=G.mitte(xz)-Math.abs(G.halb(xz)),tief=hz-y0;g.globalAlpha=.16*stark*an;g.fillRect(xz,hz-tief*.4,.8,tief*.4);
     const m=G.mob?4:6;for(let q=0;q<m;q++){let u=((q+((i*.618+j*.37)%1))/m+t*.16)%1;const e=u*u*.75+u*.25;if(e>an)continue;g.globalAlpha=(.35+.6*u)*stark;const gr=geld?2:1.5;g.fillRect(mix(xq,xz,weich(e))-gr/2,y0+tief*e,gr,gr+(geld?0:u*3.4))}}}
   /* Source: ring, filled arc = share that is already needed */
-  const r=G.mob?3.4:5.2;g.globalAlpha=an*(hl?stark:1);g.fillStyle=Fa.dunkel;g.beginPath();g.arc(x,y0,r+1.5,0,TAU);g.fill();g.strokeStyle=s>EPS?F.a:Fa.matt;g.lineWidth=1;g.globalAlpha*=.55;g.beginPath();g.arc(x,y0,r,0,TAU);g.stroke();
-  if(R.art==='stunden'&&s>EPS){const an_=clamp(1-R.rest[j]/s);g.globalAlpha=an*(hl?stark:1);g.strokeStyle=Fa.hell;g.lineWidth=G.mob?1.8:2.4;if(an_>.004){g.beginPath();g.arc(x,y0,r,-Math.PI/2,-Math.PI/2+TAU*an_);g.stroke()}}else if(s>EPS){g.globalAlpha=an;g.fillStyle=F.a;g.beginPath();g.arc(x,y0,r*.5,0,TAU);g.fill()}}
+  const r=G.mob?3.4:5.2;g.globalAlpha=an*(hl?stark:1);g.fillStyle=Fa.dunkel;g.globalAlpha*=blass;g.beginPath();g.arc(x,y0,r+1.5,0,TAU);g.fill();g.strokeStyle=s>EPS?F.a:Fa.matt;g.lineWidth=1;g.globalAlpha*=.55;g.beginPath();g.arc(x,y0,r,0,TAU);g.stroke();
+  if(R.art==='stunden'&&s>EPS){const an_=clamp(1-R.rest[j]/s);g.globalAlpha=an*(hl?stark:blass);g.strokeStyle=Fa.hell;g.lineWidth=G.mob?1.8:2.4;if(an_>.004){g.beginPath();g.arc(x,y0,r,-Math.PI/2,-Math.PI/2+TAU*an_);g.stroke()}}else if(s>EPS){g.globalAlpha=an;g.fillStyle=F.a;g.beginPath();g.arc(x,y0,r*.5,0,TAU);g.fill()}}
  /* Streamlines to the lakes */
- const an=clamp(auf*2-.7);bild(R.netz,an*(hl?.3:1));g.fillStyle=F.a;if(!hl||hl.l.length===0)for(const l of G.linien){if(l.tr)continue;g.globalAlpha=an*.85*(f.reihe<0||l.s.i===f.reihe?1:.2)*(hl?.3:1);tropfen(g,l.p,l.ph,t,l.v*(geld?1.3:2.6),G.mob?8:9,geld?2.2:1.6)}
+ const an=clamp(auf*2-.7);bild(R.netz,an*(hl?.3:1)*blass);g.fillStyle=F.a;if(!hl||hl.l.length===0)for(const l of G.linien){if(l.tr)continue;g.globalAlpha=an*.85*(f.reihe<0||l.s.i===f.reihe?1:.2)*(hl?.3:1)*blass;tropfen(g,l.p,l.ph,t,l.v*(geld?1.3:2.6),G.mob?8:9,geld?2.2:1.6)}
  /* Lakes */
- for(const s of R.seen){const da=(f.reihe<0||s.i===f.reihe)&&(!hl||hl.dabei.has(s.id)),k=M.aus(clamp(auf*1.9-.55-.35*(s.x/B.w))),a=(da?1:.3)*k;if(k<=0)continue;const q=s.q*(.6+.4*k);g.globalAlpha=a;g.drawImage(s.bild,s.x-q,s.y-q,q*2,q*2);
+ for(const s of R.seen){const da=(f.reihe<0||s.i===f.reihe)&&(!hl||hl.dabei.has(s.id)),k=M.aus(clamp(auf*1.9-.55-.35*(s.x/B.w))),a=(da?1:.3)*k*blass;if(k<=0)continue;const q=s.q*(.6+.4*k);g.globalAlpha=a;
+  if(welle&&s.bedarf>EPS){const w=neig*1.15+(sch?sch*.25*Math.sin(e.s*17+s.x):0),h0=clamp(s.yv-s.y,-s.r*.62,s.r*.8),l=Math.sqrt(Math.max(0,s.r*s.r-h0*h0))*.93;g.save();g.translate(s.x,s.y);g.rotate(w);g.drawImage(s.bild,-q,-q,q*2,q*2);g.strokeStyle=Fa.hell;for(const[d,al]of[[0,.75],[4,.4]]){g.globalAlpha=a*al*Math.min(1,Math.abs(w)*9);g.lineWidth=1.1;g.beginPath();for(let i=0;i<=10;i++){const u=i/5-1,y=h0+d+(sch?sch*3*Math.sin(u*5+e.s*20):0)*(1-u*u);i?g.lineTo(u*l,y):g.moveTo(-l,h0+d)}g.stroke()}g.restore()}
+  else g.drawImage(s.bild,s.x-q,s.y-q,q*2,q*2);
   if(s.nebel.length){g.fillStyle=Fa.matt;const m=Math.min(150,18+s.nebel.length*16)*(G.mob?.6:1);for(let i=0;i<m;i++){const w=i*2.39996+t*.012*(i%2?1:-1),rr=s.r+3+((i*.754877)%1)**1.6*(G.mob?14:24)*(.8+.2*Math.sin(t*.3+i));g.globalAlpha=a*(.7-.55*((i*.754877)%1));g.fillRect(s.x+rr*Math.cos(w),s.y+rr*Math.sin(w)*.92,1.3,1.3)}}
   if(f.hover===s.id||wahl===s.id){g.globalAlpha=1;g.strokeStyle=Fa.hell;g.lineWidth=wahl===s.id?2:1.3;g.beginPath();s.form.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.stroke()}}
  /* Steps */
- const pa=clamp(auf*1.6-.6);if(pa>0)for(const p of R.punkte){const da=(f.reihe<0||p.i===f.reihe)&&(!hl||hl.punkt.has(p.id)),e=p.e,rot=e&&(e.vorbei||e.fehlt>EPS);g.globalAlpha=pa*(da?1:.26);if(p.nebel){g.strokeStyle=Fa.matt;g.lineWidth=1.2;g.setLineDash([1.5,1.8]);g.beginPath();g.arc(p.x,p.y,p.r,0,TAU);g.stroke();g.setLineDash([])}else{g.fillStyle=Fa.dunkel;g.beginPath();g.arc(p.x,p.y,p.r+1.6,0,TAU);g.fill();g.fillStyle=rot?Fa.rot:Fa.bereich[p.i];g.beginPath();g.arc(p.x,p.y,p.r,0,TAU);g.fill();if(rot&&e.fehlt>EPS){g.fillStyle=Fa.dunkel;g.beginPath();g.arc(p.x,p.y,p.r*.5,0,TAU);g.fill()}else{g.fillStyle=Fa.hell;g.beginPath();g.arc(p.x,p.y,Math.max(.8,p.r*.36),0,TAU);g.fill()}}
+ const pa=clamp(auf*1.6-.6);if(pa>0)for(const p of R.punkte){const da=(f.reihe<0||p.i===f.reihe)&&(!hl||hl.punkt.has(p.id)),e=p.e,rot=e&&(e.vorbei||e.fehlt>EPS);g.globalAlpha=pa*(da?1:.26)*blass;if(p.nebel){g.strokeStyle=Fa.matt;g.lineWidth=1.2;g.setLineDash([1.5,1.8]);g.beginPath();g.arc(p.x,p.y,p.r,0,TAU);g.stroke();g.setLineDash([])}else{g.fillStyle=Fa.dunkel;g.beginPath();g.arc(p.x,p.y,p.r+1.6,0,TAU);g.fill();g.fillStyle=rot?Fa.rot:Fa.bereich[p.i];g.beginPath();g.arc(p.x,p.y,p.r,0,TAU);g.fill();if(rot&&e.fehlt>EPS){g.fillStyle=Fa.dunkel;g.beginPath();g.arc(p.x,p.y,p.r*.5,0,TAU);g.fill()}else{g.fillStyle=Fa.hell;g.beginPath();g.arc(p.x,p.y,Math.max(.8,p.r*.36),0,TAU);g.fill()}}
   if(p.id===wahl||p.id===f.hover){g.globalAlpha=1;g.strokeStyle=Fa.hell;g.lineWidth=p.id===wahl?2:1.3;g.beginPath();g.arc(p.x,p.y,p.r+5,0,TAU);g.stroke()}}
  /* Reservoir at the end: icosahedron, the symbol for water */
- const z=G.res,ra=clamp(auf*2-1);if(ra>0){g.globalAlpha=ra;g.fillStyle=Fa.dunkel;g.beginPath();g.arc(z.x,z.y,z.r*1.02,0,TAU);g.fill();const lin=M.koerperLinien('ikosaeder',z.x,z.y,z.r*.98,t*.12,.42,t*.04);g.strokeStyle=R.ende<-EPS?Fa.rot:F.a;if(R.ende<-EPS)g.setLineDash([2,3]);for(const[a,b_,c_,d,tf]of lin){g.globalAlpha=ra*(hl&&hl.id!=='reserve'?.4:1)*(.22+.6*(tf+1)/2);g.lineWidth=.8+.7*(tf+1)/2;g.beginPath();g.moveTo(a,b_);g.lineTo(c_,d);g.stroke()}g.setLineDash([]);if(wahl==='reserve'||f.hover==='reserve'){g.globalAlpha=1;g.strokeStyle=Fa.hell;g.lineWidth=1.5;g.beginPath();g.arc(z.x,z.y,z.r+4,0,TAU);g.stroke()}}
+ const z=G.res,ra=clamp(auf*2-1);if(ra>0){g.globalAlpha=ra*blass;g.fillStyle=Fa.dunkel;g.beginPath();g.arc(z.x,z.y,z.r*1.02,0,TAU);g.fill();const lin=M.koerperLinien('ikosaeder',z.x,z.y,z.r*.98,t*.12,.42,t*.04);g.strokeStyle=R.ende<-EPS?Fa.rot:F.a;if(R.ende<-EPS)g.setLineDash([2,3]);for(const[a,b_,c_,d,tf]of lin){g.globalAlpha=ra*blass*(hl&&hl.id!=='reserve'?.4:1)*(.22+.6*(tf+1)/2);g.lineWidth=.8+.7*(tf+1)/2;g.beginPath();g.moveTo(a,b_);g.lineTo(c_,d);g.stroke()}g.setLineDash([]);if(wahl==='reserve'||f.hover==='reserve'){g.globalAlpha=1;g.strokeStyle=Fa.hell;g.lineWidth=1.5;g.beginPath();g.arc(z.x,z.y,z.r+4,0,TAU);g.stroke()}}
  /* Selected paths */
  if(hl){g.strokeStyle=Fa.hell;for(const l of hl.l){g.globalAlpha=.3;g.lineWidth=1;g.setLineDash(l.a==='s'?[2,4]:[]);g.beginPath();zug(g,l.p);g.stroke()}g.setLineDash([]);g.fillStyle=Fa.hell;g.globalAlpha=.95;for(const l of hl.l)tropfen(g,l.p,l.ph,t,3.4,5,2)}
+ if(e&&e.q.l.length)spiegel(g,R,B,t,f);
  /* Text */
- const la=clamp(auf*2.2-1.1);if(la<=0)return;g.textBaseline='alphabetic';const schreib=(s,x,y,farbe,gr,al,fett,a)=>{g.font=(fett?600:400)+' '+gr+'px '+SCHRIFT;g.textAlign=al;g.globalAlpha=la*a;g.lineWidth=gr>14?6:4;g.lineJoin='round';g.strokeStyle=Fa.dunkel;g.strokeText(s,x,y);g.fillStyle=farbe;g.fillText(s,x,y)};
+ const la=clamp(auf*2.2-1.1)*(e?clamp(blass*1.6-.6):1);if(la<=0)return;g.textBaseline='alphabetic';const schreib=(s,x,y,farbe,gr,al,fett,a)=>{g.font=(fett?600:400)+' '+gr+'px '+SCHRIFT;g.textAlign=al;g.globalAlpha=la*a;g.lineWidth=gr>14?6:4;g.lineJoin='round';g.strokeStyle=Fa.dunkel;g.strokeText(s,x,y);g.fillStyle=farbe;g.fillText(s,x,y)};
  if(R.marke){const m=R.marke;g.globalAlpha=la*(hl?.4:1);g.strokeStyle=m.fa;g.lineWidth=1.2;g.beginPath();g.moveTo(m.x,m.y+6);g.lineTo(m.x,m.y0+2);g.stroke();const hb=Math.abs(G.halb(m.x)),my=G.mitte(m.x);g.beginPath();if(hb<12)g.arc(m.x,my,hb+5,0,TAU);else for(const v of[-1,1]){g.moveTo(m.x-6,my+v*(hb+4));g.lineTo(m.x+6,my+v*(hb+4))}g.stroke();if(hb>=12){g.setLineDash([2,4]);g.beginPath();g.moveTo(m.x,my-hb);g.lineTo(m.x,my+hb);g.stroke();g.setLineDash([])}g.fillStyle=Fa.dunkel;g.globalAlpha=la*.86;g.fillRect(m.xl,m.y-11,m.w,17)}
  for(const s of R.txt){const eig=hl&&typeof s.s==='string'?(hl.dabei.has(s.s)?1:.25):hl&&s.s===2?.4:1;schreib(s.t,s.x,s.y,s.farbe,s.g,s.al,s.fett,eig)}
- if(hl){for(const[j,n]of hl.q)if(n>EPS){const w=(G.m.k(n).length+(G.sp>40?2:0))*(G.mob?6.1:7.3)+6;g.globalAlpha=la*.8;g.fillStyle=Fa.dunkel;g.fillRect(G.X(j)-w/2,y0+(G.mob?8:11),w,G.mob?12:15);schreib(G.sp>40?G.m.f(n):G.m.k(n),G.X(j),y0+(G.mob?17:22),Fa.hell,G.mob?10:12,'center',true,1)}if(/^q\d/.test(hl.id))for(const[id,n]of hl.s){const s=R.von_.get(id);if(s)schreib(G.m.f(n),s.x,s.y+4,Fa.hell,G.mob?10:12,'center',true,1)}
-  const s=R.von_.get(wahl);if(s&&!R.txt.some(q=>q.s===s.id)){const px=G.mob?10:11,q=kurz(s.titel,26),w=q.length*px*.602/2+4;schreib(q,clamp(s.x,w,B.w-w),Math.min(B.h-4,s.y+s.r+14),Fa.tinte,px,'center',false,1)}
-  const p=R.punkte.find(p=>p.id===wahl);if(p){const px=G.mob?10:12,q=kurz(p.titel,G.mob?26:38),w=q.length*px*.602/2+4;schreib(q,clamp(p.x,w,B.w-w),p.y-p.r-12,Fa.hell,px,'center',true,1)}}}
+ if(hl){for(const[j,n]of hl.q)if(n>EPS){const w=(G.m.k(n).length+(G.sp>40?2:0))*(G.mob?6.7:7.3)+6;g.globalAlpha=la*.8;g.fillStyle=Fa.dunkel;g.fillRect(G.X(j)-w/2,y0+(G.mob?8:11),w,G.mob?14:15);schreib(G.sp>40?G.m.f(n):G.m.k(n),G.X(j),y0+(G.mob?17:22),Fa.hell,G.mob?11:12,'center',true,1)}if(/^q\d/.test(hl.id))for(const[id,n]of hl.s){const s=R.von_.get(id);if(s)schreib(G.m.f(n),s.x,s.y+4,Fa.hell,G.mob?11:12,'center',true,1)}
+  const s=R.von_.get(wahl);if(s&&!R.txt.some(q=>q.s===s.id)){const px=11,q=kurz(s.titel,26),w=q.length*px*.602/2+4;schreib(q,clamp(s.x,w,B.w-w),Math.min(B.h-4,s.y+s.r+14),Fa.tinte,px,'center',false,1)}
+  const p=R.punkte.find(p=>p.id===wahl);if(p){const px=G.mob?11:12,q=kurz(p.titel,G.mob?26:38),w=q.length*px*.602/2+4;schreib(q,clamp(p.x,w,B.w-w),p.y-p.r-12,Fa.hell,px,'center',true,1)}}}
 
 /* ==================== Panel ==================== */
 const wo=e=>{const s=e.s||e,z=P.it(s.ziel);return z?z.t:''},frist=s=>s.frist?'due '+fD(s.frist):s.plan?'planned for '+fD(s.plan):'no date';
@@ -341,5 +401,5 @@ function tafel(R,wahl,K){
 
 Linsen.dazu({id:'wasser',name:'Resources',frage:'What feeds your plan?',koerper:'ikosaeder',farbe:'frei',zeichen:'M12 2.4Q18.6 10.6 18.6 15a6.6 6.6 0 0 1-13.2 0Q5.4 10.6 12 2.4ZM9 15.4a3 3 0 0 0 2.6 2.7',
  wert(K){if(K.bis<K.heute)return'';const v=W.vorrat(K),leer=!K.abschnitte.some(a=>a.stunden>0)&&!K.offene.length;return leer?'':(v>EPS?'+':v<-EPS?'−':'')+fN(Math.abs(v),Math.abs(v)<10?1:0)+'\u00a0h'},
- rechne:K=>W.rechne(K),baue,male,tafel,
+ rechne:K=>W.rechne(K),baue,male,tafel,schuettle,stoss:{name:'Level out',text:'Lets the open hours find their level: spread evenly, before and after.',gilt:(R,K)=>K.offene.length>0},
  regeln:'At the top, each period has an inflow from your free hours. The river runs from left to right through the time range and is as wide as the hours left up to that day. Each lake is a goal: lakes with early deadlines lie on the left, those with later ones on the right. A lake is as large as the hours it still needs. Red cracks show where hours are missing before the deadline.'})}

@@ -4,7 +4,15 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -12,6 +20,7 @@ import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.webkit.CookieManager;
 import android.webkit.PermissionRequest;
 import android.webkit.RenderProcessGoneDetail;
@@ -28,8 +37,13 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.window.BackEvent;
+import android.window.OnBackAnimationCallback;
+import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -48,16 +62,24 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/** The one window of the app: a WebView with the web page from assets/web. What else the page may do is in Shell. */
+/** The one window of the app: a WebView with the web page from assets/web. What else the page may do is in Shell and Phone. */
 public final class MainActivity extends Activity {
     private static final int DATEI = 21;
     private static final String ANSICHT = "ansicht";
 
+    private static final String OBEN = "rand_oben", UNTEN = "rand_unten", GRUND = "rand_grund";
+    /** So long at most the start picture stays while the page is being built */
+    private static final long GEDULD = 3000;
+
     private FrameLayout rahmen;
     private WebView web;
     private Shell huelle;
+    private Phone telefon;
+    private Lock sperre;
+    private final Rand rand = new Rand();
+    private final List<Runnable> nachDemOeffnen = new ArrayList<>();
     private ValueCallback<Uri[]> auswahl;
-    private boolean bereit;
+    private boolean bereit, zeigt;
     private String spaeter = "";
     private long abgestuerzt = -60_000;
 
@@ -65,24 +87,98 @@ public final class MainActivity extends Activity {
     protected void onCreate(Bundle alt) {
         super.onCreate(alt);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false); // the strip behind it has the color of the page
         rahmen = new FrameLayout(this);
-        rahmen.setBackgroundColor(Color.BLACK);
+        SharedPreferences p = Notes.einst(this);
+        rand.setz(p.getInt(OBEN, Color.BLACK), p.getInt(UNTEN, Color.BLACK), p.getInt(GRUND, Color.BLACK));
+        rahmen.setBackground(rand);
         setContentView(rahmen);
-        huelle = new Shell(this);
-        if (Build.VERSION.SDK_INT >= 33)
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::zurueck);
+        warte();
+        telefon = new Phone(this);
+        huelle = new Shell(this, telefon);
+        sperre = new Lock(this, rahmen, this::geoeffnet);
+        stelleZurueck();
         // Otherwise an old shortcut would come again when restoring and from the list of recent apps
         boolean neu = alt == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0;
-        baue(neu ? ziel(getIntent()) : alt == null ? "" : alt.getString(ANSICHT, ""));
+        baue(neu ? nimm(getIntent()) : alt == null ? "" : alt.getString(ANSICHT, ""));
     }
 
-    private static String ziel(Intent i) {
-        return Rules.zielAus(i.getStringExtra(ANSICHT), i.getDataString());
+    /**
+     * What an intent wants. Anybody can send one, so nothing in it is believed: a view must be known, a text becomes plain text and only ever lands in the
+     * field for a new entry, where the person sees it before anything is saved.
+     * Returns the view, everything else goes to the page as an event.
+     */
+    private String nimm(Intent i) {
+        try {
+            String was = String.valueOf(i.getAction());
+            if (was.equals(Intent.ACTION_SEND) || was.equals(Intent.ACTION_PROCESS_TEXT)) {
+                String text = was.equals(Intent.ACTION_SEND) ? Rules.hinein(i.getCharSequenceExtra(Intent.EXTRA_SUBJECT), i.getCharSequenceExtra(Intent.EXTRA_TEXT))
+                        : Rules.hinein(null, i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT));
+                if (text.isEmpty()) Toast.makeText(this, R.string.kein_text, Toast.LENGTH_LONG).show();
+                else huelle.melde("hinein", new JSONObject().put("text", text));
+                return "";
+            }
+            String id = i.getStringExtra(Ways.SCHRITT), tat = Rules.tatAus(i.getStringExtra(Ways.TAT), id);
+            if (tat.isEmpty()) return Rules.zielAus(i.getStringExtra(Ways.ANSICHT), i.getDataString(), Phone.kurzwege(this));
+            huelle.melde("auf", new JSONObject().put("was", tat).put("id", Rules.istSchritt(id) ? id : ""));
+        } catch (JSONException | RuntimeException e) {
+            // Extras that cannot be read: then the app simply opens
+        }
+        return "";
+    }
+
+    Lock sperre() { return sperre; }
+
+    /** Now or as soon as the app lock is open */
+    void offen(Runnable was) {
+        if (sperre.zu()) nachDemOeffnen.add(was);
+        else was.run();
+    }
+
+    private void geoeffnet() {
+        List<Runnable> l = new ArrayList<>(nachDemOeffnen);
+        nachDemOeffnen.clear();
+        for (Runnable r : l) r.run();
+        stelleZurueck();
+        if (web != null) web.requestFocus();
+    }
+
+    /** Opens a window of the phone that comes back with a result. The app lock does not count that as going away. */
+    void hole(Intent i, int nummer) {
+        startActivityForResult(i, nummer);
+        sperre.kurzWeg();
+    }
+
+    /* ==================== Start picture ==================== */
+    /** The start picture stays until the page is built. Without this there would be a black screen in between, with a large plan for a second. */
+    private void warte() {
+        rahmen.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                if (!zeigt) return false;
+                rahmen.getViewTreeObserver().removeOnPreDrawListener(this);
+                return true;
+            }
+        });
+        rahmen.postDelayed(this::zeige, GEDULD);
+    }
+
+    /** From here on there is something to see: the page, the app lock or the notice that the WebView is too old */
+    private void zeige() {
+        zeigt = true;
+        rahmen.invalidate();
+    }
+
+    /** The page has built its view */
+    void gebaut() {
+        zeige();
+        reportFullyDrawn(); // so the start time can be read off the phone
     }
 
     /* ==================== Build the page ==================== */
     @SuppressLint({"SetJavaScriptEnabled", "RequiresFeature"})
     private void baue(String ziel) {
+        seiteOffen = true;
         int fassung;
         try {
             fassung = Rules.webviewFassung(WebSettings.getDefaultUserAgent(this));
@@ -125,7 +221,9 @@ public final class MainActivity extends Activity {
         rahmen.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         ViewCompat.requestApplyInsets(rahmen);
         web.loadUrl(ziel.isEmpty() ? Rules.SEITE : Rules.SEITE + "#" + ziel);
-        web.requestFocus();
+        if (sperre.zu()) sperre.wiederDavor();
+        else web.requestFocus();
+        stelleZurueck();
     }
 
     private String huelleSkript() {
@@ -133,9 +231,8 @@ public final class MainActivity extends Activity {
             byte[] b = new byte[ein.available()];
             int n = 0;
             for (int k; n < b.length && (k = ein.read(b, n, b.length - n)) > 0; ) n += k;
-            JSONObject k = new JSONObject().put("fassung", BuildConfig.VERSION_NAME).put("erlaubnis", huelle.erlaubnis()).putOpt("nachschrift", huelle.nachschrift());
-            return new String(b, 0, n, StandardCharsets.UTF_8).trim() + "(" + k + ")";
-        } catch (IOException | JSONException e) {
+            return new String(b, 0, n, StandardCharsets.UTF_8).trim() + "(" + huelle.anfang() + ")";
+        } catch (IOException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -143,19 +240,73 @@ public final class MainActivity extends Activity {
     /**
      * The frame keeps the distance to the status bar, camera and gesture bar, the same for every WebView. Since version 144 the page could do this
      * itself with env(safe-area-inset-…), but then its dialogs would lie under the status bar in portrait mode. So it learns nothing about the insets.
-     * There is no visible difference, the frame is as black as the page. The keyboard makes the page smaller, just as
-     * interactive-widget=resizes-content does in the browser.
+     * Nobody sees a difference: the frame paints the strips in the colors that the page has at these edges (Rand). The keyboard makes the page smaller, just as
+     * interactive-widget=resizes-content does in the browser. In full screen the bars are gone and with them the distance, only the camera keeps its own.
      */
     private void raender() {
         int[] arten = {WindowInsetsCompat.Type.statusBars(), WindowInsetsCompat.Type.navigationBars(), WindowInsetsCompat.Type.captionBar(),
                 WindowInsetsCompat.Type.displayCutout(), WindowInsetsCompat.Type.ime()};
         ViewCompat.setOnApplyWindowInsetsListener(rahmen, (v, w) -> {
-            Insets rand = w.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            v.setPadding(rand.left, rand.top, rand.right, Math.max(rand.bottom, w.getInsets(WindowInsetsCompat.Type.ime()).bottom));
+            Insets r = w.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(r.left, r.top, r.right, Math.max(r.bottom, w.getInsets(WindowInsetsCompat.Type.ime()).bottom));
+            rand.lege(r.top, r.bottom);
             WindowInsetsCompat.Builder b = new WindowInsetsCompat.Builder(w).setDisplayCutout(null);
             for (int art : arten) b.setInsets(art, Insets.NONE);
             return b.build();
         });
+    }
+
+    /** Paints the strips behind status bar and gesture bar, everything else in the ground color */
+    private static final class Rand extends Drawable {
+        private final Paint p = new Paint();
+        private int oben, unten, grund, hoeheOben, hoeheUnten;
+
+        void setz(int oben, int unten, int grund) {
+            this.oben = oben;
+            this.unten = unten;
+            this.grund = grund;
+            invalidateSelf();
+        }
+
+        void lege(int oben, int unten) {
+            hoeheOben = oben;
+            hoeheUnten = unten;
+            invalidateSelf();
+        }
+
+        @Override
+        public void draw(@NonNull Canvas c) {
+            Rect r = getBounds();
+            streifen(c, r, r.top, r.bottom, grund);
+            streifen(c, r, r.top, r.top + hoeheOben, oben);
+            streifen(c, r, r.bottom - hoeheUnten, r.bottom, unten);
+        }
+
+        private void streifen(Canvas c, Rect r, int von, int bis, int farbe) {
+            p.setColor(farbe);
+            c.drawRect(r.left, von, r.right, bis, p);
+        }
+
+        @Override
+        public void setAlpha(int a) { }
+
+        @Override
+        public void setColorFilter(ColorFilter f) { }
+
+        @Override
+        @SuppressWarnings("deprecation") // still abstract
+        public int getOpacity() { return PixelFormat.OPAQUE; }
+    }
+
+    /** The colors of the look for the edges, also for the next start, and for the start picture from Android 12 on */
+    void faerbe(String oben, String unten, String grund, String look) {
+        int g = Rules.farbe(grund, Color.BLACK), o = Rules.farbe(oben, g), u = Rules.farbe(unten, g);
+        SharedPreferences p = Notes.einst(this);
+        if (Build.VERSION.SDK_INT >= 31 && !look.equals(p.getString("look", "")))
+            getSplashScreen().setSplashScreenTheme(look.equals("nacht") ? R.style.Kairos_Nacht : look.equals("stadt") ? R.style.Kairos_Stadt : R.style.Kairos);
+        p.edit().putInt(OBEN, o).putInt(UNTEN, u).putInt(GRUND, g).putString("look", look).apply();
+        rand.setz(o, u, g);
+        if (web != null) web.setBackgroundColor(g);
     }
 
     /* ==================== What the WebView may do ==================== */
@@ -183,6 +334,8 @@ public final class MainActivity extends Activity {
         public void onPageStarted(WebView v, String adresse, android.graphics.Bitmap bild) {
             bereit = false;
             huelle.seiteWeg();
+            telefon.seiteWeg();
+            hatOffen(true);
             if (Rules.eigeneSeite(adresse)) return;
             v.stopLoading();
             v.loadUrl(Rules.SEITE);
@@ -195,6 +348,9 @@ public final class MainActivity extends Activity {
             spaeter = "";
             gehZu(z);
         }
+
+        @Override
+        public void doUpdateVisitedHistory(WebView v, String adresse, boolean nochmal) { stelleZurueck(); }
 
         /** Android has ended the page's process, usually because memory ran low. Without this answer the whole app crashes. */
         @Override
@@ -217,7 +373,7 @@ public final class MainActivity extends Activity {
             auswahl = antwort;
             try {
                 // All types on purpose: depending on the phone, backups are in the folder as json, as text or without any type
-                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                hole(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                         .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, wie.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE), DATEI);
                 return true;
             } catch (ActivityNotFoundException e) {
@@ -246,7 +402,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        gehZu(ziel(i));
+        gehZu(nimm(i));
     }
 
     /** ziel always comes from Rules, so it only contains letters, digits, - _ and = */
@@ -256,10 +412,62 @@ public final class MainActivity extends Activity {
         else spaeter = ziel;
     }
 
+    /* From Android 13 on the phone wants to know beforehand whether the app needs the back gesture. If it does not, the home screen already shows behind the app while the finger is still pulling. */
+    private Object rueck;
+    private boolean seiteOffen = true;
+
+    /** The page says whether something is open in it that Back would close */
+    void hatOffen(boolean an) {
+        seiteOffen = an;
+        stelleZurueck();
+    }
+
+    private void stelleZurueck() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        boolean soll = web != null && !sperre.zu() && (seiteOffen || web.canGoBack());
+        if (soll == (rueck != null)) return;
+        if (soll) {
+            OnBackInvokedCallback r = Build.VERSION.SDK_INT >= 34 ? new Zug() : this::zurueck;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, r);
+            rueck = r;
+        } else {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback((OnBackInvokedCallback) rueck);
+            rueck = null;
+        }
+    }
+
+    /** The page learns how far the finger has pulled, so that the sheet on top can follow it */
+    @RequiresApi(34)
+    private final class Zug implements OnBackAnimationCallback {
+        private void sage(double weg, boolean links) {
+            try {
+                huelle.melde("zurueckzug", new JSONObject().put("weg", Math.round(weg * 1000) / 1000.).put("links", links));
+            } catch (JSONException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+
+        @Override
+        public void onBackStarted(@NonNull BackEvent e) { sage(0, e.getSwipeEdge() == BackEvent.EDGE_LEFT); }
+
+        @Override
+        public void onBackProgressed(@NonNull BackEvent e) { sage(e.getProgress(), e.getSwipeEdge() == BackEvent.EDGE_LEFT); }
+
+        @Override
+        public void onBackCancelled() { sage(-1, true); }
+
+        @Override
+        public void onBackInvoked() { zurueck(); }
+    }
+
     /** First the page closes whatever is on top (js/start.js), then it goes to the previous view, then out of the app. The app stays open in the background. */
     private void zurueck() {
         if (web == null) {
             finish();
+            return;
+        }
+        if (sperre.zu()) {
+            moveTaskToBack(true);
             return;
         }
         WebView v = web;
@@ -287,6 +495,8 @@ public final class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int nummer, int wie, Intent was) {
         super.onActivityResult(nummer, wie, was);
+        if (nummer == Lock.NUMMER) sperre.ergebnis(wie == RESULT_OK);
+        if (nummer == Phone.SPRICH) telefon.gesprochen(wie == RESULT_OK ? was : null);
         if (huelle.ergebnis(nummer, wie, was) || nummer != DATEI || auswahl == null) return;
         List<Uri> l = new ArrayList<>();
         if (wie == RESULT_OK && was != null) {
@@ -312,9 +522,39 @@ public final class MainActivity extends Activity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        sperre.start();
+        stelleZurueck();
+        if (sperre.zu()) zeige();
+        telefon.start(an -> {
+            try {
+                huelle.melde("sparsam", new JSONObject().put("an", an));
+            } catch (JSONException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         huelle.wiederDa();
+        sperre.frage();
+    }
+
+    @Override
+    protected void onStop() {
+        telefon.stopp();
+        sperre.stopp();
+        super.onStop();
+    }
+
+    /** Larger text in the settings of the phone applies at once, without building the page anew */
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration k) {
+        super.onConfigurationChanged(k);
+        if (web != null) web.getSettings().setTextZoom(Math.round(100 * k.fontScale));
     }
 
     @Override
@@ -333,6 +573,8 @@ public final class MainActivity extends Activity {
 
     /* ==================== Notice instead of the page ==================== */
     private void zuAlt() {
+        stelleZurueck();
+        zeige();
         ViewCompat.setOnApplyWindowInsetsListener(rahmen, null);
         int m = Math.round(24 * getResources().getDisplayMetrics().density);
         LinearLayout l = new LinearLayout(this);

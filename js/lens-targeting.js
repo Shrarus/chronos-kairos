@@ -164,7 +164,7 @@ function rand(g,M,B,f){
  g.globalAlpha=.5;g.lineWidth=.8;g.beginPath();g.arc(X,Y,R+5+b,0,TAU);g.stroke();
  /* Borders of the areas: shortest paths from the center to the rim */
  const o=moebius([0,0],M.c);g.strokeStyle=F.a;g.globalAlpha=.7;g.setLineDash([1.5,5]);g.lineWidth=1.3;g.beginPath();for(const s of M.sek){const e=wo(s.a);bogen(g,o,[Math.cos(e)*.99999,Math.sin(e)*.99999],X,Y,R)}g.stroke();g.setLineDash([]);
- g.font=`600 ${klein?10:12}px ${MONO}`;const zw=g.measureText('0').width;
+ g.font=`600 ${klein?11:12}px ${MONO}`;const zw=g.measureText('0').width;
  for(const s of M.sek){let a=wo(s.a),e=wo(s.b);while(e<a)e+=TAU;const dim=M.K.reihe>=0&&M.K.reihe!==s.i,m=(a+e)/2,name=klein?{4:'Projects',2:'Visib.',1:'Degrees'}[s.i]||M.K.namen[s.i]:M.K.namen[s.i],txt=name+' '+s.n,halb=(txt.length+2)*zw/2/r,passt=halb*2<e-a-.06;
   g.globalAlpha=dim?.28:.95;g.strokeStyle=Muster.fuellung(g,s.i,F.bereich[s.i],klein?18:22,1.25);g.lineWidth=b-2;g.beginPath();
   if(passt){g.arc(X,Y,r,a+.02,m-halb);g.moveTo(X+r*Math.cos(m+halb),Y+r*Math.sin(m+halb));g.arc(X,Y,r,m+halb,e-.02)}else if(e-a>.05)g.arc(X,Y,r,a+.02,e-.02);g.stroke();
@@ -183,8 +183,8 @@ function fadenkreuz(g,M,f,luft){
  if(hypAbst([0,0],z)>s0+.12){g.globalAlpha=.95;g.lineWidth=1.5;g.beginPath();bogen(g,moebius([e[0]*.05,e[1]*.05],M.c),an(e,-s0),X,Y,R);g.stroke();g.lineWidth=.9}
  g.globalAlpha=.8;g.beginPath();for(const d of[e,n]){const q=d===e?n:e;for(let k=-18;k<=18;k++){const s=k*.25;if(Math.abs(s)<=s0+.05)continue;const p=an(d,s),p2=an(d,s+.01),dx=p2[0]-p[0],dy=p2[1]-p[1],L=Math.hypot(dx,dy)||1,m=(k%4?2.2:5)*(.25+.75*(1-p[0]*p[0]-p[1]*p[1]));g.moveTo(X+p[0]*R-dy/L*m,Y+p[1]*R+dx/L*m);g.lineTo(X+p[0]*R+dy/L*m,Y+p[1]*R-dx/L*m)}}g.stroke()}
 
-function schritte(g,M,B,f){
- const F=f.f,K=M.K,L=M.punkte.slice().sort((a,b)=>a.r-b.r),imZeit=s=>!s.datum||s.ueber||s.datum<=K.bis&&s.datum>=K.von;
+function schritte(g,M,B,f,nur){
+ const F=f.f,K=M.K,L=nur?[nur]:M.punkte.slice().sort((a,b)=>a.r-b.r),imZeit=s=>!s.datum||s.ueber||s.datum<=K.bis&&s.datum>=K.von;
  for(const p of L){const q=p.q,s=q.s,r=p.r,col=F.bereich[q.i],a=(q.fern?.22:1)*(imZeit(s)?1:.5);if(p.x<-r||p.y<-r||p.x>B.W+r||p.y>B.H+r)continue;
   if(r<4.2){g.globalAlpha=a*(q.gesperrt?.8:1);g.beginPath();g.arc(p.x,p.y,q.gesperrt?Math.max(1.2,r-.6):r,0,TAU);if(q.gesperrt){g.fillStyle=F.dunkel;g.fill();g.strokeStyle=col;g.lineWidth=.9;g.stroke()}else{g.fillStyle=s.ueber?F.rot:q.rang<6&&!q.fern?F.hell:col;g.fill()}
    if(q.passt&&M.feuer&&!q.fern&&r>2.6){g.strokeStyle=F.frei;g.lineWidth=.9;g.beginPath();g.arc(p.x,p.y,r+2,0,TAU);g.stroke()}continue}
@@ -225,6 +225,8 @@ function platziere(g,M,B,S,p,ab,voll,pflicht=false){
  if(best[4]>1){const r=best[2],zx=clamp(p.x,r[0],r[2]),zy=clamp(p.y,r[1],r[3]),d=Math.hypot(zx-p.x,zy-p.y);if(d>p.r+4){g.globalAlpha=.85;g.lineWidth=1;g.strokeStyle=M.K.f.hell;g.beginPath();g.moveTo(p.x+(zx-p.x)*(p.r+3)/d,p.y+(zy-p.y)*(p.r+3)/d);g.lineTo(zx,zy);g.stroke()}}S.mal(best[0],best[1],best[3]>=0);return true}
 const grundKurz=q=>q.gesperrt?(q.rueck?'waiting for a reply':'blocked'):q.s.ueber?P.pl(-q.tage,'day','days')+' overdue':q.tage===0?'due today':q.tage===1?'due tomorrow':q.tage!==null&&q.tage<=14?`due in ${P.pl(q.tage,'day','days')}`:q.macht?`unblocks ${P.pl(q.macht,'step','steps')}`:q.s.plan===P.today()?'planned for today':q.tage!==null?`due ${P.fD(q.s.frist)}`:`value ${P.fN(q.wert,0)}`;
 
+/* On the phone the name of the target stands in the upper corner. It is drawn on its own, so it stays there while the picture makes room for the sheet. */
+const oben=(g,B,F,q)=>schild(g,[[(q.rang?q.rang+' ':'')+kurz(q.titel,Math.floor((B.w-20)/7.9)),13,700,F.hell],[kurz([tageText(q),stdText(q),'Value '+P.fN(q.wert,0)].join(' · '),Math.floor((B.w-20)/6.7)),11,500,q.s.ueber?F.rot:F.tinte]],F);
 function schilder(g,M,B,f,F0,Fp){
  const F=f.f,klein=B.mobil,voll=[],punkt=q=>M.punkte[q.n],o=moebius([0,0],M.c),dx=M.X+o[0]*M.Rz,dy=M.Y+o[1]*M.Rz;
  for(const p of M.punkte)if(p.r>=(klein?4:6)||p.q.rang<6&&!p.q.fern)voll.push([p.x-p.r-3,p.y-p.r-3,p.x+p.r+3,p.y+p.r+3]);
@@ -236,15 +238,15 @@ function schilder(g,M,B,f,F0,Fp){
    /* Title above or below the target, wherever it covers the least. If it stands apart, a line leads there. */
    let best=null,bw=1/0;for(const v of[-1,1])for(const k of[0,1])for(const u of[0,.15,-.15,.3,-.3,.45,-.45,.62,-.62]){const x=clamp(p.x-S.w/2+u*S.w*.8,6,B.w-S.w-6),y=v<0?p.y-r-11-S.h-k*26:p.y+r+31+k*26;if(y<3||y+S.h>B.h-3)continue;const w=(v>0?90:0)+k*240+Math.abs(u)*150+stoesst([x,y,x+S.w,y+S.h],voll)*2;if(w<bw){bw=w;best=[x,y,k,v]}}
    if(best){if(best[2]){g.globalAlpha=.85;g.strokeStyle=F.hell;g.lineWidth=1;g.beginPath();const y=best[3]<0?best[1]+S.h:best[1],lx=clamp(p.x,best[0]+8,best[0]+S.w-8),w=Math.atan2(y-p.y,lx-p.x);g.moveTo(lx,y);g.lineTo(p.x+(r+8)*Math.cos(w),p.y+(r+8)*Math.sin(w));g.stroke()}S.mal(best[0],best[1]);voll.push([best[0],best[1],best[0]+S.w,best[1]+S.h])}}
-  else{const S=schild(g,[[(F0.rang?F0.rang+' ':'')+kurz(F0.titel,Math.floor((B.w-20)/7.9)),13,700,F.hell],[kurz([tageText(F0),stdText(F0),'Value '+P.fN(F0.wert,0)].join(' · '),Math.floor((B.w-20)/6.7)),11,500,F0.s.ueber?F.rot:F.tinte]],F);S.mal(5,4);voll.push([0,0,5+S.w,4+S.h])}}
+  else{const S=oben(g,B,F,F0);voll.push([0,0,5+S.w,4+S.h])}}
  /* Rings: word at the top, or at the next free place on the ring */
- g.font=`600 ${klein?10:11}px ${MONO}`;for(const r of M.ringe){if(r.q<26)continue;const w=g.measureText(r.wort).width/2+4;let best=null,bw=2500;
+ g.font=`600 11px ${MONO}`;for(const r of M.ringe){if(r.q<26)continue;const w=g.measureText(r.wort).width/2+4;let best=null,bw=2500;
   for(const n of[0,1,-1,2,-2,3,-3,5,-5,8,-8,12]){const a=-Math.PI/2+n*TAU/24,u=moebius([hypRadius(r.d)*Math.cos(a),hypRadius(r.d)*Math.sin(a)],M.c),x=M.X+u[0]*M.Rz,y=M.Y+u[1]*M.Rz;if(x<w+2||y<9||x>B.w-w-2||y>B.h-9)continue;const k=stoesst([x-w,y-7,x+w,y+7],voll)*6+Math.abs(n)*8;if(k<bw){bw=k;best=[x,y]}}
   if(!best)continue;const[x,y]=best;voll.push([x-w,y-8,x+w,y+8]);g.textAlign='center';g.textBaseline='middle';schrift(g,r.wort,x,y+.5,F.a,6)}
  /* Who else gets a name? Without a selection the next ranks, with a selection the neighborhood */
- let L=[];if(!f.wahl)L=M.ziele.filter(q=>q!==F0).slice(0,klein?4:B.w<620?3:4);
+ let L=[];if(f.e?.id&&f.wahl===f.e.id);else if(!f.wahl)L=M.ziele.filter(q=>q!==F0).slice(0,klein?4:B.w<620?3:4);
  else if(F0){const nah=M.Q.filter(q=>q!==F0&&!q.fern).map(q=>[hypAbst(q.z,F0.z),q]).sort((a,b)=>a[0]-b[0]).map(e=>e[1]),n=klein?3:7;L=[...new Set([...F0.sperrer.slice(0,3).map(M.von),...F0.folgt.slice(0,3),...nah.slice(0,12)])].filter(q=>punkt(q).r>=(klein?4:5)).slice(0,n)}
- for(const q of L){const p=punkt(q);if(p.x<0||p.x>B.w||p.y<0||p.y>B.h)continue;const rg=q.rang&&q.rang<6?q.rang+' ':'',T=f.wahl?[[rg+kurz(q.titel,klein?16:24),klein?10:12,q.rang<6?700:500,q.gesperrt?F.matt:F.tinte]]:klein?[[String(q.rang),13,700,F.hell]]:[[rg+kurz(q.titel,24),12.5,700,F.tinte],[grundKurz(q),11,500,q.s.ueber?F.rot:F.matt]];platziere(g,M,B,schild(g,T,F),p,p.r+(klein?3:7),voll,!f.wahl)}
+ for(const q of L){const p=punkt(q);if(p.x<0||p.x>B.w||p.y<0||p.y>B.h)continue;const rg=q.rang&&q.rang<6?q.rang+' ':'',T=f.wahl?[[rg+kurz(q.titel,klein?15:24),klein?11:12,q.rang<6?700:500,q.gesperrt?F.matt:F.tinte]]:klein?[[String(q.rang),13,700,F.hell]]:[[rg+kurz(q.titel,24),12.5,700,F.tinte],[grundKurz(q),11,500,q.s.ueber?F.rot:F.matt]];platziere(g,M,B,schild(g,T,F),p,p.r+(klein?3:7),voll,!f.wahl)}
  /* You: the center from which everything is measured */
  g.globalAlpha=1;g.strokeStyle=g.fillStyle=F.hell;g.lineWidth=1.4;g.beginPath();g.arc(dx,dy,5,0,TAU);g.stroke();g.beginPath();g.arc(dx,dy,1.7,0,TAU);g.fill();if(Math.hypot(o[0],o[1])<.9){g.font=`600 11px ${MONO}`;g.textAlign='center';g.textBaseline='middle';schrift(g,'you',dx,dy+13,F.hell,4)}
  if(!klein)legende(g,M,B,F)}
@@ -253,17 +255,75 @@ function legende(g,M,B,F){
  g.font=`500 11px ${MONO}`;g.textAlign='left';g.textBaseline='middle';Z.reverse().forEach(([a,t],n)=>{const y=B.h-12-n*18,w=g.measureText(t).width+26,dy=Math.abs(y-M.Y),R=M.Rz+20,frei=M.X-(dy<R?Math.sqrt(R*R-dy*dy):0);if(w+10>frei)return;g.globalAlpha=1;g.fillStyle=F.matt;g.fillText(t,28,y+.5);
   if(a==='feuer'){g.strokeStyle=F.frei;g.lineWidth=1.4;g.beginPath();g.moveTo(9,y+4);g.quadraticCurveTo(16,y+3,23,y-5);g.stroke()}else{g.strokeStyle=F.a;g.lineWidth=1.2;g.beginPath();g.arc(16,y,5,0,TAU);if(a==='punkt'){g.fillStyle=F.a;g.moveTo(9,y);g.arc(7.5,y,1.6,0,TAU)}else{g.moveTo(13.5,y);g.lineTo(18.5,y)}g.stroke()}})}
 
+/* ==================== Shaking: the next target is chambered ==================== */
+const FLUG=.3,SITZT=1.3;
+/* What counts most for this step, as [points, text], the strongest first */
+const stark=(q,n)=>q.teile.filter(z=>z.p>0).sort((a,b)=>b.p-a.p).slice(0,n).map(z=>[z.p,z.name==='Recommendation'?'Recommendation, '+z.text:z.name==='Unblocks others'?z.text[0].toUpperCase()+z.text.slice(1):z.name+' '+z.text.split(',')[0]]);
+/* A drum with up to five chambers turns around the target. The chamber at the top holds the number of the target. Below it stands what the target owes its place to. */
+function trommel(g,M,B,f,e){
+ const F=f.f,q=M.von(e.id),p=q&&M.punkte[q.n];if(!p)return;const klein=B.mobil,n=e.von,da=f.ruhig||e.fertig?1:weich(clamp((e.s-.12)/.35)),dreh=f.ruhig||e.fertig?1:einaus(clamp((e.s-.1)/(SITZT-.1))),sitzt=f.ruhig||e.fertig?1:clamp((e.s-SITZT)/.22),X=e.s<FLUG+.9&&!e.fertig&&!f.ruhig?M.X:p.x,Y=e.s<FLUG+.9&&!e.fertig&&!f.ruhig?M.Y:p.y,r=M.mr+(klein?33:44),b=klein?11:13;
+ g.save();g.textAlign='center';g.textBaseline='middle';
+ /* The net steps back so that the target and its reasons can be read */
+ g.globalAlpha=.68*sitzt;g.fillStyle=F.dunkel;g.beginPath();g.arc(M.X,M.Y,M.Rz+1,0,TAU);g.fill();if(sitzt>0){const v=g.globalAlpha;schritte(g,M,B,f,p);g.globalAlpha=v;messer(g,M,B,f,q,p,M.mr)}
+ g.globalAlpha=.82*da*(1-sitzt);g.strokeStyle=F.dunkel;g.lineWidth=2*b+4;g.beginPath();g.arc(X,Y,r,0,TAU);g.stroke();
+ g.globalAlpha=.8*da;g.strokeStyle=F.a;g.lineWidth=1;for(const v of[-b-3,b+3]){g.beginPath();g.arc(X,Y,r+v,0,TAU);g.stroke()}
+ g.beginPath();for(let k=0;k<60;k++){const w=TAU*k/60+dreh*TAU/n;g.moveTo(X+(r+b+3)*Math.cos(w),Y+(r+b+3)*Math.sin(w));g.lineTo(X+(r+b+(k%5?5:8))*Math.cos(w),Y+(r+b+(k%5?5:8))*Math.sin(w))}g.stroke();
+ const weg=(e.nr-1+dreh+(n>1?1-dreh:0)*-n)*TAU/n;                              // one full turn more, so that it reads as a drum
+ for(let k=0;k<n;k++){const w=-Math.PI/2+(k+1)*TAU/n-weg-TAU/n,x=X+r*Math.cos(w),y=Y+r*Math.sin(w),an=k===e.nr&&sitzt>0;g.globalAlpha=da;g.fillStyle=F.dunkel;g.beginPath();g.arc(x,y,b-1,0,TAU);g.fill();if(an){g.globalAlpha=da*sitzt;g.fillStyle=F.hell;g.fill()}g.globalAlpha=da*(an?1:.75);g.strokeStyle=an?F.hell:F.a;g.lineWidth=an?1.6:1.1;g.stroke();g.fillStyle=an?F.dunkel:F.tinte;g.font=`700 ${klein?12:13}px ${MONO}`;g.fillText(k+1,x,y+.5)}
+ /* Four angles close around the target when it sits */
+ if(sitzt>0){const a=r+b+10+(1-einaus(sitzt))*46,l=10;g.globalAlpha=sitzt;g.strokeStyle=F.hell;g.lineWidth=1.8;g.beginPath();for(const[u,v]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const x=p.x+u*a*.78,y=p.y+v*a*.78;g.moveTo(x-u*l,y);g.lineTo(x,y);g.lineTo(x,y-v*l)}g.stroke();
+  const Z=e.stark,zh=klein?18:21,gr=klein?12:13.5;g.textAlign='left';let bp=0,bt=0;const T=Z.map(([z,tx])=>{const pz='+'+P.fN(z,1);g.font=`700 ${gr}px ${MONO}`;bp=Math.max(bp,g.measureText(pz).width);g.font=`500 ${gr}px ${MONO}`;const k=kurz(tx,Math.floor((B.w-40)/(gr*.6))-7);bt=Math.max(bt,g.measureText(k).width);return[pz,k]});
+  /* On the phone below the target, on the computer beside it */
+  const br=bp+10+bt,x0=klein?clamp(p.x-br/2,8,B.w-br-8):p.x+a*.78+26,y0=klein?p.y+a*.78+20:p.y-(T.length-1)*zh/2,g0=a*.78;
+  if(!klein){g.globalAlpha=.7*sitzt;g.lineWidth=1;g.beginPath();g.moveTo(p.x+g0+4,p.y);g.lineTo(x0-10,p.y);g.moveTo(x0-10,y0-zh/2);g.lineTo(x0-10,y0+(T.length-.5)*zh);g.stroke()}
+  T.forEach(([z,tx],i)=>{const v=clamp(sitzt*2-i*.4),y=y0+i*zh;g.globalAlpha=v;g.lineJoin='round';g.strokeStyle=F.dunkel;g.lineWidth=5;g.font=`700 ${gr}px ${MONO}`;g.textAlign='right';g.strokeText(z,x0+bp,y);g.fillStyle=F.gold;g.fillText(z,x0+bp,y);g.font=`500 ${gr}px ${MONO}`;g.textAlign='left';g.strokeText(tx,x0+bp+10,y);g.fillStyle=F.hell;g.fillText(tx,x0+bp+10,y)})}
+ g.restore();g.globalAlpha=1}
+function schuettle(M,K,kraft,{n}){
+ const Z=M.ziele,q=Z[n%Z.length],nr=n%Z.length;if(!q)return null;const nach=Z[nr+1],S=stark(q,3),G=gruende(q).slice(0,3).join(', '),vsp=nach?r1(q.p-nach.p):0,heute=P.today(),kn=[];
+ if(P.rw&&P.on('heute')&&q.s.plan!==heute)kn.push({text:'Plan for today',tipp:'Enters today as the planned day of this step. You can undo it.',los:()=>P.patch(q.id,{pd:heute},`“${kurz(q.titel,40)}” is planned for today`)});
+ kn.push({text:'Open entry',ed:q.id});if(Z.length>1&&!M.B.mobil)kn.push({text:nr+1<Z.length?'Next target':'Back to the first',los:()=>Linsen.schuettle(.6)});
+ return{id:q.id,nr,von:Z.length,stark:S,dauer:1.7,hoch:Math.min(0,46-(M.Y-M.Rz-20)),titel:Z.length>1?`Target ${nr+1} of ${Z.length}`:'The only target',
+  satz:`“${q.titel}”: ${G}. ${P.fN(q.p,0)} of 100 points${nach?vsp>0?`, ${P.fN(vsp,1)} ahead of “${kurz(nach.titel,30)}”`:`, as many as “${kurz(nach.titel,30)}”`:''}.`,
+  knoepfe:kn,takte:[[.35,'klick',.5],[.6,'klick',.6],[.9,'klick',.7],[SITZT,'schwer',.6],[1.7,'gut',1]],
+  tafel:wahl=>({vor:h`<section class="lt-g" style="--k:${M.K.f.bereich[q.i]}"><h3>Why it is in this place</h3>${teilListe(q,M)}</section>`,gruppen:[{titel:'The best five',farbe:M.K.f.hell,max:5,text:'Another shake goes to the next one.',zeilen:Z.map(z=>zeile(z,M,wahl))}]})}}
+
+/* ==================== Tilting ==================== */
+/* The sight glides over the disk with the tilt. What lies below it says its name, and passing a point can be felt. Lying flat it rests on the target and is not to be seen. */
+function schweif(g,M,B,t,f,F0,Fp){
+ const nx=f.neig.x,ny=f.neig.y,l=Math.hypot(nx,ny),fest=M.lenkt,da=fest?1:clamp((l-.07)/.12);if(da<=0||f.auf<1||!Fp&&!fest){M.unter=null;return}
+ const F=f.f,R=M.Rz,a=Math.min(1,l*1.15)*R*.9/Math.max(l,1e-6),X=fest?M.X:clamp(M.X+nx*a,14,B.w-14),Y=fest?M.Y:clamp(M.Y+ny*a,48-f.sy,B.H-150-f.sy);let b=null,d=1/0;
+ for(const p of M.punkte){if(p.stumm)continue;const q=Math.hypot(p.x-X,p.y-Y)-p.r;if(q<d){d=q;b=p}}if(d>13)b=null;
+ if((b?.id||null)!==(M.unter||null)){if(b)Linsen.spuere('tick',.5);M.unter=b?.id||null}
+ g.save();g.globalAlpha=da*.9;g.strokeStyle=F.hell;g.lineWidth=1.2;const r=b?Math.max(12,b.r+6):13,x=b?b.x:X,y=b?b.y:Y;g.beginPath();g.arc(x,y,r,0,TAU);for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(x+u*(r-4),y+v*(r-4));g.lineTo(x+u*(r+9),y+v*(r+9))}g.stroke();
+ if(!fest&&Fp){g.globalAlpha=da*.35;g.setLineDash([2,4]);g.lineWidth=1;g.beginPath();g.moveTo(Fp.x,Fp.y);g.lineTo(x,y);g.stroke();g.setLineDash([])}
+ if(b&&b.q!==F0){g.globalAlpha=1;const S=schild(g,[[(b.q.rang&&b.q.rang<6?b.q.rang+' ':'')+kurz(b.titel,30),13,700,F.hell],[grundKurz(b.q),11,500,b.q.s.ueber?F.rot:F.tinte]],F),sx=clamp(x-S.w/2,4,B.w-S.w-4),o=y-r-14-S.h,sy=o<44-f.sy?y+r+12:o;g.globalAlpha=.8;g.fillStyle=F.dunkel;g.fillRect(sx-2,sy,S.w+4,S.h+4);S.mal(sx,sy)}
+ g.restore();g.globalAlpha=1}
+/* Optional: tilting steers. Beyond a dead zone the whole plane glides away under the sight, the faster the steeper. Held flat, it stops. */
+const TOT=.16;
+if(P.FN.neigen)P.fn({id:'zielneigen',gr:'handy',name:'Steer the sight by tilting',text:'In the Targeting lens the picture moves with the tilt of the phone, and the sight names whatever lies under it. The button “Steer by tilting” in the lens does the same.',std:false,local:true,needs:['neigen']});
+function steuere(M,B,t,f){
+ const n=f.neig,l=Math.hypot(n.x,n.y),dt=clamp(t-(M.st??t),0,.1);M.st=t;if(!P.on('zielneigen')||f.ruhig||f.e||f.wahl||f.auf<1||!P.on('neigen')){M.lenkt=false;return}
+ if(M.flug||l<TOT){if(M.lenkt&&Math.hypot(M.c[0],M.c[1])<.02)M.lenkt=false;return}
+ const v=hypRadius((l-TOT)*2.6*dt);M.lenkt=true;M.zieht=true;M.c=imKreis(moebius([n.x/l*v,n.y/l*v],[-M.c[0],-M.c[1]]),hypRadius(4.4));Linsen.O.neigt=performance.now()+260}
+
 function male(g,M,B,t,f){
- blicke(M,t,f);if(M.zieht){if(M.zs!==M.stand){M.zs=M.stand;M.zt=t}else if(t-M.zt>.4||t<M.zt)M.zieht=false}
+ /* A shake first makes the disk rock, then the view flies to the target it has chambered */
+ const e=f.e;if(e?.id&&!f.wahl)f={...f,wahl:e.fertig||f.ruhig||e.s>FLUG?e.id:M.w||null};
+ steuere(M,B,t,f);blicke(M,t,f);if(M.zieht){if(M.zs!==M.stand){M.zs=M.stand;M.zt=t}else if(t-M.zt>.4||t<M.zt)M.zieht=false}
  const F0=fokus(M,f.wahl),Fp=F0&&M.punkte[F0.n],hov=f.hover&&M.von(f.hover),D=B.D;M.mr=F0?Math.max(Fp.r+9,B.mobil?17:27):0;
  const szene=v=>{M.ringe=[];M.namen=[];grund(v,M,f,!!M.flug);ringe(v,M,B,f);rand(v,M,B,f);feuer(v,M,f);const stark=new Set([F0,hov].filter(Boolean));wege(v,M,B,f,[...new Set([...(f.wahl?[]:M.ziele),...stark])],stark);if(F0)fadenkreuz(v,M,f,M.mr+4);schritte(v,M,B,f);if(F0)messer(v,M,B,f,F0,Fp,M.mr);
   if(hov&&hov!==F0){const p=M.punkte[hov.n];v.globalAlpha=1;v.strokeStyle=f.f.hell;v.lineWidth=1.2;v.beginPath();v.arc(p.x,p.y,p.r+5,0,TAU);v.stroke()}
   schilder(v,M,B,f,F0,Fp)};
+ const wiegen=e&&!e.fertig&&!f.ruhig?.17*(.4+e.kraft)*Math.exp(-3.1*e.s)*Math.sin(e.s*14):0;g.save();if(wiegen){g.translate(M.X,M.Y);g.rotate(wiegen);g.translate(-M.X,-M.Y)}
  /* Draw directly while moving, from the finished sheet at rest. An aperture widens on opening. */
- if((M.flug||M.zieht)&&f.auf>=1){M.kb='';g.save();szene(g);g.restore();if(M.flug||f.ruhig)return}
- else{const k=[M.stand,f.hover,f.wahl,M.feuer,M.stil,M.flug?'f':'',f.f.a].join();if(k!==M.kb){M.kb=k;szene(vorn(M,B,D))}
+ if((M.flug||M.zieht)&&f.auf>=1){M.kb='';g.save();szene(g);g.restore()}
+ else{const k=[M.stand,f.hover,f.wahl,M.feuer,M.stil,M.flug?'f':'',!!f.e,f.f.a].join();if(k!==M.kb){M.kb=k;szene(vorn(M,B,D))}
   g.save();if(f.auf<1){g.globalAlpha=f.auf;g.beginPath();g.arc(M.X,M.Y,M.Rz*.12+(Math.hypot(B.w,B.h)/2+40)*f.auf,0,TAU);g.clip()}g.drawImage(M.blatt,0,0,B.W,B.H);g.restore()}
- if(f.ruhig||M.flug)return;const F=f.f,R=M.Rz;
+ g.restore();const F=f.f,R=M.Rz;if(B.mobil&&F0){/* If the picture has moved up below the name, a strip keeps the name free */
+  const o=clamp((44-(M.Y-M.Rz-20+f.sy))/24);if(o>0){const v=g.createLinearGradient(0,-f.sy,0,58-f.sy);v.addColorStop(0,F.dunkel);v.addColorStop(.72,F.dunkel);v.addColorStop(1,'transparent');g.globalAlpha=o*.94;g.fillStyle=v;g.fillRect(-f.sx,-f.sy,B.w,58)}
+  g.globalAlpha=f.auf;oben(g,B,F,F0).mal(5-f.sx,4-f.sy)}
+ if(e?.id&&!M.zieht&&(!f.wahl||f.wahl===e.id))trommel(g,M,B,f,e);else if(!M.flug&&!M.zieht)schweif(g,M,B,t,f,F0,Fp);
+ if(f.ruhig||M.flug||e)return;
  /* Measuring wave: runs outward from you at constant hyperbolic speed and so gets slower and slower toward the rim */
  const d=(t*.42)%6.2;if(d<4.6){const r=hypRadius(d),a=M.c[0]**2+M.c[1]**2,n=1-r*r*a;g.globalAlpha=f.auf*.34*Math.sin(Math.PI*clamp(d/4.6));g.strokeStyle=F.a;g.lineWidth=1;g.setLineDash([1,5]);g.beginPath();g.arc(M.X-M.c[0]*(1-r*r)/n*R,M.Y-M.c[1]*(1-r*r)/n*R,r*(1-a)/n*R,0,TAU);g.stroke();g.setLineDash([])}
  /* Points of light run from the predecessor to the step that becomes free */
@@ -294,7 +354,7 @@ function tafel(M,wahl,K){
  if(M.zu.length)gr.push({titel:'Blocked for now',farbe:K.f.gold,text:'These steps are waiting. Each one names what has to come first.',max:5,zeilen:M.zu.map(q=>({id:q.id,titel:q.titel,info:wartetAuf(q),wert:q.tage!==null&&q.tage<=99?q.tage<0?'overdue':q.tage===0?'today':q.tage+NB+'d':'',farbe:K.f.bereich[q.i],mehr:wahl===q.id?h`<p>${q.sperrer.length?`${P.pl(q.sperrer.length,'open step comes','open steps come')} first. Bright lines on the map lead there.`:'The predecessor is not an open step. It may be parked, for example.'}</p>${q.tage!==null?h`<p>${q.tage<0?`${P.pl(-q.tage,'day','days')} overdue.`:`Due ${P.fD(q.s.frist)}.`}</p>`:''}`:null}))});
  if(rest.length)gr.push({titel:'After that',text:'What else you could do now, in order.',max:5,zeilen:rest.map(q=>zeile(q,M,wahl))});
  return{satz,werte:[['Free in 7 days',std(F),'Your hours per day, without the time already tracked today'],['Room for',!N&&f.ohne?'unclear':P.pl(N,'step','steps'),`${std(f.stunden)} of ${std(F)}`],['Blocked',String(M.zu.length),'Waiting for a predecessor or a reply'],['Overdue',String(M.ueber),'Deadline passed and still open']],
-  knoepfe:[{text:'Back to center',los:M=>{M.zm=1;if(Linsen.O.wahl)Linsen.O.wahl=null;heim(M)}},{text:'Range',an:M.feuer,los:M=>{M.feuer=!M.feuer}}],gruppen:gr,rechnung}}
+  knoepfe:[{text:'Back to center',los:M=>{M.zm=1;M.lenkt=false;if(Linsen.O.wahl)Linsen.O.wahl=null;heim(M)}},{text:'Range',an:M.feuer,los:M=>{M.feuer=!M.feuer}},...(P.FN.zielneigen&&P.on('neigen')?[{text:'Steer by tilting',an:P.on('zielneigen'),los:M=>{const an=P.on('zielneigen');P.setFn({zielneigen:!an});if(an){M.lenkt=false;heim(M)}}}]:[])],gruppen:gr,rechnung}}
 const reihenText=l=>l.length<2?String(l[0]):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
 const rechnung=h`<p><b>Priority.</b> Every step you can do now gets up to 100 points: ${PKT.reihe} for its rank in the app’s recommendation (rank 9 still gets half), ${PKT.wert} for its value, ${PKT.frist} for the deadline, ${PKT.frei} for what it unblocks, ${PKT.heute} for the day plan, ${PKT.muss} for being a must-do. If it only starts later, 10 points come off.</p>
 <p><b>Deadline.</b> Two things count: how close it is (half the points at 14 days) and what share of your free hours until then this step needs on its own. Overdue steps get full points.</p>
@@ -313,7 +373,7 @@ Linsen.dazu({id:'visier',name:'Targeting',frage:'Where do you start now?',koerpe
  wert:K=>{if(!K.offene.length)return'';const ende=P.addD(K.heute,6);return K.offene.filter(s=>!s.wartet.length&&(s.ueber||s.bald||s.plan&&s.plan<=ende)).length+' / 7D'},
  get takt(){return Linsen.O.m?.flug?16:45},eigenerZoom:true,
  regeln:'You are at the center. The closer a step, the sooner it is its turn. The direction shows the area of life, the size shows the open hours. Empty circles with a line are blocked and stand behind whatever has to be done first. Tap a step to bring it to the center and see what is connected with it. Escape takes you back. The closed line surrounds what fits into your free hours in the next 7 days. Paler steps lie outside the selected time range.',
- rechne,baue,male,tafel,
+ rechne,baue,male,tafel,schuettle,stoss:{name:'Next target',text:'Chambers the next of your five best targets and shows why it is in this place.',gilt:M=>M.ziele.length>0},
  /* On the phone the panel is below the image. After a tap the image stays in place because the step moves to the center there. */
  gewaehlt(M,id,B){if(!B.mobil)return;const y=scrollY;queueMicrotask(()=>scrollTo({top:y,behavior:'instant'}))},
  ziehe(M,B,d){const an=(x,y)=>[(x-M.X)/M.Rz,(y-M.Y)/M.Rz];M.zieht=true;if(d.start){M.flug=null;M.vorher=M.c.slice();M.griff=moebius(imKreis(an(d.x-d.dx,d.y-d.dy),.96),[-M.c[0],-M.c[1]])}M.c=imKreis(greife(M.griff,imKreis(an(d.x,d.y),.96)),.9992);return true},

@@ -208,7 +208,7 @@ const ablauf=(L,schritt,f,start=0)=>{let rest=start,weg=0;for(let i=1;i<L.length
 const versetzt=(L,d)=>L.map((p,i)=>{const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[p[0]-(b[1]-a[1])/l*d,p[1]+(b[0]-a[0])/l*d]});
 
 function baue(m,B,K){
- const A=m.A,R=m.R,f=Look.f,mob=B.mobil,eng=B.w<620,p0={x:mob?20:eng?92:100,y:mob?20:30},p1={x:B.w-(mob?7:16),y:B.h-(mob?34:60)},sx=(p1.x-p0.x)/BR,sy=(p1.y-p0.y)/HO,X=x=>p0.x+x*sx,Y=y=>p0.y+y*sy,s=Math.sqrt(sx*sy);
+ const A=m.A,R=m.R,f=Look.f,mob=B.mobil,eng=B.w<620,p0={x:mob?22:eng?92:100,y:mob?22:30},p1={x:B.w-(mob?7:16),y:B.h-(mob?48:60)},sx=(p1.x-p0.x)/BR,sy=(p1.y-p0.y)/HO,X=x=>p0.x+x*sx,Y=y=>p0.y+y*sy,s=Math.sqrt(sx*sy);
  Object.assign(m,{X,Y,s,p0,p1,mob,eng,lage:B.w+'x'+B.h,nah:null});
  const farbe=i=>f.bereich[i]||f.a,D=B.D;
  m.punkte=A.S.map(o=>({id:o.id,i:o.i,x:X(o.x),y:Y(o.y),r:o.T>=AB?4.5:o.T>0?3.4:2.6,titel:o.s.titel,o,get tip(){return o.s.titel+'\n'+K.namen[o.i]+(o.s.datum?', '+fD(o.s.datum):', no date')+(o.T?`\nTension ${fz(o.T)}: `+o.G.slice(0,3).map(g=>g.text).join(', '):'\nNo tension')}}));
@@ -278,7 +278,7 @@ const kurzGrund=z=>{const n=z.liste.length,g=z.gruende[0];return`${pl(n,'step','
 
 /* Time axis, row names and load bars as a fixed layer */
 function achse(m,B,K,g,erst){
- const A=m.A,f=Look.f,{X,Y,mob,eng,p0,p1}=m,gr=mob?10:11,T=A.TE.zeit,zx=t=>X(mix(T.x0+26,T.x1-26,t));
+ const A=m.A,f=Look.f,{X,Y,mob,eng,p0,p1}=m,gr=11,T=A.TE.zeit,zx=t=>X(mix(T.x0+26,T.x1-26,t));
  SCHRIFT(g,gr);g.textBaseline='middle';
  A.Z.forEach((z,i)=>{const y=(Y(z.y0)+Y(z.y1))/2,an=K.reihe<0||K.reihe===i,q=mob?11:13;g.globalAlpha=an?1:.35;
   if(mob){g.save();g.translate(10,y);g.rotate(-Math.PI/2);g.textAlign='center';g.fillStyle=f.matt;const n=K.namen[i].split(' ').pop().replace(/^./,c=>c.toUpperCase());g.fillText(g.measureText(n).width<Y(z.y1)-Y(z.y0)-4?n:n.slice(0,Math.max(1,Math.floor((Y(z.y1)-Y(z.y0)-10)/6.1)))+'.',0,0);g.restore()}
@@ -289,7 +289,7 @@ function achse(m,B,K,g,erst){
  const jetzt=K.von===K.heute;if(jetzt){g.fillStyle=f.hell;g.textAlign='left';g.fillText('today',X(T.x0)+2,p0.y-(mob?10:16));g.fillStyle=f.matt}
  if(A.danach&&!mob){g.textAlign='right';const t=`${A.danach} later`;g.fillText(t,X(T.x1)-4,p0.y-16)}
  /* Periods: date and demand against free hours */
- const n=A.L.length,bw=(zx(1)-zx(0))/n,mx=Math.max(1,...A.L.map(l=>Math.max(l.frei,l.bedarf))),hoch=mob?12:24,y0=p1.y+(mob?8:12)+hoch;
+ const n=A.L.length,bw=(zx(1)-zx(0))/n,mx=Math.max(1,...A.L.map(l=>Math.max(l.frei,l.bedarf))),hoch=mob?14:24,y0=p1.y+(mob?9:12)+hoch;
  g.textAlign='center';const je=Math.ceil((g.measureText('28 Dec').width+10)/bw);
  A.L.forEach((l,j)=>{const x=zx(j/n),y=v=>y0-hoch*v/mx,b=bw-Math.min(4,bw*.18);
   g.globalAlpha=.8;g.strokeStyle=f.kante;g.lineWidth=1;if(l.frei>0){g.beginPath();g.moveTo(x,y0);g.lineTo(x,y(l.frei));g.lineTo(x+b,y(l.frei));g.lineTo(x+b,y0);g.stroke()}
@@ -301,9 +301,9 @@ function achse(m,B,K,g,erst){
 /* Labels of the zones: free space close to the epicenter, no overlap */
 function schilder(m,B,K){
  const c=document.createElement('canvas').getContext('2d'),belegt=[],heiss=m.punkte.filter(p=>p.o.T>=AB),max=3,riss=[];for(const e of m.R.KA)if(e.w)ablauf(e.L,11,(x,y)=>riss.push([x,y]),4);m.schild=[];
- m.A.zonen.forEach((z,k)=>{z.gross=k<max;const L=z.gross?[z.wo,z.wann,k||m.mob?'':kurzGrund(z)].filter(Boolean):[];SCHRIFT(c,m.mob?10:11);
+ m.A.zonen.forEach((z,k)=>{z.gross=k<max;const L=z.gross?[z.wo,z.wann,k||m.mob?'':kurzGrund(z)].filter(Boolean):[];SCHRIFT(c,11);
   if(z.gross&&c.measureText(L[0]).width>190&&/ and /.test(L[0])){const[a,b]=L[0].split(' and ');L.splice(0,1,a+' and',b)}
-  const w=z.gross?Math.max(...L.map(t=>c.measureText(t).width))+(m.mob?26:34):18,hh=z.gross?L.length*(m.mob?13:15)+8:18;let best=null,bw=1/0;
+  const w=z.gross?Math.max(...L.map(t=>c.measureText(t).width))+(m.mob?26:34):18,hh=z.gross?L.length*(m.mob?14:15)+8:18;let best=null,bw=1/0;
   for(const r of z.gross?[34,52,74,100,130,165,205,250]:[14,20,28])for(let a=0;a<16;a++){const wi=a/16*TAU+.2,x=clamp(z.px+Math.cos(wi)*(r+w/2)-w/2,m.p0.x-4,B.w-w-6),y=clamp(z.py+Math.sin(wi)*(r+hh/2)-hh/2,m.p0.y,m.p1.y-hh);let ko=r*(m.mob?1.05:.62);const kx=clamp(z.px,x,x+w),ky=clamp(z.py,y,y+hh),ll=(kx-z.px)**2+(ky-z.py)**2||1;for(const o of m.A.zonen)if(o!==z){const t=clamp(((o.px-z.px)*(kx-z.px)+(o.py-z.py)*(ky-z.py))/ll);if(Math.hypot(z.px+t*(kx-z.px)-o.px,z.py+t*(ky-z.py)-o.py)<15)ko+=170}
    if(z.px>x-10&&z.px<x+w+10&&z.py>y-10&&z.py<y+hh+10)ko+=900;for(const b of belegt)if(x<b.x+b.w+6&&x+w+6>b.x&&y<b.y+b.h+6&&y+hh+6>b.y)ko+=2500;for(const p of heiss)if(p.x>x-5&&p.x<x+w+5&&p.y>y-5&&p.y<y+hh+5)ko+=60;for(const p of m.punkte)if(p.x>x&&p.x<x+w&&p.y>y&&p.y<y+hh)ko+=5;for(const q of riss)if(q[0]>x-3&&q[0]<x+w+3&&q[1]>y-3&&q[1]<y+hh+3)ko+=z.gross?52:20;if(z.gross)for(let i=0;i<5;i++)for(let j=0;j<3;j++)ko+=9*m.A.feld((x+w*i/4-m.p0.x)/(m.X(1)-m.X(0)),(y+hh*j/2-m.p0.y)/(m.Y(1)-m.Y(0)));for(const o of m.A.zonen)if(o!==z&&o.px>x-12&&o.px<x+w+12&&o.py>y-12&&o.py<y+hh+12)ko+=700;
    if(ko<bw){bw=ko;best={x,y,w,h:hh}}}
@@ -328,12 +328,15 @@ function sicht(g,m,B,t,f){const T=g.getTransform(),v={z:T.a/B.D,x:T.e/B.D,y:T.f/
  const k=[v.z,v.x,v.y].map(n=>n.toFixed(2)).join();if(m.nah?.k!==k){if(k===m.sk&&(f.ruhig||Math.abs(t-m.st)>.16)||f.ruhig&&v.z!==m.sz)m.nah={k,z:v.z,scharf:true,...m.schichten(v)};if(k!==m.sk){m.sk=k;m.st=t}m.sz=v.z}
  return m.nah?.k===k?m.nah:alt}
 function male(g,m,B,t,f){
- const A=m.A,F=f.f,auf=f.auf,w=betont(m,f.wahl),reihe=f.reihe,sch=sicht(g,m,B,t,f),fe=1/Math.sqrt(sch.z),ganz=(c,a)=>{if(a<=0)return;g.globalAlpha=a;if(sch.scharf){g.save();g.setTransform(B.D,0,0,B.D,0,0);g.drawImage(c,0,0,B.w,B.H);g.restore()}else g.drawImage(c,0,0,B.w,B.h)};
- ganz(sch.platte,Math.min(1,auf*1.6)*(w?.6:1));ganz(sch.rand,auf);
+ const A=m.A,F=f.f,auf=f.auf,w=betont(m,f.wahl),reihe=f.reihe,sch=sicht(g,m,B,t,f),fe=1/Math.sqrt(sch.z),ganz=(c,a)=>{if(a<=0)return;g.globalAlpha=a;if(sch.scharf){g.save();g.setTransform(B.D,0,0,B.D,0,0);g.drawImage(c,0,0,B.w,B.H);g.restore()}else if(bb&&c!==sch.rand){const D=c.width/B.w;for(const b of bb.l)g.drawImage(c,0,b.y0*D,c.width,(b.y1-b.y0)*D,b.dx,b.y0+b.dy,B.w,b.y1-b.y0)}else g.drawImage(c,0,0,B.w,B.h)},e=f.e,bb=e&&baender(m,B,e),nx=f.neig.x,ny=f.neig.y,schief=nx||ny;
+ const still=e?mix(1,.42,clamp(e.p*1.6)):1;
+ ganz(sch.platte,Math.min(1,auf*1.6)*(w?.6:1)*still);ganz(sch.rand,auf);
+ /* Tilt: below the glass lies the same crack once more, deeper. The hand sees how far down it goes. */
+ if(schief&&auf>=1&&!w)for(const k of[1,.5]){g.save();g.translate(nx*(m.mob?13:18)*k,ny*(m.mob?13:18)*k);ganz(sch.licht,.32*still);g.restore()}
  /* On opening, the break runs through the plate starting from the epicenters */
  const rad=Math.hypot(B.w,B.h)*.75;if(auf<1&&A.zonen.length){g.save();g.beginPath();for(const z of A.zonen){const r=rad*Math.pow(auf,1.7);g.moveTo(z.px+r,z.py);g.arc(z.px,z.py,r,0,TAU)}g.clip();ganz(sch.licht,1);g.restore()}
  else if(w){ganz(sch.licht,w.art==='zone'?.22:.3);if(w.art==='zone'){g.save();g.clip(w.z.pfad,'evenodd');ganz(sch.licht,1);g.restore()}}
- else ganz(sch.licht,A.zonen.length?1:auf);
+ else ganz(sch.licht,(A.zonen.length?1:auf)*(e?mix(1,.5,clamp(e.p*1.6)):1));
  /* Intact plate: a strip of light moves slowly across the glass */
  if(!A.zonen.length&&A.S.length+1){const q=f.ruhig?.42:(t/19)%1,x=mix(-.3,1.1,q)*B.w,b=B.w*.16;g.save();g.beginPath();g.moveTo(x,0);g.lineTo(x+b,0);g.lineTo(x+b-B.h*.35,B.h);g.lineTo(x-B.h*.35,B.h);g.closePath();g.clip();g.globalCompositeOperation='lighter';ganz(sch.platte,auf*.9*Math.sin(Math.PI*clamp(q)));g.restore()}
  g.globalAlpha=1;
@@ -345,14 +348,15 @@ function male(g,m,B,t,f){
  /* Points of light travel through the cracks to the epicenter */
  for(const z of A.zonen){const n0=nur(z)*auf;for(let k=0;k<z.wege.length;k++){const e=z.wege[k],n=clamp(Math.round(e.l/150),1,3);for(let i=0;i<n;i++){let d=(t*(m.mob?14:20)+(i+((k*.618)%1))*e.l/n)%e.l,j=1;while(j<e.S.length-1&&e.S[j]<d)j++;const q=(d-e.S[j-1])/Math.max(.01,e.S[j]-e.S[j-1]),x=mix(e.L[j-1][0],e.L[j][0],q),y=mix(e.L[j-1][1],e.L[j][1],q),v=Math.min(1,d/14,(e.l-d)/8+.3);g.globalAlpha=n0*v;g.fillStyle=F.hell;g.beginPath();g.arc(x,y,(m.mob?1.1:1.5)*fe,0,TAU);g.fill()}}}
  /* Steps: calm ones are small dots, the ring of tense steps shows their tension (full at 10) */
- for(const p of m.punkte){const o=p.o,aus=w&&!w.ids.has(p.id)||reihe>=0&&p.i!==reihe,a=auf*(aus?.28:1),stark=o.T>=AB;
+ for(const p0 of m.punkte){const p=bb?bb.von(p0):p0,o=p0.o,aus=w&&!w.ids.has(p0.id)||reihe>=0&&p0.i!==reihe,a=auf*(aus?.28:1),stark=o.T>=AB;
   if(!o.T){g.globalAlpha=a*.85;g.fillStyle=F.bereich[p.i];g.beginPath();g.arc(p.x,p.y,(m.mob?1.7:2.4)*fe,0,TAU);g.fill();continue}
   const r=(stark?4.8:3.4)*(m.mob?.8:1)*fe;g.globalAlpha=a*.9;g.fillStyle=F.dunkel;g.beginPath();g.arc(p.x,p.y,r+1.4*fe,0,TAU);g.fill();
   g.globalAlpha=a;g.fillStyle=stark?F.hell:F.bereich[p.i];g.beginPath();g.arc(p.x,p.y,(stark?2:1.6)*fe,0,TAU);g.fill();
   g.strokeStyle=o.hart?F.rot:F.a;g.lineWidth=(stark?1.6:1.1)*fe;g.beginPath();g.arc(p.x,p.y,r,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,o.T/10));g.stroke()}
  if(w)auswahl(g,m,B,t,f,w);
+ if(e)einsturz(g,m,B,t,f,bb);
  if(f.hover&&m.nach.has(f.hover)){const p=m.nach.get(f.hover);g.globalAlpha=1;g.strokeStyle=F.hell;g.lineWidth=1.2;g.beginPath();g.arc(p.x,p.y,9,0,TAU);g.stroke()}
- schrift(g,m,B,f,w)}
+ if(!e||w)schrift(g,m,B,f,w)}
 function auswahl(g,m,B,t,f,w){
  const F=f.f,a=f.auf;
  if(w.art==='schritt'){const p=m.nach.get(w.id);
@@ -363,7 +367,7 @@ function auswahl(g,m,B,t,f,w){
  else if(w.art!=='zone'){g.strokeStyle=F.hell;g.lineWidth=1.2;for(const id of w.ids){const q=m.nach.get(id);if(!q||f.reihe>=0&&q.i!==f.reihe)continue;g.globalAlpha=a;g.beginPath();g.arc(q.x,q.y,8,0,TAU);g.stroke()}}}
 function kasten(g,F,x,y,w,h,a){g.globalAlpha=a;g.fillStyle=F.dunkel;g.fillRect(x,y,w,h)}
 function schrift(g,m,B,f,w){
- const z0=g.getTransform().a/B.D,zq=z0>1.05?Math.pow(z0,-.75):1,um=(x,y)=>{g.save();g.translate(x,y);g.scale(zq,zq);g.translate(-x,-y)},F=f.f,a=f.auf,gr=m.mob?10:11,zl=m.mob?13:15;g.textBaseline='middle';
+ const z0=g.getTransform().a/B.D,zq=z0>1.05?Math.pow(z0,-.75):1,um=(x,y)=>{g.save();g.translate(x,y);g.scale(zq,zq);g.translate(-x,-y)},F=f.f,a=f.auf,gr=11,zl=m.mob?14:15;g.textBaseline='middle';
  for(const s of m.schild){const z=s.z,an=!w||w.z===z,al=a*(an?1:.3);
   if(w&&w.art!=='zone')continue;
   if(!s.L.length){um(z.px,z.py);kasten(g,F,s.x,s.y,s.w,s.h,al*.85);g.globalAlpha=al;g.fillStyle=F.hell;g.textAlign='center';SCHRIFT(g,gr+1,700);g.fillText(z.nr,s.x+s.w/2,s.y+s.h/2+.5);g.restore();continue}
@@ -379,6 +383,65 @@ function schrift(g,m,B,f,w){
 /* Place for the label of a step that does not cover highlighted points */
 function freierPlatz(m,B,p,b,h1,meide){let best=null,bk=1/0;for(const r of[14,26,44,70])for(let a=0;a<12;a++){const w=a/12*TAU-.5,x=clamp(p.x+Math.cos(w)*(r+b/2)-b/2,2,B.w-b-4),y=clamp(p.y+Math.sin(w)*(r+h1/2)-h1/2,2,B.h-h1-4);let k=r;if(p.x>x-13&&p.x<x+b+13&&p.y>y-13&&p.y<y+h1+13)k+=300;for(const q of meide)if(q.x>x-10&&q.x<x+b+10&&q.y>y-10&&q.y<y+h1+10)k+=80;if(k<bk){bk=k;best=[x,y]}}return best}
 const kuerze=(g,t,b)=>{if(g.measureText(t).width<=b)return t;while(t.length>3&&g.measureText(t+' …').width>b)t=t.slice(0,-1).trimEnd();return t+' …'};
+
+/* ==================== Earthquake ====================
+   A shake asks: what breaks if nothing gets done for the next w weeks? Beben.beben (lens-shake.js) knows the answer.
+   The front runs from today to the right. Each step that then misses its deadline gets a crack: from the step it waits for, otherwise out of the time that is lost. */
+const wochen=w=>pl(w,'week','weeks'),std0=n=>std(n);
+/* The rows of the plate slip against each other while it shakes: shift per row, and the point p at its shaken place */
+function baender(m,B,e){if(e.fertig||e.p>=1)return null;const a=(m.mob?9:13)*(.45+.75*e.kraft)*Math.min(1,e.s*9)*Math.exp(-2.6*e.s)*(1-e.p);if(a<.15)return null;
+ const Z=m.A.Z,l=Z.map((z,i)=>({y0:i?m.Y(z.y0):0,y1:i<Z.length-1?m.Y(z.y1):B.h,dx:a*Math.sin(e.s*47+i*2.1)+a*.5*Math.sin(e.s*29+i*4.3),dy:a*.45*Math.sin(e.s*53+i*1.3)}));
+ return{l,von:p=>{const b=l.find(b=>p.y<b.y1)||l[l.length-1];return{x:p.x+b.dx,y:p.y+b.dy,i:p.i,id:p.id}}}}
+function sprung(m,B,e){if(e.geo?.lage===m.lage)return e.geo;
+ const T=m.A.TE.zeit,K=m.K,zx=t=>m.X(mix(T.x0+26,T.x1-26,clamp(t))),jetzt=K.von===K.heute,x0=m.X(T.x0)+2,x1=jetzt?zx(e.q.w*7/K.span):x0,G={lage:m.lage,x0,x1,L:[],je:new Map(),jetzt},da=new Map(),r=rng(7);
+ const l=e.q.bruch.map(b=>({b,p:m.nach.get(b.id)})).filter(o=>o.p);G.fern=e.q.bruch.length-l.length;
+ l.slice(0,90).forEach(({b,p},n)=>{const v=b.von&&m.nach.get(b.von),aus=v&&Math.hypot(v.x-p.x,v.y-p.y)>12?[v.x,v.y]:[p.x>x1+14?x1:x0-4,clamp(p.y+(r()-.5)*90,m.p0.y+4,m.p1.y-4)];
+  const d=Math.hypot(aus[0]-p.x,aus[1]-p.y),L=M.bruchlinie(aus,[p.x,p.y],.62,clamp(Math.ceil(Math.log2(d/5)),2,6),hash(b.id),.13),t0=Math.max(.18+.62*n/Math.max(6,l.length),v&&da.has(b.von)?da.get(b.von)+.12:0);da.set(b.id,t0);
+  /* Side cracks: short, away from the main one */
+  const A=[];for(let i=0;i<2;i++){const k=1+Math.floor(r()*(L.length-2)),q=L[k],w=Math.atan2(p.y-aus[1],p.x-aus[0])+(r()<.5?-1:1)*(.5+r()*.7),s=8+r()*Math.min(26,d*.3);A.push({k:k/(L.length-1),L:M.bruchlinie(q,[q[0]+Math.cos(w)*s,q[1]+Math.sin(w)*s],.6,3,hash(b.id)+i,.2)})}
+  G.L.push({b,p,L,A,t0,folge:!!v&&b.art==='folge',w:Array.from({length:5},(_,i)=>TAU*(i+r()*.7)/5)})});
+ for(const b of e.q.bruch){const j=K.in(addD(K.heute,b.t));if(j>=0&&b.t>=0)G.je.set(j,(G.je.get(j)||0)+1)}
+ /* Names: the first ones to break, each where it covers no other break */
+ const c=document.createElement('canvas').getContext('2d');SCHRIFT(c,11,600);const belegt=[],meide=G.L.map(o=>o.p);
+ G.schild=G.L.slice().sort((a,b)=>b.b.h-a.b.h||a.b.t-b.b.t).slice(0,m.mob?4:6).map(o=>{const t=kuerze(c,o.p.titel,m.mob?140:210),u=o.b.um===null?'no end in sight':`${pl(o.b.um,'day','days')} late`,w=Math.max(c.measureText(t).width,c.measureText(u).width)+14,h=36;let best=null,bk=1/0;
+  for(const r of[16,28,44,64,90,120])for(let a=0;a<14;a++){const wi=a/14*TAU,x=clamp(o.p.x+Math.cos(wi)*(r+w/2)-w/2,m.p0.x,B.w-w-4),y=clamp(o.p.y+Math.sin(wi)*(r+h/2)-h/2,m.p0.y,m.p1.y-h);let k=r;for(const q of meide)if(q.x>x-9&&q.x<x+w+9&&q.y>y-9&&q.y<y+h+9)k+=q===o.p?400:70;for(const b of belegt)if(x<b.x+b.w+5&&x+w+5>b.x&&y<b.y+b.h+5&&y+h+5>b.y)k+=2000;if(k<bk){bk=k;best={x,y,w,h}}}
+  if(!best||bk>=700)return null;belegt.push(best);return{o,t,u,...best}}).filter(Boolean);
+ return e.geo=G}
+/* Draws the share v of a broken line */
+const teil=(g,L,v)=>{const n=(L.length-1)*clamp(v),k=Math.floor(n);g.moveTo(L[0][0],L[0][1]);for(let i=1;i<=k;i++)g.lineTo(L[i][0],L[i][1]);if(k<L.length-1){const q=n-k,a=L[k],b=L[k+1];g.lineTo(mix(a[0],b[0],q),mix(a[1],b[1],q))}};
+function einsturz(g,m,B,t,f,bb){
+ const e=f.e,G=sprung(m,B,e),F=f.f,p=e.p,a=f.auf,rr=m.mob?1:1.25;g.save();g.lineCap=g.lineJoin='round';
+ /* The time that falls away: from today on as far as the lost weeks reach */
+ if(G.jetzt){const v=M.aus(clamp(p*3)),x=mix(G.x0,G.x1,v),y0=m.p0.y,y1=m.p1.y;g.globalAlpha=a*.5;g.fillStyle=F.dunkel;g.fillRect(G.x0,y0,x-G.x0,y1-y0);g.save();g.beginPath();g.rect(G.x0,y0,x-G.x0,y1-y0);g.clip();g.globalAlpha=a*.5;g.strokeStyle=F.rot;g.lineWidth=1;g.beginPath();for(let q=-(y1-y0);q<x-G.x0;q+=7){g.moveTo(G.x0+q,y1);g.lineTo(G.x0+q+(y1-y0),y0)}g.stroke();g.restore();
+  g.globalAlpha=a;g.strokeStyle=F.rot;g.lineWidth=1.4;g.beginPath();g.moveTo(x,y0-4);g.lineTo(x,y1+4);g.stroke();
+  /* Front of the quake */
+  if(p<1){const vf=clamp(p*1.5),xf=mix(G.x0,B.w+40,vf);g.globalAlpha=.55*(1-vf);g.strokeStyle=F.hell;g.lineWidth=1.2;for(let k=0;k<3;k++){g.beginPath();for(let y=y0;y<=y1;y+=9){const x=xf-k*13+4*Math.sin(y*.05+e.s*30+k);y===y0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}}}
+ for(const o of G.L){const v=clamp((p-o.t0)/.2);if(v<=0)continue;const s=bb?bb.von(o.p):o.p,dx=s.x-o.p.x,dy=s.y-o.p.y,vv=M.aus(v),still=f.reihe>=0&&o.p.i!==f.reihe?.3:1;g.save();if(dx||dy)g.translate(dx,dy);
+  g.beginPath();teil(g,o.L,vv);for(const q of o.A)if(vv>q.k)teil(g,q.L,(vv-q.k)*3);
+  g.globalAlpha=a*still;g.strokeStyle=F.dunkel;g.lineWidth=4.6*rr;g.stroke();g.strokeStyle=F.rot;g.lineWidth=(o.folge?2.2:1.5)*rr;g.stroke();g.strokeStyle=F.hell;g.lineWidth=.7*rr;g.globalAlpha=a*still*.9;g.stroke();
+  /* The step itself: its ring falls into pieces */
+  if(v>=1){const z=clamp((p-o.t0-.2)/.12),R=m.mob?6.5:8;g.globalAlpha=a*still;g.fillStyle=F.dunkel;g.beginPath();g.arc(o.p.x,o.p.y,R+3,0,TAU);g.fill();g.fillStyle=F.hell;g.beginPath();g.arc(o.p.x,o.p.y,2.2*rr,0,TAU);g.fill();
+   g.strokeStyle=F.rot;g.lineWidth=1.9*rr;for(let i=0;i<5;i++){const w0=o.w[i],w1=(o.w[(i+1)%5]+(i===4?TAU:0)),mi=(w0+w1)/2,d=2.6*z;g.beginPath();g.arc(o.p.x+Math.cos(mi)*d,o.p.y+Math.sin(mi)*d,R,w0+.16,w1-.16);g.stroke()}}
+  g.restore()}
+ /* Below: how many break in which period */
+ const T=m.A.TE.zeit,n=m.A.L.length,zx=q=>m.X(mix(T.x0+26,T.x1-26,q)),v=clamp((p-.7)/.3);
+ if(v>0){SCHRIFT(g,11,700);g.textAlign='center';g.textBaseline='middle';for(const[j,k]of G.je){const x=zx((j+.5)/n),y=m.p1.y+(m.mob?9:12)+(m.mob?7:12),bw=g.measureText(k).width+6;g.globalAlpha=v;g.fillStyle=F.dunkel;g.fillRect(x-bw/2,y-8,bw,16);g.fillStyle=F.rot;g.fillText(k,x,y+.5)}
+  for(const s of G.schild){const kx=clamp(s.o.p.x,s.x,s.x+s.w),ky=clamp(s.o.p.y,s.y,s.y+s.h),d=Math.hypot(kx-s.o.p.x,ky-s.o.p.y)||1;g.globalAlpha=v*.9;g.strokeStyle=F.rot;g.lineWidth=1;g.beginPath();g.moveTo(s.o.p.x+(kx-s.o.p.x)/d*10,s.o.p.y+(ky-s.o.p.y)/d*10);g.lineTo(kx,ky);g.stroke();kasten(g,F,s.x,s.y,s.w,s.h,v*.92);g.globalAlpha=v;g.fillStyle=F.rot;g.fillRect(s.x,s.y,2,s.h);g.textAlign='left';SCHRIFT(g,11,600);g.fillStyle=F.hell;g.fillText(s.t,s.x+8,s.y+11);SCHRIFT(g,11,500);g.fillStyle=F.rot;g.fillText(s.u,s.x+8,s.y+26);g.textAlign='center'}}
+ g.restore();g.globalAlpha=1}
+const monat=m=>P.MON[+m.slice(5)-1]+' '+m.slice(0,4);
+function schuettle(m,K,kraft,o){
+ const w=o.regler||(kraft<.4?1:kraft<.78?2:4),q=Beben.beben(K,w),n=q.bruch.length,folge=q.bruch.filter(b=>b.art==='folge').length,dicht=q.monate.reduce((a,b)=>!a||b.n>a.n?b:a,null),Mo=P.MON;let satz;
+ if(!q.mitFrist)satz='No open step has a deadline, so a delay breaks nothing.';
+ else if(!n){const ab=q.w<12&&Beben.abWoche(K);satz=`Your plan withstands ${w===1?'a lost week':w+' lost weeks'}.${q.halt?` It gets tightest for “${q.halt.s.titel}”: ${q.halt.luft?`done ${pl(q.halt.luft,'day','days')} before its deadline`:'done on the very day of its deadline'}.`:''}${ab>w?` The first step breaks at ${wochen(ab)}.`:''}`}
+ else satz=`If nothing gets done for ${w===1?'a week':w+' weeks'}, ${n===1?`one more step misses its deadline: “${q.bruch[0].s.titel}” in ${Mo[+q.monate[0].m.slice(5)-1]}`:`${n} more steps miss their deadline, ${std(q.h)} in total`}.${n>1?q.monate.length>1?` Most break in ${Mo[+dicht.m.slice(5)-1]}: ${pl(dicht.n,'step','steps')}${dicht.h<q.h-.05?`, ${std(dicht.h)}`:''}.`:` All of them in ${Mo[+dicht.m.slice(5)-1]}.`:''}`;
+ const fd=K.span>400?fD:fDk,grund=b=>b.art==='zeit'?'no day left before the deadline':b.art==='folge'?`waits for “${P.it(b.von)?.t||''}”`:'the hours afterwards are too tight';
+ const x=[];if(P.on('autoplan'))x.push({text:'Plan around it',tipp:'Opens the schedule, which then starts after the lost weeks. You see every change first.',los(){P.S.stAp={...(P.S.stAp||{}),u:'alles',sp:w};P.keep();P.go('autoplan')}});
+ return{q,titel:`Earthquake: ${wochen(w)} without work`,satz,dauer:n?1.9:1.3,regler:{text:'Lost weeks',min:1,max:8,wert:w,sagt:wochen(w)},knoepfe:x,
+  notiz:[q.ohnehin.length&&`${pl(q.ohnehin.length,'step is','steps are')} late even without a quake and not counted here.`,'Only an experiment: nothing in your plan has changed.'].filter(Boolean).join(' '),
+  takte:n?[...q.bruch.slice(0,3).map((_,i)=>[.55+i*.22,'schwer',.7]),[1.9,'nein',.6]]:[[1.3,'gut',.6]],
+  tafel:{werte:[['Miss their deadline',n],['Hours in them',std(q.h)],['Wait for another',folge,'They break only because a step before them is not done in time'],['Late anyway',q.ohnehin.length]],
+   gruppen:q.monate.map(z=>({titel:monat(z.m),farbe:Look.f.rot,max:6,text:`${pl(z.n,'step','steps')}, ${std(z.h)}`,zeilen:z.l.map(b=>({id:b.id,titel:b.s.titel,farbe:Look.f.rot,wert:b.um===null?'open':'+'+pl(b.um,'day','days'),info:`Due ${fd(addD(K.heute,b.t))}, ${b.fertig?'done '+fd(b.fertig)+', ':''}${grund(b)}`}))}))},
+  rechnung:h`<p><b>Earthquake.</b> The calculation works through your open steps with your free hours, always the one that is due first and does not wait for another one. Once as things are, and once with no free hours in the next ${wochen(w)}. Counted are the steps that make their deadline the first time and miss it the second time. A light shake stands for one lost week, a medium one for two, a strong one for four.</p><p>Steps without an estimate count with no hours, so the real quake can be stronger.</p>`}}
 
 /* ==================== Panel ==================== */
 function tafel(m,wahl,K){
@@ -416,6 +479,6 @@ Linsen.dazu({id:'bruch',name:'Fault zones',frage:'Where does your plan break?',k
  zeichenFuellung:(()=>{const p=(r,w)=>{const a=w*Math.PI/180;return(12+r*Math.cos(a)).toFixed(2)+' '+(12.4+r*Math.sin(a)).toFixed(2)};return[90,210,330].map(w=>`M${p(4,w-30)}L${p(11,w-30)}A11 11 0 0 1 ${p(11,w+30)}L${p(4,w+30)}A4 4 0 0 0 ${p(4,w-30)}Z`).join('')+'M14.5 12.4A2.5 2.5 0 1 1 9.5 12.4A2.5 2.5 0 1 1 14.5 12.4Z'})(),
  wert:K=>K.offene.length?String(analyse(K).zonen.length):'',
  rechne(K){const A=analyse(K);return{A,K,R:bruchnetz(A,K),punkte:[]}},
- baue,male,tafel,
+ baue,male,tafel,schuettle,stoss:{name:'Earthquake',text:'Shows what breaks if nothing gets done for a few weeks.',gilt:(m,K)=>K.offene.length>0},
  regeln:'Further right means later, and each row is an area of life. On the far left is what was due before today, on the far right what has no date. The ring around a step shows its tension. Where tension builds up, the plate breaks: the cracks run toward the epicenter of a zone and get wider on the way. The columns at the bottom compare the hours needed with the free hours.'});
 }
