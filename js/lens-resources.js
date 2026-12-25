@@ -229,7 +229,7 @@ function schilder(R,G,B,K,f){
  satz(wert,z.x,z.y+gg*.34,R.ende<-EPS?f.rot:f.hell,{g:gg,fett:true});satz(R.art==='stunden'?R.ende<-EPS?'shortfall':'left':R.art==='geld'?'in total':'tracked',z.x,z.y+z.r+(G.mob?11:15),R.ende<-EPS?f.rot:f.tinte);if(!G.mob)satz('by '+fD(R.bis),z.x,z.y+z.r+29,f.matt);
  /* Tightest spot or first dry point */
  if(R.art==='stunden'){const e=R.erst,en=R.eng;let t='',k=0,fa=f.gold;if(e){t=`${R.fenster?G.mob?'tight':'window too tight':'dry'} on ${(R.span>400?fD:fDk)(W.termin(e.s))}, ${stdH(R.fehlt)} missing${K.reihe>=0?' in total':''}`;k=P.diffD(R.von,W.termin(e.s))+.5;fa=f.rot}else if(en&&en.w>=0){t=`tightest spot ${(R.span>400?fD:fDk)(en.d)}, ${stdH(en.w)}`;k=en.k+.8}else if(R.vorbei>EPS){t=`${stdH(R.vorbei)} overdue`;fa=f.rot}
-  if(t){if(G.mob)t=t.replace('tightest spot ','tight ');const x=G.tag(k),y0=G.mitte(x)-Math.abs(G.halb(x)),w=t.length*cw+12,xl=clamp(x-w*.3,4,z.x-z.r-w-6),y=y0-(G.mob?13:24);R.marke={x,y0,xl,y,w,fa};satz(t,xl+6,y+1,fa,{al:'left',fett:true,s:2});belegt.push([xl,y-12,w,18])}else R.marke=null}else R.marke=null;
+  if(t){if(G.mob)t=t.replace('tightest spot ','tight ');const x=G.tag(k),y0=G.mitte(x)-Math.abs(G.halb(x)),w=t.length*cw+12,xl=clamp(x-w*.3,4,z.x-z.r-w-6),y=Math.max(Z.rest+16,y0-(G.mob?13:24));R.marke={x,y0,xl,y,w,fa};satz(t,xl+6,y+1,fa,{al:'left',fett:true,s:2});belegt.push([xl,y-12,w,18])}else R.marke=null}else R.marke=null;
  /* Names of the lakes */
  const max=G.mob?6:14;let n=0;for(const s of R.seen){if(K.reihe>=0&&s.i!==K.reihe||n>=max)continue;const lang=G.mob?15:clamp(Math.round((s.r*2+46)/cw),13,26),t=kurz(s.titel,lang),w=t.length*cw,x=clamp(s.x,w/2+4,B.w-w/2-4),hh=G.mob?12:27;
   /* below the lake, otherwise above it */
@@ -351,10 +351,13 @@ function male(g,R,B,t,f){
  /* Text */
  const la=clamp(auf*2.2-1.1)*(e?clamp(blass*1.6-.6):1);if(la<=0)return;g.textBaseline='alphabetic';const schreib=(s,x,y,farbe,gr,al,fett,a)=>{g.font=(fett?600:400)+' '+gr+'px '+SCHRIFT;g.textAlign=al;g.globalAlpha=la*a;g.lineWidth=gr>14?6:4;g.lineJoin='round';g.strokeStyle=Fa.dunkel;g.strokeText(s,x,y);g.fillStyle=farbe;g.fillText(s,x,y)};
  if(R.marke){const m=R.marke;g.globalAlpha=la*(hl?.4:1);g.strokeStyle=m.fa;g.lineWidth=1.2;g.beginPath();g.moveTo(m.x,m.y+6);g.lineTo(m.x,m.y0+2);g.stroke();const hb=Math.abs(G.halb(m.x)),my=G.mitte(m.x);g.beginPath();if(hb<12)g.arc(m.x,my,hb+5,0,TAU);else for(const v of[-1,1]){g.moveTo(m.x-6,my+v*(hb+4));g.lineTo(m.x+6,my+v*(hb+4))}g.stroke();if(hb>=12){g.setLineDash([2,4]);g.beginPath();g.moveTo(m.x,my-hb);g.lineTo(m.x,my+hb);g.stroke();g.setLineDash([])}g.fillStyle=Fa.dunkel;g.globalAlpha=la*.86;g.fillRect(m.xl,m.y-11,m.w,17)}
- for(const s of R.txt){const eig=hl&&typeof s.s==='string'?(hl.dabei.has(s.s)?1:.25):hl&&s.s===2?.4:1;schreib(s.t,s.x,s.y,s.farbe,s.g,s.al,s.fett,eig)}
- if(hl){for(const[j,n]of hl.q)if(n>EPS){const w=(G.m.k(n).length+(G.sp>40?2:0))*(G.mob?6.7:7.3)+6;g.globalAlpha=la*.8;g.fillStyle=Fa.dunkel;g.fillRect(G.X(j)-w/2,y0+(G.mob?8:11),w,G.mob?14:15);schreib(G.sp>40?G.m.f(n):G.m.k(n),G.X(j),y0+(G.mob?17:22),Fa.hell,G.mob?11:12,'center',true,1)}if(/^q\d/.test(hl.id))for(const[id,n]of hl.s){const s=R.von_.get(id);if(s)schreib(G.m.f(n),s.x,s.y+4,Fa.hell,G.mob?11:12,'center',true,1)}
-  const s=R.von_.get(wahl);if(s&&!R.txt.some(q=>q.s===s.id)){const px=11,q=kurz(s.titel,26),w=q.length*px*.602/2+4;schreib(q,clamp(s.x,w,B.w-w),Math.min(B.h-4,s.y+s.r+14),Fa.tinte,px,'center',false,1)}
-  const p=R.punkte.find(p=>p.id===wahl);if(p){const px=G.mob?11:12,q=kurz(p.titel,G.mob?26:38),w=q.length*px*.602/2+4;schreib(q,clamp(p.x,w,B.w-w),p.y-p.r-12,Fa.hell,px,'center',true,1)}}}
+ /* What belongs to the choice comes first. A dimmed label that would lie below it makes way. */
+ const L=[],klein=B.mobil||B.h<380;if(hl){for(const[j,n]of hl.q)if(n>EPS)L.push({t:G.sp>40?G.m.f(n):G.m.k(n),x:G.X(j),y:y0+(G.mob?17:22),c:Fa.hell,g:G.mob?11:12,fett:true,w:(G.m.k(n).length+(G.sp>40?2:0))*(G.mob?6.7:7.3)+6,feld:true});if(/^q\d/.test(hl.id))for(const[id,n]of hl.s){const s=R.von_.get(id);if(s)L.push({t:G.m.f(n),x:s.x,y:s.y+4,c:Fa.hell,g:G.mob?11:12,fett:true})}
+  const s=R.von_.get(wahl);if(s&&!R.txt.some(q=>q.s===s.id)){const px=11,q=kurz(s.titel,26),w=q.length*px*.602/2+4;L.push({t:q,x:clamp(s.x,w,B.w-w),y:Math.min(B.h-4,s.y+s.r+14),c:Fa.tinte,g:px})}
+  const p=R.punkte.find(p=>p.id===wahl);if(p){const px=G.mob?11:12,q=kurz(p.titel,G.mob?26:38),w=q.length*px*.602/2+4;L.push({t:q,x:clamp(p.x,w,B.w-w),y:p.y-p.r-12,c:Fa.hell,g:px,fett:true})}}
+ const feld=(t,x,y,gr,al)=>{const w=t.length*gr*.602,l=al==='right'?x-w:al==='center'?x-w/2:x;return[l-2,y-gr*.85,l+w+2,y+gr*.25]},belegt=L.map(q=>feld(q.t,q.x,q.y,q.g,'center'));
+ for(const s of R.txt){const eig=hl&&typeof s.s==='string'?(hl.dabei.has(s.s)?1:.25):hl&&s.s===2?.4:1;if(klein&&eig<1){const a=feld(s.t,s.x,s.y,s.g,s.al);if(belegt.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]))continue}schreib(s.t,s.x,s.y,s.farbe,s.g,s.al,s.fett,eig)}
+ for(const q of L){if(q.feld){g.globalAlpha=la*.8;g.fillStyle=Fa.dunkel;g.fillRect(q.x-q.w/2,y0+(G.mob?8:11),q.w,G.mob?14:15)}schreib(q.t,q.x,q.y,q.c,q.g,'center',q.fett,1)}}
 
 /* ==================== Panel ==================== */
 const wo=e=>{const s=e.s||e,z=P.it(s.ziel);return z?z.t:''},frist=s=>s.frist?'due '+fD(s.frist):s.plan?'planned for '+fD(s.plan):'no date';

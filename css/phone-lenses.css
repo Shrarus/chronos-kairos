@@ -68,11 +68,19 @@
 /* Sideways: the panel stays at the side, the lenses stand above it */
 @media(max-height:500px) and (max-width:1199px) and (orientation:landscape){
  html:root{scroll-padding-top:0}
- :root[data-look] #field #theatre.linse{--tb:clamp(230px,33vw,300px);--fr:38px;--zr:42px;--zu:var(--zr);left:var(--hr);right:env(safe-area-inset-right,0px)}
+ :root[data-look] #field #theatre.linse{--tb:clamp(236px,36vw,318px);--fr:38px;--zr:42px;--zu:var(--zr);left:var(--hr);right:env(safe-area-inset-right,0px)}
  :root[data-look] #field #theatre.linse .fieldgrid{right:var(--tb)}
  #field #theatre.linse #male{inset:0 0 auto auto;width:var(--tb)!important;border:0!important;border-left:1px solid var(--line2)!important}
  :root[data-look] #field #theatre #linsenTafel{top:var(--lr);right:0;bottom:0;width:var(--tb);height:auto;padding-inline:12px;border-left:1px solid var(--line2);font-size:14px}
- #field #theatre #linsenTafel .lt-kopf{padding-top:6px}
+ /* The question gets the whole width below the name */
+ #field #theatre #linsenTafel .lt-kopf{padding-top:4px;grid-template-rows:40px auto;align-items:center}
+ #field #theatre #linsenTafel .lt-kopf h2{align-self:center}
+ #field #theatre #linsenTafel .lt-kopf p{grid-area:2/1/3/4;margin-top:-4px}
+ #field #theatre #linsenTafel .lt-kopf .bw-knopf{grid-area:1/2}
+ #field #theatre #linsenTafel .lt-zu{grid-area:1/3;height:40px}
+ #field #theatre #linsenTafel .lt-antwort .lt-kn{flex-wrap:wrap}
+ #field #theatre #linsenTafel .lt-antwort .b{white-space:nowrap}
+ #field #theatre.linse #male .mal span{letter-spacing:-.045em}
  #field #theatre #linsenTafel .lt-satz{margin-top:6px;min-height:0}
  :root[data-look] #field #theatre.linse .commands{right:var(--tb);padding-right:124px}
  :root[data-look] #field #theatre.linse #cameraZ{right:calc(var(--tb) + 2px);bottom:0;height:var(--zr);background:none;z-index:9}

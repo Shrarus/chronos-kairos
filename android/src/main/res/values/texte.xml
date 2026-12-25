@@ -48,6 +48,7 @@
     <string name="w_last">Workload</string>
     <string name="w_last_was">Planned and free hours, today and this week</string>
     <string name="w_leer">Open Kairos once, then today’s steps appear here.</string>
+    <string name="w_aus">Widgets are turned off in Kairos.</string>
     <string name="w_nichts">Nothing planned for today</string>
     <string name="w_verdeckt">Titles are hidden while the app lock is on.</string>
     <string name="w_mehr">%d more</string>

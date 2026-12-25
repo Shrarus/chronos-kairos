@@ -7,7 +7,7 @@ const{h,set}=P,M=Mathe,el=id=>document.getElementById(id),AREAS=['beruf','studiu
 const REIHE=['bruch','wasser','visier','gefuege','chronik'],L=new Map();
 const zone=el('theatre'),feld=el('field'),land=el('land'),flaeche=el('linse'),male=el('male'),tafel=el('linsenTafel'),tip=el('linsenTip'),g=flaeche.getContext('2d');
 /* zx,zy,zz: pan and zoom by hand. sx,sy: shift that keeps the chosen point in the middle of what the sheet leaves free. e: result of a shake, neigt: until when a tilt has to be drawn. */
-const O={offen:null,m:null,b:null,k:null,wahl:null,hover:null,start:0,von:null,zx:0,zy:0,zz:1,sx:0,sy:0,fest:null,raf:0,letzt:0,takt:40,dreck:true,sauber:false,k0:'',e:null,n:0,neigt:0,bl:0,get bogen(){return bogen}};
+const O={offen:null,m:null,b:null,k:null,wahl:null,hover:null,start:0,von:null,zx:0,zy:0,zz:1,sx:0,sy:0,fest:null,raf:0,letzt:0,takt:40,dreck:true,sauber:false,k0:'',e:null,n:0,neigt:0,bl:0,q:1,grob:1,hand:0,get bogen(){return bogen}};
 const bewegt=()=>document.documentElement.dataset.mv==='an',mobil=()=>innerWidth<=760;
 /* On an upright phone the panel is a sheet (js/phone.js). GUCK is what always shows of it: handle, name, question and three lines. */
 const hoch=()=>!!P.mod.handy?.hoch?.(),klein=()=>!!P.mod.handy?.klein?.(),GUCK=134;
@@ -87,10 +87,13 @@ function rechne(){
  const l=O.offen;if(!l)return;const K=O.k=kontext(),B=masse();if(!B)return;O.e=null;O.n=0;
  try{O.m=l.rechne(K)||{};O.m.punkte=O.m.punkte||[];groesse(B);schreibe();guck()}catch(e){console.error('Lens '+l.id+':',e);O.m={punkte:[],fehler:true};set(tafel,h`${kopf(l)}<p class="lt-satz">This lens cannot be calculated right now. Your plan is not affected.</p>`)}
  const e=el('epoch'),z=O.m.zeitraum||(l.rueck?[K.rvon,K.rbis]:[K.von,K.bis]),kz=d=>P.fDk(d)+' '+d.slice(2,4);if(e)e.textContent=kz(z[0])+' – '+kz(z[1]);O.dreck=true;lauf()}
-function groesse(B){O.b=B;if(flaeche.width!==Math.round(B.W*B.D)||flaeche.height!==Math.round(B.H*B.D)){flaeche.width=Math.round(B.W*B.D);flaeche.height=Math.round(B.H*B.D)}O.offen.baue?.(O.m,B,O.k);O.dreck=true}
+/* Size of the drawing area in device pixels. O.q is below 1 while something moves on a slow phone. */
+function punkte(B){const w=Math.round(B.W*B.D*O.q),h=Math.round(B.H*B.D*O.q);if(flaeche.width!==w||flaeche.height!==h){flaeche.width=w;flaeche.height=h}}
+function groesse(B){O.b=B;punkte(B);O.offen.baue?.(O.m,B,O.k);O.dreck=true}
 
 /* ==================== Panel ==================== */
 const kopf=(l,frage=l.frage,zurueck='Back to the map')=>h`<div class="lt-kopf"><h2>${l.name}</h2><p>${frage}</p>${P.mod.motion?.knopf?.()||''}<button type="button" class="lt-zu" data-act="linse.zu" aria-label="${zurueck}">×</button></div>`;
+if(!P.FN.schuetteln)P.fn({id:'linsenprobe',gr:'ansicht',name:'Test the lenses',text:'A button in each lens puts the plan to the test, for example with an earthquake under the fault zones. On a phone, shaking does the same. It never changes the plan.',std:true,local:true});
 /* On the computer the shake is one more button in the row, on the phone it stands in the head of the sheet */
 const stoss=l=>l.schuettle&&!klein()&&(P.on('linsenprobe')||P.on('schuetteln'))&&l.stoss.gilt?.(O.m,O.k)!==false?h`<button type="button" class="b klein lt-stoss" data-act="linse.beben" data-k="lkb" data-tip="${l.stoss.text}">${l.stoss.name}</button>`:'';
 /* The answer to a shake: sentence, slider, buttons */
@@ -123,48 +126,57 @@ function waehle(id,zeigen=true){
 P.act('linse.zu',()=>zu());P.act('linse.wahl',b=>{waehle(b.dataset.w,false)});P.act('linse.mehr',b=>{O['mehr'+b.dataset.w]=(O['mehr'+b.dataset.w]||8)+30;schreibe()});P.act('linse.knopf',b=>{const k=O.t?.knoepfe?.[+b.dataset.w];if(k){k.los(O.m,O.k);if(O.offen&&k.neu)rechne();else schreibe();guck();O.dreck=true;lauf()}});
 
 /* ==================== Shaking ====================
-   A lens with schuettle(M,K,kraft,{n,...}) → {titel,satz,dauer,knoepfe:[{text,los(M,K)}|{text,ed}],regler?,notiz?,tafel?:{werte,gruppen,vor}|wahl=>the same,takte?:[[second,vibration,strength]],…} answers a shake.
-   id: the point to bring to the middle, hoch: how far up the picture may move for it at most, fuss: lower edge of what has to stay visible. It only calculates. For “dauer” seconds the picture moves (male gets f.e with p 0..1 and s seconds), then the answer is in the panel. n counts the shakes in a row. */
+   A lens with schuettle(M,K,kraft,{n,...}) → {titel,satz,dauer,knoepfe:[{text,los(M,K),neu?}|{text,ed}],regler?,notiz?,tafel?:{werte,gruppen,vor}|wahl=>the same,takte?:[[second,vibration,strength]],…} answers a shake.
+   id: the point to bring to the middle (or ort, if the lens knows a better place), hoch: how far up the picture may move for it at most, fuss: lower edge of what has to stay visible. It only calculates. For “dauer” seconds the picture moves (male gets f.e with p 0..1 and s seconds), then the answer is in the panel. n counts the shakes in a row. */
 const spuere=(a,k)=>P.mod.motion?.spuere?.(a,k);
 function schuettle(kraft=.6,quelle='knopf',o={}){
  const l=O.offen;if(!l?.schuettle||!O.m||O.m.fehler)return false;let e;
  try{e=l.schuettle(O.m,O.k,M.clamp(kraft),{n:O.n,...o})}catch(f){console.error('Shake '+l.id+':',f);return false}if(!e)return false;
- if(!o.still)O.n++;if(O.wahl){O.wahl=null;l.gewaehlt?.(O.m,null,O.b,O.k)}O.fest=null;
+ if(!o.still){O.n++;O.grob=Math.min(1,O.grob*1.12)}if(O.wahl){O.wahl=null;l.gewaehlt?.(O.m,null,O.b,O.k)}O.fest=null;
  O.e=Object.assign(e,{kraft,start:performance.now(),dauer:bewegt()&&!o.still?e.dauer||1.4:0,takt:0,p:0,s:0,fertig:false});
  if(!o.still)spuere('beben',kraft);if(!O.e.dauer)fertig();O.dreck=true;lauf();return true}
 function fertig(){const e=O.e;if(!e||e.fertig)return;e.fertig=true;e.p=1;e.s=e.dauer||9;const i=e.takte?.length;if(e.dauer&&i&&e.takt<i){const[,a,k]=e.takte[i-1];spuere(a,k)}
  for(const q in O)if(q.startsWith('mehr'))delete O[q];tafel.scrollTop=0;schreibe();guck()}
 function beruhige(){if(!O.e)return;O.offen.beruhigt?.(O.m,O.e);O.e=null;schreibe();guck();O.dreck=true;lauf()}
 P.act('linse.beben',()=>schuettle(.6));
-P.act('linse.antwort',b=>{const k=O.e?.knoepfe?.[+b.dataset.w];if(k){k.los(O.m,O.k);O.dreck=true;lauf()}});
+P.act('linse.antwort',b=>{const k=O.e?.knoepfe?.[+b.dataset.w];if(k){k.los(O.m,O.k);if(k.neu&&O.offen)rechne();O.dreck=true;lauf()}});
 P.inp('linse.regler',e=>{if(O.e?.regler)schuettle(O.e.kraft,'knopf',{still:true,regler:+e.value})});
 
 /* ==================== Picture ==================== */
 function lauf(){Look.halt(O.spaet);O.spaet=null;if(!O.raf&&O.offen)O.raf=requestAnimationFrame(schritt)}
+/* Where something chosen lies: a point, what the lens itself knows, or the middle of a zone */
+const ortVon=id=>{const p=O.m.punkte.find(p=>p.id===id);if(p)return p;const w=O.offen.wo?.(O.m,id);if(w)return w;const z=(O.m.zonen||[]).find(z=>z.id===id)?.poly;return z?.length?{x:z.reduce((a,q)=>a+q[0],0)/z.length,y:z.reduce((a,q)=>a+q[1],0)/z.length}:null};
 /* Where the picture has to be shifted to: the chosen point into the middle of what the sheet leaves free. After a drag it stays where the hand put it. */
 function schiebe(ms){
- const B=O.b;let x=0,y=0;if(B&&hoch()){const z=O.wahl||O.e?.fertig&&O.e.id,p=z&&O.m.punkte.find(p=>p.id===z);if(O.fest)[x,y]=O.fest;else if(p){const e=O.offen.eigenerZoom;x=M.clamp(B.w/2-(e?p.x:(p.x-B.cx)*O.zz+B.cx+O.zx),-B.w*Math.max(.24,O.zz-1),B.w*Math.max(.24,O.zz-1));y=(B.H-(O.bl||GUCK))/2-(e?p.y:(p.y-B.cy)*O.zz+B.cy+O.zy);if(!O.wahl&&O.e.hoch!=null)y=Math.max(y,O.e.hoch)}
+ const B=O.b;let x=0,y=0;if(B&&hoch()){const z=O.wahl||O.e?.fertig&&(O.e.ort||O.e.id),p=z&&ortVon(z);if(O.fest)[x,y]=O.fest;else if(p){const e=O.offen.eigenerZoom;const px=e?p.x:(p.x-B.cx)*O.zz+B.cx+O.zx,g=B.w*Math.max(.16,O.zz-1);
+   /* Sideways the whole width is visible anyway: only a point near the edge moves in a little. Zoomed in, it goes to the middle. */
+   x=M.clamp((O.zz>1.05?B.w/2:M.clamp(px,B.w*.3,B.w*.7))-px,-g,g);y=(B.H-(O.bl||GUCK))/2-(e?p.y:(p.y-B.cy)*O.zz+B.cy+O.zy);if(!O.wahl&&O.e.hoch!=null)y=Math.max(y,O.e.hoch)}
   /* What an answer shows must stay above its own sheet, which can be higher than the glance */
   else if(O.e?.fertig&&O.e.fuss)y=Math.min(0,B.H-(O.bl||GUCK)-O.e.fuss)}
  const dx=x-O.sx,dy=y-O.sy;if(!bewegt()||Math.hypot(dx,dy)<.6){O.sx=x;O.sy=y;return Math.hypot(dx,dy)>=.6&&!bewegt()}const k=1-Math.exp(-Math.min(80,Math.max(8,ms-O.letzt))/95);O.sx+=dx*k;O.sy+=dy*k;return true}
 function schritt(ms){O.raf=0;const l=O.offen;if(!l||feld.hidden||document.hidden)return;
  const auf=bewegt()?M.clamp((ms-O.start)/1150):1,laeuft=bewegt()||auf<1,e=O.e;
  /* While something answers the hand (shake, tilt, shift) the picture follows at full speed, as far as the device can */
- const stoss=e&&!e.fertig,flink=bewegt()&&(stoss||O.gleitet||performance.now()<O.neigt),pause=flink?M.clamp((O.dauer||0)*1.2-8,0,70):O.takt;
+ const stoss=e&&!e.fertig,flink=bewegt()&&(stoss||O.gleitet||performance.now()<O.neigt),pause=flink?M.clamp((O.dauer||0)*1.2-8,0,70):O.takt,hand=klein()&&(flink||ms<O.hand);
+ if((hand?O.grob:1)!==O.q&&O.b){O.q=hand?O.grob:1;punkte(O.b);O.dreck=true;O.zug=0;O.zn=0}
  if(stoss){e.s=(performance.now()-e.start)/1000;e.p=M.clamp(e.s/e.dauer);while(e.takte&&e.takt<e.takte.length-1&&e.s>=e.takte[e.takt][0]){const[,a,k]=e.takte[e.takt++];spuere(a,k)}if(e.p>=1){fertig();O.dreck=true}}
- if(O.dreck&&!flink||(laeuft||O.dreck)&&ms-O.letzt>=pause){O.gleitet=O.m?schiebe(ms):false;O.letzt=ms;O.dreck=false;const a=performance.now();bild(ms,auf);const d=performance.now()-a;O.takt=M.clamp(d*2.2,l.takt||40,140);O.dauer=d}
+ if(O.dreck&&!flink||(laeuft||O.dreck)&&ms-O.letzt>=pause){O.gleitet=O.m?schiebe(ms):false;if(hand)feinheit(ms-O.letzt);O.letzt=ms;O.dreck=false;const a=performance.now();bild(ms,auf);const d=performance.now()-a;O.takt=M.clamp(d*2.2,l.takt||40,140);O.dauer=d}
  /* Smooth while opening and while something answers the hand, then on the shared clock */
- if(auf<1||O.dreck||flink||O.gleitet&&bewegt())O.raf=requestAnimationFrame(schritt);else if(laeuft)O.spaet=Look.spaeter(ms=>{O.spaet=null;if(!O.raf)schritt(ms)},O.takt)}
+ if(auf<1||O.dreck||flink||O.q<1||O.gleitet&&bewegt())O.raf=requestAnimationFrame(schritt);else if(laeuft)O.spaet=Look.spaeter(ms=>{O.spaet=null;if(!O.raf)schritt(ms)},O.takt)}
+/* Slow phone: if the pictures follow the hand too late, they get coarser as long as something moves, and sharp again as soon as it rests */
+function feinheit(abstand){if(abstand>400)return;O.zn=(O.zn||0)+1;if(O.zn<2)return;O.zug=O.zug?M.mix(O.zug,abstand,.35):abstand;if(O.zn>4&&O.zug>36&&O.grob>.5){O.grob=Math.max(.5,O.grob*(O.zug>60?.66:.8));O.zug=O.zn=0}}
 const RUHE={x:0,y:0};
+/* The part of the picture that can be seen, in its own coordinates: [left, top, right, bottom]. Labels stay inside it. */
+const sicht=(l,B)=>{const u=hoch()?B.H-(O.bl||GUCK):B.h;if(l.eigenerZoom||O.zz===1&&!O.zx&&!O.zy)return[-O.sx,-O.sy,B.w-O.sx,u-O.sy];const x=v=>(v-O.sx-B.cx-O.zx)/O.zz+B.cx,y=v=>(v-O.sy-B.cy-O.zy)/O.zz+B.cy;return[x(0),y(0),x(B.w),y(u)]};
 function bild(ms,auf){
  const l=O.offen,m=O.m,B=O.b;if(!m||!B||m.fehler){g.clearRect(0,0,flaeche.width,flaeche.height);return}
- const t=bewegt()?ms*.001:7.3,f={auf:M.weich(M.clamp((auf-.25)/.75)),roh:auf,hover:O.hover,wahl:O.wahl,ruhig:!bewegt(),reihe:O.k.reihe,f:Look.f,zoom:O.zz,e:O.e,neig:bewegt()&&P.mod.motion?.neigung||RUHE,sx:O.sx,sy:O.sy};
- g.setTransform(B.D,0,0,B.D,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;g.setLineDash([]);g.clearRect(0,0,B.W,B.H);
+ const t=bewegt()?ms*.001:7.3,f={auf:M.weich(M.clamp((auf-.25)/.75)),roh:auf,hover:O.hover,wahl:O.wahl,ruhig:!bewegt(),reihe:O.k.reihe,f:Look.f,zoom:O.zz,e:O.e,neig:bewegt()&&P.mod.motion?.neigung||RUHE,sx:O.sx,sy:O.sy,sicht:sicht(l,B),fein:O.q,flink:O.q<1||!!O.e&&!O.e.fertig||performance.now()<O.neigt};
+ g.setTransform(B.D*O.q,0,0,B.D*O.q,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;g.setLineDash([]);g.clearRect(0,0,B.W,B.H);
  g.save();if(O.sx||O.sy)g.translate(O.sx,O.sy);if(!l.eigenerZoom){g.translate(B.cx+O.zx,B.cy+O.zy);g.scale(O.zz,O.zz);g.translate(-B.cx,-B.cy)}
  try{l.male(g,m,B,t,f)}catch(e){if(!m.gemeldet){m.gemeldet=true;console.error('Lens '+l.id+':',e)}}g.restore();
  if(auf<1)uebergang(auf,t)}
 /* Transition: the body of the structure point opens, and each step flies from its place on the map to its place in the lens. */
-function uebergang(a,t){const l=O.offen,B=O.b,F=Look.f,e=M.einaus(a),c=farbe(l);g.setTransform(B.D,0,0,B.D,0,0);
+function uebergang(a,t){const l=O.offen,B=O.b,F=Look.f,e=M.einaus(a),c=farbe(l);g.setTransform(B.D*O.q,0,0,B.D*O.q,0,0);
  const x=M.mix(O.von.x,B.cx,e),y=M.mix(O.von.y,B.cy,e),r=M.mix(26,Math.hypot(B.W,B.H),Math.pow(e,2.2));koerper(g,l,x,y,r,t+e*2.4,c,1-Math.pow(a,3));
  if(!O.flug)return;const dy=land.offsetTop-flaeche.offsetTop;
  for(const p of O.m.punkte){if(p.kein)continue;const s=Karte.ort(p.id),q=s?[s[0],s[1]+dy]:[B.w*(.1+.8*((M.hash(p.id)%997)/997)),B.h+30],v=M.clamp(a*1.35-.35*((M.hash(p.id)>>3)%100)/100),w=M.einaus(v),bog=Math.sin(Math.PI*w)*(30+(M.hash(p.id)%60));
@@ -181,7 +193,7 @@ function treffer(x,y,grob){const l=O.offen,m=O.m;if(!l||!m)return null;if(l.tref
 let zug=null;
 flaeche.addEventListener('pointerdown',e=>{if(e.button||zug||!O.offen||!O.b)return;const[x,y]=stelle(e);zug={id:e.pointerId,x:e.clientX,y:e.clientY,zx:O.zx,zy:O.zy,px:x,py:y,weit:false,touch:e.pointerType==='touch'};flaeche.setPointerCapture(e.pointerId)});
 flaeche.addEventListener('pointermove',e=>{if(!O.offen||!O.b)return;
- if(zug&&zug.id===e.pointerId){const dx=e.clientX-zug.x,dy=e.clientY-zug.y;if(Math.hypot(dx,dy)>6)zug.weit=true;if(zug.weit){fest();tip.hidden=true;const[x,y]=stelle(e);if(O.offen.ziehe?.(O.m,O.b,{dx:x-zug.px,dy:y-zug.py,x,y,start:!zug.los})){zug.los=true;zug.px=x;zug.py=y}else if(!O.offen.ziehe){O.zx=zug.zx+dx;O.zy=zug.zy+dy}O.dreck=true;lauf()}return}
+ if(zug&&zug.id===e.pointerId){const dx=e.clientX-zug.x,dy=e.clientY-zug.y;if(Math.hypot(dx,dy)>6)zug.weit=true;if(zug.weit){O.hand=performance.now()+180;fest();tip.hidden=true;const[x,y]=stelle(e);if(O.offen.ziehe?.(O.m,O.b,{dx:x-zug.px,dy:y-zug.py,x,y,start:!zug.los})){zug.los=true;zug.px=x;zug.py=y}else if(!O.offen.ziehe){O.zx=zug.zx+dx;O.zy=zug.zy+dy}O.dreck=true;lauf()}return}
  const[x,y,rx,ry]=stelle(e),p=treffer(x,y,false),id=p?.id??null;flaeche.style.cursor=p?'pointer':'grab';if(id!==O.hover){O.hover=id;O.dreck=true;lauf()}
  const s=p&&(p.tip||p.titel);tip.hidden=!s||e.pointerType==='touch';if(!tip.hidden){tip.textContent=s;const w=tip.offsetWidth,hh=tip.offsetHeight;tip.style.left=M.clamp(rx+16,6,Math.max(6,O.b.w-w-6))+'px';tip.style.top=flaeche.offsetTop+(ry+20+hh>O.b.H?ry-hh-12:ry+20)+'px'}});
 flaeche.addEventListener('pointerleave',()=>{tip.hidden=true;if(O.hover){O.hover=null;O.dreck=true;lauf()}});
@@ -191,7 +203,7 @@ flaeche.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey||!O.offen)return;
 function zoome(f){if(O.offen?.zoome){O.offen.zoome(O.m,f,O.b)}else O.zz=M.clamp(O.zz*f,.6,5);O.dreck=true;lauf()}
 /* Two fingers (start.js): zoom by f, move by dx, dy, the point x, y stays under the fingers */
 const loslassen=()=>{if(zug?.weit)O.offen?.losgelassen?.(O.m,O.b,true);zug=null};
-function finger(f,dx,dy,x,y){const l=O.offen,B=O.b;if(!l||!B||!O.m)return;fest();x-=O.sx;y-=O.sy;if(l.zoome){zoome(f);return}const z=O.zz;O.zz=M.clamp(z*f,.6,5);const k=O.zz/z;O.zx=(O.zx-(x-B.cx))*k+(x-B.cx)+dx;O.zy=(O.zy-(y-B.cy))*k+(y-B.cy)+dy;O.dreck=true;lauf()}
+function finger(f,dx,dy,x,y){const l=O.offen,B=O.b;if(!l||!B||!O.m)return;O.hand=performance.now()+180;fest();x-=O.sx;y-=O.sy;if(l.zoome){zoome(f);return}const z=O.zz;O.zz=M.clamp(z*f,.6,5);const k=O.zz/z;O.zx=(O.zx-(x-B.cx))*k+(x-B.cx)+dx;O.zy=(O.zy-(y-B.cy))*k+(y-B.cy)+dy;O.dreck=true;lauf()}
 flaeche.addEventListener('keydown',e=>{if(!O.offen)return;const F=O.folge||[];
  if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)&&F.length){e.preventDefault();e.stopPropagation();const n=F.indexOf(O.wahl),d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1;const z=F[n<0?(d>0?0:F.length-1):(n+d+F.length)%F.length];O.wahl=null;waehle(z)}
  else if(e.key==='Enter'&&O.wahl){e.preventDefault();tafel.querySelector('.lt-z.an [data-ed]')?.click()}});

@@ -21,7 +21,7 @@ import java.util.Map;
 /**
  * Reminders while the app is closed. The page hands over the next seven days ({an, offen, l:[…]}, see js/phone-system.js), from then on nobody needs it.
  * Only one alarm is set, always for the next reminder. It is not exact, a reminder may come up to ten minutes late: for exact ones Android wants a permission that is meant for alarm clocks.
- * One entry: k name, z from when and b until when it makes sense (local time), art frueh, abend, termin or plan, titel, id of a step, text, and lines of steps in zeilen. The text is put together
+ * One entry: k name, z from when and b until when it makes sense (local time), art frueh, abend, termin or plan, titel, id of a step, text, and lines of steps in zeilen, with ohne without their names. The text is put together
  * only when it appears, so that what has been ticked in the meantime is no longer in it.
  */
 final class Reminders {
@@ -97,7 +97,8 @@ final class Reminders {
                     JSONObject a = stand.get(x.optString("id"));
                     if (a == null || a.optString("art").equals("offen")) namen.add(x.optString("t"));
                 }
-                if (!namen.isEmpty()) text.append(text.length() > 0 ? "\n" : "").append(Rules.zeile(namen.size(), z.optString("eins"), z.optString("viele"), namen));
+                if (!namen.isEmpty()) text.append(text.length() > 0 ? "\n" : "")
+                        .append(Rules.zeile(namen.size(), z.optString("eins"), z.optString("viele"), z.optBoolean("ohne") ? List.of() : namen));
             }
             if (text.length() == 0) return; // everything has been done in the meantime
         }
@@ -110,7 +111,7 @@ final class Reminders {
                 .setVisibility(offen && !verdeckt ? Notification.VISIBILITY_PUBLIC : Notification.VISIBILITY_PRIVATE)
                 .setPublicVersion(grund(c, KANAL).setContentTitle(c.getString(R.string.kurz)).setContentText(c.getString(R.string.wartet)).build());
         if (!verdeckt) n.setStyle(new Notification.BigTextStyle().bigText(text));
-        if (schritt) {
+        if (schritt && !e.optBoolean("ohne")) { // nobody can tick off a step that is not named
             n.addAction(knopf(c, R.string.fertig, Ways.signal(c, Signals.TUN, "fertig", id, "mitteilung", marke)));
             n.addAction(knopf(c, R.string.morgen, Ways.signal(c, Signals.TUN, "morgen", id, "mitteilung", marke)));
             if (e.optBoolean("uhr")) n.addAction(knopf(c, R.string.uhr_start, Ways.signal(c, Signals.TUN, "start", id, "mitteilung", marke)));

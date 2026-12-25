@@ -18,7 +18,12 @@ let blatt=null;
 P.act('hn.mehr',()=>{
  const wert=s=>$(s)?.textContent.trim()||'',knopf=(ziel,t,u='',aus=false)=>h`<button type="button" data-act="hn.tu" data-w="${ziel}" style="--sig:${sig($(ziel))}"${aus?h` disabled`:''}><span>${t}${u?h`<small>${u}</small>`:''}</span></button>`;
  blatt=P.sheet({title:'More',cls:'hn-blatt',onClose:()=>{blatt=null},html:()=>h`<div class="hn-g">${rest().map(z=>{const n=zahl(z.id);return h`<button type="button" data-act="hn.zu" data-w="${z.id}" style="--sig:${sig($(`#tabs [data-nav="${z.id}"]`))}"${z.id===hier()?h` aria-current="page"`:''}>${z.name}${n?h` <span class="nz">${n>99?'99+':n}</span>`:''}</button>`})}</div>
- <div class="hn-g">${knopf('#opt','Features','Turn on and off')}${knopf('#mem','Storage',$('#mem').dataset.tip||wert('#sync'))}${knopf('#lk','Look',wert('#lk').replace(/^Look: /,''))}${knopf('#mv','Motion',/ on$/.test(wert('#mv'))?'Is on':'Is off')}${knopf('#undo','Undo',P.undo.at(-1)?.label||'Nothing to undo',!P.undo.length)}</div>`})});
+ <div class="hn-g">${P.grob?h`<button type="button" class="hn-kn" data-act="hn.kann"><span>What the phone can do<small>Gestures, voice, widgets, saving power</small></span></button>`:''}${knopf('#opt','Features','Turn on and off')}${knopf('#mem','Storage',$('#mem').dataset.tip||wert('#sync'))}${knopf('#lk','Look',wert('#lk').replace(/^Look: /,''))}${knopf('#mv','Motion',/ on$/.test(wert('#mv'))?'Is on':'Is off')}${knopf('#undo','Undo',P.undo.at(-1)?.label||'Nothing to undo',!P.undo.length)}</div>`})});
+/* What the phone can do: the touches first, then everything the group "Phone" offers here, each with its switch and a way to try it */
+const GRIFF=[['Hold a title','Opens everything you can do with this entry.'],['Hold a row','Selects several entries in Goals, Table and Free list.','mehrfach'],['Hold a card','Picks it up, on the board and in the calendar. Drop it on a column or a day.'],['Drag a window down','Closes it.'],['Tap the open tab again','Back to the top of the page.']];
+const kannZeigen=()=>P.sheet({title:'What the phone can do',cls:'hn-blatt hn-kann',html:()=>{const vorn=['wischen','blaettern','ziehsync'],rg=f=>vorn.includes(f.id)?vorn.indexOf(f.id):f.id==='akku'?99:50,l=Object.values(P.FN).filter(f=>f.gr==='handy').sort((a,b)=>rg(a)-rg(b));
+ return h`${P.mod.system?.kannSprechen?.()?h`<div class="hn-gr"><b>Hold the plus</b><p>Say what is to be done. The words land in the line, you add them with a tap.</p></div>`:''}${GRIFF.filter(g=>!g[2]||P.on(g[2])).map(([t,x])=>h`<div class="hn-gr"><b>${t}</b><p>${x}</p></div>`)}${l.map(P.mod.optionen.zeile)}<p class="mut mt">All of it is also under Features, Phone. Each switch applies only to this device.</p>`}});
+P.act('hn.kann',b=>{b.closest('dialog')?.close();kannZeigen()});if(P.grob)P.cmd({name:'What the phone can do',run:kannZeigen});
 P.act('hn.zu',b=>{const t=$(`#tabs [data-nav="${b.dataset.w}"]`);blatt?.close();t?.click()});
 P.act('hn.tu',b=>{const z=b.dataset.w;/* Look and motion can be cycled through here, everything else leads on */if(z!=='#lk'&&z!=='#mv')blatt?.close();$(z)?.click();blatt?.neu()});
 
@@ -82,20 +87,27 @@ function bogen(el,o={}){
    What a view has in its head besides its main button goes to the menu, its name to the app bar. The desktop does not know any of this. */
 const S=P.S,ansicht=()=>P.VIEW[S.v]||{},stell=(q,v)=>{const e=$(q);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))};
 /* .hn-da on a button of a head: stays there. .hn-m anywhere in a view: goes to the menu */
-const KOPF='#view>.kopf:first-child',INS=`${KOPF}>.row>.b:not(.pri,.hn-da),${KOPF}>.b:not(.pri,.hn-da),#view>#ex .b,#view>.seg:first-child>:is([data-all],[data-act="bd.wahl"]),#view .hn-m`;
+const KOPF=':is(#view>.kopf:first-child,#view>:first-child>.kopf:first-child)',INS=`${KOPF}>.row:not(.rb-nv)>.b:not(.pri,.hn-da),${KOPF}>.b:not(.pri,.hn-da),#view>#ex .b,#view>.seg:first-child>:is([data-all],[data-act="bd.wahl"]),#view .hn-m`;
 const kurzName=b=>(b.getAttribute('aria-label')||b.textContent).replace(/\s+/g,' ').trim();
 let erkl='',war='';
 function kopf(){
  const V=ansicht(),b=$('#hn-titel');if(!klein.matches)return;$('b',b).textContent=V.name||'';b.setAttribute('aria-label',(V.name||'')+', other views');b.disabled=!V.gr;
  /* What the view explains about itself is shown the first two times, later behind its name */
  const neu=war!==S.v,B=S.hnB=S.hnB||{};if(neu){war=S.v;R.classList.remove('hn-ab');B[S.v]=Math.min(9,(B[S.v]||0)+1);P.keep()}
- const k=$(KOPF),t=k&&$('h2',k),p=k&&$(':scope>p.mut:not(.hn-da)',k);if(t&&t.textContent.trim()===V.name)t.classList.add('hn-weg');
+ const k=$(KOPF),t=k&&$(':scope>h2',k),p=k&&$(':scope>p.mut:not(.hn-da)',k);if(t&&!t.children.length)t.classList.add('hn-weg');
  erkl=p?p.textContent.trim():'';if(p&&B[S.v]>2)p.classList.add('hn-weg');
  for(const e of $$(INS))e.classList.add('hn-weg');
  /* Rows and heads that are empty now take no space */
  for(const e of $$(`${KOPF}>.row,#view>#ex,#view>.seg:first-child,${KOPF}`))e.classList.toggle('hn-weg',![...e.children].some(c=>!c.classList.contains('hn-weg')&&c.getClientRects().length));
+ /* A row of choices that is wider than the screen shows the chosen one */
+ for(const s of $$('#view .seg'))if(s.scrollWidth>s.clientWidth+4){const b=$('[aria-pressed=true]',s);if(b)s.scrollLeft=b.offsetLeft-(s.clientWidth-b.offsetWidth)/2}
  chips()}
 P.hook('draw','',kopf);
+/* In an entry the lower edge holds only Save and Cancel. A new entry below it and Delete stand at the end of the form. */
+const edPlatz=()=>{const s=$('#e-sub'),d=$('#e-del');if(klein.matches){let z=$('#hn-ed2');if(!z){z=document.createElement('div');z.id='hn-ed2';z.className='wide row';$('#shift').after(z)}z.append(s,d)}else $('#edf .fuss').append(s,d)};klein.addEventListener('change',edPlatz);edPlatz();
+/* An empty date field says so instead of showing mm/dd/yyyy */
+if(P.grob){let dran=false;const leer=()=>{if(dran)return;dran=true;requestAnimationFrame(()=>{dran=false;for(const e of $$('input[type=date],input[type=time]'))e.classList.toggle('hn-leer',!e.value)})};
+ new MutationObserver(leer).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});for(const n of['input','change','focusout'])document.addEventListener(n,leer);leer()}
 /* The goal strip lies above the page on the desktop. On the phone it stands under the views of Today and Goals and scrolls away. */
 const leistePlatz=()=>{const l=$('#leiste');klein.matches?$('#sub').after(l):$('#oben').append(l)};klein.addEventListener('change',leistePlatz);leistePlatz();
 P.act('hn.sicht',()=>{const V=ansicht(),n=P.NAV[V.gr];if(!n)return;

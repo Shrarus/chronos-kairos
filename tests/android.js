@@ -71,10 +71,29 @@ T.teile({
     const da = p => p.evaluate(() => P.items().some(x => x.t === 'Right before swiping away'));
     t = await mit(stand, { 'kairos2-daten': vorher, 'kairos-huelle-nr': String(stand.nr - 1), 'kairos2-alt': 'gone' });
     ok('what the WebView is missing comes back', await da(t.p)); ok('and what was deleted stays deleted', await t.p.evaluate(() => localStorage.getItem('kairos2-alt')) === null); await t.c.close();
+    t = await mit(JSON.stringify(stand), { 'kairos2-daten': vorher, 'kairos-huelle-nr': String(stand.nr - 1) }); ok('also as the text the app hands over', await da(t.p)); await t.c.close();
+    t = await mit(JSON.stringify(stand), { 'kairos2-daten': vorher, 'kairos-huelle-nr': String(stand.nr) }); ok('as text with the same number: nothing to do', !await da(t.p)); await t.c.close();
+    t = await mit('{"nr":99999,"werte":{"kair', { 'kairos2-daten': vorher, 'kairos-huelle-nr': '3' }); ok('a torn file does no harm', await t.p.evaluate(() => P.items().length > 5) && !await da(t.p)); await t.c.close();
     t = await mit(stand, {}); ok('also when its storage is completely empty', await da(t.p)); await t.c.close();
     t = await mit(stand, { 'kairos2-daten': vorher, 'kairos-huelle-nr': String(stand.nr + 5) }); ok('if the WebView is further along, it counts', !await da(t.p));
     await t.p.evaluate(() => localStorage.setItem('kairos2-probe', '1')); await t.p.waitForTimeout(450); const neu = JSON.parse((await t.p.evaluate(() => rufe.filter(r => r.was === 'merken'))).at(-1).stand); ok('and the app receives its state', neu.nr > stand.nr && !neu.werte['kairos2-daten'].includes('Right before swiping away'), neu.nr);
     await t.p.evaluate(() => { Store.forget(); }); await t.p.waitForTimeout(450); const leer = JSON.parse((await t.p.evaluate(() => rufe.filter(r => r.was === 'merken'))).at(-1).stand); ok('Deleting also deletes the file of the app', !leer.werte['kairos2-daten'] && leer.nr > neu.nr, Object.keys(leer.werte));
+    await t.c.close(); },
+
+  telefon: async () => {
+    /* Interface for everything that only a phone can do: kann, tu, vom */
+    const K = { fassung: '2.2.0', erlaubnis: 'default', kann: ['spueren', 'sprich'], sparsam: true }, t = await T.auf({ ...HANDY, plan: D.plan({ n: 20 }), ansicht: 'heute' }), p = t.p;
+    await p.addInitScript(ATTRAPPE + "window.schicke=(e,d)=>kairosHuelle.onmessage({data:JSON.stringify({nr:0,ereignis:e,daten:d})});" + HUELLE + `(${JSON.stringify(K)});schicke('hinein',{text:'early'});`); await p.reload(); await p.waitForTimeout(700);
+    const was = await p.evaluate(() => rufe.map(r => r.was)); ok('the app learns that the page listens, and later that it stands', was[0] === 'bereit' && was.filter(w => w === 'da').length === 1 && was.indexOf('da') > 0, was);
+    ok('only what the app offers', await p.evaluate(() => Programm.kann('spueren') && !Programm.kann('planen') && !Programm.kann('toString')));
+    ok('done', JSON.stringify(await p.evaluate(() => Programm.tu('spueren', { art: 'tick' }))) === '{}' && (await p.evaluate(() => rufe.filter(r => r.was === 'spueren').at(-1).daten.art)) === 'tick');
+    ok('not offered: null, and the app hears nothing', await p.evaluate(async () => await Programm.tu('planen', {}) === null && !rufe.some(r => r.was === 'planen')));
+    ok('refused: null as well', await p.evaluate(async () => { window.lehneAb = 'sprich'; return await Programm.tu('sprich') === null; }));
+    ok('the battery saver reaches every new listener', await p.evaluate(() => new Promise(ja => Programm.vom('sparsam', e => ja(e.an)))));
+    ok('what came too early is kept', await p.evaluate(() => new Promise(ja => Programm.vom('hinein', e => ja(e.text)))) === 'early');
+    ok('a listener can go again', await p.evaluate(() => { let n = 0; const weg = Programm.vom('x', () => n++); schicke('x', {}); weg(); schicke('x', {}); return n === 1; }));
+    ok('one that fails does not stop the others', await p.evaluate(() => { let n = 0; const log = console.error; console.error = () => {}; Programm.vom('y', () => { throw Error('test'); }); Programm.vom('y', () => n++); schicke('y', {}); console.error = log; return n === 1; }));
+    ok('before getan the plan itself is in safety', await p.evaluate(async () => { P.save([[P.steps()[0].id, { ...P.steps()[0], n: 'just now' }]], 'Test'); window.kairosProgramm.tu('getan', { nrn: ['a'] }); const l = rufe.map(r => r.was), i = l.lastIndexOf('merken'); return i > 0 && i < l.lastIndexOf('getan') && rufe[i].stand.includes('just now'); }));
     await t.c.close(); },
 
   browser: async () => {

@@ -266,8 +266,9 @@ jobs:
         continue-on-error: true
         working-directory: android
         run: |
-          ./gradlew --no-daemon lintRelease
-          cat build/reports/lint-results-release.txt 2> /dev/null || true
+          s=0; ./gradlew --no-daemon lintRelease || s=$?
+          find build -name lint-results-release.txt -exec cat {} + -quit # all hints, not only the first error
+          exit $s
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:

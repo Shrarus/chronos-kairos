@@ -5,6 +5,8 @@
    All movement is by Möbius translations, so not a single length changes. Nothing here changes the plan. */
 {
 const{TAU,clamp,einaus,weich,moebius,hypRadius,hypAbst,huelle,siegel}=Mathe,h=P.h,NB='\u00a0',MONO='"JetBrains Mono",Zeichen,monospace';
+/* Little room, upright or sideways: short labels */
+const eng=B=>B.mobil||B.h<380;
 const RING=[3,4,5,2,1,0];                                         // areas clockwise from the top, left and right as on the map
 const PKT={reihe:25,wert:20,frist:30,frei:12,heute:8,muss:5};     // maximum points, 100 in total
 const STUFEN=[[1,'now',50],[2,'soon',25],[3,'later',12.5]];    // distance, word, priority at this ring
@@ -68,7 +70,7 @@ const vdc=n=>{let f=.5,r=0;n++;while(n>0){r+=f*(n%2);n=n>>1;f/=2}return r};
 /* Hyperbolic circle around z with radius s: a circle again on the disk, result [center x, y, radius] */
 const kreis=(z,s)=>{const q=hypRadius(s)**2,a=z[0]*z[0]+z[1]*z[1],n=1-q*a,f=(1-q)/n;return[z[0]*f,z[1]*f,Math.sqrt(q)*(1-a)/n]};
 function lege(M,B){
- const klein=B.mobil,R=M.R,N=Array(6).fill(0);for(const q of M.Q)N[q.i]++;
+ const klein=eng(B),R=M.R,N=Array(6).fill(0);for(const q of M.Q)N[q.i]++;
  const g=N.map((n,i)=>n*(M.K.reihe<0||M.K.reihe===i?1:.3)),G=g.reduce((a,b)=>a+b,0),min=(klein?.6:.46),sek=[];let a=-Math.PI/2;
  for(const i of RING){const w=min+(TAU-6*min)*(G?g[i]/G:1/6);sek[i]={i,a,b:a+w,n:N[i],ziele:[]};a+=w}
  M.sek=sek;
@@ -125,7 +127,7 @@ function blicke(M,t,f){
  if(M.flug){const u=M.flug;u.t0??=t;const a=f.ruhig?1:clamp((t-u.t0)/.95),e=einaus(a);M.c=unterwegs(u.von,u.nach,e);M.fk=unterwegs(u.fv,fz,e);if(a>=1){M.c=u.nach;M.fk=fz.slice();M.flug=null}}else M.fk=fz.slice();
  const k=M.c[0]+'|'+M.c[1]+'|'+M.zm+'|'+M.R;if(k!==M.k0){M.k0=k;projiziere(M)}}
 function projiziere(M){
- const R=M.Rz=M.R*M.zm,min=(M.B.mobil?1.5:1.7)*Math.min(1.4,M.zm);
+ const R=M.Rz=M.R*M.zm,min=(eng(M.B)?1.5:1.7)*Math.min(1.4,M.zm);
  for(const p of M.punkte){const q=p.q,w=moebius(q.z,M.c),k=kreis(w,q.gr);q.w=w;p.x=M.X+k[0]*R;p.y=M.Y+k[1]*R;p.r=Math.max(min,k[2]*R)}
  M.stand=(M.stand||0)+1}
 
@@ -159,7 +161,7 @@ function ringe(g,M,B,f){
   M.ringe.push({d,wort,x,y,q})}}
 
 function rand(g,M,B,f){
- const F=f.f,{X,Y}=M,R=M.Rz,klein=B.mobil,b=klein?11:14,r=R+3+b/2,wo=a=>{const w=moebius([Math.cos(a),Math.sin(a)],M.c);return Math.atan2(w[1],w[0])};
+ const F=f.f,{X,Y}=M,R=M.Rz,klein=eng(B),b=klein?11:14,r=R+3+b/2,wo=a=>{const w=moebius([Math.cos(a),Math.sin(a)],M.c);return Math.atan2(w[1],w[0])};
  g.globalAlpha=.9;g.strokeStyle=F.a;g.lineWidth=1.1;g.beginPath();g.arc(X,Y,R+1,0,TAU);g.stroke();
  g.globalAlpha=.5;g.lineWidth=.8;g.beginPath();g.arc(X,Y,R+5+b,0,TAU);g.stroke();
  /* Borders of the areas: shortest paths from the center to the rim */
@@ -226,9 +228,10 @@ function platziere(g,M,B,S,p,ab,voll,pflicht=false){
 const grundKurz=q=>q.gesperrt?(q.rueck?'waiting for a reply':'blocked'):q.s.ueber?P.pl(-q.tage,'day','days')+' overdue':q.tage===0?'due today':q.tage===1?'due tomorrow':q.tage!==null&&q.tage<=14?`due in ${P.pl(q.tage,'day','days')}`:q.macht?`unblocks ${P.pl(q.macht,'step','steps')}`:q.s.plan===P.today()?'planned for today':q.tage!==null?`due ${P.fD(q.s.frist)}`:`value ${P.fN(q.wert,0)}`;
 
 /* On the phone the name of the target stands in the upper corner. It is drawn on its own, so it stays there while the picture makes room for the sheet. */
-const oben=(g,B,F,q)=>schild(g,[[(q.rang?q.rang+' ':'')+kurz(q.titel,Math.floor((B.w-20)/7.9)),13,700,F.hell],[kurz([tageText(q),stdText(q),'Value '+P.fN(q.wert,0)].join(' · '),Math.floor((B.w-20)/6.7)),11,500,q.s.ueber?F.rot:F.tinte]],F);
+const oben=(g,B,F,q)=>B.h<380?schild(g,[[(q.rang?q.rang+' ':'')+kurz(q.titel,22),13,700,F.hell],[tageText(q),11,500,q.s.ueber?F.rot:F.tinte],[stdText(q),11,500,F.tinte],['Value '+P.fN(q.wert,0),11,500,F.tinte]],F)
+ :schild(g,[[(q.rang?q.rang+' ':'')+kurz(q.titel,Math.floor((B.w-20)/7.9)),13,700,F.hell],[kurz([tageText(q),stdText(q),'Value '+P.fN(q.wert,0)].join(' · '),Math.floor((B.w-20)/6.7)),11,500,q.s.ueber?F.rot:F.tinte]],F);
 function schilder(g,M,B,f,F0,Fp){
- const F=f.f,klein=B.mobil,voll=[],punkt=q=>M.punkte[q.n],o=moebius([0,0],M.c),dx=M.X+o[0]*M.Rz,dy=M.Y+o[1]*M.Rz;
+ const F=f.f,klein=eng(B),voll=[],punkt=q=>M.punkte[q.n],o=moebius([0,0],M.c),dx=M.X+o[0]*M.Rz,dy=M.Y+o[1]*M.Rz;
  for(const p of M.punkte)if(p.r>=(klein?4:6)||p.q.rang<6&&!p.q.fern)voll.push([p.x-p.r-3,p.y-p.r-3,p.x+p.r+3,p.y+p.r+3]);
  voll.push(...M.namen,[dx-13,dy-8,dx+13,dy+20]);
  const text=(t,x,y,m,col)=>{const w=g.measureText(t).width,l=m<0?x-w:m>0?x:x-w/2;g.textAlign='left';g.textBaseline='middle';schrift(g,t,l,y+.5,col);voll.push([l-3,y-9,l+w+3,y+9])};
@@ -248,7 +251,7 @@ function schilder(g,M,B,f,F0,Fp){
  else if(F0){const nah=M.Q.filter(q=>q!==F0&&!q.fern).map(q=>[hypAbst(q.z,F0.z),q]).sort((a,b)=>a[0]-b[0]).map(e=>e[1]),n=klein?3:7;L=[...new Set([...F0.sperrer.slice(0,3).map(M.von),...F0.folgt.slice(0,3),...nah.slice(0,12)])].filter(q=>punkt(q).r>=(klein?4:5)).slice(0,n)}
  for(const q of L){const p=punkt(q);if(p.x<0||p.x>B.w||p.y<0||p.y>B.h)continue;const rg=q.rang&&q.rang<6?q.rang+' ':'',T=f.wahl?[[rg+kurz(q.titel,klein?15:24),klein?11:12,q.rang<6?700:500,q.gesperrt?F.matt:F.tinte]]:klein?[[String(q.rang),13,700,F.hell]]:[[rg+kurz(q.titel,24),12.5,700,F.tinte],[grundKurz(q),11,500,q.s.ueber?F.rot:F.matt]];platziere(g,M,B,schild(g,T,F),p,p.r+(klein?3:7),voll,!f.wahl)}
  /* You: the center from which everything is measured */
- g.globalAlpha=1;g.strokeStyle=g.fillStyle=F.hell;g.lineWidth=1.4;g.beginPath();g.arc(dx,dy,5,0,TAU);g.stroke();g.beginPath();g.arc(dx,dy,1.7,0,TAU);g.fill();if(Math.hypot(o[0],o[1])<.9){g.font=`600 11px ${MONO}`;g.textAlign='center';g.textBaseline='middle';schrift(g,'you',dx,dy+13,F.hell,4)}
+ g.globalAlpha=1;g.strokeStyle=g.fillStyle=F.hell;g.lineWidth=1.4;g.beginPath();g.arc(dx,dy,5,0,TAU);g.stroke();g.beginPath();g.arc(dx,dy,1.7,0,TAU);g.fill();if(Math.hypot(o[0],o[1])<.9&&!f.e?.id){g.font=`600 11px ${MONO}`;g.textAlign='center';g.textBaseline='middle';schrift(g,'you',dx,dy+13,F.hell,4)}
  if(!klein)legende(g,M,B,F)}
 function legende(g,M,B,F){
  const Z=[];if(M.erst)Z.push(['punkt','Size: open hours']);if(M.zu.length)Z.push(['zu','Blocked, waiting for a predecessor']);if(M.feuer&&M.huelle.length)Z.push(['feuer','In range this week']);
@@ -258,13 +261,13 @@ function legende(g,M,B,F){
 /* ==================== Shaking: the next target is chambered ==================== */
 const FLUG=.3,SITZT=1.3;
 /* What counts most for this step, as [points, text], the strongest first */
-const stark=(q,n)=>q.teile.filter(z=>z.p>0).sort((a,b)=>b.p-a.p).slice(0,n).map(z=>[z.p,z.name==='Recommendation'?'Recommendation, '+z.text:z.name==='Unblocks others'?z.text[0].toUpperCase()+z.text.slice(1):z.name+' '+z.text.split(',')[0]]);
+const stark=(q,n)=>q.teile.filter(z=>z.p>0).sort((a,b)=>b.p-a.p).slice(0,n).map(z=>[z.p,z.name==='Recommendation'?'Recommended, '+z.text:z.name==='Unblocks others'?z.text[0].toUpperCase()+z.text.slice(1):z.name+' '+z.text.split(',')[0]]);
 /* A drum with up to five chambers turns around the target. The chamber at the top holds the number of the target. Below it stands what the target owes its place to. */
 function trommel(g,M,B,f,e){
- const F=f.f,q=M.von(e.id),p=q&&M.punkte[q.n];if(!p)return;const klein=B.mobil,n=e.von,da=f.ruhig||e.fertig?1:weich(clamp((e.s-.12)/.35)),dreh=f.ruhig||e.fertig?1:einaus(clamp((e.s-.1)/(SITZT-.1))),sitzt=f.ruhig||e.fertig?1:clamp((e.s-SITZT)/.22),X=e.s<FLUG+.9&&!e.fertig&&!f.ruhig?M.X:p.x,Y=e.s<FLUG+.9&&!e.fertig&&!f.ruhig?M.Y:p.y,r=M.mr+(klein?33:44),b=klein?11:13;
+ const F=f.f,q=M.von(e.id),p=q&&M.punkte[q.n];if(!p)return;const klein=eng(B),n=e.von,da=f.ruhig||e.fertig?1:weich(clamp((e.s-.12)/.35)),dreh=f.ruhig||e.fertig?1:einaus(clamp((e.s-.1)/(SITZT-.1))),sitzt=f.ruhig||e.fertig?1:clamp((e.s-SITZT)/.22),X=e.s<FLUG+.9&&!e.fertig&&!f.ruhig?M.X:p.x,Y=e.s<FLUG+.9&&!e.fertig&&!f.ruhig?M.Y:p.y,r=M.mr+(klein?33:44),b=klein?11:13;
  g.save();g.textAlign='center';g.textBaseline='middle';
  /* The net steps back so that the target and its reasons can be read */
- g.globalAlpha=.68*sitzt;g.fillStyle=F.dunkel;g.beginPath();g.arc(M.X,M.Y,M.Rz+1,0,TAU);g.fill();if(sitzt>0){const v=g.globalAlpha;schritte(g,M,B,f,p);g.globalAlpha=v;messer(g,M,B,f,q,p,M.mr)}
+ g.globalAlpha=.68*sitzt;g.fillStyle=F.dunkel;g.beginPath();g.arc(M.X,M.Y,M.Rz+1,0,TAU);g.fill();if(sitzt>0){g.globalAlpha=.8*sitzt;g.beginPath();g.arc(p.x,p.y,r+b+3,0,TAU);g.fill();const v=.68*sitzt;schritte(g,M,B,f,p);g.globalAlpha=v;messer(g,M,B,f,q,p,M.mr)}
  g.globalAlpha=.82*da*(1-sitzt);g.strokeStyle=F.dunkel;g.lineWidth=2*b+4;g.beginPath();g.arc(X,Y,r,0,TAU);g.stroke();
  g.globalAlpha=.8*da;g.strokeStyle=F.a;g.lineWidth=1;for(const v of[-b-3,b+3]){g.beginPath();g.arc(X,Y,r+v,0,TAU);g.stroke()}
  g.beginPath();for(let k=0;k<60;k++){const w=TAU*k/60+dreh*TAU/n;g.moveTo(X+(r+b+3)*Math.cos(w),Y+(r+b+3)*Math.sin(w));g.lineTo(X+(r+b+(k%5?5:8))*Math.cos(w),Y+(r+b+(k%5?5:8))*Math.sin(w))}g.stroke();
@@ -272,7 +275,7 @@ function trommel(g,M,B,f,e){
  for(let k=0;k<n;k++){const w=-Math.PI/2+(k+1)*TAU/n-weg-TAU/n,x=X+r*Math.cos(w),y=Y+r*Math.sin(w),an=k===e.nr&&sitzt>0;g.globalAlpha=da;g.fillStyle=F.dunkel;g.beginPath();g.arc(x,y,b-1,0,TAU);g.fill();if(an){g.globalAlpha=da*sitzt;g.fillStyle=F.hell;g.fill()}g.globalAlpha=da*(an?1:.75);g.strokeStyle=an?F.hell:F.a;g.lineWidth=an?1.6:1.1;g.stroke();g.fillStyle=an?F.dunkel:F.tinte;g.font=`700 ${klein?12:13}px ${MONO}`;g.fillText(k+1,x,y+.5)}
  /* Four angles close around the target when it sits */
  if(sitzt>0){const a=r+b+10+(1-einaus(sitzt))*46,l=10;g.globalAlpha=sitzt;g.strokeStyle=F.hell;g.lineWidth=1.8;g.beginPath();for(const[u,v]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const x=p.x+u*a*.78,y=p.y+v*a*.78;g.moveTo(x-u*l,y);g.lineTo(x,y);g.lineTo(x,y-v*l)}g.stroke();
-  const Z=e.stark,zh=klein?18:21,gr=klein?12:13.5;g.textAlign='left';let bp=0,bt=0;const T=Z.map(([z,tx])=>{const pz='+'+P.fN(z,1);g.font=`700 ${gr}px ${MONO}`;bp=Math.max(bp,g.measureText(pz).width);g.font=`500 ${gr}px ${MONO}`;const k=kurz(tx,Math.floor((B.w-40)/(gr*.6))-7);bt=Math.max(bt,g.measureText(k).width);return[pz,k]});
+  const flach=B.h<380,Z=flach?e.stark.slice(0,2):e.stark,zh=klein?18:21,gr=flach?11:klein?12:13.5;g.textAlign='left';let bp=0,bt=0;const T=Z.map(([z,tx])=>{const pz='+'+P.fN(z,1);g.font=`700 ${gr}px ${MONO}`;bp=Math.max(bp,g.measureText(pz).width);g.font=`500 ${gr}px ${MONO}`;const k=kurz(tx,Math.floor((B.w-40)/(gr*.6))-7);bt=Math.max(bt,g.measureText(k).width);return[pz,k]});
   /* On the phone below the target, on the computer beside it */
   const br=bp+10+bt,x0=klein?clamp(p.x-br/2,8,B.w-br-8):p.x+a*.78+26,y0=klein?p.y+a*.78+20:p.y-(T.length-1)*zh/2,g0=a*.78;
   if(!klein){g.globalAlpha=.7*sitzt;g.lineWidth=1;g.beginPath();g.moveTo(p.x+g0+4,p.y);g.lineTo(x0-10,p.y);g.moveTo(x0-10,y0-zh/2);g.lineTo(x0-10,y0+(T.length-.5)*zh);g.stroke()}
@@ -281,7 +284,7 @@ function trommel(g,M,B,f,e){
 function schuettle(M,K,kraft,{n}){
  const Z=M.ziele,q=Z[n%Z.length],nr=n%Z.length;if(!q)return null;const nach=Z[nr+1],S=stark(q,3),G=gruende(q).slice(0,3).join(', '),vsp=nach?r1(q.p-nach.p):0,heute=P.today(),kn=[];
  if(P.rw&&P.on('heute')&&q.s.plan!==heute)kn.push({text:'Plan for today',tipp:'Enters today as the planned day of this step. You can undo it.',los:()=>P.patch(q.id,{pd:heute},`“${kurz(q.titel,40)}” is planned for today`)});
- kn.push({text:'Open entry',ed:q.id});if(Z.length>1&&!M.B.mobil)kn.push({text:nr+1<Z.length?'Next target':'Back to the first',los:()=>Linsen.schuettle(.6)});
+ kn.push({text:'Open entry',ed:q.id});if(Z.length>1&&!eng(M.B))kn.push({text:nr+1<Z.length?'Next target':'Back to the first',los:()=>Linsen.schuettle(.6)});
  return{id:q.id,nr,von:Z.length,stark:S,dauer:1.7,hoch:Math.min(0,46-(M.Y-M.Rz-20)),titel:Z.length>1?`Target ${nr+1} of ${Z.length}`:'The only target',
   satz:`“${q.titel}”: ${G}. ${P.fN(q.p,0)} of 100 points${nach?vsp>0?`, ${P.fN(vsp,1)} ahead of “${kurz(nach.titel,30)}”`:`, as many as “${kurz(nach.titel,30)}”`:''}.`,
   knoepfe:kn,takte:[[.35,'klick',.5],[.6,'klick',.6],[.9,'klick',.7],[SITZT,'schwer',.6],[1.7,'gut',1]],
@@ -290,7 +293,7 @@ function schuettle(M,K,kraft,{n}){
 /* ==================== Tilting ==================== */
 /* The sight glides over the disk with the tilt. What lies below it says its name, and passing a point can be felt. Lying flat it rests on the target and is not to be seen. */
 function schweif(g,M,B,t,f,F0,Fp){
- const nx=f.neig.x,ny=f.neig.y,l=Math.hypot(nx,ny),fest=M.lenkt,da=fest?1:clamp((l-.07)/.12);if(da<=0||f.auf<1||!Fp&&!fest){M.unter=null;return}
+ const nx=f.neig.x,ny=f.neig.y,l=Math.hypot(nx,ny),fest=M.lenkt||M.zieht,da=fest?1:clamp((l-.07)/.12);if(da<=0||f.auf<1||!Fp&&!fest){M.unter=null;return}
  const F=f.f,R=M.Rz,a=Math.min(1,l*1.15)*R*.9/Math.max(l,1e-6),X=fest?M.X:clamp(M.X+nx*a,14,B.w-14),Y=fest?M.Y:clamp(M.Y+ny*a,48-f.sy,B.H-150-f.sy);let b=null,d=1/0;
  for(const p of M.punkte){if(p.stumm)continue;const q=Math.hypot(p.x-X,p.y-Y)-p.r;if(q<d){d=q;b=p}}if(d>13)b=null;
  if((b?.id||null)!==(M.unter||null)){if(b)Linsen.spuere('tick',.5);M.unter=b?.id||null}
@@ -310,7 +313,7 @@ function male(g,M,B,t,f){
  /* A shake first makes the disk rock, then the view flies to the target it has chambered */
  const e=f.e;if(e?.id&&!f.wahl)f={...f,wahl:e.fertig||f.ruhig||e.s>FLUG?e.id:M.w||null};
  steuere(M,B,t,f);blicke(M,t,f);if(M.zieht){if(M.zs!==M.stand){M.zs=M.stand;M.zt=t}else if(t-M.zt>.4||t<M.zt)M.zieht=false}
- const F0=fokus(M,f.wahl),Fp=F0&&M.punkte[F0.n],hov=f.hover&&M.von(f.hover),D=B.D;M.mr=F0?Math.max(Fp.r+9,B.mobil?17:27):0;
+ const F0=fokus(M,f.wahl),Fp=F0&&M.punkte[F0.n],hov=f.hover&&M.von(f.hover),D=B.D;M.mr=F0?Math.max(Fp.r+9,eng(B)?17:27):0;
  const szene=v=>{M.ringe=[];M.namen=[];grund(v,M,f,!!M.flug);ringe(v,M,B,f);rand(v,M,B,f);feuer(v,M,f);const stark=new Set([F0,hov].filter(Boolean));wege(v,M,B,f,[...new Set([...(f.wahl?[]:M.ziele),...stark])],stark);if(F0)fadenkreuz(v,M,f,M.mr+4);schritte(v,M,B,f);if(F0)messer(v,M,B,f,F0,Fp,M.mr);
   if(hov&&hov!==F0){const p=M.punkte[hov.n];v.globalAlpha=1;v.strokeStyle=f.f.hell;v.lineWidth=1.2;v.beginPath();v.arc(p.x,p.y,p.r+5,0,TAU);v.stroke()}
   schilder(v,M,B,f,F0,Fp)};
@@ -319,10 +322,10 @@ function male(g,M,B,t,f){
  if((M.flug||M.zieht)&&f.auf>=1){M.kb='';g.save();szene(g);g.restore()}
  else{const k=[M.stand,f.hover,f.wahl,M.feuer,M.stil,M.flug?'f':'',!!f.e,f.f.a].join();if(k!==M.kb){M.kb=k;szene(vorn(M,B,D))}
   g.save();if(f.auf<1){g.globalAlpha=f.auf;g.beginPath();g.arc(M.X,M.Y,M.Rz*.12+(Math.hypot(B.w,B.h)/2+40)*f.auf,0,TAU);g.clip()}g.drawImage(M.blatt,0,0,B.W,B.H);g.restore()}
- g.restore();const F=f.f,R=M.Rz;if(B.mobil&&F0){/* If the picture has moved up below the name, a strip keeps the name free */
+ g.restore();const F=f.f,R=M.Rz;if(eng(B)&&F0){/* If the picture has moved up below the name, a strip keeps the name free */
   const o=clamp((44-(M.Y-M.Rz-20+f.sy))/24);if(o>0){const v=g.createLinearGradient(0,-f.sy,0,58-f.sy);v.addColorStop(0,F.dunkel);v.addColorStop(.72,F.dunkel);v.addColorStop(1,'transparent');g.globalAlpha=o*.94;g.fillStyle=v;g.fillRect(-f.sx,-f.sy,B.w,58)}
   g.globalAlpha=f.auf;oben(g,B,F,F0).mal(5-f.sx,4-f.sy)}
- if(e?.id&&!M.zieht&&(!f.wahl||f.wahl===e.id))trommel(g,M,B,f,e);else if(!M.flug&&!M.zieht)schweif(g,M,B,t,f,F0,Fp);
+ if(e?.id&&!M.zieht&&(!f.wahl||f.wahl===e.id))trommel(g,M,B,f,e);else if(!M.flug&&(!M.zieht||M.lenkt||eng(B)))schweif(g,M,B,t,f,F0,Fp);
  if(f.ruhig||M.flug||e)return;
  /* Measuring wave: runs outward from you at constant hyperbolic speed and so gets slower and slower toward the rim */
  const d=(t*.42)%6.2;if(d<4.6){const r=hypRadius(d),a=M.c[0]**2+M.c[1]**2,n=1-r*r*a;g.globalAlpha=f.auf*.34*Math.sin(Math.PI*clamp(d/4.6));g.strokeStyle=F.a;g.lineWidth=1;g.setLineDash([1,5]);g.beginPath();g.arc(M.X-M.c[0]*(1-r*r)/n*R,M.Y-M.c[1]*(1-r*r)/n*R,r*(1-a)/n*R,0,TAU);g.stroke();g.setLineDash([])}
@@ -330,7 +333,7 @@ function male(g,M,B,t,f){
  g.fillStyle=F.hell;for(let i=0;i<Math.min(24,M.bahnen.length);i++){const[a,b]=M.bahnen[i],s=(t*.16+i*.37)%1,z=moebius(unterwegs(a,b,weich(s)),M.c);g.globalAlpha=f.auf*Math.sin(Math.PI*s);g.beginPath();g.arc(M.X+z[0]*R,M.Y+z[1]*R,1.9,0,TAU);g.fill()}g.globalAlpha=1}
 
 function baue(M,B){
- M.B=B;const rand=B.mobil?16:20;M.R=Math.max(60,B.r-rand+(B.mobil?6:10));M.X=B.cx;M.Y=B.mobil?Math.min(B.cy+16,B.h-M.R-18):B.cy;if(!B.mobil)M.R=Math.min(M.R,B.h/2-21);
+ M.B=B;const rand=eng(B)?16:20;M.R=Math.max(60,B.r-rand+(eng(B)?6:10));M.X=B.cx;M.Y=eng(B)?Math.min(B.cy+16,B.h-M.R-18):B.cy;if(!eng(B))M.R=Math.min(M.R,B.h/2-21);
  lege(M,B);M.punkte=M.Q.map((q,n)=>{q.n=n;return{id:q.id,q,i:q.i,titel:q.titel,stumm:q.fern,x:0,y:0,r:3,tip:q.titel+'\n'+(q.gesperrt?wartetAuf(q):`Rank ${q.rang||'–'}, priority ${P.fN(q.p,0)}: ${grundKurz(q)}`)}});
  M.k0='';M.stil=(M.stil||0)+1;if(M.w){const q=M.von(M.w);if(q&&!M.flug)M.c=q.z.slice()}projiziere(M);M.fk=(fokus(M,M.w)||{z:[0,0]}).z.slice()}
 
@@ -375,7 +378,7 @@ Linsen.dazu({id:'visier',name:'Targeting',frage:'Where do you start now?',koerpe
  regeln:'You are at the center. The closer a step, the sooner it is its turn. The direction shows the area of life, the size shows the open hours. Empty circles with a line are blocked and stand behind whatever has to be done first. Tap a step to bring it to the center and see what is connected with it. Escape takes you back. The closed line surrounds what fits into your free hours in the next 7 days. Paler steps lie outside the selected time range.',
  rechne,baue,male,tafel,schuettle,stoss:{name:'Next target',text:'Chambers the next of your five best targets and shows why it is in this place.',gilt:M=>M.ziele.length>0},
  /* On the phone the panel is below the image. After a tap the image stays in place because the step moves to the center there. */
- gewaehlt(M,id,B){if(!B.mobil)return;const y=scrollY;queueMicrotask(()=>scrollTo({top:y,behavior:'instant'}))},
+ gewaehlt(M,id,B){if(!eng(B))return;const y=scrollY;queueMicrotask(()=>scrollTo({top:y,behavior:'instant'}))},
  ziehe(M,B,d){const an=(x,y)=>[(x-M.X)/M.Rz,(y-M.Y)/M.Rz];M.zieht=true;if(d.start){M.flug=null;M.vorher=M.c.slice();M.griff=moebius(imKreis(an(d.x-d.dx,d.y-d.dy),.96),[-M.c[0],-M.c[1]])}M.c=imKreis(greife(M.griff,imKreis(an(d.x,d.y),.96)),.9992);return true},
  /* If the swipe turns into scrolling the page, the view returns to its place */
  losgelassen(M,B,abbruch){const z=M.zieht;M.zieht=false;if(abbruch&&z&&M.vorher){flieg(M,M.vorher);weiter()}},

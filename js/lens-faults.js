@@ -324,11 +324,11 @@ const bogen=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,k=Math.mi
 
 /* ==================== Image: one frame ==================== */
 /* View: from 1.2 times magnification the layers are redrawn sharply for the visible part as soon as the image stands still */
-function sicht(g,m,B,t,f){const T=g.getTransform(),v={z:T.a/B.D,x:T.e/B.D,y:T.f/B.D},alt={z:v.z,platte:m.platte,licht:m.licht,rand:m.rand};if(v.z<1.2||f.auf<1){m.nah=null;return alt}
+function sicht(g,m,B,t,f){const T=g.getTransform(),q=B.D*f.fein,v={z:T.a/q,x:T.e/q,y:T.f/q},alt={z:v.z,platte:m.platte,licht:m.licht,rand:m.rand};if(v.z<1.2||f.auf<1){m.nah=null;return alt}
  const k=[v.z,v.x,v.y].map(n=>n.toFixed(2)).join();if(m.nah?.k!==k){if(k===m.sk&&(f.ruhig||Math.abs(t-m.st)>.16)||f.ruhig&&v.z!==m.sz)m.nah={k,z:v.z,scharf:true,...m.schichten(v)};if(k!==m.sk){m.sk=k;m.st=t}m.sz=v.z}
  return m.nah?.k===k?m.nah:alt}
 function male(g,m,B,t,f){
- const A=m.A,F=f.f,auf=f.auf,w=betont(m,f.wahl),reihe=f.reihe,sch=sicht(g,m,B,t,f),fe=1/Math.sqrt(sch.z),ganz=(c,a)=>{if(a<=0)return;g.globalAlpha=a;if(sch.scharf){g.save();g.setTransform(B.D,0,0,B.D,0,0);g.drawImage(c,0,0,B.w,B.H);g.restore()}else if(bb&&c!==sch.rand){const D=c.width/B.w;for(const b of bb.l)g.drawImage(c,0,b.y0*D,c.width,(b.y1-b.y0)*D,b.dx,b.y0+b.dy,B.w,b.y1-b.y0)}else g.drawImage(c,0,0,B.w,B.h)},e=f.e,bb=e&&baender(m,B,e),nx=f.neig.x,ny=f.neig.y,schief=nx||ny;
+ const A=m.A,F=f.f,auf=f.auf,w=betont(m,f.wahl),reihe=f.reihe,sch=sicht(g,m,B,t,f),fe=1/Math.sqrt(sch.z),ganz=(c,a)=>{if(a<=0)return;g.globalAlpha=a;if(sch.scharf){g.save();g.setTransform(B.D*f.fein,0,0,B.D*f.fein,0,0);g.drawImage(c,0,0,B.w,B.H);g.restore()}else if(bb&&c!==sch.rand){const D=c.width/B.w;for(const b of bb.l)g.drawImage(c,0,b.y0*D,c.width,(b.y1-b.y0)*D,b.dx,b.y0+b.dy,B.w,b.y1-b.y0)}else g.drawImage(c,0,0,B.w,B.h)},e=f.e,bb=e&&baender(m,B,e),nx=f.neig.x,ny=f.neig.y,schief=nx||ny;
  const still=e?mix(1,.42,clamp(e.p*1.6)):1;
  ganz(sch.platte,Math.min(1,auf*1.6)*(w?.6:1)*still);ganz(sch.rand,auf);
  /* Tilt: below the glass lies the same crack once more, deeper. The hand sees how far down it goes. */
@@ -367,7 +367,7 @@ function auswahl(g,m,B,t,f,w){
  else if(w.art!=='zone'){g.strokeStyle=F.hell;g.lineWidth=1.2;for(const id of w.ids){const q=m.nach.get(id);if(!q||f.reihe>=0&&q.i!==f.reihe)continue;g.globalAlpha=a;g.beginPath();g.arc(q.x,q.y,8,0,TAU);g.stroke()}}}
 function kasten(g,F,x,y,w,h,a){g.globalAlpha=a;g.fillStyle=F.dunkel;g.fillRect(x,y,w,h)}
 function schrift(g,m,B,f,w){
- const z0=g.getTransform().a/B.D,zq=z0>1.05?Math.pow(z0,-.75):1,um=(x,y)=>{g.save();g.translate(x,y);g.scale(zq,zq);g.translate(-x,-y)},F=f.f,a=f.auf,gr=11,zl=m.mob?14:15;g.textBaseline='middle';
+ const z0=g.getTransform().a/B.D/f.fein,zq=z0>1.05?Math.pow(z0,-.75):1,um=(x,y)=>{g.save();g.translate(x,y);g.scale(zq,zq);g.translate(-x,-y)},F=f.f,a=f.auf,gr=11,zl=m.mob?14:15;g.textBaseline='middle';
  for(const s of m.schild){const z=s.z,an=!w||w.z===z,al=a*(an?1:.3);
   if(w&&w.art!=='zone')continue;
   if(!s.L.length){um(z.px,z.py);kasten(g,F,s.x,s.y,s.w,s.h,al*.85);g.globalAlpha=al;g.fillStyle=F.hell;g.textAlign='center';SCHRIFT(g,gr+1,700);g.fillText(z.nr,s.x+s.w/2,s.y+s.h/2+.5);g.restore();continue}

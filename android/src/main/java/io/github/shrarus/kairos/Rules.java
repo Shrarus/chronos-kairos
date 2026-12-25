@@ -160,7 +160,7 @@ final class Rules {
                     l.add(kopf);
                     satz = satz.substring(kopf.length()).trim();
                 }
-                if (b.length() + satz.length() + 1 > lang) {
+                if (b.length() > 0 && b.length() + satz.length() + 1 > lang) {
                     l.add(b.toString());
                     b.setLength(0);
                 }

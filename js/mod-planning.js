@@ -284,7 +284,9 @@ function satz({tempo:mitT,nach=''}={}){
  if(t)teile.push(t.q==='zeit'?h`your pace (${fP(t.f*100)} of those hours, measured over ${wort(t.l.length)} weeks)`:t.q==='schritte'?h`your pace (${fP(t.f*100)} of those hours, from steps completed in ${wort(t.l.length)} weeks)`:h`a pace of ${fP(t.f*100)}${opt('prognose.quelle')==='fest'?'':' (assumed until there are four weeks of data)'}`);
  /* The period belongs to the link, otherwise it slips onto the next line alone */
  if(n)teile.push(h`${stdT(opt('termincheck.annahme'))} for ${n===1?'the one':'each of the'} <span class="st-nw"><button type="button" class="lnk" data-act="st.ohne">${n===1?'step':n+' steps'} without an estimate</button>.</span>`);
- return h`<p class="mut st-satz">Based on ${teile.map((x,i)=>h`${i?i===teile.length-1?' and ':', ':''}${x}`)}${n?'':'.'}${lage().erf?' Tracked time is already subtracted.':''}${lage().fk?' How far your estimates have been off so far is included.':''}${nach?h` ${nach}`:''}${P.rw?h` <button type="button" class="lnk" data-act="st.ann">Change assumptions</button>`:''}</p>`}
+ const p=h`<p class="mut st-satz">Based on ${teile.map((x,i)=>h`${i?i===teile.length-1?' and ':', ':''}${x}`)}${n?'':'.'}${lage().erf?' Tracked time is already subtracted.':''}${lage().fk?' How far your estimates have been off so far is included.':''}${nach?h` ${nach}`:''}${P.rw?h` <button type="button" class="lnk" data-act="st.ann">Change assumptions</button>`:''}</p>`;
+ /* On the phone one line is enough, the rest unfolds */
+ return P.schmal()?h`<details class="st-gr" data-auf="st-gr"${P.auf('st-gr')}><summary>Based on ${teile[0]}</summary>${p}</details>`:p}
 const ANN=['termincheck.annahme','termincheck.aufholen','prognose.vorlauf','prognose.quelle','prognose.tempo','prognose.streu','auslastung.grenze'];
 async function annahmen(){
  const f=ANN.map(k=>{const[i,o]=k.split('.'),d=P.FN[i].opts.find(z=>z.id===o);return{...d,id:o,help:d.text,key:k,pflicht:d.type==='wahl'}}),vor=Object.fromEntries(f.map(z=>[z.id,opt(z.key)]));

@@ -37,8 +37,8 @@ final class Board {
     /** Hours per weekday, Monday first */
     final double[] plan = new double[7], frei = new double[7];
     int wochentag, fertig;
-    /** Has the page ever written anything? */
-    boolean da;
+    /** Has the page ever written anything? Are the widgets turned off in Kairos? */
+    boolean da, aus;
     int grund, text, leise, zeichen, warn;
 
     private Board() { }
@@ -48,8 +48,10 @@ final class Board {
         JSONObject t = Notes.lies(c, Notes.TAFEL);
         LocalDate heute = LocalDate.now();
         b.da = t.has("l");
+        b.aus = t.optBoolean("aus");
         b.farben(c, t.optJSONObject("farben"));
         b.wochentag = heute.getDayOfWeek().getValue() - 1;
+        if (!b.da || b.aus) return b;
         b.schritte(t, heute, Notes.stand(c));
         JSONObject last = t.optJSONObject("last");
         if (last != null && Rules.istTag(last.optString("ab"))) {

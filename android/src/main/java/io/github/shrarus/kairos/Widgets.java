@@ -163,7 +163,7 @@ public final class Widgets {
         v.removeAllViews(R.id.liste);
         for (Board.Zeile z : b.heute.subList(0, n)) v.addView(R.id.liste, zeile(c, b, z));
         String unten = "";
-        if (!b.da) unten = c.getString(R.string.w_leer);
+        if (!b.da || b.aus) unten = c.getString(b.aus ? R.string.w_aus : R.string.w_leer);
         else if (alle == 0) unten = c.getString(R.string.w_nichts);
         else if (verdeckt) unten = c.getString(R.string.w_verdeckt);
         else if (n < alle && hoch > kopf + 20) unten = n == 0 ? c.getResources().getQuantityString(R.plurals.w_offen, offen, offen) : c.getString(R.string.w_mehr, alle - n);

@@ -133,7 +133,7 @@ final class Shell implements WebViewCompat.WebMessageListener {
                     gut(nr);
                     break;
                 case "erlaubnis": frageErlaubnis(nr); break;
-                case "tafel": case "planen": case "lauf": case "getan": draussen(nr, was, d); break;
+                case "tafel": case "planen": case "lauf": case "getan": case "kurz": draussen(nr, was, d); break;
                 default: if (!telefon.tu(was, d, antwort(nr))) fehler(nr, "Unknown");
             }
         } catch (JSONException | RuntimeException e) {
@@ -215,10 +215,12 @@ final class Shell implements WebViewCompat.WebMessageListener {
                     case "tafel": if (!Notes.schreib(c, Notes.TAFEL, d.toString())) throw new IOException(); break;
                     case "planen": Reminders.plane(c, d.toString()); break;
                     case "lauf": Running.setze(c, d); break;
+                    case "kurz": Phone.kurz(c, d.getJSONArray("liste")); break;
                     default: Notes.getan(c, d.getJSONArray("nrn"));
                 }
-                if (!was.equals("planen")) Widgets.alle(c);
+                if (!was.equals("planen") && !was.equals("kurz")) Widgets.alle(c);
                 gut(nr);
+                if (was.equals("tafel")) Widgets.vorschau(c);
             } catch (IOException | JSONException | RuntimeException e) {
                 fehler(nr, "Not possible");
             }

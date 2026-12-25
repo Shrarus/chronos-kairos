@@ -304,8 +304,8 @@ function strangfaden(g,M,B,F,f,t,w){
 /* Labels: a few names that never overlap. Important ones first. */
 function schrift(g,M,B,F,f,wahl,al,da){
  const N=M.N,S=N.S,mob=B.mobil,gr=11,cw=gr*.6,L=[],belegt=M.e?[[-99,M.e.haufen.bo-M.e.haufen.hoch-6,B.W+99,B.H+99]]:[];g.font=`500 ${gr}px "JetBrains Mono",Zeichen,monospace`;g.textBaseline='middle';g.textAlign='left';
- const frei=(x,y,w,h)=>x>=B.x+3&&y>=B.y+3&&x+w<=B.x+B.w-3&&y+h<=B.y+B.h-1&&!belegt.some(b=>x<b[2]&&x+w>b[0]&&y<b[3]&&y+h>b[1]);
- const setze=(z,x0,y0,r,c,a,orte,hoch=99,treu=0)=>{const w=Math.max(...z.map(s=>s.length))*cw+8,h=z.length*(gr+3)+3;let best=null;for(const o of orte){const x=o[0]==='u'||o==='o'?clamp(x0-w/2+(o==='ur'?w*.42:o==='ul'?-w*.42:0),B.x+3,B.x+B.w-3-w):o==='r'?x0+r+4:x0-r-4-w,y=o[0]==='u'?y0+r+3:o==='o'?y0-r-3-h:y0-h/2;if(!frei(x,y,w,h))continue;let k=0;for(const q of M.p)if(q.x>x-q.r&&q.x<x+w+q.r&&q.y>y-q.r&&q.y<y+h+q.r)k+=wahl&&!wahl.ids.has(q.id)?.3:q.s.fertig?.4:1;if(!wahl)for(const q of M.kw)if(q[0]>x-3&&q[0]<x+w+3&&q[1]>y-3&&q[1]<y+h+3)k+=.9;for(const q of N.welten)if(Math.abs(q.x-x-w/2)<w/2+q.r*.2&&Math.abs(q.y-y-h/2)<h/2+q.r*.2)k+=1.5;if(treu)k+=o==='o'?4:o==='u'?0:1;if(k<=hoch&&(!best||k<best.k-.01))best={x,y,o,k}}
+ const R=f.sicht,frei=(x,y,w,h)=>x>=R[0]+3&&y>=R[1]+3&&x+w<=R[2]-3&&y+h<=R[3]-1&&!belegt.some(b=>x<b[2]&&x+w>b[0]&&y<b[3]&&y+h>b[1]);
+ const setze=(z,x0,y0,r,c,a,orte,hoch=99,treu=0)=>{const w=Math.max(...z.map(s=>s.length))*cw+8,h=z.length*(gr+3)+3;let best=null;for(const o of orte){const x=o[0]==='u'||o==='o'?clamp(x0-w/2+(o==='ur'?w*.42:o==='ul'?-w*.42:0),R[0]+3,R[2]-3-w):o==='r'?x0+r+4:x0-r-4-w,y=o[0]==='u'?y0+r+3:o==='o'?y0-r-3-h:y0-h/2;if(!frei(x,y,w,h))continue;let k=0;for(const q of M.p)if(q.x>x-q.r&&q.x<x+w+q.r&&q.y>y-q.r&&q.y<y+h+q.r)k+=wahl&&!wahl.ids.has(q.id)?.3:q.s.fertig?.4:1;if(!wahl)for(const q of M.kw)if(q[0]>x-3&&q[0]<x+w+3&&q[1]>y-3&&q[1]<y+h+3)k+=.9;for(const q of N.welten)if(Math.abs(q.x-x-w/2)<w/2+q.r*.2&&Math.abs(q.y-y-h/2)<h/2+q.r*.2)k+=1.5;if(treu)k+=o==='o'?4:o==='u'?0:1;if(k<=hoch&&(!best||k<best.k-.01))best={x,y,o,k}}
   if(best){const{x,y,o}=best;belegt.push([x-2,y-1,x+w+2,y+h+1]);
    g.globalAlpha=al*.8;g.fillStyle=F.dunkel;g.fillRect(x,y,w,h);z.forEach((s,i)=>{g.globalAlpha=al*a;g.fillStyle=i?F.matt:c;g.fillText(s,x+4+(o[0]==='u'||o==='o'?(w-8-s.length*cw)/2:0),y+(gr+3)*(i+.5)+2)});return true}return false};
  const name=(o,c,hoch)=>setze([kuerze(o.s?o.s.titel:o.titel,mob?22:34)],o.x,o.y,o.r+5,c,1,['r','l','o','u'],hoch),E=ende(M.K);
@@ -391,6 +391,7 @@ Linsen.dazu({id:'gefuege',name:'Lattice',frage:'What depends on what?',koerper:'
   {const e=Linsen.O.e;if(e?.lose)e.haufen=haufen(M,B,e.lose)}
   stelle(M);M.zonen=W.filter(g=>g.id).map(g=>({id:g.id,titel:g.titel,tip:g.titel+'\n'+(g.offen?g.offen+' open'+(g.h?', '+std(g.h):''):'nothing open'),poly:Array.from({length:20},(_,k)=>[g.x+(g.r+4)*Math.cos(TAU*k/20),g.y+(g.r+4)*Math.sin(TAU*k/20)])}));
   grundbild(M,B,K.f)},
+ wo:(M,id)=>M.ort.get(roh(id))||(String(id).startsWith('br:')?M.ort.get(M.N.kanten[+id.slice(3)]?.a):String(id).startsWith('gr:')?M.p[M.N.eng[+id.slice(3)]?.mitte]:null),
  male,tafel,schuettle,stoss:{name:'Loose steps',text:'What hangs on nothing falls out. The longest chain stays.',gilt:(M,K)=>K.offene.some(s=>K.reihe<0||s.i===K.reihe)},
  beruhigt(M,e){if(e.haufen&&document.documentElement.dataset.mv==='an'){M.heim={t:performance.now(),...e.haufen};Linsen.O.neigt=performance.now()+560}},
  ziehe(M,B,{x,y,dx,dy,start}){const O=Linsen.O;if(start){M.griff=null;if(O.zz>1.05&&!M.zonen.some(z=>A.imVieleck(x,y,z.poly)))M.griff=[x-dx,y-dy]}M.zieht=true;

@@ -95,7 +95,6 @@ final class Phone {
                 schalte(TEILEN, d.getBoolean("teilen"));
                 schalte(AUSWAHL, d.getBoolean("auswahl"));
                 break;
-            case "kurz": kurz(d.getJSONArray("liste")); break;
             case "rand": app.faerbe(d.getString("oben"), d.getString("unten"), d.getString("grund"), d.optString("look")); break;
             case "zurueck": app.hatOffen(d.getBoolean("an")); break;
             default: return false;
@@ -218,18 +217,18 @@ final class Phone {
         if (pm.getComponentEnabledSetting(n) != soll) pm.setComponentEnabledSetting(n, soll, PackageManager.DONT_KILL_APP);
     }
 
-    /** Behind the four fixed shortcuts: the views that are used most */
-    private void kurz(JSONArray l) throws JSONException {
-        ShortcutManager m = app.getSystemService(ShortcutManager.class);
+    /** Behind the four fixed shortcuts: the views that are used most. Android wants this away from the main thread, so Shell calls it from its own. */
+    static void kurz(Context c, JSONArray l) throws JSONException {
+        ShortcutManager m = c.getSystemService(ShortcutManager.class);
         List<ShortcutInfo> neu = new ArrayList<>();
         Set<String> ids = new HashSet<>();
         for (int i = 0; i < l.length() && neu.size() < 3; i++) {
             String id = l.getJSONObject(i).getString("id"), name = Rules.hinein(null, l.getJSONObject(i).getString("name"));
             if (!Rules.istAnsicht(id) || name.isEmpty() || !ids.add(id)) continue;
-            neu.add(new ShortcutInfo.Builder(app, "ansicht-" + id).setShortLabel(Rules.kuerze(name, 25)).setRank(neu.size())
-                    .setIcon(Icon.createWithResource(app, R.drawable.befehl_ansicht)).setIntent(Ways.zurAnsicht(app, id)).build());
+            neu.add(new ShortcutInfo.Builder(c, "ansicht-" + id).setShortLabel(Rules.kuerze(name, 25)).setRank(neu.size())
+                    .setIcon(Icon.createWithResource(c, R.drawable.befehl_ansicht)).setIntent(Ways.zurAnsicht(c, id)).build());
         }
-        SharedPreferences p = Notes.einst(app);
+        SharedPreferences p = Notes.einst(c);
         if (ids.equals(p.getStringSet(KURZ, Set.of()))) return;
         if (m.setDynamicShortcuts(neu)) p.edit().putStringSet(KURZ, ids).apply(); // false: too often in a short time, the next change tries again
     }
