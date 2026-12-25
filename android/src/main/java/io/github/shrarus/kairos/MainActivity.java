@@ -203,6 +203,9 @@ public final class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setBuiltInZoomControls(true); // two fingers zoom in, as in the browser
         s.setDisplayZoomControls(false);
+        // Android raises every letter to 8 pixels before it enlarges the text. Labels that the page keeps small for large text would double.
+        s.setMinimumFontSize(1);
+        s.setMinimumLogicalFontSize(1);
         CookieManager.getInstance().setAcceptCookie(false);
         web.setBackgroundColor(Color.BLACK);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
