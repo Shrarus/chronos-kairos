@@ -102,7 +102,7 @@ function oeffne(z,w,m){if(!rein())return;const key=z.art+satz(w)+(m?m.omen.map(o
 function blatt(z,w){z.art==='mission'?oeffne(z,w,z.m):oeffne(z,w,null)}
 /* The side of the board where the plate is not. In a trial and above parked missions it steps aside. */
 function platz(){if(g0.hidden||eng())return;const q=C.M.get(gz?.m?.id),p=C.platz(),li=q?C.K.p(q.zu.x,q.zu.y,0)[0]>p.l+p.w/2:false,rand=b.probe()?p.l+10:C.B.ruhend.length?62:18;g0.classList.toggle('li',li);g0.style.left=li?rand+'px':'auto';g0.style.right=li?'auto':C.W-p.l-p.w+18+'px'}
-function neu(){const id=b.wahl,m=id&&C.B?.von.get(id);if(!m||C.zug?.an){if(!g0.hidden)schliess();return}if(neu.zu===id)return;if(eng()&&P.grob&&gz&&gz.art!=='mission'&&gz.m?.id===id&&!g0.hidden)return;const z={art:'mission',m};oeffne(z,wort(z),m)}
+function neu(){rein();const id=b.wahl,m=id&&C.B?.von.get(id);if(!m||C.zug?.an){if(!g0.hidden)schliess();return}if(neu.zu===id)return;if(eng()&&P.grob&&gz&&gz.art!=='mission'&&gz.m?.id===id&&!g0.hidden)return;const z={art:'mission',m};oeffne(z,wort(z),m)}
 const schliess=()=>{g0.hidden=true;gz=null;gk='';if(eng()&&!C.zug?.an)b.rechne()};
 act('mr.zu',()=>{neu.zu=b.wahl;schliess();C.leinwand.focus({preventScroll:true});b.an()});
 /* Thin line from the plate to the large circle, drawn by the board */

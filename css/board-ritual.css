@@ -2,7 +2,7 @@
    One family and two sizes on purpose: 17 px for the name, 14.5 px for everything else. No size depends on the room, long names wrap and the window grows. */
 .mr{position:absolute;z-index:4;color:var(--ink);font:400 14.5px/1.6 var(--ft);letter-spacing:0;word-spacing:.02em;background:color-mix(in srgb,var(--ground) 94%,transparent);border:1px solid color-mix(in srgb,var(--c,var(--act)) 55%,transparent);--mrl:color-mix(in srgb,var(--act) 20%,transparent)}
 .mr[hidden]{display:none}.mr canvas{display:block;flex:none;pointer-events:none}.mr.rot{border-color:color-mix(in srgb,var(--feind) 70%,transparent)}
-.mr-w{min-width:0}#view .mr :is(b,h3){font:600 17px/1.4 var(--ft);letter-spacing:0;text-transform:none;text-shadow:none;margin:0;color:var(--ink);overflow-wrap:break-word;hyphens:auto}
+.mr-w{min-width:0}:root[data-look] #view .mr :is(b,h3){font:600 17px/1.4 var(--ft);letter-spacing:0;text-transform:none;text-shadow:none;margin:0;color:var(--ink);overflow-wrap:break-word;hyphens:auto}
 .mr p{margin:6px 0 0}.mr .late{color:var(--feind);font-weight:inherit}.mr dd.late{font-weight:600}
 .mr dl{margin:8px 0 0}.mr dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:4px 20px;padding:5px 0;border-top:1px solid var(--mrl)}.mr dt{color:var(--mut)}.mr dd{margin:0;text-align:right;overflow-wrap:break-word;min-width:0}
 /* Small: beside the sign under the pointer */
@@ -15,7 +15,7 @@
 .mr-g canvas{margin:0 auto 10px}.mr-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.mr-kopf h3{padding-top:7px}
 .mr-x{flex:none;position:relative;width:40px;height:40px;min-height:0;padding:0;margin-right:-10px;background:none;border:0;color:var(--mut);cursor:pointer}.mr-x::before,.mr-x::after{content:"";position:absolute;left:12px;right:12px;top:19px;height:1.5px;background:currentColor;rotate:45deg}.mr-x::after{rotate:-45deg}.mr-x:hover{color:var(--ink)}
 .mr-g .mr-u{margin-top:2px;color:var(--mut)}
-.mr-g ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:14px}.mr-g li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:14px;color:var(--act)}.mr-g li.late{color:var(--feind)}.mr-g li svg{margin-top:1px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#view .mr-g li b{display:block;font-size:14.5px;line-height:1.6}.mr-g li p{margin:0;font-weight:400;color:var(--mut)}
+.mr-g ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:14px}.mr-g li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:14px;color:var(--act)}.mr-g li.late{color:var(--feind)}.mr-g li svg{margin-top:1px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}:root[data-look] #view .mr-g li b{display:block;font-size:14.5px;line-height:1.6}.mr-g li p{margin:0;font-weight:400;color:var(--mut)}
 .mr-g .b{margin-top:14px}
 @media(max-width:760px){
  .mr-g{left:8px!important;right:8px!important;top:auto;bottom:76px;width:auto;max-height:42%;display:flex;align-items:flex-start;gap:16px;padding:12px 14px 14px 10px}.mr-g canvas{margin:4px 0 0;position:sticky;top:4px}.mr-g .mr-w{flex:1}
