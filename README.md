@@ -22,6 +22,8 @@ All pictures show an invented plan. The answer of the AI in the picture below wa
 
 Every lens says in one sentence what it found and explains its calculation.
 
+Targeting also works on the map itself. Point at it, and an astrolabe aims at the step that comes first, with a ring for every day that is left, a seal of the next four weeks and a course through the steps after it.
+
 ![The lens Targeting: a sight with you in the center, the steps around it by importance, and beside it the list of what is due first](docs/pictures/lens.webp)
 
 The other four, top left to bottom right: Fault zones, Lattice, Resources, Chronicle.
@@ -34,11 +36,13 @@ The other four, top left to bottom right: Fault zones, Lattice, Resources, Chron
 
 **Enemies and forecast.** Every kept or missed deadline teaches the app how likely the next one is to hold. Peaks that will probably be missed are surrounded by enemies built after chess pieces. The strongest one is the threat level, from pawn to king. Tap a peak to see the attack, the defense and the reasons.
 
-**Mission Board.** All goals as a hologram. From the front it is a structured board, turned a little it opens into the depth of time with every sub-goal behind it. Drag a mission closer to the middle, and its priority changes in the whole app. Drop one on another, and they are linked. Alchemical signs show what goes wrong: too few hours, collisions, a date that will not hold. In a trial you try everything out first and see the consequences, calculated in the app without an AI: [how it works](docs/mission-board.md).
+**Mission Board.** All goals as a hologram. From the front it is a structured board, turned a little it opens into the depth of time with every sub-goal behind it. Drag a mission closer to the middle, and its priority changes in the whole app. Drop one on another, and they are linked. Alchemical signs show what goes wrong: too few hours, collisions, a date that will not hold. A button changes how all of it is drawn: as moving trees of descent, as the plan of a cathedral, or as the lines of a microchip. In a trial you try everything out first and see the consequences, calculated in the app without an AI: [how it works](docs/mission-board.md).
 
 ![The Mission Board: on the left from the front, with glowing seals around a core and signs beside them, on the right turned, with stages, steps and months in the depth](docs/pictures/board.webp)
 
-**Your own areas.** The plan starts with six areas of life. Rename them, reorder them, add your own, up to twelve, and choose one set of symbols for all of them. They get a color, a dot pattern, a ridge on the map and a field beside the eye like the others.
+**Your own areas.** The plan starts with six areas of life. Rename them, reorder them, add your own, up to twelve, and choose their symbols from 50 sets, from the seals of the planets to runes, Vodou vèvè and star maps of China: [all sets and their sources](docs/symbols.md). Own areas get a color, a dot pattern, a ridge on the map and a field beside the eye like the others.
+
+**Arcane rain.** In the look the app starts with, old signs of alchemy fall behind the page, one by one, and break where they hit something. Over what you highlight, something else can form out of the pieces. The app does not say what it means. Whoever uses it for a while will find out.
 
 Behind the map are ordinary views for day, week, plan, forecast, metrics and review. They contain more than 130 features, each of which can be switched off.
 
@@ -127,6 +131,7 @@ node tests/run.js         # all tests, needs Playwright
 - [docs/architecture.md](docs/architecture.md): architecture, storage format, how to add a feature, a lens or an AI provider
 - [docs/mission-board.md](docs/mission-board.md): the Mission Board, its signs and its maths
 - [docs/design.md](docs/design.md): the design language
+- [docs/symbols.md](docs/symbols.md) and [docs/signs.md](docs/signs.md): where the symbols of the areas, the falling signs and the cards come from
 - [tests/README.md](tests/README.md): how to install and run the tests
 
 Before the first publication, run `python3 tools/check.py --history`. It also searches the Git history, which becomes public as well.

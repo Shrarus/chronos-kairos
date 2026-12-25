@@ -1,6 +1,6 @@
 # Symbol sets for the areas
 
-An area of your plan can carry a symbol. The symbols come in 50 sets with 778 symbols in all. Each set follows one idea: one script, one tradition, one book or one rule of calculation. This page says where each set comes from and how exact its drawings are. You choose a set under Settings, “Areas”.
+An area of your plan can carry a symbol. The symbols come in 50 sets with 778 symbols in all. Each set follows one idea: one script, one tradition, one book or one rule of calculation. This page says where each set comes from and how exact its drawings are. You choose a set in the sheet “Areas”. It opens from the button beside each filter for areas, from the command palette, or on the phone from the menu.
 
 Rules for the sets:
 

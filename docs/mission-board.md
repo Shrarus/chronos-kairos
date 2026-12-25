@@ -11,6 +11,7 @@ The button beside the crucible changes the [drawing](#three-drawings) of the who
 | On the board | Meaning |
 |---|---|
 | Plate | one mission. The seal comes from its name, the star from its area. The larger the plate, the higher its priority |
+| Coin below the seal | the symbol you chose for the area. Without a choice there is none |
 | Arc around it | chance of keeping the date (stones in the church, the outline in the chip) |
 | Small rods or dots at the top | place in the order |
 | Signs beside it | the most serious omens, at most three. Circle: watch. Diamond: problem. Spiked: breaks |
