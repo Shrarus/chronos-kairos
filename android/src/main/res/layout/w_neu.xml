@@ -16,7 +16,7 @@
         </FrameLayout>
 
         <Chronometer android:id="@+id/zeit" style="@style/WidgetText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:fontFeatureSettings="tnum" android:visibility="gone" />
-        <ImageView android:id="@+id/uhr" android:layout_width="44dp" android:layout_height="48dp" android:padding="10dp" android:src="@drawable/w_start" android:tint="@color/zeichen" />
+        <ImageView android:id="@+id/uhr" android:layout_width="44dp" android:layout_height="48dp" android:contentDescription="@string/uhr_start" android:padding="10dp" android:src="@drawable/w_start" android:tint="@color/zeichen" />
         <ImageView android:id="@+id/sprich" android:layout_width="44dp" android:layout_height="48dp" android:contentDescription="@string/w_sprich" android:padding="10dp" android:src="@drawable/w_mikro" android:tint="@color/zeichen" />
     </LinearLayout>
 </FrameLayout>

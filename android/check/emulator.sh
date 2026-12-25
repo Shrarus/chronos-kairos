@@ -19,7 +19,8 @@ versuch() {
   [ -d "$sdk/${abbild//;//}" ] || { echo "::error::$abbild is missing"; tail -5 "$bilder/sdk-$nr.log"; return 1; }
   ANDROID_AVD_HOME=$(mktemp -d); export ANDROID_AVD_HOME
   avdmanager create avd --name kairos --package "$abbild" --device pixel_6 < /dev/null > /dev/null
-  sed -i '/^hw.keyboard=/d' "$ANDROID_AVD_HOME/kairos.avd/config.ini"; echo hw.keyboard=no >> "$ANDROID_AVD_HOME/kairos.avd/config.ini"
+  # The newest images fill the usual data partition themselves, then nothing can be installed any more. The file only grows as far as it is used.
+  sed -i '/^hw.keyboard=/d; /^disk.dataPartition.size=/d' "$ANDROID_AVD_HOME/kairos.avd/config.ini"; printf 'hw.keyboard=no\ndisk.dataPartition.size=12G\n' >> "$ANDROID_AVD_HOME/kairos.avd/config.ini"
   emulator -avd kairos -memory "${speicher:-4096}" -cores 4 -no-window "$@" -no-snapshot -no-audio -no-boot-anim -no-metrics -camera-back none -camera-front none > "$log" 2>&1 & emu=$!
   for _ in $(seq 100); do
     kill -0 "$emu" 2> /dev/null || break

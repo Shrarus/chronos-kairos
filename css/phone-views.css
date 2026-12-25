@@ -159,7 +159,6 @@
  .hn-gr{padding:10px 0;border-bottom:1px solid var(--line)}
  .hn-gr p{color:var(--mut);font-size:14px}
  .hn-kn{grid-column:1/-1}
- .hn-g .hn-kn{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='1.8'%3E%3Crect x='7' y='2.5' width='10' height='19' rx='2'/%3E%3Cpath d='M10.5 18.5h3M2.5 9v6M21.5 9v6'/%3E%3C/svg%3E")}
  /* ---------- Confidence ---------- */
  #view .rb-zk{gap:4px 8px}
  #view .rb-zk .rb-zs{width:70px;margin:0 0 0 16px}
@@ -171,4 +170,50 @@
  .rb-rz .kzn .kz:last-child:nth-child(odd){grid-column:1/-1}
  .hz-tsk li:not([aria-current]){font-size:0}
  .mm-rr>label{margin-bottom:0}
+ #view .kzn .kz{min-width:auto}
+ :root[data-look] #view .kzn .kz b{font-size:20px;overflow-wrap:break-word}
+ /* ==================== Large text ==================== See phone.js. Running text grows as far as it wants, labels in bars and charts as far as their place allows. */
+ .gross{--gt:calc(1px/var(--gross,1))}
+ .gross #oben #tabs button{font-size:calc(13*var(--gt))!important}
+ .gross #oben #tabs .nz{font-size:calc(12*var(--gt))!important}
+ .gross #hn-titel{font-size:calc(24*var(--gt))}
+ .gross[data-look] #sub button{font-size:calc(19*var(--gt))}
+ .gross #leiste .ms-zk{flex-direction:column;gap:0;font-size:calc(16*var(--gt))}
+ .gross #leiste .ms-zk :is(b,span){font-size:calc(20*var(--gt))}
+ .gross[data-look] #view .hz-tk h2{flex-direction:column;align-items:center;gap:0;font-size:calc(28*var(--gt));white-space:normal;text-align:center}
+ .gross[data-look] #view .hz-tk h2 span{font-size:calc(21*var(--gt))}
+ .gross[data-look] #view .hz-kz{flex-direction:column;align-items:flex-start}
+ .gross #view .hz-wk{flex-wrap:wrap}
+ .gross #view .hz-wk h3{flex:1 0 60%;order:-1}
+ .gross #view .hz-wr{grid-template-columns:minmax(0,1fr);gap:2px;padding-block:8px}
+ .gross :is(.dx,.dy) span{font-size:calc(14*var(--gt))!important}
+ .gross .cnt{width:auto;margin-right:6px;white-space:nowrap}
+ .gross #view :is(.mk,.bd-tg){max-width:100%;white-space:normal}
+ .gross #view :is(.r,.rt,.gk-e,.zl) small,.gross #view :is(.st-nw,.bd-lw){white-space:normal;overflow:visible}
+ .gross[data-look] #view :is(.rb-er,.bd-lz) .r{flex-wrap:wrap}
+ .gross[data-look] #view :is(.rb-er,.bd-lz) .r>.rt{flex:1 1 60%}
+ .gross[data-look] #view :is(.rb-er,.bd-lz) .r>.due{margin-left:auto;padding:0 0 6px;text-align:right}
+ .gross #view[data-v=zielrad] svg text{font-size:calc(12*var(--gt))!important}
+ .gross #view .st-k b{font-size:calc(22*var(--gt))}
+ .gross #view .st-k :is(span,em,small){font-size:calc(14*var(--gt))}
+ .gross #view .pwy{font-size:calc(14*var(--gt))}
+ .gross #view .mm-rl .r{flex-wrap:wrap}
+ .gross #view .mm-re{display:flex;flex:1 0 100%;justify-content:flex-end;align-items:baseline;gap:12px}
+ .gross #view .m .hd{flex-wrap:wrap}
+ .gross .brett-t button{font-size:calc(14*var(--gt))}
+ .gross .brett-t b{font-size:calc(22*var(--gt))}
+ .gross[data-look] #view .bd-km .f{font-size:calc(22*var(--gt))!important}
+ .gross #edf{grid-template-columns:minmax(0,1fr)!important}
+ .gross .hn-g{grid-template-columns:minmax(0,1fr)}
+}
+.hn-g .hn-kn{--sig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='1.8'%3E%3Crect x='7' y='2.5' width='10' height='19' rx='2'/%3E%3Cpath d='M10.5 18.5h3M2.5 9v6M21.5 9v6'/%3E%3C/svg%3E")}
+/* ==================== Sideways ==================== Little height, much width: slim heads, two columns where two things belong together */
+@media(max-height:500px) and (max-width:1199px) and (orientation:landscape){
+ #hn-titel{margin-left:var(--hr)}
+ html body dialog:not(#anfang,.hz-fokus,.bd-pal){max-height:calc(100dvh - 12px)}
+ html body dialog:not(#anfang,.hz-fokus,.bd-pal)>.bk{min-height:46px;padding-block:3px}
+ html body dialog:not(#anfang,.hz-fokus,.bd-pal)>.bk h2{font-size:21px}
+ html body dialog:not(#anfang,.hz-fokus,.bd-pal)>.bi{padding-top:12px}
+ #view .hz-zwei:not(.eins){grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:14px}
+ #view .hz-neben{margin-top:0;align-content:start}
 }

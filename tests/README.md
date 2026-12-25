@@ -40,6 +40,7 @@ Only errors and a summary are shown. The exit code is 1 as soon as something fai
 | `shell.js` | `js/shell.js`: nothing changes in the browser, and with a simulated program everything is missing that makes sense only in a browser |
 | `start.js`, `phone.js` | first start, use on the phone |
 | `android.js` | the bridge between the page and the Android app, with a simulated app. The app itself is checked by `android/check/` in the emulator |
+| `phone-system.js` | what goes to widgets, reminders and the running timer of the Android app, and what comes back from there |
 | `years.js` | years follow the plan, also in 2031, with an old plan and after a typo |
 | `onefile.js`, `check.js` | the tools `onefile.py` and `check.py` |
 | `docs.js` | the examples from `docs/architecture.md` really run |

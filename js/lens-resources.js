@@ -258,8 +258,9 @@ function spiegel(g,R,B,t,f){
  g.globalAlpha=da*.9;g.strokeStyle=F.gold;g.lineWidth=1.1;g.beginPath();const lk=Math.min(2,bw*.14);L.forEach((l,j)=>{if(l.vor<=EPS)return;const x=x0+j*bw+lk,yy=y1-l.vor*k;g.moveTo(x,y1);g.lineTo(x,yy);g.lineTo(x+bw-2*lk,yy);g.lineTo(x+bw-2*lk,y1)});g.stroke();
  /* The water */
  const rand=[];L.forEach((l,j)=>{const n=Math.max(1,Math.round(bw/6));for(let i=0;i<=n;i++){const x=x0+(j+i/n)*bw;rand.push([x,y(l,x)])}});
- g.beginPath();g.moveTo(x0,y1);for(const[x,yy]of rand)g.lineTo(x,yy);g.lineTo(x1,y1);g.closePath();g.globalAlpha=da*.9;g.fillStyle=F.dunkel;g.fill();g.save();g.clip();g.globalAlpha=da*.22;g.fillStyle=R.F.a;g.fillRect(x0,y0-40,x1-x0,y1-y0+40);
- g.fillStyle=R.F.a;g.globalAlpha=da*.85;const st=mob?6:7;for(let j=0;j<=(y1-y0)/st;j++)for(let i=-1;i<=(x1-x0)/st+1;i++){const x=x0+(i+(j&1?.5:0))*st+((t*5+f.neig.x*30)%st),yy=y1-(j+.5)*st,q=Math.sin(x*.05+t*.9)+Math.sin(yy*.09-t*.7+x*.02);const gr=q>1.1?2:q>-.6?1.4:.9;g.fillRect(x-gr/2,yy-gr/2,gr,gr)}g.restore();
+ g.beginPath();g.moveTo(x0,y1);for(const[x,yy]of rand)g.lineTo(x,yy);g.lineTo(x1,y1);g.closePath();g.globalAlpha=da*.9;g.fillStyle=F.dunkel;g.fill();g.globalAlpha=da*.22;g.fillStyle=R.F.a;g.fill();
+ /* Only the points under the surface are drawn. A clip along the water would do the same, but costs a hundred times as much. */
+ g.globalAlpha=da*.85;const st=mob?6:7;for(let i=-1;i<=(x1-x0)/st+1;i++)for(let j=0;j<=(y1-y0)/st;j++){const x=x0+(i+(j&1?.5:0))*st+((t*5+f.neig.x*30)%st),l=L[Math.floor((x-x0)/bw)],yy=y1-(j+.5)*st;if(!l)continue;if(yy<y(l,x)+1)continue;const q=Math.sin(x*.05+t*.9)+Math.sin(yy*.09-t*.7+x*.02),gr=q>1.1?2:q>-.6?1.4:.9;g.fillRect(x-gr/2,yy-gr/2,gr,gr)}
  g.globalAlpha=da;g.strokeStyle=F.hell;g.lineWidth=1.6;g.beginPath();rand.forEach(([x,yy],i)=>i?g.lineTo(x,yy):g.moveTo(x,yy));g.stroke();
  /* Hours above what is free: this part does not fit */
  for(const l of L)if(e.p>=1&&l.nach>l.frei+.05){const x=x0+l.j*bw,a=y1-l.nach*k,b=y1-l.frei*k;g.globalAlpha=da*.8;g.fillStyle=F.rot;for(let yy=a+2;yy<b;yy+=4)g.fillRect(x+1,yy,bw-1,1.3)}
@@ -313,8 +314,8 @@ function wege(R,id){
 const tropfen=(g,p,ph,t,v,ab,gr)=>{const n=p.length/2-1;let i=((ph*ab+t*v)%ab+ab)%ab;for(;i<n;i+=ab){const k=i|0,u=i-k,x=p[k*2]+(p[k*2+2]-p[k*2])*u,y=p[k*2+1]+(p[k*2+3]-p[k*2+1])*u;g.fillRect(x-gr/2,y-gr/2,gr,gr)}};
 function male(g,R,B,t,f){
  const G=R.G,F=R.F,Fa=f.f,wahl=f.wahl;if(!G)return;if(wahl&&R.hl?.id!==wahl)R.hl=wege(R,wahl);const hl=wahl&&(R.hl.l.length||R.hl.dabei.size||/^q\d/.test(wahl))?R.hl:null,auf=f.auf,e=f.e,geld=R.art==='geld',bild=(c,a)=>{if(a<=0)return;g.globalAlpha=a;g.drawImage(c,0,0,B.w,B.h)};
- /* The water answers the hand: tilting leans it, a shake lets it slosh. neig: slope of the surface, h(x): height of the wave at x. In a shake the picture then steps back behind the level. */
- const nx=f.neig.x,sch=e&&e.p<1?(.35+.65*e.kraft)*Math.exp(-1.9*e.s):0,blass=e?mix(1,.14,weich(clamp(e.p*3.2-.25))):1,ab=(hl?.34:1)*blass,neig=-nx*.3+(sch?sch*.55*Math.sin(e.s*11):0),welle=sch>.01||Math.abs(nx)>.01,hub=x=>{const u=x/B.w-.5;return neig*u*(G.mob?46:70)+(sch?sch*(G.mob?10:16)*Math.sin(u*13+1)*Math.sin(e.s*15):0)};
+ /* The water answers the hand: tilting leans it, a shake lets it slosh. neig: slope of the surface, h(x): height of the wave at x. In a shake the picture then steps back behind the level and lies still there (vorn): only the level moves. */
+ const nx=f.neig.x,sch=e&&e.p<1?(.35+.65*e.kraft)*Math.exp(-1.9*e.s):0,blass=e?mix(1,.14,weich(clamp(e.p*3.2-.25))):1,ab=(hl?.34:1)*blass,vorn=clamp((blass-.2)/.5),neig=(-nx*.3+(sch?sch*.55*Math.sin(e.s*11):0))*vorn,welle=vorn>0&&(sch>.01||Math.abs(nx)>.01),hub=x=>{const u=x/B.w-.5;return neig*u*(G.mob?46:70)+(sch?sch*vorn*(G.mob?10:16)*Math.sin(u*13+1)*Math.sin(e.s*15):0)};
  bild(R.grund,.9*auf*(e?mix(1,.5,1-blass):1));
  /* River, revealed from the left */
  const front=mix(G.xs,G.xe+4,clamp(auf*1.25));g.save();g.beginPath();g.rect(0,0,front,B.h);g.clip();if(welle){const D=R.bett.width/B.w,st=G.mob?6:10;g.globalAlpha=ab;for(let x=0;x<B.w;x+=st){const w=Math.min(st,B.w-x);g.drawImage(R.bett,x*D,0,w*D,R.bett.height,x,hub(x),w+.4,B.h)}}else bild(R.bett,(hl?.6:1)*blass);

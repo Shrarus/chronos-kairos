@@ -32,7 +32,7 @@ fn({id:'papierkorb',gr:GB,name:'Trash',text:'Keeps deleted entries for a while s
 fn({id:'ohnefertig',gr:GB,name:'Hide completed',text:'A switch in the filter row that hides completed steps.',from:'Todoist, TickTick',std:true});
 
 /* ==================== Tools ==================== */
-const schmal=()=>innerWidth<=760,bewegt=()=>document.documentElement.dataset.mv!=='aus'&&matchMedia('(prefers-reduced-motion:no-preference)').matches;
+const schmal=()=>innerWidth<=760,/* the quick entry of the phone, upright and sideways */kleinPal=()=>matchMedia('(max-width:760px),(max-height:500px) and (max-width:1199px)').matches,bewegt=()=>document.documentElement.dataset.mv!=='aus'&&matchMedia('(prefers-reduced-motion:no-preference)').matches;
 const merk=w=>{Object.assign(S,w);keep();later()};
 const pfad=x=>anc(x).map(a=>a.t).reverse().join(', ');
 const hat=f=>Object.hasOwn(FELD,f)&&(!FELD[f].fn||on(FELD[f].fn));
@@ -506,7 +506,7 @@ const palVor=()=>{
  const p=pal,r=p.r,z=wohin(p,r),leer=!p.q.trim(),v={...p.vals,...r.v},wahlZ=[...new Map([z.x&&z.id!==EINGANG?[z.id,z.x]:null,...letzteZiele().map(x=>[x.id,x])].filter(Boolean)).values()].slice(0,schmal()?2:3);
  const kn=(id,t,an)=>h`<button type="button" class="b klein" data-act="bd.wohin" data-w="${id}" data-k="wo${id}" aria-pressed="${an}">${kurz(t,schmal()?22:30)}</button>`;
  const chip=(k,art,w)=>h`<span class="chip"><span><i>${art}</i> ${w}</span><button type="button" data-act="bd.chip" data-w="${k}" aria-label="Do not apply ${art} ${w}"></button></span>`;
- if(schmal()){const vorl=p.vor.length?h`<div class="bd-vl" role="listbox" aria-label="Suggestions">${p.vor.slice(0,4).map((o,i)=>h`<div class="bd-op" role="option" aria-selected="${i===p.vi}" data-act="bd.nimm" data-i="${i}"${o.x?h` style="${col(o.x)}"`:''}>${o.x?h`<span class="pt"></span>`:''}<span class="bd-on"><span>${hell(o.name,o.st)}</span>${o.sub?h`<small>${o.sub}</small>`:''}</span></div>`)}</div>`:'';
+ if(kleinPal()){const vorl=p.vor.length?h`<div class="bd-vl" role="listbox" aria-label="Suggestions">${p.vor.slice(0,4).map((o,i)=>h`<div class="bd-op" role="option" aria-selected="${i===p.vi}" data-act="bd.nimm" data-i="${i}"${o.x?h` style="${col(o.x)}"`:''}>${o.x?h`<span class="pt"></span>`:''}<span class="bd-on"><span>${hell(o.name,o.st)}</span>${o.sub?h`<small>${o.sub}</small>`:''}</span></div>`)}</div>`:'';
   const oben=h`${p.alt?h`<p class="bd-me alt"><span>Not added yet</span><button type="button" class="b klein" data-act="bd.leer">Clear</button></p>`:''}${p.meld?h`<p class="bd-me" role="status"><span>${p.meld}</span><button type="button" class="b klein" data-act="bd.zuruecknehmen">Undo</button></p>`:''}`;
   /* What the line has understood, only if there is something besides the name */
   const mehrT=r.teile.filter(t=>!(/^[hp]:/.test(t.k)||/^e:/.test(t.k)&&!r.v.s)),vs=!leer&&(r.teile.length||r.hinw.length)?h`<div class="bd-vs" style="${z.x?col(z.x):col(p.b||S.a||'leben')}"><p class="bd-vt">${r.t||h`<span class="mut">The name is still missing</span>`}</p>${mehrT.length?h`<div class="chips" aria-label="Understood as">${mehrT.map(t=>chip(t.k,t.art,t.wert))}</div>`:''}${r.hinw.map(n=>h`<p class="mut bd-hn">${n.t}${n.fn?h` <button type="button" class="b klein" data-act="bd.fnan" data-w="${n.fn}">Switch on</button>`:''}</p>`)}</div>`:'';

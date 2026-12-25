@@ -23,6 +23,9 @@ fn({id:'kurzwege',gr:GR,name:'Shortcuts to your views',text:'A long press on the
 fn({id:'sperre',gr:GR,name:'App lock',text:'Opens Kairos only with fingerprint, face or the code of the phone and hides it in the list of recent apps. It does not encrypt backups and does not protect the plan on GitHub.',std:false,local:true,opts:[
  {id:'nach',name:'Lock again',type:'wahl',std:'5',options:{0:'At once',1:'After 1 minute',5:'After 5 minutes',15:'After 15 minutes',60:'After an hour'}},{id:'zeige',name:'Show titles in widgets and notifications anyway',type:'bool',std:false}]});
 
+/* In a browser they need the open page, here they do not */
+if(P.FN.erinnerung)P.FN.erinnerung.text='Notifications for due steps and open daily goals, also while Kairos is closed.';
+
 /* ==================== Extracts for the app ==================== */
 const hex=n=>{const v=getComputedStyle(R).getPropertyValue(n).trim();return/^#[0-9a-f]{3}$/i.test(v)?'#'+[...v.slice(1)].map(c=>c+c).join(''):/^#[0-9a-f]{6}$/i.test(v)?v:''};
 const tage=(ab,n)=>Array.from({length:n},(_,i)=>addD(ab,i));

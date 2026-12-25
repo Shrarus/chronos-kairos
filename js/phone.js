@@ -168,10 +168,16 @@ function hinaus(d,vonY=0){const zu=()=>{d.style.transform=d.style.transition='';
 
 /* ---- Back button ---- Chrome on Android closes windows by itself. For the lenses a CloseWatcher registers.
    Where there is none, an entry lies in the history: Back then closes the topmost thing. If it is left over, the next Back skips it. */
-const oberstes=()=>$$('dialog[open]').pop()||(Linsen.offen?'linse':$('#theatre').classList.contains('expanded')?'gross':null);
-function schliesse(){const o=oberstes();if(!o)return false;if(o==='linse')Linsen.zu();else if(o==='gross')$('#expandZ').click();else if(o.dispatchEvent(new Event('cancel',{cancelable:true})))o.close();return true}
+const oberstes=()=>$$('dialog[open]').pop()||(Linsen.offen?'linse':Karte.handy?.auf||$('#theatre').classList.contains('expanded')?'gross':null);
+function schliesse(){const o=oberstes();if(!o)return false;if(o==='linse')Linsen.zu();else if(o==='gross')Karte.handy?.zurueck?.()||$('#expandZ').click();else if(o.dispatchEvent(new Event('cancel',{cancelable:true})))o.close();return true}
 /* The Android app has no back button for the page. It calls P.zurueck() and learns whether there was something to close. */
 P.zurueck=schliesse;
+
+/* ---- Large text ---- Android enlarges only the letters, the layout stays in pixels. A line of known width tells by how much.
+   From 1.3 on the class “gross” makes room; short labels in bars and charts are divided by --gross, so that they grow only as far as their place allows. */
+{const m=document.createElement('i');m.id='hn-mass';m.setAttribute('aria-hidden','true');document.body.append(m);
+ const f=()=>{const g=Math.round(m.offsetWidth/10)/10||1;R.classList.toggle('gross',g>=1.3);if(g===1)R.style.removeProperty('--gross');else R.style.setProperty('--gross',g)};
+ if(window.ResizeObserver)new ResizeObserver(f).observe(m);f()}
 if(Programm.art!=='android'&&(klein.matches||matchMedia('(pointer:coarse)').matches)){
  let wache=null,war=false;
  const pruefe=()=>{const o=oberstes();
