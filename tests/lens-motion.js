@@ -220,7 +220,11 @@ T.teile({
       mass = () => p.evaluate(() => { const r = s => { const e = document.querySelector(s)?.getBoundingClientRect(); return e && [e.left, e.top, e.right, e.bottom].map(Math.round) }, alle = s => [...document.querySelectorAll(s)].map(e => e.getBoundingClientRect()).filter(e => e.width).map(e => [Math.round(e.top), Math.round(e.height), Math.round(e.width)]); return {c: r('#linse'), b: r('#linsenTafel'), s: r('#linsenTafel .lt-satz'), l: alle('#male [data-linse]'), z: alle('#theatre [data-days]'), k: r('#linsenTafel .bw-knopf'), kopf: alle('#lageZ').length} });
     for (const [w, h] of [[360, 740], [412, 867], [430, 932]]) {
       await p.setViewportSize({width: w, height: h});
-      await p.clock.runFor(500);
+      /* The page hears of the new size in real time, the clock here is a set one: give both a chance in turn */
+      for (let i = 0; i < 8; i++) {
+        await p.waitForTimeout(40);
+        await p.clock.runFor(100);
+      }
       const m = await mass();
       ok(w + ': five lenses in one row, at least 48 high', m.l.length === 5 && new Set(m.l.map(q => q[0])).size === 1 && m.l.every(q => q[1] >= 48 && q[2] >= 60), m.l);
       ok(w + ': time in one row', m.z.length > 3 && new Set(m.z.map(q => q[0])).size === 1, m.z);
