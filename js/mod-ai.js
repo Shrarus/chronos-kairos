@@ -6,7 +6,7 @@
    Device  kairos2-ki-verlauf  the most recent chats, never in the plan and never in the sync */
 {
 const{$,$$,h,set,fn,on,opt,act,chg,inp,sub,S,keep,it,later,toast,sheet,clamp,fN,fD,fDk,pl,p2,today,addD,diffD,montag,MON,AREA}=P;
-const BER=Object.keys(AREA),bewegt=()=>document.documentElement.dataset.mv==='an'&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const BER=P.BEREICHE,bewegt=()=>document.documentElement.dataset.mv==='an'&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ==================== Features ==================== */
 P.group('ki','AI','Work on the plan with an AI. It makes proposals, you decide.');
@@ -544,8 +544,10 @@ function malBand(c,d,nach,auf){
 /* ==================== Picture: what the AI sees ==================== */
 /* Every open step is a dot: deadline horizontally, area vertically. Bright is sent, dim stays here. */
 function malFeld(c,ids){
+ /* From seven areas on the picture grows, otherwise the names would lie on top of each other */
+ c.style.height=BER.length>6?18+BER.length*22+'px':'';
  const Z=flaeche(c);if(!Z)return;const{g,w,k}=Z,f=F(),D=drin(ids),t0=today(),L0=P.open().filter(x=>x.e),li=w<420?0:92,ge=[...new Set(L0.map(x=>x.e))].sort(),ende=ge.length?ge.at(-1):addD(t0,365),
-  span=Math.max(56,diffD(t0,ende)),zh=(k-18)/6,x0=li+12,xb=w-x0-8,voll=new Map();g.font='11px "JetBrains Mono",Zeichen,monospace';
+  span=Math.max(56,diffD(t0,ende)),zh=(k-18)/BER.length,x0=li+12,xb=w-x0-8,voll=new Map();g.font='11px "JetBrains Mono",Zeichen,monospace';
  BER.forEach((b,i)=>{const y=zh*(i+.5);if(li){g.fillStyle=f.matt;g.fillText(kurz(AREA[b],13),0,y+4)}g.fillStyle=f.kante;for(let x=li;x<w;x+=7)punkt(g,x,y+zh*.5-1,.55)});
  for(const x of L0){const i=Math.max(0,BER.indexOf(P.area(x))),d=Math.max(0,diffD(t0,x.e)),px=x0+Math.sqrt(d/span)*xb,key=i+'|'+Math.round(px/6),n=voll.get(key)||0;voll.set(key,n+1);if(n>4)continue;const mit=!D||D.has(x.id),y=zh*(i+.5)+(n%2?-1:1)*Math.ceil(n/2)*6;
   g.fillStyle=f.bereich[i];g.globalAlpha=mit?1:.28;punkt(g,px,y,mit?clamp(1.6+Math.sqrt(x.h||1)*.5,1.8,3.6):1.2)}

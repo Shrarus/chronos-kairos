@@ -193,7 +193,7 @@ T.teile({
           x = o.left + o.width / 2, y = o.top + o.height / 2, da = e => !!e?.closest('#orbit'), X = x - l.left, Y = y - l.top, r = Math.min(o.width, o.height) / 2,
           frei = (a, b, w, h) => Math.hypot(Math.max(0, Math.abs(a - X) - w / 2), Math.max(0, Math.abs(b - Y) - h / 2)) >= r - 1;
         return {h: o.height, oben: o.top - z.top, mitte: Math.abs(x - z.left - z.width / 2), treffer: [[0, 0], [r * .9, 0], [0, -r * .9], [0, r * .9]].every(([a, b]) => da(document.elementFromPoint(x + a, y + b))),
-          felder: [...document.querySelectorAll('.sect')].some(e => e.offsetParent), unter: Karte.innen.schilder.filter(q => !frei(...q)).length, spitzen: Karte.innen.orte.filter(q => !frei(q.pin[0], q.pin[1], 8, 8)).length, n: Karte.innen.schilder.length,
+          felder: [...document.querySelectorAll('.sect')].some(e => e.offsetParent), unter: Karte.innen.schilder.filter(q => !frei(q.p[0], q.p[1], ...q.rect)).length, spitzen: Karte.innen.orte.filter(q => !frei(q.pin[0], q.pin[1], 8, 8)).length, n: Karte.innen.schilder.length,
           knoepfe: [...document.querySelectorAll('#male .mal,#keyZ')].filter(e => { const q = e.getBoundingClientRect(); return q.width && !frei(q.left + q.width / 2 - l.left, q.top + q.height / 2 - l.top, q.width, q.height) }).length};
       });
       ok(`${look} ${w}: the eye stays in the large view, in the middle at the top`, m.h >= 170 && m.h <= 320 && Math.abs(m.oben) < 2 && m.mitte < 2 && !m.felder && (await helle(p, 'iris')) > 1, m);

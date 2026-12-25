@@ -23,7 +23,7 @@ function ergebnis(s,heute){
 /* ==================== Example: invented steps, in memory only ==================== */
 function erfunden(heute){
  const r=rng(20260707),W=['Write draft','Agree on a date','Sort documents','Check numbers','Get feedback','Hand in version','Shorten list','Do a trial run'],L=[];let n=0;
- const neu=(i,alter,art,hh,spaet=0)=>{n++;const id='beispiel-'+n,frist=P.addD(heute,-alter),fertig=art==='gut'||art==='spaet';let erl=fertig?P.addD(frist,art==='spaet'?spaet:-Math.floor(r()*4)):'';if(erl>heute)erl=heute;
+ const neu=(i,alter,art,hh,spaet=0)=>{n++;i%=P.BEREICHE.length;const id='beispiel-'+n,frist=P.addD(heute,-alter),fertig=art==='gut'||art==='spaet';let erl=fertig?P.addD(frist,art==='spaet'?spaet:-Math.floor(r()*4)):'';if(erl>heute)erl=heute;
   L.push({id,x:null,i,titel:'Example '+n+': '+W[Math.floor(r()*W.length)],ziel:'',etappe:'',h:hh,min:0,rest:0,frist:art==='schub'||art==='park'?'':frist,plan:'',datum:'',fertig,erledigt:erl,geparkt:art==='park',verschoben:art==='schub'?2+Math.floor(r()*4):0,ueber:art==='offen',verpasst:false,bald:false,mehr:false,vor:r()<.4?['beispiel-'+Math.max(1,n-1)]:[],wartet:[],kosten:0,muss:false})};
  const std=()=>r()<.15?0:Math.round((.5+r()*r()*13)*2)/2;
  for(let a=2;a<405;a+=1+Math.floor(r()*4.6)){const i=Math.floor(r()*6),hh=std(),fr=P.wtag(P.addD(heute,-a))===4;if((i===3||i===4)&&a>86&&a<116)continue;
@@ -93,8 +93,9 @@ function figur(g,e,x,y,s,dreh,col,a,breit=1.3){const n=ecken(e),o=form(e.art,n,e
 const bildchen=art=>{const o=form(art,6,1),k=9;return h`<svg class="ch-i ch-${art}" viewBox="-13 -13 26 26" aria-hidden="true">${o.linien.map(l=>h`<polyline points="${l.map(q=>(q[0]*k).toFixed(1)+','+(q[1]*k).toFixed(1)).join(' ')}"/>`)}${o.punkte.map(q=>h`<circle cx="${(q[0]*k).toFixed(1)}" cy="${(q[1]*k).toFixed(1)}" r="1.5"/>`)}</svg>`};
 
 /* ==================== The spiral ==================== */
-/* Radius r = R·e^(−bθ), θ runs from today (0) into the past up to SPANNE. Across it lie six tracks, each .14 of the distance between turns wide. */
-const WIND=1.75,SPANNE=TAU*WIND,B_=.476/TAU,BE=.476,BAHN=.14,BREIT=BAHN*6,VOR=.62,LAM=BAHN*BE;
+/* Radius r = R·e^(−bθ), θ runs from today (0) into the past up to SPANNE. Across it lies one track per area. Six are each .14 of the distance between turns wide, more share the same width. */
+const WIND=1.75,SPANNE=TAU*WIND,B_=.476/TAU,BE=.476,VOR=.62;let BAHN,BREIT,LAM;
+const bahnen=n=>{BAHN=n===6?.14:Math.min(.2,.84/n);BREIT=BAHN*n;LAM=BAHN*BE};bahnen(6);
 const ort=(L,w,v)=>{const q=w-L.v,r=L.R*Math.exp(-B_*q-BE*v),a=-Math.PI/2-q;return[L.x+r*Math.cos(a),L.y+r*Math.sin(a),r,a]};
 const mitteBahn=i=>(i+.5)*BAHN;
 function einpassen(B,rand,ry=rand){let x0=0,x1=0,y0=0,y1=0;for(let q=-VOR;q<TAU;q+=.02){const r=Math.exp(-B_*q),a=-Math.PI/2-q,x=r*Math.cos(a),y=r*Math.sin(a);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
@@ -113,11 +114,11 @@ function rechne(K){
   H,V:vergleiche(L,K,ext>366),ext,a,b,jetzt,start:P.addD(b,1-ext),draussen:mitTag.filter(da).length-L.length,ohneTag:ut.filter(da).length-U.length,beispiel,da}}
 
 /* Positions in spiral coordinates (angle w, across v). Because figures shrink at the same rate as the spiral, the minimum distance is the same angle everywhere. */
-function baue(M,B,K){
+function baue(M,B,K){bahnen(K.bereiche.length);
  const N=M.drin.length+M.ohne.length,mob=B.mobil,L=einpassen(B,mob?18:30,mob?28:30);if(M.sp){L.v=L.ziel=M.sp.ziel}M.sp=L;
  M.sig=LAM*(N<=12?.74:N<=40?.56:.43)*(mob?1.12:1);const d0=M.sig*2.15,SP=M.SP=SPANNE-(M.ohne.length?1.05:0),tagW=SP/M.ext;M.tagW=tagW; /* room at the very inside for completed steps without a day */
  const setze=(l,a,b)=>{if(!l.length)return;const d=Math.min(d0,(b-a)/l.length);for(let z=0;z<60;z++){let ruhe=true;for(let j=1;j<l.length;j++){const f=d-(l[j].w-l[j-1].w);if(f>1e-4){l[j].w+=f/2;l[j-1].w-=f/2;ruhe=false}}l[0].w=Math.max(a,l[0].w);l[l.length-1].w=Math.min(b,l[l.length-1].w);if(ruhe)break}};
- for(let i=0;i<6;i++){const l=M.drin.filter(e=>e.i===i).sort((p,q)=>p.alter-q.alter||(p.id<q.id?-1:1));for(const e of l){e.w=(e.alter+.5)*tagW;e.v=mitteBahn(i)}setze(l,d0*.5,SP);
+ for(let i=0;i<K.bereiche.length;i++){const l=M.drin.filter(e=>e.i===i).sort((p,q)=>p.alter-q.alter||(p.id<q.id?-1:1));for(const e of l){e.w=(e.alter+.5)*tagW;e.v=mitteBahn(i)}setze(l,d0*.5,SP);
   const s=M.stand.filter(e=>e.i===i).sort((p,q)=>q.s.verschoben-p.s.verschoben||(p.id<q.id?-1:1));s.forEach((e,j)=>{e.v=mitteBahn(i);e.w=-VOR+.05+(VOR-.13)*(j+.5)/s.length;e.sig=Math.min(M.sig,LAM*.5,(VOR-.13)/s.length/2.2)});
   const u=M.ohne.filter(e=>e.i===i),x=Math.min(d0,.85/Math.max(1,u.length));u.forEach((e,j)=>{e.v=mitteBahn(i);e.w=SP+.5+x*(j+.5-u.length/2);e.sig=Math.min(M.sig,x/2.1)})}
  for(const g of M.H){umriss(g,M.sig);g.t1w=Math.max(...g.l.map(e=>e.w))}
@@ -146,11 +147,11 @@ function striche(M,K){const e=M.ext,R=[],b=P.addD(M.b,1),von=M.start,w=d=>P.diff
 function malGrund(M,B,F){
  const L=M.sp,c=M.grund?.c||document.createElement('canvas');if(c.width!==Math.round(B.W*B.D)||c.height!==Math.round(B.H*B.D)){c.width=Math.round(B.W*B.D);c.height=Math.round(B.H*B.D)}
  const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(B.D,0,0,B.D,0,0);
- const bins=240,wb=(SPANNE+VOR)/bins,Q=Array.from({length:6},()=>new Float32Array(bins+1));
+ const bins=240,wb=(SPANNE+VOR)/bins,Q=M.K.bereiche.map(()=>new Float32Array(bins+1));
  for(const e of[...M.drin,...M.ohne,...M.stand])for(let k=-6;k<=6;k++){const j=Math.round((e.w+VOR)/wb)+k;if(j>=0&&j<=bins)Q[e.i][j]+=Math.exp(-.5*k*k/5)*.55}
  const Sx=M.H.filter(q=>q.art==='fehl').map(q=>({l:q.l.map(e=>[e.w,e.v*BE]),w0:Math.min(...q.l.map(e=>e.w))-.5,w1:Math.max(...q.l.map(e=>e.w))+.5,st:q.auf?1.05:.42})),stand=M.stand.length>0,T=LAM/Math.hypot(1,B_),k0=Math.floor((L.v-VOR)/T),k1=Math.ceil(SPANNE*1.06/T);
  const grundlicht=.17+.13*clamp(1-(M.drin.length+M.ohne.length)/50),eimer=new Map(),lege_=(col,a,x,y,s)=>{const k=col+'|'+Math.round(clamp(a)*14);if(!eimer.has(k))eimer.set(k,[]);eimer.get(k).push(x,y,s)};
- for(let i=0;i<6;i++){const muster=Muster.FORM[i](),col=F.bereich[i]||F.a,an=M.da({i})?1:.32;
+ for(let i=0;i<Q.length;i++){const muster=Muster.punkte(i),col=F.bereich[i]||F.a,an=M.da({i})?1:.32;
   for(let k=k0;k<=k1;k++){const lp=L.R*Math.exp(-B_*(k*T-L.v)-BE*mitteBahn(i))*LAM,schritt=lp<8.5?4:lp<14?2:1;if(lp<3)break;
    for(let j=((k*7)%schritt+schritt)%schritt;j<muster.length;j+=schritt){const q=muster[j];let w=(k+q.x)*T,v=(i+.06+q.y*.88)*BAHN;const rel=w-L.v;if(rel<-VOR||w<0&&(!stand&&L.v<=0)||w<-VOR)continue;
     let hell=grundlicht+Math.min(.6,Q[i][clamp(Math.round((w+VOR)/wb),0,bins)]);if(w>SPANNE)hell*=clamp(1-(w-SPANNE)/(SPANNE*.06));if(w<0)hell*=.72;if(rel<-VOR+.12)hell*=(rel+VOR)/.12;
@@ -218,10 +219,10 @@ function male(g,M,B,t,f){
  /* Names of the tracks at the mouth of the spiral */
  if(mob&&L.R*LAM<9.5)M.zNamen=[0,0,0,0];/* tracks too narrow for letters: the row of areas above names the colors */
  else if(mob){/* On the phone each name continues its own track */
-  const w0=(M.stand.length||L.v>0?L.v-VOR:0),kn=['Career','Degrees','Visib.','Money','Projects','Life'];g.font=schrift(11);g.textAlign='center';g.textBaseline='middle';const cw=g.measureText('0').width;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  for(let i=0;i<6;i++){const an=K.reihe<0||K.reihe===i;g.globalAlpha=auf*(an?.95:.35)*(menge?.5:1);g.fillStyle=an?F.bereich[i]:F.matt;let w=w0;for(const z of' '+kn[i]){const[x,y,r,a]=ort(L,w,mitteBahn(i));w-=cw/r;g.save();g.translate(x,y);g.rotate(a+Math.PI/2);g.fillText(z,0,.5);g.restore();x0=Math.min(x0,x-6);x1=Math.max(x1,x+6);y0=Math.min(y0,y-6);y1=Math.max(y1,y+6)}}M.zNamen=[x0,y0,x1,y1]}
- else{const w0=M.stand.length||L.v>0?L.v-VOR:0,Y=[];for(let i=0;i<6;i++){const[x,y]=ort(L,w0,mitteBahn(i));Y.push([x,y])}const dy=Math.max(mob?11.5:14,(Y[5][1]-Y[0][1])/5),x=Math.max(...Y.map(q=>q[0]))+(mob?10:16),kn=['Career','Degrees','Visib.','Money','Projects','Life'],kz=mob||x>B.x+B.w-112,nb=mob?54:64,eng_=kz&&x>B.x+B.w-nb,xn=eng_?B.x+B.w-nb:x,y0=eng_?B.y+9:Math.max(B.y+8,(Y[0][1]+Y[5][1])/2-dy*2.5);g.font=schrift(px);g.textAlign='left';g.textBaseline='middle';
-  for(let i=0;i<6;i++){const y=y0+dy*i,an=K.reihe<0||K.reihe===i;g.globalAlpha=auf*(an?.5:.2);g.strokeStyle=F.bereich[i];g.lineWidth=1;g.beginPath();g.moveTo(Y[i][0]+3,Y[i][1]);g.lineTo(xn-4,y);g.stroke();g.globalAlpha=auf*(an?.95:.35);g.fillStyle=an?F.tinte||F.hell:F.matt;const tx=kz?kn[i]:K.namen[i];g.fillText(tx,xn,y)}M.zNamen=[xn-6,y0-8,xn+(mob?56:110),y0+dy*5+8]}
+  const w0=(M.stand.length||L.v>0?L.v-VOR:0),kn=K.kurz;g.font=schrift(11);g.textAlign='center';g.textBaseline='middle';const cw=g.measureText('0').width;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let i=0;i<kn.length;i++){const an=K.reihe<0||K.reihe===i;g.globalAlpha=auf*(an?.95:.35)*(menge?.5:1);g.fillStyle=an?F.bereich[i]:F.matt;let w=w0;for(const z of' '+kn[i]){const[x,y,r,a]=ort(L,w,mitteBahn(i));w-=cw/r;g.save();g.translate(x,y);g.rotate(a+Math.PI/2);g.fillText(z,0,.5);g.restore();x0=Math.min(x0,x-6);x1=Math.max(x1,x+6);y0=Math.min(y0,y-6);y1=Math.max(y1,y+6)}}M.zNamen=[x0,y0,x1,y1]}
+ else{const w0=M.stand.length||L.v>0?L.v-VOR:0,Y=K.namen.map((_,i)=>ort(L,w0,mitteBahn(i))),le=Y.length-1,dy=Math.max(mob?11.5:14,(Y[le][1]-Y[0][1])/Math.max(1,le)),x=Math.max(...Y.map(q=>q[0]))+(mob?10:16),kn=K.kurz,kz=mob||x>B.x+B.w-112,nb=mob?54:64,eng_=kz&&x>B.x+B.w-nb,xn=eng_?B.x+B.w-nb:x,y0=eng_?B.y+9:Math.max(B.y+8,(Y[0][1]+Y[le][1])/2-dy*le/2);g.font=schrift(px);g.textAlign='left';g.textBaseline='middle';
+  for(let i=0;i<=le;i++){const y=y0+dy*i,an=K.reihe<0||K.reihe===i;g.globalAlpha=auf*(an?.5:.2);g.strokeStyle=F.bereich[i];g.lineWidth=1;g.beginPath();g.moveTo(Y[i][0]+3,Y[i][1]);g.lineTo(xn-4,y);g.stroke();g.globalAlpha=auf*(an?.95:.35);g.fillStyle=an?F.tinte||F.hell:F.matt;const tx=kz?kn[i]:K.namen[i];g.fillText(tx,xn,y)}M.zNamen=[xn-6,y0-8,xn+(mob?56:110),y0+dy*le+8]}
  /* Clusters as constellations: spanning tree and seam */
  M.H.forEach(q=>{if(q.t1w-L.v<-VOR)return;const an=f.wahl===q.id,ho=f.hover===q.id,fe=q.art==='fehl',a=(menge&&!an?.16:1)*auf,c=fe?F.rot:F.hell;g.strokeStyle=c;g.lineWidth=an?1.6:1;g.globalAlpha=a*(an||ho?1:fe?.85:.42);g.beginPath();for(const l of q.linien){let neu=true;for(const[w,v]of l){if(w-L.v<-VOR){neu=true;continue}const[x,y]=ort(L,w,v);neu?g.moveTo(x,y):g.lineTo(x,y);neu=false}}g.stroke();
   g.fillStyle=c;g.globalAlpha=a*(an||ho?1:q.auf?.95:fe?.5:.22);const s=an||q.auf?1.7:1.2;for(const[w,v]of q.rand){const[x,y]=ort(L,w,v);if(w-L.v>-VOR)g.fillRect(x-s/2,y-s/2,s,s)}});

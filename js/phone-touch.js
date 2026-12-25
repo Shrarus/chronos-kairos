@@ -10,7 +10,7 @@ if(TOUCH){
  P.fn({id:'ziehsync',gr:'handy',name:'Pull to sync',text:'Pull a view down from the top to sync right away. Only if the plan is connected.',std:true,local:true});
 }
 /* Whatever moves sideways by itself keeps its gesture */
-const EIGEN='input[type=range],textarea,select,canvas,[data-scroll],.scroll,[data-zieh],.mb,.hn-bogen,#sub,#tabs,#theatre,[data-wisch=nein]',breit=(e,bis)=>{for(;e&&e!==bis;e=e.parentElement)if(e.scrollWidth>e.clientWidth+4&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true;return false};
+const EIGEN='input[type=range],textarea,select,canvas,[data-scroll],.scroll,[data-zieh],.mbrett,.hn-bogen,#sub,#tabs,#theatre,[data-wisch=nein]',breit=(e,bis)=>{for(;e&&e!==bis;e=e.parentElement)if(e.scrollWidth>e.clientWidth+4&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true;return false};
 const morgen=()=>P.addD(P.today(),1);
 
 /* ---- Rows ---- Only steps: whatever has something below it is not done with one movement. */
@@ -48,7 +48,7 @@ document.addEventListener('touchstart',e=>{ende(true);blaettere(true);z0=null;if
  const z=on('wischen')&&!document.body.classList.contains('bd-wahl')?zeileVon(T):null;if(z&&!breit(T,z.r))w={...z,...p,x1:0,s:0};
  if(d||document.body.classList.contains('atWar')||!T.closest('main'))return;
  if(!w&&on('blaettern')&&!T.closest(EIGEN)&&!breit(T,document.body))v={...p,x1:0,v:0,lx:p.x,t:performance.now()};
- if(scrollY<=0&&on('ziehsync')&&Store.cred&&!zug&&!T.closest('.scroll,[data-scroll],.mb'))z0={...p,w:0}},{passive:true});
+ if(scrollY<=0&&on('ziehsync')&&Store.cred&&!zug&&!T.closest('.scroll,[data-scroll],.mbrett'))z0={...p,w:0}},{passive:true});
 document.addEventListener('touchmove',e=>{if(!w&&!v&&!z0)return;const t=e.touches[0];
  for(const g of[w,v,z0])if(g&&!g.an){const dx=t.clientX-g.x,dy=t.clientY-g.y;if(Math.hypot(dx,dy)<10)return;const seitlich=Math.abs(dx)>Math.abs(dy)*1.3;
   if(g===z0){if(seitlich||dy<0||scrollY>0||document.body.classList.contains('zieht')){z0=null;continue}}else if(!seitlich||document.body.classList.contains('zieht')){g===w?w=null:v=null;continue}

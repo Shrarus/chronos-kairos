@@ -56,7 +56,7 @@ const KUGEL=[[breitenkreis(0),.95,'hell',1.3],[breitenkreis(SCHIEFE),.6,'a',.9],
 
 /* ==================== At rest: small figure in the terrain ==================== */
 let K=null,an=false,Z=null,puls=null;/* an: somebody points at it */
-/* k comes from js/map.js after every redraw: W H N, pr welt hoehe sichtbar, orte von, reihe bereiche rueck, start bis, pitch, F, sperren(), o place of the structure point (null on the phone). Result: points [x,y,radius,color,strength,hidden]. */
+/* k comes from js/map.js after every redraw: W H N, pr welt hoehe sichtbar, orte von, reihe bereiche rv rueck, start bis, pitch, F, sperren(), o place of the structure point (null on the phone). Result: points [x,y,radius,color,strength,hidden]. */
 function ruhe(k){
  K=k;Z=stand(K);puls=null;const L=[],{F,o}=K,sp=clamp(S(K.pitch),.3,.95),P0=(x,y,r,c,a)=>L.push([x,y,r,c,a]);
  const ring=(x,y,r,n,g,c,a,jede=0,gross=1.2)=>{for(let i=0;i<n;i++)P0(x+r*C(TAU*i/n),y+r*sp*S(TAU*i/n),jede&&i%jede===0?gross:g,c,jede&&i%jede===0?Math.min(1,a*1.7):a)};
@@ -131,10 +131,10 @@ function baue(){if(!K||!bild)return;const{W,H,F,o,N}=K,b=Math.round(W*(D=Math.mi
  if(s?.c){const q=ortVon(s.c),u0=q.m.u,v0=q.m.v,fuss=K.welt(u0,v0,0),R=clamp(Math.min(H*.35,W*(K.hand?.3:.16),Math.max(H*.2,Math.min(fuss[0],W-fuss[0])-4)),70,230),mass=(u,v)=>{const a=K.welt(u0-u,v0-v,0),b=K.welt(u0+u,v0+v,0);return Math.hypot(b[0]-a[0],b[1]-a[1])};
   /* On the ground a circle looks flat, 5 to 3. On the upright phone time runs into the depth and the areas lie side by side. */
   const tu=mass(.5,0),tv=mass(0,.5),hoch=Math.abs(K.welt(u0+.5,v0,0)[1]-K.welt(u0-.5,v0,0)[1])>tu*.7,cp=tu/(hoch?.6:1),rp=tv/(hoch?1:.6);
-  Object.assign(G,{p:q.p,ziel:[q.pin[0],Math.max(rs+8,q.pin[1]-4)],fuss,R,boden:(r,w)=>K.welt(u0+r*R*C(w)/cp,v0+r*R*S(w)/rp,0).slice(0,2),relief:(r,w)=>{const u=u0+r*R*C(w)/cp,v=v0+r*R*S(w)/rp;return K.welt(u,v,u<0||u>N||v<0||v>6?0:K.hoehe(u,v)+.01).slice(0,2)}});
+  Object.assign(G,{p:q.p,ziel:[q.pin[0],Math.max(rs+8,q.pin[1]-4)],fuss,R,boden:(r,w)=>K.welt(u0+r*R*C(w)/cp,v0+r*R*S(w)/rp,0).slice(0,2),relief:(r,w)=>{const u=u0+r*R*C(w)/cp,v=v0+r*R*S(w)/rp;return K.welt(u,v,u<0||u>N||v<0||v>K.bereiche.length?0:K.hoehe(u,v)+.01).slice(0,2)}});
   const E=[0,1,2,3].map(i=>G.boden(1,i*PI/2));G.rx=Math.abs(E[0][0]-E[2][0])/2;G.ry=Math.abs(E[1][1]-E[3][1])/2;
   /* In the front row the seal would leave the picture below: there it hovers as far above the ground as needed */const hub=clamp(Math.max(...E.map(e=>e[1]))+G.ry*.16+4-H+(K.hand?40:0),0,150),b0=G.boden;if(hub){G.boden=(r,w)=>{const p=b0(r,w);p[1]-=hub;return p};G.mitte=[fuss[0],fuss[1]-hub];G.ziel[1]=Math.min(G.ziel[1],Math.max(rs+8,G.mitte[1]-G.ry*.4))}}
- else if(s){const links=s.tag&&!K.rueck&&s.tag<K.start,y=clamp(K.welt(N/2,-1.25,0)[1],H*.2,H*.5),R=clamp(H*.17,52,120),x=links?R+46:W-R-46;Object.assign(G,{p:[x,y],ziel:[x,y-rs*.55],fuss:[x,y],R,rx:R,ry:R,boden:(r,w)=>[x+r*R*C(w),y+r*R*S(w)],relief:null})}
+ else if(s){const links=s.tag&&!K.rueck&&s.tag<K.start,y=clamp(K.welt(N/2,K.rv(-1.25),0)[1],H*.2,H*.5),R=clamp(H*.17,52,120),x=links?R+46:W-R-46;Object.assign(G,{p:[x,y],ziel:[x,y-rs*.55],fuss:[x,y],R,rx:R,ry:R,boden:(r,w)=>[x+r*R*C(w),y+r*R*S(w)],relief:null})}
  G.rs=rs;G.mitte||=G.fuss;const bb=s?beine():{S0:[],L:[]};G.beine=bb.L;G.S0=bb.S0;G.d=platz(G.ziel);
  const d=G.d,quelle=d||{x:o.x,y:o.y,r:K.schmal?0:46},phi=G.ziel?Math.atan2(G.ziel[1]-quelle.y,G.ziel[0]-quelle.x):-PI/2;G.phi=phi;
  if(!K.schmal)fussTeil();if(d)scheibe(d,phi);if(s){kurs();strahlTeil(quelle,phi);siegel();schrift()}else if(!d)wort('No open step is ready to start',o.x-70,o.y-70,hell,1,.5,{seite:'right',px:12});

@@ -36,7 +36,7 @@ The app started in German. The interface, the comments and the documents are Eng
 
 | In the code | Meaning |
 |---|---|
-| `beruf studium sicht geld projekt leben` | the six areas: Career, Degrees, Visibility, Money, My projects, Life |
+| `beruf studium sicht geld projekt leben` | the six areas the app starts with: Career, Degrees, Visibility, Money, My projects, Life. The person can rename them and add own ones, see [below](#the-areas) |
 | `offen laeuft fertig geparkt` | the four states: Open, In progress, Done, Parked |
 | `schlachtfeld missionen heute plan minmax strategie messen rueck ki` | the nine sections of the menu: Battlefield, Mission Board, Today, Plan, Min-Max, Forecast, Measure, Review, AI |
 | `Karte`, `Auge`, `Linsen` | the map on the battlefield, the eye above it, the lenses |
@@ -60,6 +60,8 @@ The app started in German. The interface, the comments and the documents are Eng
 | `js/charts.js` | charts: `P.chart` |
 | `js/app.js` | header, navigation, plan views, editor for entries |
 | `js/features.js` | the “Features” menu |
+| `js/areas.js` | the areas: colors, patterns, symbols, the fields beside the eye, and the sheets for changing them, see below |
+| `js/symbols.js`, `js/symbols-*.js` | sets of symbols for the areas, origins in `docs/symbols.md` |
 | `js/mod-*.js` | one module each, with several features |
 | `js/ai.js`, `js/ai-plan.js`, `js/mod-ai.js`, `js/mod-evaluation.js` | the AI, see below |
 | `js/maths.js` | pure math: geometry, statistics, networks, fractals |
@@ -110,7 +112,7 @@ The whole plan is one JSON object, on the device and in `plan.json` on GitHub:
 |---|---|
 | `p` | id of the entry above, empty for a goal |
 | `t`, `n` | title, note |
-| `b` | area, only on the goal: `beruf studium sicht geld projekt leben` |
+| `b` | area, only on the goal: `beruf studium sicht geld projekt leben` or the id of an own area, `b-…` |
 | `st` | `offen`, `laeuft`, `fertig`, `geparkt` |
 | `s`, `e`, `e0`, `d` | start, deadline, original deadline, done on |
 | `h`, `c` | estimated hours, costs in euros |
@@ -125,6 +127,7 @@ Modules add fields of their own, among them `w` weight, `nu` benefit, `dr` urgen
 | Key | Content |
 |---|---|
 | `o/…` | settings, for example `o/fn` for the switches of the features |
+| `ar/<area>`, `o/ar` | what the person changed about an area, and the chosen set of symbols, see [The areas](#the-areas) |
 | `m/<id>`, `l/<id>/<YYYY-MM>` | metric and its daily values |
 | `t/<entry>/<YYYY-MM>` | tracked minutes per day |
 | `h/<day>` | day plan |
@@ -151,6 +154,23 @@ Unknown fields and keys are kept. An older version of the app therefore deletes 
 
 `Store.forget()` deletes all of this except the look. If you add a new key, it belongs in there too.
 
+### The areas
+
+A plan without records about areas has the six from above. That is the normal case, and nothing is written as long as nobody changes an area. Everything else is in the records `ar/<id>`, for one of the six or for an own one with an id from `P.uid('b')`:
+
+| Field | Meaning |
+|---|---|
+| `t` | name, at most 24 characters |
+| `f` | color `c1` to `c16`, a tone from `css/areas.css`. Never a color value, because plans can come from others |
+| `z` | symbol `set:number`, or `siegel` for the seal although a set is chosen. Without it the area gets a symbol of the chosen set |
+| `o` | order. The six have 10 to 60 without a record |
+| `m` | number of its dot pattern in `Muster.FORM`, only for own areas |
+| `weg` | 1 for one of the six that was removed. Own ones are deleted |
+
+`o/ar` holds the chosen set of symbols in `set`. If the app does not know that set, the seals are shown and the record stays.
+
+There are 1 to 12 areas. If two devices together have more, the first twelve count and `P.zuviel` names the others. A goal keeps the id of its area even if this device does not know it, and is shown under Life (`P.auffang()`) until the area arrives.
+
 ## Sync between devices
 
 `Store` knows three states: the one on the device, the one on GitHub and the last one they shared. They are compared field by field. What was changed on one side only counts. If both sides changed the same field, the device that is syncing right now wins. If both started a journal text or a note in the same empty place, both texts are kept. Minutes (`t/…`) are added up, so that two devices on the same day lose no time. When writing, the app names the version it has read. If GitHub has moved on in the meantime, it reads again and retries. If no answer arrives, it remembers the id of the file it sent and asks at the next sync whether it arrived. Otherwise the same minutes would count twice.
@@ -164,6 +184,17 @@ The app never writes to a public repository.
 `P` is commented in detail in `js/core.js`. The essentials:
 
 **Reading.** `P.it(id)`, `P.items()`, `P.steps()` (steps that are not parked), `P.open()` (the open ones among them), `P.kids(id)`, `P.par(x)`, `P.root(x)`, `P.area(x)`, `P.prog(x)`, `P.late(x)`, `P.rec('m/abc')`, `P.recs('m/')`. Expensive calculations belong in `P.memo('key', () => …)`. The result is valid until data, switches or the day change.
+
+**Areas.** `P.AREA` (id to name) and `P.BEREICHE` (ids in order) are live: they always stay the same objects and are filled again when something changes. Never write a list of the six and never count to six.
+
+| Call | Gives |
+|---|---|
+| `P.bereich(id)` | `{id, name, farbe, zeichen, satz, i}`: color as a CSS value, strokes of the chosen symbol as in `js/signs.js` or `''`, id of its set or `''`, place in the order. `null` if there is no such area |
+| `P.bzeichen(id, size)` | the sign of the area as an SVG in `currentColor`, for `P.set` and templates. The seal if no symbol is chosen, with a third argument `true` nothing in that case |
+| `P.bmale(g, id, x, y, r, color)` | the same sign on a canvas, `r` is half its height |
+| `Look.f.bereich[i]` | color of `P.BEREICHE[i]` for a canvas |
+| `Muster.fuellung(g, i, color, size)` | its dot pattern as a fill |
+| `P.hook('bereiche-neu', '', f)` | runs after areas were added, renamed, moved or drawn differently. Colors, patterns and the fields beside the eye are up to date then |
 
 **Writing.** Always as one step for “Undo”:
 

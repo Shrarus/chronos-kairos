@@ -15,6 +15,7 @@
 .mr-g canvas{margin:0 auto 10px}.mr-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.mr-kopf h3{padding-top:7px}
 .mr-x{flex:none;position:relative;width:40px;height:40px;min-height:0;padding:0;margin-right:-10px;background:none;border:0;color:var(--mut);cursor:pointer}.mr-x::before,.mr-x::after{content:"";position:absolute;left:12px;right:12px;top:19px;height:1.5px;background:currentColor;rotate:45deg}.mr-x::after{rotate:-45deg}.mr-x:hover{color:var(--ink)}
 .mr-g .mr-u{margin-top:2px;color:var(--mut)}
+.mr-b{color:var(--c);font-style:normal;margin-right:8px}.mr-b svg{vertical-align:-4px}
 .mr-g ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:14px}.mr-g li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:14px;color:var(--act)}.mr-g li.late{color:var(--feind)}.mr-g li svg{margin-top:1px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}:root[data-look] #view .mr-g li b{display:block;font-size:14.5px;line-height:1.6}.mr-g li p{margin:0;font-weight:400;color:var(--mut)}
 .mr-g .b{margin-top:14px}
 @media(max-width:760px){

@@ -1,0 +1,117 @@
+/* ==================== Areas ====================
+   Colors and signs of the areas, the fields beside the eye for one to twelve of them, and the sheets of js/areas.js.
+   --fk-1 to --fk-16: the tones an area can have, in text, borders and on the canvas. --fkm-1 …: the same as surfaces in charts. --fkd-1 …: dark ground behind a pattern (Arcane rain).
+   The first six are the areas the planner starts with (--beruf to --leben in css/base.css and css/arcane.css). They stand here as fixed values, because --beruf may point to one of them.
+   Every tone has at least 4.5 to 1 against the background, keeps away from the red of danger, and differs from all others also for people who see red and green alike. */
+:root{
+ --fk-1:#5cd9ff;--fk-2:#ba99ff;--fk-3:#ff749d;--fk-4:#70f3ac;--fk-5:#ffb559;--fk-6:#d6ed75;--fk-7:#6a9708;--fk-8:#17a1c8;
+ --fk-9:#ddf0f0;--fk-10:#cb7227;--fk-11:#e03de0;--fk-12:#94b593;--fk-13:#68ce17;--fk-14:#a77ba5;--fk-15:#8a70fc;--fk-16:#fcb5f9;
+ --fkm-1:#5aa4ea;--fkm-2:#a485eb;--fkm-3:#d568aa;--fkm-4:#48c577;--fkm-5:#ec9147;--fkm-6:#48bbbf;--fkm-7:#587f03;--fkm-8:#0289ab;
+ --fkm-9:#c5d7d7;--fkm-10:#b05c08;--fkm-11:#c616c7;--fkm-12:#7d9e7c;--fkm-13:#59b30b;--fkm-14:#90658e;--fkm-15:#7558e2;--fkm-16:#e39de0}
+:root[data-look=arkan]{
+ --fk-1:#7d86ff;--fk-2:#b9beff;--fk-3:#9152ff;--fk-4:#c88fff;--fk-5:#d548dc;--fk-6:#f5cdff;--fk-7:#9d775d;--fk-8:#a3f5fa;
+ --fk-9:#70a597;--fk-10:#cc9ca9;--fk-11:#2b88c0;--fk-12:#fedfb9;--fk-13:#a172ac;--fk-14:#21b3ed;--fk-15:#adcfac;--fk-16:#0bddf3;
+ --fkm-1:var(--fk-1);--fkm-2:var(--fk-2);--fkm-3:var(--fk-3);--fkm-4:var(--fk-4);--fkm-5:var(--fk-5);--fkm-6:var(--fk-6);--fkm-7:var(--fk-7);--fkm-8:var(--fk-8);
+ --fkm-9:var(--fk-9);--fkm-10:var(--fk-10);--fkm-11:var(--fk-11);--fkm-12:var(--fk-12);--fkm-13:var(--fk-13);--fkm-14:var(--fk-14);--fkm-15:var(--fk-15);--fkm-16:var(--fk-16);
+ --fkd-1:color-mix(in srgb,var(--fk-1) 20%,#000);--fkd-2:color-mix(in srgb,var(--fk-2) 15%,#000);--fkd-3:color-mix(in srgb,var(--fk-3) 24%,#000);--fkd-4:color-mix(in srgb,var(--fk-4) 16%,#000);
+ --fkd-5:color-mix(in srgb,var(--fk-5) 21%,#000);--fkd-6:color-mix(in srgb,var(--fk-6) 13%,#000);--fkd-7:color-mix(in srgb,var(--fk-7) 22%,#000);--fkd-8:color-mix(in srgb,var(--fk-8) 12%,#000);
+ --fkd-9:color-mix(in srgb,var(--fk-9) 18%,#000);--fkd-10:color-mix(in srgb,var(--fk-10) 17%,#000);--fkd-11:color-mix(in srgb,var(--fk-11) 22%,#000);--fkd-12:color-mix(in srgb,var(--fk-12) 12%,#000);
+ --fkd-13:color-mix(in srgb,var(--fk-13) 22%,#000);--fkd-14:color-mix(in srgb,var(--fk-14) 17%,#000);--fkd-15:color-mix(in srgb,var(--fk-15) 14%,#000);--fkd-16:color-mix(in srgb,var(--fk-16) 14%,#000)}
+
+/* ---------- The sign of an area ---------- */
+.bz{flex:none;overflow:visible;vertical-align:middle}
+.bz path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.area:has(>.bz){justify-content:flex-start}.area>.bz,.area h2 .bz,.area h3 .bz{margin-right:9px}
+.anf-b .bz{margin:-3px 8px -3px -2px;color:var(--c)}.chip>.bz{margin-right:6px;color:var(--c)}
+.bz-tz{display:inline-flex;vertical-align:middle;margin-right:3px}
+.bz-feld{display:flex;align-items:center;gap:9px}.bz-feld .f{flex:1;min-width:0;width:auto}
+#e-bz{display:grid;place-items:center;flex:none;width:32px;color:var(--c)}
+
+/* ---------- Fields beside the eye ---------- */
+#field .fieldgrid .sect{grid-template-rows:repeat(var(--zn,3),minmax(0,1fr))}
+#field .fieldgrid .sector svg.bz{overflow:visible}
+@media(min-width:761px){
+ /* From eight areas on a field is one line: sign, steps, number and name, deadlines */
+ #field #theatre:not(.linse):not(.oculus) .fieldgrid.eng .sector{grid-template:1fr/clamp(26px,2.5vw,38px) auto minmax(0,1.3fr) minmax(0,1fr) auto;gap:0 9px;padding-block:1px}
+ #field #theatre:not(.linse):not(.oculus) .fieldgrid.eng .sector svg{grid-area:1/1;max-width:none;width:auto;height:100%;max-height:min(100%,38px);min-height:0;aspect-ratio:1}
+ #field #theatre:not(.linse):not(.oculus) .fieldgrid.eng .sector :is(.cipher,.sphase){display:none}
+ #field #theatre:not(.linse):not(.oculus) .fieldgrid.eng .sector .sname{grid-area:1/3;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:1.5}
+ #field #theatre:not(.linse):not(.oculus) .fieldgrid.eng .sector .sname strong{display:inline;text-transform:none;font-weight:500}
+ #field #theatre:not(.linse):not(.oculus) .fieldgrid.eng .sector .snum{grid-area:1/2;font-size:clamp(17px,1.6vw,26px);min-width:2ch}
+ #field #theatre:not(.linse):not(.oculus) .fieldgrid.eng .sector .splot{grid-area:1/4;height:clamp(12px,2vh,22px)}
+ #field #theatre:not(.linse):not(.oculus) .fieldgrid.eng .sector .sdata{grid-area:1/5;font-size:clamp(10px,.8vw,13px)}
+ /* Enlarged eye */
+ #field #theatre.oculus:not(.linse) .fieldgrid.eng .sector{grid-template:auto auto auto/30px minmax(0,1fr) auto;gap:3px 7px}
+ #field #theatre.oculus:not(.linse) .fieldgrid.eng .sector svg{grid-area:1/1/3/2}
+ #field #theatre.oculus:not(.linse) .fieldgrid.eng .sector .sname{grid-area:1/2/2/4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #field #theatre.oculus:not(.linse) .fieldgrid.eng .sector .snum{grid-area:2/2;font-size:21px}
+ #field #theatre.oculus:not(.linse) .fieldgrid.eng .sector .sdata{grid-area:2/3;text-align:right}
+ #field #theatre.oculus:not(.linse) .fieldgrid.eng .sector .splot{grid-area:3/1/4/4;height:14px}
+ #field #theatre.oculus:not(.linse) .fieldgrid.eng .sector :is(.cipher,.sphase){display:none}
+ /* Bar above a lens */
+ #field #theatre.linse .fieldgrid .sect{grid-template:52px/repeat(var(--zs,3),minmax(0,1fr))}
+}
+@media(min-width:761px) and (max-width:1199px){#field #theatre:not(.linse):not(.oculus) .fieldgrid.eng .sector{grid-template-columns:24px auto minmax(0,1fr) auto;gap:0 6px}
+ #field #theatre:not(.linse):not(.oculus) .fieldgrid.eng .sector .sname{display:none}#field #theatre:not(.linse):not(.oculus) .fieldgrid.eng .sector .splot{grid-column:3}#field #theatre:not(.linse):not(.oculus) .fieldgrid.eng .sector .sdata{grid-column:4}}
+@media(min-width:761px) and (max-width:1500px){#field #theatre.linse .fieldgrid.eng .sector{grid-template-columns:26px auto;padding:0 6px;gap:6px;justify-content:center}#field #theatre.linse .fieldgrid.eng .sector .sname{display:none}#field #theatre.linse .fieldgrid.eng .sector svg{width:26px}}
+@media(max-width:760px),(max-height:500px) and (max-width:1199px){
+ :root[data-look] #field #theatre.linse .fieldgrid .sect,:root[data-look] #field #theatre.linse .fieldgrid .sect:last-child{grid-template:var(--fr)/repeat(var(--zs,3),minmax(44px,1fr))}
+ /* From eight on the row can be drawn sideways, so that every field stays wide enough for a finger */
+ :root[data-look] #field #theatre.linse .fieldgrid.eng{grid-template-columns:max-content max-content;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+ :root[data-look] #field #theatre.linse .fieldgrid.eng .sect,:root[data-look] #field #theatre.linse .fieldgrid.eng .sect:last-child{grid-template-columns:repeat(var(--zs,3),74px)}
+}
+
+/* ---------- Sheet: all areas ---------- */
+.bz-bl{width:min(560px,calc(100vw - 24px))}.bz-hin{margin:0 0 14px}
+.bz-satz{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:center;width:100%;min-height:60px;padding:8px 0;text-align:left;border-block:1px solid var(--line)}
+.bz-satz b{display:block}.bz-satz small,.bz-n small{display:block;font-size:13px;color:var(--mut);font-weight:400}.bz-satz em{font-style:normal;color:var(--act);font-weight:600}
+.bz-satz:hover em,.bz-n:hover b{text-decoration:underline;text-underline-offset:3px}
+.bz-reihe{display:grid;grid-template-columns:repeat(3,28px);gap:3px}.bz-reihe i{color:var(--c);display:grid;place-items:center;height:28px}
+.bz-l{list-style:none;margin:0;padding:0}.bz-l li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+.bz-n{display:flex;align-items:center;gap:14px;flex:1;min-width:0;min-height:56px;padding:4px 0;text-align:left}.bz-n>.bz{color:var(--c);width:34px;margin-inline:5px 3px}.bz-n>span{min-width:0}.bz-n b{display:block;overflow-wrap:anywhere;font-size:17px;line-height:1.25}
+.b.bz-p{width:40px;padding:0;border-color:transparent;background:none;color:var(--mut);font-size:17px}.b.bz-p:hover{color:var(--ink);border-color:var(--line2)}.b.bz-p:disabled{opacity:.25}
+
+/* ---------- Sheet: one area ---------- */
+.bz-fo{width:min(720px,calc(100vw - 24px))}
+.bz-f{display:grid;grid-template-columns:170px minmax(0,1fr);gap:0 26px}
+.bz-kopf{text-align:center}.bz-gross{display:grid;place-items:center;height:168px;color:var(--c)}.bz-gross .bz{width:128px;height:128px}.bz-kopf p{font-size:14px;line-height:1.4;margin:0;overflow-wrap:anywhere}
+.bz-teile{display:grid;gap:16px;min-width:0}.bz-teile fieldset{border:0;margin:0;padding:0;min-width:0}.bz-teile legend{font-size:14px;font-weight:600;padding:0;margin-bottom:4px}.bz-teile>[data-fehler]{margin:-8px 0 0}
+.bz-ton{display:grid;grid-template-columns:repeat(8,minmax(40px,1fr));max-width:440px}
+.bz-ton label{position:relative;display:grid;place-items:center;height:42px;cursor:pointer}.bz-ton input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.bz-ton i{width:28px;height:28px;border-radius:50%;background:var(--c);pointer-events:none}.bz-ton small{position:absolute;display:grid;color:var(--ground);pointer-events:none}.bz-ton small .bz{stroke:currentColor}
+.bz-ton label:hover i{outline:1px solid var(--c);outline-offset:3px}.bz-ton input:checked+i{outline:2px solid var(--ink);outline-offset:3px}.bz-ton input:focus-visible+i{outline:3px solid var(--act);outline-offset:4px}
+.bz-gi{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));margin-inline:-6px;max-height:min(38dvh,310px);overflow:auto;overscroll-behavior:contain}
+.bz-gi button{display:grid;place-items:center;height:46px;color:var(--ink);border-radius:min(var(--rad),8px)}.bz-gi button:hover{background:var(--soft2)}.bz-gi .da{color:var(--mut);opacity:.6}
+.bz-gi [aria-pressed=true]{outline:2px solid var(--act);outline-offset:-3px;color:var(--act);opacity:1}
+.bz-sy .row{margin-top:8px}.bz-sy p{margin:0}
+.bz-fuss{grid-column:1/-1;border-top:1px solid var(--line);margin-top:18px;padding-top:14px}.bz-fuss .bad{margin-left:auto}
+
+/* ---------- Sheet: sets of symbols ---------- */
+.bz-br{height:min(860px,calc(100dvh - 24px))}.bz-br>.bi{flex:1;min-height:0;padding:0;overflow:auto;overscroll-behavior:contain}
+.bz-zwei{display:grid;grid-template-columns:minmax(0,1fr) 320px;align-items:start;min-height:100%}.ein .bz-zwei{grid-template-columns:minmax(0,1fr)}
+.bz-li{padding:0 20px 20px;align-self:stretch;border-right:1px solid var(--line)}.ein .bz-li{border:0}.bz-su{position:sticky;top:0;z-index:2;padding:14px 0 10px;background:var(--bg)}.bz-su .f{margin:0;width:100%}.bz-li>p{margin:22px 0 0}
+.bz-sl{padding-top:4px}.bz-sl h3{margin:26px 0 2px;font-size:15px;color:var(--mut)}.bz-sl h3:first-child{margin-top:8px}
+.bz-zs{display:block;position:relative;padding:12px 0 12px 32px;border-top:1px solid var(--line);cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 112px}
+.ein .bz-zs{padding-left:0;cursor:auto}
+.bz-zs>input{appearance:none;position:absolute;left:2px;top:15px;width:18px;height:18px;margin:0;border:2px solid var(--line2);border-radius:50%;background:var(--ground);cursor:pointer}
+.bz-zs>input:checked{border-color:var(--act);background:radial-gradient(circle,var(--act) 0 4.5px,transparent 5.5px)}.bz-zs>input:focus-visible{outline:3px solid var(--act);outline-offset:3px}
+.bz-zs>b{display:block;font-size:17px}.bz-zs>small{display:block;font-size:14px;line-height:1.45;color:var(--mut);max-width:66ch}
+.bz-zwoelf{display:flex;flex-wrap:wrap;gap:6px 14px;min-height:30px;margin-top:9px}.bz-zwoelf i{display:grid;width:28px;height:28px;place-items:center;color:color-mix(in srgb,var(--ink) 82%,var(--bg))}
+.bz-zs:hover .bz-zwoelf i,.bz-zs:has(input:checked) .bz-zwoelf i{color:var(--ink)}.bz-zs:has(input:checked)>b{color:var(--act)}
+.bz-zs>.bz-gi{max-height:none;overflow:visible;margin-top:6px}
+.bz-vor{position:sticky;top:0;padding:14px 20px 20px}
+.bz-vt b{display:block;font-size:19px}.bz-vt small{display:block;color:var(--mut);font-size:13px;line-height:1.4}
+.bz-vor ul{list-style:none;margin:14px 0 18px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 6px}.bz-vor li{display:grid;justify-items:center;gap:6px;color:var(--c);font-size:12.5px;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.bz-vor .b{width:100%}
+
+@media(max-width:760px){
+ .bz-f{grid-template-columns:minmax(0,1fr)}.bz-kopf{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;text-align:left;margin-bottom:8px}.bz-gross{height:88px}.bz-gross .bz{width:80px;height:80px}
+ .bz-ton{grid-template-columns:repeat(8,minmax(0,1fr))}.bz-gi{max-height:none}
+ /* The own areas stay in view at the lower edge while the list moves */
+ .bz-br{height:calc(100dvh - 24px)}html body dialog.bz-br:not(#anfang)>.bi{padding:0}
+ .bz-zwei{display:flex;flex-direction:column;min-height:100%}.bz-li{padding:0 14px 14px;flex:1;width:100%;border:0}
+ .bz-vor{top:auto;bottom:0;z-index:3;width:100%;min-height:0;background:var(--bg);border:0;border-top:1px solid var(--line2);padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+ .bz-vor ul{grid-column:1/-1;grid-row:1;display:flex;overflow-x:auto;gap:4px;margin:0;scrollbar-width:none}.bz-vor li{flex:1 0 50px;font-size:11px;gap:2px}.bz-vor li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58px}.bz-vor li .bz{width:34px;height:34px}
+ .bz-vt small{display:none}.bz-vt b{font-size:15px}.bz-vor .b{width:auto}
+ .bz-zwoelf{gap:4px 8px}.bz-satz{gap:4px 12px}
+}

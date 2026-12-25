@@ -3,7 +3,9 @@
    This frame provides data (K), area (B), loop, hits, panel and transition. The lenses themselves are in lens-*.js and register with Linsen.dazu({…}).
    Nothing here changes the plan. */
 const Linsen=(()=>{
-const{h,set}=P,M=Mathe,el=id=>document.getElementById(id),AREAS=['beruf','studium','sicht','geld','projekt','leben'];
+const{h,set}=P,M=Mathe,el=id=>document.getElementById(id),AREAS=P.BEREICHE;
+/* Short name of an area for narrow places */
+const kurzB=a=>{const t=P.AREA[a],k=t===P.ERSTE[a]&&{sicht:'Visib.',projekt:'Projects'}[a];return k||(t.length>8?t.slice(0,7).trim()+'.':t)};
 const REIHE=['bruch','wasser','visier','gefuege','chronik'],L=new Map();
 const zone=el('theatre'),feld=el('field'),land=el('land'),flaeche=el('linse'),male=el('male'),tafel=el('linsenTafel'),tip=el('linsenTip'),g=flaeche.getContext('2d');
 /* zx,zy,zz: pan and zoom by hand. sx,sy: shift that keeps the chosen point in the middle of what the sheet leaves free. e: result of a shake, neigt: until when a tilt has to be drawn. */
@@ -28,7 +30,7 @@ const stunden=(a,b)=>{let s=0;const h0=P.today();for(let d=a<h0?h0:a;d<=b;d=P.ad
 function kontext(){
  const z=Karte.zustand(),heute=P.today(),r=roh(),span=z.span,von=z.start,bis=P.addD(von,span-1);
  const abschnitte=Array.from({length:z.N},(_,j)=>{const a=P.addD(von,j*z.bins),b=P.addD(a,z.bins-1);return{j,a,b,stunden:stunden(a,b),gebucht:b<heute?0:(P.s.minuten(null,a<heute?heute:a,b)||0)/60}});
- return{...r,heute,span,N:z.N,tage:z.bins,von,bis,rvon:P.addD(heute,-span+span*Math.min(0,z.offset)),rbis:P.addD(heute,span*Math.min(0,z.offset)),abschnitte,reihe:z.reihe,bereiche:AREAS,namen:AREAS.map(a=>P.AREA[a]),stunden,stundenAm,f:Look.f,
+ return{...r,heute,span,N:z.N,tage:z.bins,von,bis,rvon:P.addD(heute,-span+span*Math.min(0,z.offset)),rbis:P.addD(heute,span*Math.min(0,z.offset)),abschnitte,reihe:z.reihe,bereiche:AREAS,namen:AREAS.map(a=>P.AREA[a]),kurz:AREAS.map(kurzB),stunden,stundenAm,f:Look.f,
   in(d){if(!d)return -1;const j=Math.floor(P.diffD(von,d)/z.bins);return d<heute&&z.offset===0?0:j<0||j>=z.N?-1:j}}}
 
 /* ==================== Registration and structure points ==================== */

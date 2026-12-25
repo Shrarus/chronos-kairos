@@ -7,6 +7,9 @@ const Karte={handy:null,nachher:[],vorher:[],bilder:[],tafeln:[],nach(f){this.na
 const linseOffen=()=>typeof Linsen!=='undefined'&&!!Linsen.offen;
 const el=id=>document.getElementById(id),one=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 const zone=el('theatre'),field=el('field'),canvas=el('topo'),box=el('land'),areas=all('.sector').map(x=>x.dataset.sector);
+/* Rows of the terrain. One to twelve areas share the same depth: the middle of the first and of the last row always lie where they lie with six, wz turns a row into the world from -1 to 1. eng is the width of a row compared with six areas,
+   few areas get at most half as much again and stand in the middle. rv gives a place that is fixed in the world, such as the front edge at 6.5, as a row. hoch: narrow rows carry lower mountains. */
+let RR,eng,zm,hoch;const wz=v=>v*eng/3-zm,rv=k=>RR===6?k:RR/2+(k-3)/eng,reihen=()=>{RR=areas.length;eng=Math.min(1.5,5/(RR-1));zm=RR*eng/6;hoch=Math.min(1,Math.sqrt(eng))};reihen();
 const hue=i=>getComputedStyle(all('.sector')[i]).color,nums=v=>P.fN(v,1),hours=v=>nums(v)+' h',two=n=>String(n).padStart(2,'0');
 const text=(id,val)=>el(id).textContent=val,btn=(val,title)=>{const a=document.createElement('button');a.type='button';a.textContent=val;a.title=title;a.setAttribute('aria-label',title);return a};
 const layers={front:'Front',danger:'Alarm',supply:'Reserve',elite:'Elite',enemy:'Nemesis'};
@@ -197,7 +200,7 @@ function sync(){
  vector();redraw();if(typeof Linsen!=='undefined')Linsen.neu();
 }
 /* Volumetric map. The point cloud follows the same cell values as the matrix.
-   Upright phone (tief): time runs into the depth, in front is today, at the horizon the end of the time range, the six areas lie side by side.
+   Upright phone (tief): time runs into the depth, in front is today, at the horizon the end of the time range, the areas lie side by side.
    B: factors of the projection. gang: shift through time in periods while a finger moves the map, afterwards it becomes part of offset. */
 const HAND=matchMedia('(max-width:760px),(max-height:500px) and (max-width:1199px)'),B={};let gang=0,stand='',karg=0;/* karg 0..1: how few mountains there are, only on the phone */
 let yaw=-.13,pitch=.69,zoom=1,panX=0,panY=0,points=[],drag=null,screen=false,dirty=0,pulse=0,live=false,schriftDa=false;
@@ -229,11 +232,13 @@ const BERG=[
  (q,R,f)=>{q*=.74;const n=Math.ceil(R/q);for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++)if(((Math.abs(i)&15)&(Math.abs(j)&15))===0)f(i*q,j*q,1.02)},
  /* 5 Halton: even without a grid */
  (q,R,f)=>{const n=Math.floor(4*R*R/(q*q*.95));for(let i=1;i<=n;i++)f((M.halton(i,2)*2-1)*R,(M.halton(i,3)*2-1)*R,.6+.75*M.halton(i,5))}];
+/* The patterns for own areas have no center: their tile is laid over the mountain, so large that as many dots fall on it as in the others */
+const berg=i=>BERG[Muster.form(i)]||((q,R,f)=>{const T=Muster.punkte(i),L=q*Math.sqrt(T.length)*.98,m=sum(T,p=>p.r)/T.length,n=Math.ceil(R/L);for(let j=-n;j<=n;j++)for(let k=-n;k<=n;k++)for(const p of T)f((k+p.x-.5)*L,(j+p.y-.5)*L,clamp(p.r/m,.5,1.5)*1.04)});
 const huegel=d=>.72*Math.exp(-2.51*d*d)+.28*Math.exp(-3.1*d);
 function baueWelt(focus,F,mobile){
- const t=B.tief,cp=t?.76*H/N:.83*W/N,rp=t?.116*W:.156*H,zp=(t?.18*(1+.5*karg):.255)*H,key=[W,H,N,t,mode,Look.id,F.a,P.rev,now,offset,span,focus.map(f=>[f.a.toFixed(4),f.u.toFixed(2),f.clr,f.c.visible].join()).join('|')].join(';');
+ const t=B.tief,cp=t?.76*H/N:.83*W/N,rp=(t?.116*W:.156*H)*eng,zp=(t?.18*(1+.5*karg):.255)*H*hoch,key=[W,H,N,t,areas,mode,Look.id,F.a,P.rev,now,offset,span,focus.map(f=>[f.a.toFixed(4),f.u.toFixed(2),f.clr,f.c.visible].join()).join('|')].join(';');
  if(Welt.key===key)return Welt;
- const st=mobile?4:5.4,dx=st/cp,dz=st/rp,x0=t?-1.1:-2.4,z0=t?-2.7:-.5,nb=t?N+4.6:N+4.8,zb=t?11.4:7.45,nx=Math.ceil(nb/dx)+1,nz=Math.ceil(zb/dz)+1,B_=new Float32Array(nx*nz),R=new Float32Array(nx*nz),E=new Int16Array(nx*nz).fill(-1),T=new Float32Array(nx*nz);
+ const st=mobile?4:5.4,dx=st/cp,dz=st/rp,x0=t?-1.1:-2.4,z0=rv(t?-2.7:-.5),nb=t?N+4.6:N+4.8,zb=(t?11.4:7.45)/eng,nx=Math.ceil(nb/dx)+1,nz=Math.ceil(zb/dz)+1,B_=new Float32Array(nx*nz),R=new Float32Array(nx*nz),E=new Int16Array(nx*nz).fill(-1),T=new Float32Array(nx*nz);
  focus.forEach((m,n)=>{if(m.a<=0)return;const r=1.55,i0=Math.max(0,Math.ceil((m.u-r-x0)/dx)),i1=Math.min(nx-1,Math.floor((m.u+r-x0)/dx)),j0=Math.max(0,Math.ceil((m.v-r-z0)/dz)),j1=Math.min(nz-1,Math.floor((m.v+r-z0)/dz));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const u=x0+i*dx-m.u,v=z0+j*dz-m.v,d=Math.sqrt(u*u+v*v);if(d>r)continue;const w=m.a*huegel(d)*Math.min(1,(r-d)*4),k=j*nx+i;if(w>B_[k]){B_[k]=w;E[k]=n;T[k]=d}}});
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=x0+i*dx,z=z0+j*dz,w=B_[k];
@@ -250,7 +255,7 @@ function baueWelt(focus,F,mobile){
   /* Arc length from the peak downhill: the pattern is not stretched on the slope */
   const n1=48,rm=1.5,s=[0];let b=n1;for(let k=1;k<=n1;k++){const r0=(k-1)*rm/n1,r1=k*rm/n1,g=(huegel(r0)-huegel(r1))*m.a*zp*.62,l=rm/n1*(cp+rp)*.5;s.push(s[k-1]+Math.sqrt(l*l+g*g));if(m.a*huegel(r1)<.034){b=k;break}}
   const S=s[Math.min(b,s.length-1)];
-  BERG[m.c.i%6](q,S,(X,Y,gr)=>{const l=Math.sqrt(X*X+Y*Y);if(l>=S)return;let k=1;while(s[k]<l)k++;const r=(k-1+(l-s[k-1])/(s[k]-s[k-1]))*rm/n1,f=l?r/l:0,x=m.u+X*f,z=m.v+Y*f;if(wer(x,z)!==n)return;
+  berg(m.c.i)(q,S,(X,Y,gr)=>{const l=Math.sqrt(X*X+Y*Y);if(l>=S)return;let k=1;while(s[k]<l)k++;const r=(k-1+(l-s[k-1])/(s[k]-s[k-1]))*rm/n1,f=l?r/l:0,x=m.u+X*f,z=m.v+Y*f;if(wer(x,z)!==n)return;
    const h=probe(R,x,z),li=licht(x,z),hoch=M.weich(h/(m.a*.8)),a=Math.min(1,1.25*(.40+.60*Math.pow(li,1.1))*(.20+.80*hoch)*(.62+.38*Math.sqrt(m.a))),c=Staub.misch(Staub.misch(tief,col,clamp(hoch*1.5+li*.3,0,1)),HL,clamp((li-.42)*1.15,0,1)*(.15+.65*hoch));
    satz(x,z,h,(t?.80:mobile?.62:.86)*gr*(.72+.38*li+.38*hoch),c,t?Math.min(1,a*1.3+.06):a,n)})});
  /* Contour lines at full hours (or full counts): marching squares on the data field without noise */
@@ -258,16 +263,16 @@ function baueWelt(focus,F,mobile){
  if(ceiling>.01)for(let v=mode==='elite'?.5:schritt;v<=ceiling;v+=mode==='elite'?.5:schritt){let rest=0;for(const[a,b,c,d]of M.isolinien(B_,nx,nz,rahmen,Math.sqrt(v/ceiling))){rest+=Math.hypot((c-a)*cp,(d-b)*rp);if(rest<(mobile?2.4:3.1))continue;rest=0;const x=(a+c)/2,z=(b+d)/2,n=wer(x,z);if(n<0)continue;const m=focus[n],li=licht(x,z);satz(x,z,probe(R,x,z)+.004,mobile?.62:.8,Staub.misch(Staub.rgb(m.clr),HL,.45+.3*li),.55+.45*li,n)}}
  Welt.schritt=schritt;
  /* Period borders as dotted lines, bottlenecks in red */
- for(let j=0;j<=N;j++){const p=periods[Math.min(j,N-1)],heiss=(p.over||t&&j&&periods[j-1].over)&&!prev();for(let z=t?-2.5:-.12;z<(t?8.5:6.4);z+=(mobile?6:7.5)/rp)satz(j,z,Math.max(0,probe(R,j,z))+.003,heiss?t?1.05:.75:.6,heiss?RO:A,heiss?t?1:.8:.40)}
+ for(let j=0;j<=N;j++){const p=periods[Math.min(j,N-1)],heiss=(p.over||t&&j&&periods[j-1].over)&&!prev();for(let z=rv(t?-2.5:-.12);z<rv(t?8.5:6.4);z+=(mobile?6:7.5)/rp)satz(j,z,Math.max(0,probe(R,j,z))+.003,heiss?t?1.05:.75:.6,heiss?RO:A,heiss?t?1:.8:.40)}
  /* On the phone a bottleneck is a red band across the whole width: that is what must be seen first */
- if(t&&!prev())for(const p of periods)if(p.over)for(let k=0,x=p.j+.08;x<p.j+.96;x+=5.6/cp,k++)for(let z=-2.6+(k&1)*3.4/rp;z<8.6;z+=6.8/rp)if(probe(B_,x,z)<.05)satz(x,z,.002,1.15,RO,.8);
+ if(t&&!prev())for(const p of periods)if(p.over)for(let k=0,x=p.j+.08;x<p.j+.96;x+=5.6/cp,k++)for(let z=rv(-2.6)+(k&1)*3.4/rp;z<rv(8.6);z+=6.8/rp)if(probe(B_,x,z)<.05)satz(x,z,.002,1.15,RO,.8);
  /* Calm ground: few dots, weighted with fractional Brownian motion */
  const ng=Math.round(W*H/(mobile?150:190)*(1+1.4*karg)),GR=Staub.misch(KA,A,.6*karg);for(let i=1;i<ng;i++){const x=x0+M.halton(i,2)*(nb-.1),z=z0+M.halton(i,3)*(zb-.1);if(probe(B_,x,z)>.03)continue;const f=M.fbm(x*.8,z*.8,3,.6)*.5+.5,a=clamp((f-.36)*1.7,0,1);if(a>.05)satz(x,z,probe(R,x,z),.5+.3*a+.42*karg,GR,Math.min(1,(.75+.9*karg)*a+.22*karg))}
  Object.assign(Welt,{key,nx,nz,x0,z0,dx,dz,R,B:B_,E,n:qn,hoehe:(x,z)=>probe(R,x,z)});return Welt}
 /* Depth buffer at half resolution: greatest nearness v per pixel */
 function tiefe(w,pr,grob){const s=grob?4:2,zw=Math.ceil(W/s),zh=Math.ceil(H/s);if(Tiefe.w!==zw||Tiefe.h!==zh||Tiefe.s!==s)Object.assign(Tiefe,{w:zw,h:zh,s,v:new Float32Array(zw*zh),k:new Int32Array(zw*zh),rand:new Float32Array(zw)});
  const{v:Z,k:K,rand}=Tiefe;Z.fill(-9);const st=grob?4:2,mx=Math.floor((w.nx-1)/st)+1,mz=Math.floor((w.nz-1)/st)+1,X=new Float32Array(mx*mz),Y=new Float32Array(mx*mz),V=new Float32Array(mx*mz);
- for(let j=0;j<mz;j++)for(let i=0;i<mx;i++){const k=j*mx+i,p=pr(2*(w.x0+i*st*w.dx)/N-1,(w.z0+j*st*w.dz)/3-1,w.R[j*st*w.nx+i*st]);X[k]=p[0]/s;Y[k]=p[1]/s;V[k]=p[2]}
+ for(let j=0;j<mz;j++)for(let i=0;i<mx;i++){const k=j*mx+i,p=pr(2*(w.x0+i*st*w.dx)/N-1,wz(w.z0+j*st*w.dz),w.R[j*st*w.nx+i*st]);X[k]=p[0]/s;Y[k]=p[1]/s;V[k]=p[2]}
  const drei=(a,b,c,id)=>{const x1=X[a],y1=Y[a],x2=X[b],y2=Y[b],x3=X[c],y3=Y[c],d=(y2-y3)*(x1-x3)+(x3-x2)*(y1-y3);if(Math.abs(d)<1e-6)return;
   const xa=Math.max(0,Math.floor(Math.min(x1,x2,x3))),xb=Math.min(zw-1,Math.ceil(Math.max(x1,x2,x3))),ya=Math.max(0,Math.floor(Math.min(y1,y2,y3))),yb=Math.min(zh-1,Math.ceil(Math.max(y1,y2,y3)));
   for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const p=((y2-y3)*(x+.5-x3)+(x3-x2)*(y+.5-y3))/d,q=((y3-y1)*(x+.5-x3)+(x1-x3)*(y+.5-y3))/d;if(p<-.02||q<-.02||p+q>1.02)continue;const z=p*V[a]+q*V[b]+(1-p-q)*V[c],k=y*zw+x;if(z>Z[k]){Z[k]=z;K[k]=id}}};
@@ -328,11 +333,11 @@ function regen(c){const q=regenquelle,r=canvas.getBoundingClientRect();if(!q.wid
 function gelaende(w,cy,sy,ax,az,zamp,fast){
  const f=lichtfeld,flink=f.D===1&&B.hand&&!!Karte.handy?.fluss,{ux,vz,pk}=B,xm=W*(B.mx+panX),ym=H*(B.my+panY),Z=Tiefe.v,zw=Tiefe.w,zh=Tiefe.h,zs=Tiefe.s,zt=zs>2?.10:.055,schritt=flink&&Karte.grob?18:fast&&!B.hand&&Karte.dauer>45?18:9,be=B.hand&&Karte.handy?.be||null,RO=rgb(Look.f.rot),ist=c=>(row<0||row===c.i)&&(col<0||col===c.j)&&!pool,an=vals.map(ist);
  if(be){/* Quake: a wave runs from the front edge through the ground, and the dots of the steps that would not hold slide down their mountain. be: {A strength in px, w phase, n share of weak steps per field, s progress 0–1} */
-  const lauter=schritt>9?1.5:1;for(let i=0;i<w.n;i+=flink?schritt:9){const o=Q[i+8],q=(i/9*.61803)%1,m=o>=0&&q<be.n[o]?clamp(be.s*1.5-q/be.n[o]*.5,0,1):0,c=m?vals[o].m0:null,X=c?Q[i]+(Q[i]-c[0])*.55*m:Q[i],Z0=c?Q[i+1]+(Q[i+1]-c[1])*.55*m:Q[i+1],hh=Q[i+2]*(1-.86*m),a=2*(X-gang)/N-1,b=Z0/3-1,u=a*cy*ux-b*.58*sy,v=a*1.35*sy+b*cy*vz,k=1+pk*v;
+  const lauter=schritt>9?1.5:1;for(let i=0;i<w.n;i+=flink?schritt:9){const o=Q[i+8],q=(i/9*.61803)%1,m=o>=0&&q<be.n[o]?clamp(be.s*1.5-q/be.n[o]*.5,0,1):0,c=m?vals[o].m0:null,X=c?Q[i]+(Q[i]-c[0])*.55*m:Q[i],Z0=c?Q[i+1]+(Q[i+1]-c[1])*.55*m:Q[i+1],hh=Q[i+2]*(1-.86*m),a=2*(X-gang)/N-1,b=wz(Z0),u=a*cy*ux-b*.58*sy,v=a*1.35*sy+b*cy*vz,k=1+pk*v;
    const r=Math.hypot(u,(1.4-v)*.8),W0=be.A*Math.sin(r*6.5-be.w)*(1+1.8*hh),x=xm+u*ax*k+W0*.35,y=ym+v*az*k-hh*zamp*k+W0;if(x<1||x>=W-1||y<1||y>=H-1)continue;if(!m&&Z[(y/zs|0)*zw+(x/zs|0)]>v+.16)continue;
    const d=(.60+.40*clamp((v+1.1)/2.1,0,1))*(o>=0&&!an[o]?.17:1)*(1-.25*m),t=m*.85;f[flink?'s':'p'](x,y,Q[i+3]*(1+.35*m),Q[i+4]+(RO[0]-Q[i+4])*t,Q[i+5]+(RO[1]-Q[i+5])*t,Q[i+6]+(RO[2]-Q[i+6])*t,Q[i+7]*d*lauter)}
   if(be.A>.3)return}
- else for(let i=0;i<w.n;i+=schritt){const a=2*(Q[i]-gang)/N-1,b=Q[i+1]/3-1,u=a*cy*ux-b*.58*sy,v=a*1.35*sy+b*cy*vz,k=1+pk*v,x=xm+u*ax*k;if(x<1||x>=W-1)continue;const y=ym+v*az*k-Q[i+2]*zamp*k;if(y<1||y>=H-1)continue;
+ else for(let i=0;i<w.n;i+=schritt){const a=2*(Q[i]-gang)/N-1,b=wz(Q[i+1]),u=a*cy*ux-b*.58*sy,v=a*1.35*sy+b*cy*vz,k=1+pk*v,x=xm+u*ax*k;if(x<1||x>=W-1)continue;const y=ym+v*az*k-Q[i+2]*zamp*k;if(y<1||y>=H-1)continue;
   if(Z[(y/zs|0)*zw+(x/zs|0)]>v+zt)continue;const d=.60+.40*clamp((v+1.1)/2.1,0,1);f[flink?'s':'p'](x,y,Q[i+3]*(.86+.2*(v+1)/2),Q[i+4],Q[i+5],Q[i+6],Q[i+8]>=0&&!an[Q[i+8]]?(schritt>9?1.5:1)*Q[i+7]*d*(B.hand?.38:.17):(schritt>9?1.5:1)*Q[i+7]*d)}
  /* Silhouettes: jumps in the depth buffer */
  const K=Tiefe.k,HL=rgb(Look.f.hell),C1=new Map();
@@ -353,7 +358,7 @@ function gipfel(m,mobile,F){const{pin,clr,amt,cell,selected,bad,warn,nemesis,i}=
  const eck=(n,innen=1,r=sz)=>Array.from({length:n},(_,k)=>{const a=TAU2*k/n-PI/2,q=r*(k%2?innen:1);return[x+C(a)*q,y+S(a)*q]});
  g.setLineDash([]);
  if(cell.elite)weg(eck(10,.44,sz*1.25),clr);else if(nemesis)weg(eck(4,1,sz*1.05),bad?clr:F.dunkel);else if(bad||warn){weg(eck(3,1,sz*1.2),bad?clr:F.dunkel);g.fillStyle=bad?F.dunkel:clr;g.fillRect(x-.8,y-sz*.42,1.6,sz*.5);g.fillRect(x-.8,y+sz*.25,1.6,1.6)}
- else{g.globalAlpha=.9;g.fillStyle=F.dunkel;g.beginPath();g.arc(x,y,sz*1.25,0,TAU2);g.fill();g.globalAlpha=1;Staub.zeichne(g,NAMEN(i),x,y,sz,clr,F.hell,mobile?1:1.25)}
+ else{g.globalAlpha=.9;g.fillStyle=F.dunkel;g.beginPath();g.arc(x,y,sz*1.25,0,TAU2);g.fill();g.globalAlpha=1;P.bmale(g,areas[i],x,y,sz,clr,F.hell,mobile?1:1.25)}
  if(nemesis||cell.elite||selected){g.strokeStyle=clr;g.lineWidth=1.35;g.globalAlpha=.99;for(const s of[-1,1]){g.beginPath();g.moveTo(x+s*(sz+4),y-sz-1);g.lineTo(x+s*(sz+8),y);g.lineTo(x+s*(sz+4),y+sz+1);g.stroke()}}
  g.globalAlpha=1}
 /* Label on the mast: code in the tone of the area, value bright */
@@ -370,7 +375,7 @@ function tafelchen(p,side,x,y,w,h,c,m,clr,F){const xx=x-w/2,yy=y-h/2;g.globalAlp
  const bits=Math.round(c.visible).toString(2).padStart(6,'0')+min.toString(2).padStart(10,'0');for(let i=0;i<bits.length;i++){const e=bits[i]==='1',r=e?1.55:.6;g.globalAlpha=e?1:.7;g.beginPath();g.arc(xx+7+i*(w-13)/(bits.length-1),yy+34,r,0,TAU2);g.fill()}
  g.globalAlpha=1}
 /* Front edge: number and start of each period, red at a bottleneck */
-function vorn(j,mobile,compact,F){const p=project(j+.5,6.5,0);p[1]=Math.min(p[1],H-9);if(p[0]<14||p[0]>W-14||mode==='supply')return;const e=periods[j],heiss=e.over&&!prev(),dat=kopf(e.a),br=Math.abs(project(1,6.5,0)[0]-project(0,6.5,0)[0]);
+function vorn(j,mobile,compact,F){const vo=rv(6.5),p=project(j+.5,vo,0);p[1]=Math.min(p[1],H-9);if(p[0]<14||p[0]>W-14||mode==='supply')return;const e=periods[j],heiss=e.over&&!prev(),dat=kopf(e.a),br=Math.abs(project(1,vo,0)[0]-project(0,vo,0)[0]);
  if(br<34&&j%2)return;if(sperren().some(q=>Math.abs(q[0]-p[0])<q[2]/2+20&&Math.abs(q[1]-p[1])<q[3]/2+6))return;
  g.textAlign='center';g.textBaseline='middle';g.font='500 '+(compact?10:11)+'px "JetBrains Mono",Zeichen,monospace';const s=br>74?two(j+1)+' '+dat:br>42?dat:two(j+1),w=g.measureText(s).width+8,x=clamp(p[0],w/2,W-w/2);g.globalAlpha=.8;g.fillStyle=F.dunkel;g.fillRect(x-w/2,p[1]-7,w,14);g.globalAlpha=heiss?1:.85;g.fillStyle=heiss?F.rot:F.a;g.fillText(s,x,p[1]+.5);g.globalAlpha=1}
 /* Empty time range: disc of the hyperbolic plane as a resting seal */
@@ -398,10 +403,10 @@ function platz(id){const m=Karte.mass;if(B.hand)return Karte.handy?.anomalie?.()
 function augeOrt(){const a=el('orbit').getBoundingClientRect(),b=box.getBoundingClientRect();return{x:a.left+a.width/2-b.left,y:a.bottom-b.top,r:a.width/2}}
 function sperren(){if(B.hand)return[[W/2,(Karte.handy?.oben||60)/2,W,Karte.handy?.oben||60]];if(Karte.mass.mobil)return[[W/2,66,W,136]];return['bruch','wasser','visier','gefuege','chronik'].map(id=>{const o=platz(id);return[o.x,o.y+15*o.s,(id==='visier'?104:92)*o.s,100*o.s]}).concat(expanded?(a=>[[a.x,a.y/2,2*a.r,a.y]])(augeOrt()):[])}
 function anker(F,hoehe,sichtbar){
- const pr=Karte.pr,cp=.83*W/N,rp=.156*H,schmal=Karte.mass.mobil||B.hand,aus={},welt=(u,v,h=0)=>pr(2*u/N-1,v/3-1,h),neu=id=>aus[id]=[];
- aus.visier=Visier.ruhe({W,H,N,pr,welt,hoehe,sichtbar,orte:locations,von:Karte.von,reihe:row,bereiche:areas,farben:teams,rueck:prev(),start:periods[0].a,bis:end,pitch,F,hand:B.hand,schmal,sperren,o:B.hand?{x:W/2,y:H+6,s:.7}:platz('visier')});
+ const pr=Karte.pr,cp=.83*W/N,rp=.156*H*eng,schmal=Karte.mass.mobil||B.hand,aus={},welt=(u,v,h=0)=>pr(2*u/N-1,wz(v),h),neu=id=>aus[id]=[];
+ aus.visier=Visier.ruhe({W,H,N,pr,welt,hoehe,sichtbar,orte:locations,von:Karte.von,reihe:row,bereiche:areas,rv,farben:teams,rueck:prev(),start:periods[0].a,bis:end,pitch,F,hand:B.hand,schmal,sperren,o:B.hand?{x:W/2,y:H+6,s:.7}:platz('visier')});
  if(schmal)return aus;
- const start={};for(const id in PLATZ){if(id==='visier')continue;const o=platz(id),p=pr(...PLATZ[id],0),L=neu(id),clr=F[FARBE[id]];start[id]={u:(PLATZ[id][0]+1)*N/2,v:(PLATZ[id][1]+1)*3,ox:o.x-p[0],oy:o.y-p[1],o,clr};
+ const start={};for(const id in PLATZ){if(id==='visier')continue;const o=platz(id),p=pr(...PLATZ[id],0),L=neu(id),clr=F[FARBE[id]];start[id]={u:(PLATZ[id][0]+1)*N/2,v:rv((PLATZ[id][1]+1)*3),ox:o.x-p[0],oy:o.y-p[1],o,clr};
   /* Footprint: outline of the body on the ground, two rings, a beam upwards */
   const n=FIGUR[id],R=52,ky=.36;for(let k=0;k<n;k++){const a=M.TAU*k/n-PI/2,b=M.TAU*(k+1)/n-PI/2,m=Math.round(R*2*Math.sin(PI/n)/4.6);for(let i=0;i<m;i++){const t=i/m;L.push([o.x+R*(C(a)*(1-t)+C(b)*t),o.y+12+R*ky*(S(a)*(1-t)+S(b)*t),i?.65:1.3,clr,i?.55:.9])}}
   for(let i=0;i<72;i++)L.push([o.x+(R+11)*C(M.TAU*i/72),o.y+12+(R+11)*ky*S(M.TAU*i/72),i%6?.5:.9,clr,i%6?.35:.6]);
@@ -415,9 +420,9 @@ function anker(F,hoehe,sichtbar){
    for(let k=5;k<L.length-3;k+=6){const w=M.hash(k*7+e.b)%2?1:-1,dx=L[k+2][0]-L[k][0],dy=L[k+2][1]-L[k][1],l=Math.hypot(dx,dy)||1,E=[L[k][0]+(dx*.5-dy*w)/l*26,L[k][1]+(dy*.5+dx*w)/l*26];weg('bruch',verdichte(M.bruchlinie(L[k],E,.5,3,k,.2).map(([x,y])=>[x/cp,y/rp]),3.8),.6,.42)}}
   for(let k=0;k<7;k++){const w=M.TAU*k/7+.4,A0=[px[0][0]+C(w)*48,px[0][1]+S(w)*44],B0=[px[0][0]+C(w)*(76+9*(k%3)),px[0][1]+S(w)*(70+9*(k%3))];verdichte(M.bruchlinie(A0,B0,.5,3,k+3,.22).map(([x,y])=>[x/cp,y/rp]),3.6).forEach(([u,v])=>{const p=welt(u,v,0);aus.bruch.push([p[0]+s.ox,p[1]+s.oy+12,.7,s.clr,.5])})}}
  /* Water */
- {const s=start.wasser,q0=[s.u*cp,s.v*rp],frei=periods.map(p=>Math.max(0,p.budget-p.load)),g0=frei.reduce((a,b)=>a+b,0),Q0=[{x:q0[0],y:q0[1],q:1}];if(g0>0&&!prev())frei.forEach((f,j)=>f>0&&Q0.push({x:(j+.5)*cp,y:6.35*rp,q:-1.15*f/g0}));
+ {const s=start.wasser,q0=[s.u*cp,s.v*rp],frei=periods.map(p=>Math.max(0,p.budget-p.load)),g0=frei.reduce((a,b)=>a+b,0),Q0=[{x:q0[0],y:q0[1],q:1}];if(g0>0&&!prev())frei.forEach((f,j)=>f>0&&Q0.push({x:(j+.5)*cp,y:rv(6.35)*rp,q:-1.15*f/g0}));
   for(let r=1;r<4;r++){const n=44+r*16,R=62+r*17;for(let i=0;i<n;i++){const w=M.TAU*i/n,p=[s.o.x+R*C(w),s.o.y+12+R*.36*S(w)];if(p[0]>4&&p[1]<H-6)aus.wasser.push([...p,.62,s.clr,.44-.09*r])}}
-  if(Q0.length>1)for(let k=0;k<17;k++){const w=-2+3.5*k/16;let x=q0[0]+C(w)*46,y=q0[1]+S(w)*46;const L=[];for(let i=0;i<520;i++){L.push([x/cp,y/rp,i%4?.8:1.15]);const[a,b]=M.rk4((u,v)=>M.stroemung(Q0,u,v,90),x,y,5);x=a;y=b;if(Q0.slice(1).some(z=>Math.hypot(z.x-x,z.y-y)<8)||x<-1.9*cp||x>(N+.6)*cp||y>6.7*rp||y<0)break}weg('wasser',L,.62,.46)}}
+  if(Q0.length>1)for(let k=0;k<17;k++){const w=-2+3.5*k/16;let x=q0[0]+C(w)*46,y=q0[1]+S(w)*46;const L=[];for(let i=0;i<520;i++){L.push([x/cp,y/rp,i%4?.8:1.15]);const[a,b]=M.rk4((u,v)=>M.stroemung(Q0,u,v,90),x,y,5);x=a;y=b;if(Q0.slice(1).some(z=>Math.hypot(z.x-x,z.y-y)<8)||x<-1.9*cp||x>(N+.6)*cp||y>rv(6.7)*rp||y<rv(0)*rp)break}weg('wasser',L,.62,.46)}}
  /* Braid */
  {const s=start.gefuege,E=new Map(),grad=new Map();if(!prev())for(const r of allRows){const zu=Karte.von.get(r.x.id);if(!zu)continue;for(const id of String(r.x.dp||'').split(/\s+/)){const ab=Karte.von.get(id);if(!ab||ab===zu)continue;const k=ab.i*N+ab.j+'>'+(zu.i*N+zu.j),e=E.get(k)||{ab,zu,n:0};e.n++;E.set(k,e)}}
   const mitte=c=>{const f=c.m0||[c.j+.5,c.i+.5];return f},L=[...E.values()].sort((a,b)=>b.n-a.n).slice(0,16);for(const e of L)for(const c of[e.ab,e.zu])grad.set(c,(grad.get(c)||0)+e.n);
@@ -442,12 +447,12 @@ function map(){
  const cy=C(yaw),sy=S(yaw),sp=S(pitch),cp=C(pitch);
  const gain=tief?1:Math.abs(cy)+Math.abs(sy)*.58;
  const ax=B.fl*W*zoom/gain,az=B.az*H*zoom*(sp/.64)/(tief?1:Math.abs(cy)+Math.abs(sy)*.95),{ux,vz,pk,mx,my}=B;
- let zamp=B.zh*H*Math.pow(zoom,tief?.8:.65)*cp/.77;
+ let zamp=B.zh*H*hoch*Math.pow(zoom,tief?.8:.65)*cp/.77;
  function pr(x,z,h=0){
   x-=2*gang/N;const u=x*cy*ux-z*.58*sy,v=x*1.35*sy+z*cy*vz,k=1+pk*v;
   return [W*(mx+panX)+u*ax*k,H*(my+panY)+v*az*k-h*zamp*k,v]
  }
- project=(j,i,h)=>pr(2*j/N-1,i/3-1,h);
+ project=(j,i,h)=>pr(2*j/N-1,wz(i),h);
  const line=(arr,col,alpha=1,lw=1,fill=null)=>{
    if(!arr.length)return;
    g.beginPath();for(let i=0;i<arr.length;i++)g.lineTo(arr[i][0],arr[i][1]);
@@ -490,7 +495,7 @@ function map(){
       if(a<.03)continue;
       const base=project(u,v,0),e0=auge?Math.abs(base[0]-auge.x)<auge.r+34?auge.y+10:30:hand?(Karte.handy?.oben||60)+16:schmal?.19*H+64:.225*H+18;
       const maxAmp=(base[1]-e0-mast(a))/(a*(1+.088*base[2]));
-      zamp=Math.min(zamp,Math.max((schmal?.07:.112)*H,maxAmp))
+      zamp=Math.min(zamp,Math.max((schmal?.07:.112)*H*hoch,maxAmp))
     }
  }
  const skyCodes=focus.map(f=>f.data).join(':');
@@ -517,11 +522,11 @@ function map(){
  if(!arkan){
  for(let j=0;j<=N;j++){
    let p=periods[Math.min(j,N-1)],hot=p.over&&!prev();
-   const k=project(j,tief?-2.6:-.08,0),m=project(j,tief?8.6:6.32,0);
-   if(tief&&hot&&j<N){const a=project(j+1,-2.6,0),b=project(j+1,8.6,0);line([k,m,b,a],red,.20,0,red)}
+   const k=project(j,rv(tief?-2.6:-.08),0),m=project(j,rv(tief?8.6:6.32),0);
+   if(tief&&hot&&j<N){const a=project(j+1,rv(-2.6),0),b=project(j+1,rv(8.6),0);line([k,m,b,a],red,.20,0,red)}
    g.setLineDash([3,5]);line([k,m],hot?red:mint,hot?.63:.26,.8);g.setLineDash([]);
    if(!hand&&j<N&&(!mobile||j%2===0)){
-    const x=project(j+.5,.03,0);
+    const x=project(j+.5,rv(.03),0);
     const code=kopf(p.a);
     txt(code,x[0],x[1]-7,hot?red:mint,compact?8:10,'center',.8)
    }
@@ -530,16 +535,16 @@ function map(){
  const detail=fast?6:mobile?10:14,ud=fast?7:mobile?10:Math.min(24,Math.ceil(W/(N*4.5)));
  const be=hand&&Karte.handy?.be||null,contour=[],reihe=(a,b,d)=>Array.from({length:Math.floor((b-a)/d+1e-6)+1},(_,k)=>a+k*d);
  /* From far to near: usually the areas, with time running into the depth the periods */
- const fein=tief?clamp(Math.round(H*.70*zoom/N/(eilig&&Karte.grob?17:fast?10:5.5)),eilig&&Karte.grob?2:3,fast?12:40):detail,aussen=tief?reihe(N+3,-1,-1/fein):reihe(-.48,6.9,1/fein),innen=tief?reihe(-2.3,8.3,1/(eilig&&Karte.grob?3:fast?4:8)):reihe(-2.3,N+2.349,1/ud);
+ const fein=tief?clamp(Math.round(H*.70*zoom/N/(eilig&&Karte.grob?17:fast?10:5.5)),eilig&&Karte.grob?2:3,fast?12:40):detail,aussen=tief?reihe(N+3,-1,-1/fein):reihe(rv(-.48),rv(6.9),1/fein/eng),innen=tief?reihe(rv(-2.3),rv(8.3),1/(eilig&&Karte.grob?3:fast?4:8)/eng):reihe(-2.3,N+2.349,1/ud);
  /* Heights stay the same while only the camera moves */
- const nk=[aussen.length,innen.length,N,ceiling,mode,tief].join();if(netz.v!==vals||netz.k!==nk)netz={v:vals,k:nk,L:[],voll:false};netz.n=0;
+ const nk=[RR,aussen.length,innen.length,N,ceiling,mode,tief].join();if(netz.v!==vals||netz.k!==nk)netz={v:vals,k:nk,L:[],voll:false};netz.n=0;
  for(const a0 of aussen){
    const pointsZ=[];
    for(const b0 of innen){
     const x=tief?a0:b0,z=tief?b0:a0,n0=netz.n++;let h=0,owner=null,relief,f;
     if(netz.voll){const t=netz.L,q=n0*4;h=t[q];relief=t[q+1];f=t[q+2];owner=focus[t[q+3]]||null}else{let distance=1e5,wer=-1;
     const i0=Math.floor(z),j0=Math.floor(x);
-    for(let i=Math.max(0,i0-1);i<=Math.min(5,i0+1);i++)for(let j=Math.max(0,j0-1);j<=Math.min(N-1,j0+1);j++){
+    for(let i=Math.max(0,i0-1);i<=Math.min(RR-1,i0+1);i++)for(let j=Math.max(0,j0-1);j<=Math.min(N-1,j0+1);j++){
       const m=focus[i*N+j];if(!m.a)continue;
       const dx=x-m.u,dz=z-m.v,ds=dx*dx+dz*dz;
       const w=m.a*Math.exp(-2.51*ds);
@@ -604,7 +609,7 @@ function map(){
    locations.push({pin,p,i,j,clr,amt:a,cell:c,selected,bad,warn,nemesis,m});points.push({p:pin,i,j,cell:c,pin:true});
  }
  function pathOf(x,y,t,k){return [x[0]*(1-t)+y[0]*t,x[1]*(1-t)+y[1]*t-4*t*(1-t)*k]}
- for(let i=0;i<6;i++){if(hand&&i!==row)continue;
+ for(let i=0;i<RR;i++){if(hand&&i!==row)continue;
    const chain=locations.filter(m=>m.i===i);
    for(let k=1;k<chain.length;k++){
     const a=chain[k-1],b=chain[k],r=a.p,u=b.p;
@@ -617,9 +622,9 @@ function map(){
  }
  const sorted=locations.slice().sort((a,b)=>a.p[2]-b.p[2]),verboten=sperren();
  {/* Second layer: anchoring of the structure points */
-  const hoehe=arkan?boden.hoehe:(x,z)=>{let h=0;for(let i=Math.max(0,Math.floor(z)-1);i<=Math.min(5,Math.floor(z)+1);i++)for(let j=Math.max(0,Math.floor(x)-1);j<=Math.min(N-1,Math.floor(x)+1);j++){const m=focus[i*N+j];if(m.a){const dx=x-m.u,dz=z-m.v;h=Math.max(h,m.a*Math.exp(-2.51*(dx*dx+dz*dz)))}}return h};
+  const hoehe=arkan?boden.hoehe:(x,z)=>{let h=0;for(let i=Math.max(0,Math.floor(z)-1);i<=Math.min(RR-1,Math.floor(z)+1);i++)for(let j=Math.max(0,Math.floor(x)-1);j<=Math.min(N-1,Math.floor(x)+1);j++){const m=focus[i*N+j];if(m.a){const dx=x-m.u,dz=z-m.v;h=Math.max(h,m.a*Math.exp(-2.51*(dx*dx+dz*dz)))}}return h};
   /* Without a depth buffer: beam to the camera, hidden is what has nearer terrain higher in the picture */
-  const ru=.58*sy*N/2/3,strahl=(x,z,h,X,Y)=>{for(let s=.35;s<2.6;s+=.28){const q=project(x+ru*s*3/cy/3*1,z+s,hoehe(x+ru*s/cy,z+s));if(z+s<6.6&&q[1]<Y-3&&hoehe(x+ru*s/cy,z+s)>.03)return false}return true};
+  const ru=.58*sy*N/2/3*eng,strahl=(x,z,h,X,Y)=>{for(let s=.35;s<2.6;s+=.28){const q=project(x+ru*s*3/cy/3*1,z+s,hoehe(x+ru*s/cy,z+s));if(z+s<rv(6.6)&&q[1]<Y-3&&hoehe(x+ru*s/cy,z+s)>.03)return false}return true};
   ankerPunkte=anker(F,hoehe,arkan?(x,z,h,X,Y,v)=>frei(X,Y,v,.06):strahl);
   for(const id in ankerPunkte)for(const[x,y,r,c,a,zu]of ankerPunkte[id]){if(zu)continue;if(arkan){const q=rgb(c);lichtfeld.p(x,y,r,q[0],q[1],q[2],a)}else{g.globalAlpha=a*.72;g.fillStyle=c;g.fillRect(x-r,y-r,r*2,r*2)}}
   g.globalAlpha=1}
@@ -649,7 +654,8 @@ function map(){
     return [pin[0]+C(a)*r,pin[1]+S(a)*r]
    });
    g.shadowColor=clr;g.shadowBlur=8;line(vs,clr,1,1.3,bad||cell.elite?clr:dark);g.shadowBlur=0;
-   dot(x-1,pin[1]-1,bad?dark:glacier,1,2);
+   if(!bad&&!warn&&!nemesis&&!cell.elite&&P.bereich(areas[i])?.zeichen){g.globalAlpha=1;g.fillStyle=dark;g.beginPath();g.arc(...pin,sz+5,0,TAU2);g.fill();P.bmale(g,areas[i],...pin,sz+1.5,clr,glacier,1.2)}
+   else dot(x-1,pin[1]-1,bad?dark:glacier,1,2);
    if(nemesis||cell.elite||selected)for(const side of [-1,1])line([[x+side*(sz+1),pin[1]-sz-2],[x+side*(sz+4),pin[1]],[x+side*(sz+1),pin[1]+sz+2]],clr,.99,1.35)
  }
  if(!hand){const labels=[],belegt=(x,y,w,h)=>verboten.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2+3&&Math.abs(q[1]-y)<(q[3]+h)/2);
@@ -769,7 +775,7 @@ function map(){
   for(let k=0;k<4;k++){const a=k*PI/2+.24;ring(x,y,17,glacier,.97,1.6,17,a,a+.95)}
  }
  for(let j=0;j<=N;j++){
-  const p=project(j,6.02,0);
+  const p=project(j,rv(6.02),0);
   if(hand)break;if(arkan){if(j<N)vorn(j,mobile,compact,F);continue}
   if(p[1]<H-15&&p[0]>10&&p[0]<W-10&&j<N&&!mobile)txt('['+two(j+1)+']',p[0],p[1],periods[j].over?red:mint,10,'center',.78)
  }
@@ -867,7 +873,7 @@ canvas.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;c
 canvas.addEventListener('keydown',e=>{
  if(!['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Escape'].includes(e.key))return;e.preventDefault();e.stopPropagation();
  if(e.key==='Escape'){if(showPanel||col>=0||row>=0)closePanel();else if(expanded)el('expandZ').click();return}
- select(clamp(row<0?0:row+(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0),0,5),clamp(col<0?0:col+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0),0,N-1))
+ select(clamp(row<0?0:row+(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0),0,RR-1),clamp(col<0?0:col+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0),0,N-1))
 });
 
 function vector(){
@@ -885,9 +891,11 @@ function vector(){
   const label=kopf(p.a);
   push(label,date(p.a)+' – '+date(p.b),()=>axis(p.j),'headZ'+(p.over?' redZ':''),'a'+p.j,'',col===p.j);
  }
- for(let i=0;i<6;i++){
-  const name=P.AREA[areas[i]],gl=['△','▽','◇','⊕','◈','Ψ'][i];
-  push(gl+' '+two(i+1),name,()=>select(row===i?-1:i,-1),'indexZ','r'+i,teams[i],row===i);
+ /* The six the planner starts with have a letter of the sign font. An own area and a chosen symbol are drawn. */
+ for(let i=0;i<RR;i++){
+  const name=P.AREA[areas[i]],gl=P.bereich(areas[i])?.zeichen?'':{beruf:'△',studium:'▽',sicht:'◇',geld:'⊕',projekt:'◈',leben:'Ψ'}[areas[i]]||'',
+   kopf=push((gl?gl+' ':'')+two(i+1),name,()=>select(row===i?-1:i,-1),'indexZ','r'+i,teams[i],row===i);
+  if(!gl){const s=document.createElement('span');s.className='bz-tz';P.set(s,P.bzeichen(areas[i],18));kopf.prepend(s)}
   for(const c of cells[i]){
    const j=c.j,scaled=Math.sqrt(c.val/ceiling);
    const v=prev()?nums(c.info.rate)+'×':mode==='danger'?two(c.visible):mode==='enemy'?two(c.val):c.hours?fmt(c.hours,2):'?';
@@ -920,10 +928,15 @@ function reboot(){
  offset=0;col=-1;pool=false;showPanel=false;load()}
 function jump(){zone.scrollIntoView({block:'start'});canvas.focus({preventScroll:true})}
 function keyboard(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.currentTarget.click()}}
-all('.sector').forEach((a,i)=>{
- const f=()=>{select(row===i?-1:i,-1)};a.addEventListener('keydown',keyboard);a.addEventListener('click',f);
+/* The areas can change at any time: listeners hang on each sector once and look up its row when they are needed */
+const verbunden=new WeakSet();
+function felder(){el('teams').replaceChildren();all('.sector').forEach((a,i)=>{
+ if(!verbunden.has(a)){verbunden.add(a);a.addEventListener('keydown',keyboard);a.addEventListener('click',()=>{const n=areas.indexOf(a.dataset.sector);if(n>=0)select(row===n?-1:n,-1)})}
  const b=btn(two(i+1),P.AREA[areas[i]]);b.style.setProperty('--tone','var(--'+areas[i]+')');b.onclick=()=>select(row===i?-1:i,-1);el('teams').append(b)
-});
+})}
+felder();
+/* Other areas or another order: the chosen row stays with its area, an area that is gone leaves the selection empty */
+P.hook('bereiche-neu','',()=>{const w=areas[row];areas.splice(0,areas.length,...P.BEREICHE);reihen();row=w===undefined?-1:areas.indexOf(w);Welt.key='';highlight=null;felder();if(vals.length)load()});
 bind('orbit',()=>{const v=zone.classList.toggle('oculus');el('orbit').setAttribute('aria-pressed',String(v));if(v)closePanel()});
 bind('openZ',()=>{showPanel=!showPanel;sync();if(showPanel)reveal()});
 el('focusZ').onclick=()=>el('openZ').click();
@@ -949,7 +962,7 @@ Karte.loslassen=()=>{drag=null};Karte.finger=(f,dx,dy,x,y)=>{if(fremd())return K
 /* For js/map-phone.js */
 Karte.k={get yaw(){return yaw},set yaw(v){yaw=v},get pitch(){return pitch},set pitch(v){pitch=v},get zoom(){return zoom},set zoom(v){zoom=v},get x(){return panX},set x(v){panX=v},get y(){return panY},set y(v){panY=v},get gang(){return gang},set gang(v){gang=v},B,nord};
 Karte.innen={select,load,sync,redraw,tinte,NAMEN,kopf,date,hours,nums,layers,project:(...a)=>project(...a),frei,
- get orte(){return locations},get zellen(){return cells},get abschnitte(){return periods},get reihen(){return allRows},get ohneTermin(){return missing},get N(){return N},get span(){return span},get offset(){return offset},get modus(){return mode},get reihe(){return row},get spalte(){return col},get kurz(){return briefing},/* rectangles of all labels: [center x, center y, width, height] */get schilder(){return points.filter(v=>v.rect).map(v=>[v.p[0],v.p[1],...v.rect])},get farben(){return teams},
+ get orte(){return locations},get zellen(){return cells},get abschnitte(){return periods},get reihen(){return allRows},get ohneTermin(){return missing},get N(){return N},get span(){return span},get offset(){return offset},get zeilen(){return RR},/* labels on the field: middle and size */get schilder(){return points.filter(p=>p.rect)},bereiche:areas,rv,get modus(){return mode},get reihe(){return row},get spalte(){return col},get kurz(){return briefing},get farben(){return teams},
  /* Shift by whole periods. A shift within the same time range has the offset k/N. */
  schiebe(n){const o=clamp((Math.round(offset*N)+n)/N,-5,prev()?0:5),d=Math.round((o-offset)*N);if(d){offset=o;col=-1;pool=false;showPanel=false}return d},profil(){hcache.clear();profile()},
  modusSetzen(m){if(mode!==m){mode=m;offset=0;col=-1;pool=false;showPanel=false;load()}}};

@@ -28,6 +28,9 @@ T.teile({
     ok('leaving gives the page back', await t.p.evaluate(() => !document.body.classList.contains('atBoard')));
     await t.p.locator('#tabs [data-nav=missionen]').click(); await lauf(t, 4);
     ok('and opens again', await t.p.locator('#mbHolo').isVisible());
+    /* The spacing class mb and the board once had the same name, and paragraphs elsewhere became as tall as the window */
+    const hoch = await t.p.evaluate(() => {const e = document.createElement('p'); e.className = 'mb'; e.textContent = 'x'; document.querySelector('#view').append(e); const h = e.getBoundingClientRect().height; e.remove(); return h});
+    ok('no rule of the board reaches the spacing class of the other pages', hoch < 60, hoch);
   },
   leer: async () => {
     const t = await auf({plan: 'leer'});
@@ -160,7 +163,7 @@ T.teile({
     ok('too few hours are reported', r.a.beta.includes('stunden') || r.a.beta.includes('spaet'), r.a);
     ok('a mission with plenty of time holds', r.a.gamma.includes('haelt') && !r.a.gamma.includes('spaet'), r.a);
     /* Without Logos no name and no number stands on the board */
-    ok('nothing is written on the board', !/alpha|beta|gamma|%|\d/i.test(await s.locator('.mb').innerText()), await s.locator('.mb').innerText());
+    ok('nothing is written on the board', !/alpha|beta|gamma|%|\d/i.test(await s.locator('.mbrett').innerText()), await s.locator('.mbrett').innerText());
     const o = await s.evaluate(() => {const b = P.mod.board, z = b.treffer().find(z => z.art === 'omen' && z.m.id === 'beta'), r = b.leinwand.getBoundingClientRect(); return [z.x + r.left, z.y + r.top]});
     await s.mouse.move(...o); await s.clock.runFor(150);
     ok('hovering a sign says what it means', /Beta mission/.test(await s.locator('.mr-k').textContent()) && await s.locator('.mr-k').isVisible(), await s.locator('.mr-k').textContent());
@@ -239,7 +242,7 @@ T.teile({
       ok('bar: battlefield, board, plus, today, plan, more', b.map(z => z[0]).join() === 'schlachtfeld,missionen,hn-plus,heute,plan,hn-mehr' && b.every(z => z[1] <= 0), b);
       ok('no sideways overflow and nothing to scroll', (await t.ueber()) <= 0 && await s.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), await s.evaluate(() => [document.documentElement.scrollHeight, innerHeight]));
       await s.locator('[data-act="mb.probe"]').tap(); await lauf(t, 3); await s.evaluate(() => P.mod.board.waehle('alpha')); await lauf(t, 3);
-      const klein = await s.evaluate(() => [...document.querySelectorAll('.mb button:not(.mb-t)')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.dataset.act)), raus = await s.evaluate(() => [...document.querySelectorAll('.mb button:not(.mb-t)')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect()).filter(r => r.left < 0 || r.right > innerWidth + .5).length);
+      const klein = await s.evaluate(() => [...document.querySelectorAll('.mbrett button:not(.mb-t)')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.dataset.act)), raus = await s.evaluate(() => [...document.querySelectorAll('.mbrett button:not(.mb-t)')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect()).filter(r => r.left < 0 || r.right > innerWidth + .5).length);
       ok('targets are large enough and inside', !klein.length && !raus, [klein, raus]);
       await s.locator('[data-act="mb.verwirf"]').tap(); await lauf(t, 8);
       if (w === 360) continue;
@@ -252,7 +255,7 @@ T.teile({
       await wisch(await ort(t, 'beta'), nah, 400);
       ok('held first, the mission comes along', (await ids(t)) === 'beta,alpha,gamma', await ids(t));
       await s.locator('[data-act="mb.logos"]').tap(); await lauf(t, 5);
-      ok('Logos as a sheet at the bottom, the board stays in view', await s.evaluate(() => {const l = document.querySelector('.mb-logos').getBoundingClientRect(), b = document.querySelector('.mb').getBoundingClientRect(); return l.width >= innerWidth - 1 && l.top > b.top + 180}));
+      ok('Logos as a sheet at the bottom, the board stays in view', await s.evaluate(() => {const l = document.querySelector('.mb-logos').getBoundingClientRect(), b = document.querySelector('.mbrett').getBoundingClientRect(); return l.width >= innerWidth - 1 && l.top > b.top + 180}));
       ok('no sideways overflow with Logos', (await t.ueber()) <= 0);
     }
   }

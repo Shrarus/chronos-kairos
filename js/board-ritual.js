@@ -16,7 +16,7 @@ const datum=m=>m.p===null?['Target date',m.soll===null?'not set':tagD(m.soll)]:[
 const chance=m=>m.p===null?null:['Chance of keeping it',m.ueber?'the date has passed':fP(1-m.p),aufschub(m)];
 const missionR=m=>[datum(m),chance(m),m.p50!==null&&m.p50<3650&&!m.ueber&&m.soll!==null?['Probably done',tagD(m.p50),m.spaet]:null,['Steps done',`${m.d} of ${m.ges}`],['Work left',std(m.h)]].filter(Boolean);
 function wort(z){const m=z.m,B=C.B;switch(z.art){
- case'mission':return{t:m.t,u:`${AREA[m.b]}, priority ${m.rang+1} of ${B.liste.length}`,r:missionR(m),tu:P.grob?'Tap to select, hold and drag to move':'Click to select, drag to move, double-click to dive in'};
+ case'mission':return{t:m.t,b:m.b,u:`${AREA[m.b]}, priority ${m.rang+1} of ${B.liste.length}`,r:missionR(m),tu:P.grob?'Tap to select, hold and drag to move':'Click to select, drag to move, double-click to dive in'};
  case'omen':case'kernomen':{const l=m?m.omen.filter(o=>o.k===z.o.k).map(o=>o.t):[z.o.t];return{t:z.o.name||O.ART[z.o.k][1],u:m?m.t:'The whole board',s:l,rot:!z.o.ruhig&&z.o.s>=2}}
  case'figur':{const n=Figuren.stufe(z.n);return{t:`Threat level ${n} of 6`,u:m.t,r:[['Piece',Figuren.ART[n-1].name.toLowerCase()],['Chance of missing the date',m.ueber?'the date has passed':fP(m.p),true]],rot:true}}
  case'kern':return{t:'The whole board',r:[['Will probably hold',B.mit?`${B.sicher} of ${B.mit}`:'no dates yet'],B.alle!==null?['Hours are enough for all at once',Math.round(B.alle*100)+'% of the runs']:null,['Open work',std(B.offenH)],['Your time',std(B.std)+' a week']].filter(Boolean)};
@@ -26,7 +26,7 @@ function wort(z){const m=z.m,B=C.B;switch(z.art){
  case'monat':return{t:z.m.t,r:[['Planned',std(z.m.h),z.m.voll],['Available',std(z.m.hat)]],s:z.m.voll?['More than you have.']:[],rot:z.m.voll};
  case'band':return{t:it(z.s.nach).t,u:`waits for ${it(z.s.von).t}`,s:z.om?[z.om.t]:[],rot:z.om?.s>=2};
  case'stoss':return{t:it(z.s.nach).t,u:`fights ${it(z.s.von).t} for the same hours`,r:[['Enough hours together',Math.round(z.s.mit)+'% of the runs',true],['Without the other',Math.round(z.s.ohne)+'%']],rot:true};
- case'spalte':return{t:b.gName(z.k),u:z.k.startsWith('a:')?'Area of the planner':'Your own group',tu:'Drop a mission here to move it'};
+ case'spalte':return{t:b.gName(z.k),b:z.k.startsWith('a:')?z.k.slice(2):'',u:z.k.startsWith('a:')?'Area of the planner':'Your own group',tu:'Drop a mission here to move it'};
  case'ruhend':return{t:z.x0.t,u:'Parked',tu:'Drag it onto the board to resume it'};case'dock':return{t:'Parked missions',tu:'Drop a mission here to park it'};
  case'rand':return z.tag?{t:P.fDw(z.tag.d),r:[['Planned',std(z.tag.h),z.tag.h>z.tag.hat+.01],['Available',std(z.tag.hat)]]}:null}return null}
 /* What the change being dragged would do */
@@ -34,6 +34,8 @@ function wortZug(zug){const x=it(zug.id),w={t:x.t,r:[],s:[]},f=b.form();if(zug.a
  else{const l=[];if(f!=='frei'&&zug.n)l.push(`Priority ${zug.j+1} of ${zug.n}`);if(zug.spalte&&zug.spalte!==b.gruppeVon(x))l.push(b.probe()?'categories stay as they are in a trial':'to '+b.gName(zug.spalte));if(zug.wo)l.push(`${pl(Math.abs(zug.wo),'week','weeks')} ${zug.wo>0?'later':'earlier'}`);w.u=l.join(', ')}
  if(zug.vor&&zug.bild&&zug.bild!==zug.vor){const d=zug.bild.liste.map(q=>[q,zug.vor.von.get(q.id)]).filter(([q,a])=>a&&a.p!==null&&q.p!==null).map(([q,a])=>[q,a,(a.p-q.p)*100]).filter(q=>Math.abs(q[2])>=1.5).sort((a,b)=>Math.abs(b[2])-Math.abs(a[2])).slice(0,4);for(const[q,a,e]of d)w.r.push([q.t,`${fP(1-a.p)} to ${fP(1-q.p)}`,e<0]);if(!d.length)w.s.push('Changes no chance by more than one point.')}return w}
 const satz=w=>[w.t,w.u,...(w.r||[]).map(r=>r[0]+': '+r[1]),...(w.s||[])].filter(Boolean).join('. ');
+/* Sign of the area in front of its name */
+const bz=w=>w.b?h`<i class="mr-b" style="${P.col(w.b)}">${P.bzeichen(w.b,18)}</i>`:'';
 const zeilen=w=>h`${w.r?.length?h`<dl>${w.r.map(([k,v,rot])=>h`<div><dt>${k}</dt><dd class="${rot?'late':''}">${v}</dd></div>`)}</dl>`:''}${(w.s||[]).map(s=>h`<p>${s}</p>`)}`;
 
 /* ==================== The circle ==================== */
@@ -76,7 +78,7 @@ function klein(P0,gr,z,t,u,w){const f=grund(P0,gr,t),{st,g}=P0,R=gr/2-5,m=z.m,o=
   case'etappe':st.marke(0,0,16,R*.25,6,t*.3,far,o,1.8,.2);for(let i=0;i<Math.min(24,z.e.n);i++){const a=TAU*i/Math.min(24,z.e.n)-t*.1;st.punkt(R*.5*Math.cos(a),R*.5*Math.sin(a),16,1.5,f.hell,o)}break;
   case'ziel':st.stern(0,0,16,R*.42,C.STERN(m.b),-t*.2,f.gold,o,1.5,1);st.ring(0,0,16,R*.5,f.gold,o,1.3,.6);break;
   case'zug':{const zug=z.zug;if(zug.auf&&zug.art==='mission')mitte(O.zeichen('wartet').d);else if(zug.dock)mitte(O.zeichen('ruhend').d);else if(zug.n&&zug.j!==undefined){const e=R*.15,M0=Holo.maya(zug.j+1),dy=M0.h*e*.8;for(const[x,y]of M0.p)st.punkt(x*e*1.5,y*e*1.6+dy,16,e*.42,f.hell,o);st.viele(M0.b.map(([a,c,y])=>[[a*e*1.3,y*e*1.6+dy,16],[c*e*1.3,y*e*1.6+dy,16]]),f.hell,o,e*.5,.8)}else st.marke(0,0,16,R*.25,4,t,f.hell,o,1.8,.3);break}
-  default:if(q)st.siegel(q.s,0,0,22,R*.34,f.hell,o,1.8,1,clamp(u/.5));else if(z.art==='spalte')st.marke(0,0,16,R*.25,4,0,f.hell,o,1.8,.2)}
+  default:if(q)st.siegel(q.s,0,0,22,R*.34,f.hell,o,1.8,1,clamp(u/.5));else if(z.art==='spalte'){const d=w.b&&P.bereich(w.b)?.zeichen;d?mitte(d):st.marke(0,0,16,R*.25,4,0,f.hell,o,1.8,.2)}}
  if(z.art==='figur'){g.globalCompositeOperation='source-over';Figuren.male(g,Figuren.HEER[z.n]?.[0]??z.n,gr/2,gr/2+R*.3,R*.105,f,o)}}
 
 /* ==================== The windows ==================== */
@@ -86,9 +88,9 @@ const pk=pinsel(kc),pg=pinsel(gc);let kz=null,kk='',kt=0,gz=null,gk='',gt=0,lauf
 const GK=()=>eng()?72:108,eng=()=>C.W<620,GG=()=>eng()?112:clamp(Math.round(C.H*.29),148,252);
 function takt(){lauf=null;const ru=C.ruhig(),j=performance.now(),t=ru?9.4:j*.001;if(kz&&k0.isConnected)klein(pk,GK(),kz,t,ru?9:(j-kt)*.001,kz.w);if(gz&&!g0.hidden&&g0.isConnected){const m=C.B?.von.get(gz.m?.id);if(gz.art==='mission'&&m)gross(pg,GG(),m,t,ru?9:(j-gt)*.001);else if(gz.art!=='mission')klein(pg,GG(),gz,t,ru?9:(j-gt)*.001,gz.w)}if(!ru&&(kz||gz)&&(k0.isConnected||g0.isConnected))lauf=Look.spaeter(takt,33)}
 const los=()=>{if(!lauf)lauf=Look.spaeter(takt,0)};
-const rein=()=>{const e=C.leinwand.closest('.mb');if(e&&k0.parentNode!==e)e.append(g0,k0);return e};
+const rein=()=>{const e=C.leinwand.closest('.mbrett');if(e&&k0.parentNode!==e)e.append(g0,k0);return e};
 /* Small one: beside the sign, on the side with more room */
-function setzKlein(z,w,x,y,frei){if(!rein())return;const key=satz(w);if(key!==kk){kk=key;set(kw,h`<b>${w.t}</b>${w.u?h`<span>${w.u}</span>`:''}${zeilen(w)}${w.tu?h`<small>${w.tu}</small>`:''}`);if(!kz||z.art!=='zug')kt=performance.now()}kz={...z,w};k0.classList.toggle('rot',!!w.rot);k0.hidden=false;const W=C.W,H=C.H,b0=k0.offsetWidth,h0=k0.offsetHeight,re=x+frei+b0+8<W||x<W/2,X=re?Math.min(x+frei,W-b0-8):Math.max(8,x-frei-b0),Y=clamp(y-h0/2,8,Math.max(8,H-h0-8));k0.style.translate=`${Math.round(X)}px ${Math.round(Y)}px`;los()}
+function setzKlein(z,w,x,y,frei){if(!rein())return;const key=satz(w);if(key!==kk){kk=key;set(kw,h`<b>${w.t}</b>${w.u?h`<span>${bz(w)}${w.u}</span>`:''}${zeilen(w)}${w.tu?h`<small>${w.tu}</small>`:''}`);if(!kz||z.art!=='zug')kt=performance.now()}kz={...z,w};k0.classList.toggle('rot',!!w.rot);k0.hidden=false;const W=C.W,H=C.H,b0=k0.offsetWidth,h0=k0.offsetHeight,re=x+frei+b0+8<W||x<W/2,X=re?Math.min(x+frei,W-b0-8):Math.max(8,x-frei-b0),Y=clamp(y-h0/2,8,Math.max(8,H-h0-8));k0.style.translate=`${Math.round(X)}px ${Math.round(Y)}px`;los()}
 function weg(){clearTimeout(warten);warten=null;if(!kz)return;kz=null;kk='';k0.hidden=true}
 function zeig(z,x,y){if(!z||z.art==='rand'&&!z.tag){weg();return}const w=wort(z);if(!w){weg();return}
  if(eng()&&P.grob){blatt(z,w);return}
@@ -97,7 +99,7 @@ function zeig(z,x,y){if(!z||z.art==='rand'&&!z.tag){weg();return}const w=wort(z)
 function ziehen(zug,x,y){const w=wortZug(zug),q=C.M.get(zug.id);if(eng()&&P.grob){setzKlein({art:'zug',zug,m:q?.m},w,C.W/2-1e3,y<C.H/2?C.H:0,0);return}setzKlein({art:'zug',zug,m:q?.m},w,x,y,(q?q.r:20)+26)}
 /* Large one */
 const reihe=m=>{const l=b.zeige(m);return l.length?h`<ul>${l.slice(0,3).map(o=>h`<li class="${!o.ruhig&&o.s>=2?'late':''}">${b.bildZ(o.k,24)}<div><b>${o.name||O.ART[o.k][1]}</b><p>${o.t}</p></div></li>`)}</ul>${l.length>3?h`<button type="button" class="b klein" data-act="mb.logos">${l.length-3} more in Logos</button>`:''}`:''};
-const inhalt=(w,m)=>h`<div class="mr-kopf"><h3>${w.t}</h3><button type="button" class="mr-x" data-act="mr.zu" data-k="mrzu" aria-label="Close"></button></div>${w.u?h`<p class="mr-u">${w.u}</p>`:''}${zeilen(w)}${m?reihe(m):''}`;
+const inhalt=(w,m)=>h`<div class="mr-kopf"><h3>${w.t}</h3><button type="button" class="mr-x" data-act="mr.zu" data-k="mrzu" aria-label="Close"></button></div>${w.u?h`<p class="mr-u">${bz(w)}${w.u}</p>`:''}${zeilen(w)}${m?reihe(m):''}`;
 function oeffne(z,w,m){if(!rein())return;const key=z.art+satz(w)+(m?m.omen.map(o=>o.k+o.t).join():'');if(key!==gk){gk=key;if(!gz||gz.m?.id!==z.m?.id||gz.art!==z.art)gt=performance.now();set(gw,inhalt(w,m))}gz={...z,w};g0.classList.toggle('rot',!!w.rot);g0.setAttribute('aria-label',w.t);if(m)g0.style.setProperty('--c',C.bF(m));const war=g0.hidden;g0.hidden=false;platz();if(eng()&&(war||oeffne.h!==g0.offsetHeight)){oeffne.h=g0.offsetHeight;b.rechne()}los()}
 function blatt(z,w){z.art==='mission'?oeffne(z,w,z.m):oeffne(z,w,null)}
 /* The side of the board where the plate is not. In a trial and above parked missions it steps aside. */
