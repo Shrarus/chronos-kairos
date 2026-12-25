@@ -101,7 +101,7 @@ Rules for the sets:
 | Cipher of the Freemasons | 16 | Sixteen letters of the pigpen cipher, calculated from the key with two grids and two crosses, the second of each with dots. Drawn as the outline of a groove. Lodges used other orders of the letters as well. | [Pigpen cipher](https://en.wikipedia.org/wiki/Pigpen_cipher) |
 | Neumes | 16 | Signs of the notation of St. Gall. Own pen paths, drawn as the outline that a broad pen held at 42 degrees leaves. The proportions were compared with the font gregall (Jakub Jelinek, SIL Open Font License); no outline was taken over. How the quilisma and the oriscus were sung is not known for certain. | [Gregorio project with the font gregall](https://github.com/gregorio-project/gregorio); [Neume](https://en.wikipedia.org/wiki/Neume) |
 
-## Unread and secret signs
+## Unread, secret and folk signs
 
 | Set | Symbols | What it is and how it was drawn | Source |
 |---|---|---|---|
