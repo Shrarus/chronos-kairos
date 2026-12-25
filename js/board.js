@@ -307,6 +307,7 @@ const breite=an0=>document.body.classList.toggle('atBoard',an0);
 const hoehe=()=>{const e=$('.mbrett');if(e)e.style.setProperty('--mbo',Math.max(0,Math.round(e.getBoundingClientRect().top+scrollY))+'px')};addEventListener('resize',()=>{if(S.v==='missionen')hoehe()});
 act('mb.ziel',()=>P.openEd(null));act('mb.logos',()=>{S.mbL=!S.mbL;keep();later()});
 P.hook('draw','missionen',first=>{const da=S.v==='missionen';if(!da||!B){if(!da)breite(false);if(lauf){Look.halt(lauf);lauf=null}zug=null;male.war=false;return}
+ /* Only now the page that was open before has gone, and the place of the board is final */hoehe();
  if(!male.war){male.war=true;t0=performance.now();tl=0;for(const q of M.values()){q.a=0}if(!ruhig()&&!fokus){blick={g:0,n:0,z:1};K.gier=-34*RAD;K.nick=-13*RAD;K.zoom=.72;richte()}else front()}});
 Look.neu(()=>{if(S.v==='missionen'&&B)an()});new ResizeObserver(()=>{if(S.v==='missionen'&&c.isConnected&&!zug?.an&&(Math.abs(c.clientWidth-W)>1||Math.abs(c.clientHeight-H)>1))baue()}).observe(c);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.v==='missionen'&&!lauf&&B)an()});

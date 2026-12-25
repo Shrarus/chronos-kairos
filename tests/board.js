@@ -25,6 +25,10 @@ T.teile({
     ok('a section of its own between Battlefield and Today', n.slice(0, 4).join() === 'schlachtfeld,missionen,heute,plan', n);
     ok('the battlefield has no second tab any more', await t.p.evaluate(() => P.views('schlachtfeld').length === 1 && P.VIEW.missionen.gr === 'missionen'));
     await t.p.locator('#tabs [data-nav=heute]').click(); await lauf(t, 2);
+    await t.p.locator('#tabs [data-nav=schlachtfeld]').click(); await lauf(t, 3); await t.p.locator('#tabs [data-nav=missionen]').click(); await lauf(t, 3);
+    const voll = await t.p.evaluate(() => {const b = document.querySelector('.mbrett').getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom), innerHeight]});
+    ok('coming from the battlefield it fills the window too', voll[1] === voll[2], voll);
+    await t.p.locator('#tabs [data-nav=heute]').click(); await lauf(t, 2);
     ok('leaving gives the page back', await t.p.evaluate(() => !document.body.classList.contains('atBoard')));
     await t.p.locator('#tabs [data-nav=missionen]').click(); await lauf(t, 4);
     ok('and opens again', await t.p.locator('#mbHolo').isVisible());
