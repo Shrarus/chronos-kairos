@@ -32,3 +32,13 @@ Now and then the falling drops gather into one of six emblems:
 Emblems 3, 5 and 6 are arrangements made for this app out of the historical signs.
 
 The rain means nothing for your plan. On the [Mission Board](mission-board.md#the-omens) some of the same signs do have a meaning. The signs of the six areas, in the eye and on the peaks, are something else: the app computes them from the name of the area.
+
+## The cards
+
+`js/tarot.js` holds 22 cards as dots of light: the numbered cards of the Rider-Waite-Smith deck, from 0, The Fool, to XXI, The World. Names and numbers are those of the deck, so Strength is VIII and Justice is XI.
+
+- **The deck.** Drawn by Pamela Colman Smith after instructions by Arthur Edward Waite, published by William Rider & Son, London, in December 1909. It is in the public domain: it was published before 1931, Waite died in 1942 and Smith in 1951.
+- **The scans.** The drawings follow scans of a deck printed in 1909 or 1910, not one of the recolored editions since 1971 and not a modern redrawing. The scans are in the category “Rider-Waite-Smith tarot deck (Geldard)” on [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(Geldard)), each one marked there as public domain. They were taken from the smaller copies in the folder `tarot/rider-waite` of [mixvlad/TarotCards](https://github.com/mixvlad/TarotCards). The scans themselves are not part of this project.
+- **From the scan to the lines.** An automatic outline looked muddy, because the deck is full of hatching. So every card was drawn again by hand: a grid was laid over the scan, and the contours were followed as curves, simplified where a small picture would only show a blur. Faces, hands and folds have fewer strokes than on the card, hatching is left out, a few black areas have a light raster. The wreath of The World, the roses, the leaves and the curls are simple forms at the places where the card has them. Frame, numbers and titles are lettering of our own after the letters of the deck.
+- **From the lines to the dots.** The curves are in `tools/tarot.txt`. `tools/tarot.py` lays dots along them at equal distances, 3600 at most for a card, and writes them into `js/tarot.js`. If a card has too many, the dots move apart, then the shortest inner lines are left out, those of the background first.
+- **The order.** A quarter of the frame and the long contours of the figure come first. So the first 700 dots already show the card, and a small screen can stop there.

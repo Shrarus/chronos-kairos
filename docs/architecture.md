@@ -46,7 +46,7 @@ The app started in German. The interface, the comments and the documents are Eng
 | `geraete`, `koppeln`, `zugang` | devices, pair, access to GitHub |
 | `kairos2-daten`, `-nutzung`, `-verlauf`, `-ordner` | data, usage, history, folder |
 | `tools/`, `desktop/`, `tests/run.js` | tools, desktop program, test runner |
-| `stamp.py`, `check.py`, `onefile.py`, `glyphs.py` | update the file lists, check the folder, one file, symbols |
+| `stamp.py`, `check.py`, `onefile.py`, `glyphs.py`, `tarot.py` | update the file lists, check the folder, one file, symbols, cards |
 
 ## Files
 
@@ -66,6 +66,7 @@ The app started in German. The interface, the comments and the documents are Eng
 | `js/eye.js`, `js/map.js` | the battlefield |
 | `js/mod-forecast.js` | how likely each deadline is missed, learned from the earlier ones, and what is deliberately not part of it |
 | `js/signs.js` | the alchemical signs of the arcane rain, origins in `docs/signs.md` |
+| `js/tarot.js` | 22 cards as dots of light, `Tarot.karte(n)`, origin in `docs/signs.md`. Written by `tools/tarot.py` |
 | `js/pieces.js` | the six chess pieces of the enemies, for canvas and page |
 | `js/enemies.js` | the forecast on the battlefield: enemies, shields, attack, defense, explosions |
 | `js/hologram.js` | camera, light pens and shapes in space on an ordinary canvas. Knows nothing about the plan |
@@ -370,6 +371,7 @@ The provider must allow requests directly from the browser (CORS). If it does no
 | `python3 tools/onefile.py ../Kairos.html` | builds the version in one file |
 | `node tools/icons.js` | draws the icons again |
 | `python3 tools/glyphs.py` | draws `fonts/kairos-symbols.woff2`, the symbols that the other fonts lack. A new symbol in a text belongs in there, otherwise devices with few fonts show an empty box |
+| `python3 tools/tarot.py` | turns the drawings in `tools/tarot.txt` into the dots of `js/tarot.js`. Needs `numpy`. The commands of the drawings are explained in the script |
 | `node tools/pictures.js` | makes the pictures in `docs/pictures/` again |
 | `node tests/run.js` | runs all tests |
 
